@@ -6,7 +6,8 @@ del plugin (`context_core`, metido en este archivo por `packages/context-core/in
 cada repositorio y da a cada pieza su estado con la regla del plan («Cómo se sabe en qué estado está cada pieza»): las
 mismas listas de GitHub dan siempre la misma entrada. «En curso» y «pendiente» salen de los pull requests abiertos;
 de la entrada anterior solo se conservan `unida`, `entregada` y `revertida`, y una pieza que deja `unida` se compara con
-los releases aunque se uniera antes. Imprime la entrada con los siete puntos de `plantillas/seccion-desarrollo.md`; el
+los releases aunque se uniera antes (si la entrada no dice con qué pull request, el que la nombra en su título, y si no
+hay ninguno, «sin comprobar»). Imprime la entrada con los siete puntos de `plantillas/seccion-desarrollo.md`; el
 punto 4 (lo que lo unido añade y el diseño no tiene) es juicio y lo deja «- pendiente de revisar»: lo llena el subagente
 `seguimiento` antes de guardar (shared-memory/plugin-memoria#2026-11-27-14). Python 3.9, sin dependencias.
 
@@ -17,7 +18,8 @@ Uso:  seguimiento.py <raíz> <área/proyecto> --recoger
 
   --recoger     imprime, uno por repositorio de «Repositorios:», el comando de recoger_github.py: desde la entrada
                 anterior (en la primera, el «Aprobó:» más antiguo del plan, o dos semanas), con --unidas para los pull
-                requests de las piezas que esa entrada deja `unida`, y --sin-releases si «Paso a Prod» no es un release
+                requests de las piezas que esa entrada deja `unida`, --buscar para las que deja `unida` sin decir con
+                qué pull request, y --sin-releases si «Paso a Prod» no es un release
   --datos       la salida de recoger_github.py, una por repositorio (un repositorio sin la suya queda sin leer)
   --json        en lugar del texto, {"piezas", "fuera_del_plan", "kit", "sin_leer", "check_obligatorio", "punto4",
                 "completa", "guardada"} (#2026-11-27-15)
@@ -28,7 +30,8 @@ Uso:  seguimiento.py <raíz> <área/proyecto> --recoger
                 anteriores (1.32.0, P36)
 
 Sale con 0 si la entrada está entera, con 3 si algo dice «sin comprobar» (una lista cortada, un repositorio sin leer, un
-estado anterior que no se entiende: entonces no se guarda, porque su fecha diría que se comparó lo unido) y con 2 si no
+estado anterior que no se entiende, una pieza unida sin su pull request, un pull request que tocó las pruebas sin saber si
+lo unió o aprobó quien acepta: entonces no se guarda, porque su fecha diría que se comparó lo unido) y con 2 si no
 puede leer la raíz o los datos. Que no se pueda leer la regla de la rama principal se dice en el punto 5 y no impide
 guardar.
 """
@@ -39,7 +42,7 @@ def _context_core():
     import sys as _s, types as _t
     _fp = {
     'development': '265930df497bb675e84757d2ee1298c66f805820270f60276edc44985867f1d6',
-    'dev_view': 'd9eb67ee4d17326f1d9255427af07fd006c148e311047cfc0eb22f7d12d3b0e0',
+    'dev_view': '1d22a251e7240f20222cc1409b7247b7232faf2dc6c0d5839cfa3d08fa31aa00',
     }
     _pkg, _todo = _s.modules.get("context_core"), list(_fp)
     if _pkg is not None:
@@ -331,7 +334,8 @@ def _context_core():
         'from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD)\n'
         '\n'
         '__all__ = ["read_design", "read_plan", "read_follow_up", "design_detail_path", "development_view", "vista_desarrollo",\n'
-        '           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending"]\n'
+        '           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending",\n'
+        '           "phase_notes"]\n'
         '\n'
         '\n'
         "# \u2500\u2500 the design, the plan and the follow-up, for the board's \xabDesarrollo\xbb tab (1.28.0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
@@ -718,6 +722,39 @@ def _context_core():
         '_PLAIN = re.compile(r"^###\\s+(" + PIECE_ID + r")\\s*[\xb7:\u2014-]?\\s*(?:en llano|in plain words)\\s*$", re.I)\n'
         '\n'
         '\n'
+        'def _plain_blocks(phases_section: str) -> dict:\n'
+        '    """{phase: [lines]} of each \xab### F1 \xb7 en llano\xbb block of the plan\'s \xabFases\xbb section."""\n'
+        '    plain, cur = {}, None\n'
+        '    for l in _nfc(phases_section).split("\\n"):\n'
+        '        m = _PLAIN.match(l.strip())\n'
+        '        if m:\n'
+        '            cur = plain.setdefault(piece_key(m.group(1)), [])\n'
+        '        elif l.startswith("### "):\n'
+        '            cur = None\n'
+        '        elif cur is not None:\n'
+        '            cur.append(l)\n'
+        '    return plain\n'
+        '\n'
+        '\n'
+        'def phase_notes(text: str) -> dict:\n'
+        '    """What the follow-up reads of each phase and the board does not (1.32.0): {phase: {"estado": its \xabEstado\xbb cell,\n'
+        '    "recibio": its \xabRecibi\xf3:\xbb line, "bloque": its whole \xaben llano\xbb block without that line}}."""\n'
+        '    sec = _sections(text).get(key("Fases"))\n'
+        '    t, rows = _table(sec[1].split("\\n")) if sec else ([], [])\n'
+        '    cf, ce = _optional(t, "Fase"), _optional(t, "Estado")\n'
+        '    out = {}\n'
+        '    for r in rows:\n'
+        '        fid = _split_id(_cell(r, cf))[0]\n'
+        '        if fid and fid not in out:\n'
+        '            out[fid] = {"estado": _cell(r, ce), "recibio": "", "bloque": ""}\n'
+        '    for fid, ls in _plain_blocks(sec[1] if sec else "").items():\n'
+        '        rec = [re.match(r"^\\s*\\**\\s*Recibi[o\xf3]\\s*\\**\\s*:\\s*(.+)$", l) for l in ls]\n'
+        '        n = out.setdefault(fid, {"estado": "", "recibio": "", "bloque": ""})\n'
+        '        n["recibio"] = next((m.group(1).strip() for m in rec if m), "")\n'
+        '        n["bloque"] = "\\n".join(l for l, m in zip(ls, rec) if not m).strip()\n'
+        '    return out\n'
+        '\n'
+        '\n'
         'def read_plan(text: str) -> tuple:\n'
         '    """The plan as the tab draws it: its phases in order with their pieces, and each piece with what it delivers, who\n'
         '    approved its scenarios and the scenarios. Warnings as [(part, text)]."""\n'
@@ -737,15 +774,7 @@ def _context_core():
         '                warn(f"no se lee el identificador de la fase \xab{_cell(r, c[\'Fase\'])}\xbb: va como \xabF1 \xb7 nombre\xbb")\n'
         '            phases.append({"id": fid, "nombre": name, "que_podra": _cell(r, c["Qu\xe9 podr\xe1 hacer qui\xe9n"]), "version": _cell(r, c["Versi\xf3n"]),\n'
         '                           "listo_cuando": _cell(r, c["Listo cuando"]), "en_llano": "", "arregla": [], "piezas": []})\n'
-        '        plain, cur = {}, None\n'
-        '        for l in _nfc(sec[1]).split("\\n"):\n'
-        '            m = _PLAIN.match(l.strip())\n'
-        '            if m:\n'
-        '                cur = plain.setdefault(piece_key(m.group(1)), [])\n'
-        '            elif l.startswith("### "):\n'
-        '                cur = None\n'
-        '            elif cur is not None:\n'
-        '                cur.append(l)\n'
+        '        plain = _plain_blocks(sec[1])\n'
         '        for f in phases:\n'
         '            ls = plain.get(f["id"], [])\n'
         '            f["en_llano"] = _paragraph("\\n".join(ls))\n'
@@ -972,8 +1001,8 @@ def _context_core():
         '            box["estado"] = states.get(pid) if pid and pid in known else None\n'
         '            if pid and view.get("plan") is not None and pid not in known and pid not in unknown:\n'
         '                unknown.append(pid)\n'
-        '    design["piezas_desconocidas"] = unknown\n'
-        '    design["fuera_del_diseno"] = outside\n'
+        '    design["piezas_desconocidas"] = unknown   # these two, and each box\'s \xabpieza\xbb and \xabestado\xbb, go even empty: P34 asks\n'
+        '    design["fuera_del_diseno"] = outside      # for them (as P36 asks for \xabesencial\xbb on every scenario)\n'
         '    if pending:\n'
         '        design["punto4_pendiente"] = True\n'
         '\n'
@@ -988,14 +1017,15 @@ def _context_core():
         setattr(_pkg, _n, _m)
 _context_core()
 # --- end of context_core ---
-from context_core.development import (development_section, key, _sections, _nfc, PLATFORM, REPOSITORY_CONFIG,  # noqa: E402
-                                      DESIGN, PLAN, FOLLOW_UP, TO_BUILD)
-from context_core.dev_view import (read_plan, read_follow_up, scenarios_to_verify, essential_title, _newest_entry,  # noqa: E402
-                                   _table, _cell, _optional, _split_id, _PLAIN, piece_key)
+from context_core.development import (development_section, key, _nfc, PLATFORM, REPOSITORY_CONFIG, DESIGN, PLAN,  # noqa: E402
+                                      FOLLOW_UP, TO_BUILD)
+from context_core.dev_view import (read_plan, read_follow_up, scenarios_to_verify, essential_title, phase_notes,  # noqa: E402
+                                   _newest_entry)
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.append(str(AQUI))   # recoger_github.py, a su lado: qué es el kit y qué son las pruebas de un repositorio
-from recoger_github import (control, es_del_kit, en_aceptacion, arnes, toca_pruebas, CONTROL, ID, pieza)  # noqa: E402,F401
+from recoger_github import (control, es_del_kit, en_aceptacion, arnes, toca_pruebas, piezas_del_titulo, CONTROL, ID,  # noqa: E402,F401
+                            pieza)
 
 ESTADOS = ("pendiente", "en curso", "unida", "revertida", "entregada")
 SE_CONSERVAN = ("unida", "entregada", "revertida")   # lo único que se arrastra de la entrada anterior
@@ -1084,36 +1114,17 @@ def gente(sec, rol):
 
 
 def leer_plan(raiz, sec):
-    """El plan con context_core.read_plan, y de cada fase lo que el tablero no lee: su «Estado», su bloque «en llano»
-    entero y su «Recibió:». (plan, fases)"""
+    """El plan con context_core.read_plan, y de cada fase lo que el tablero no lee (context_core.phase_notes): su
+    «Estado», su bloque «en llano» entero y su «Recibió:». (plan, fases)"""
     rel = ruta(sec, PLAN)
     texto = leer(en_raiz(raiz, rel)) if rel else None
     if texto is None:
         raise Fallo(f"no se puede leer el plan ({sec.paths.get(PLAN) or 'la sección no lo nombra'})")
     plan, _ = read_plan(texto)
-    sf = _sections(texto).get(key("Fases"))
-    t, filas = _table(sf[1].split("\n")) if sf else ([], [])
-    cf, ce = _optional(t, "Fase"), _optional(t, "Estado")
-    estado = {}
-    for r in filas:
-        fid = _split_id(_cell(r, cf))[0]
-        if fid:
-            estado.setdefault(fid, clave(_cell(r, ce)))
-    bloques, cur = {}, None
-    for l in _nfc(sf[1] if sf else "").split("\n"):
-        m = _PLAIN.match(l.strip())
-        if m:
-            cur = bloques.setdefault(piece_key(m.group(1)), [])
-        elif l.startswith("### "):
-            cur = None
-        elif cur is not None:
-            cur.append(l)
-    fases = []
+    notas, fases = phase_notes(texto), []
     for f in plan["fases"]:
-        ls = bloques.get(f["id"], [])
-        rec = [re.match(r"^\s*\**\s*Recibi[oó]\s*\**\s*:\s*(.+)$", l) for l in ls]
-        fases.append(dict(f, estado=estado.get(f["id"], ""), recibio=next((m.group(1).strip() for m in rec if m), ""),
-                          bloque="\n".join(l for l, m in zip(ls, rec) if not m).strip()))
+        n = notas.get(f["id"]) or {"estado": "", "recibio": "", "bloque": ""}
+        fases.append(dict(f, estado=clave(n["estado"]), recibio=n["recibio"], bloque=n["bloque"]))
     return plan, fases
 
 
@@ -1165,12 +1176,6 @@ def ultima_auditoria(raiz, sec):
 
 
 # ---------- los pull requests ----------
-def piezas_del_titulo(titulo):
-    """Los identificadores con que empieza un título («P01 + P02 · …»), o []."""
-    m = re.match(r"^\s*(" + ID + r"(?:\s*\+\s*" + ID + r")*)\s*·", titulo or "")
-    return [pieza(x.strip()) for x in m.group(1).split("+")] if m else []
-
-
 def es_bot(pr):
     return str(pr.get("user") or "").endswith("[bot]")
 
@@ -1226,9 +1231,8 @@ def clasificar(pr, ids_del_plan, c):
 
 
 def lineas(x):
-    """Las líneas «Aprobó:» de un pull request o un release: las que guarda recoger_github.py (o su descripción, en un
-    JSON de antes)."""
-    return list(x.get("aprobo") or []) or ([x["body"]] if x.get("body") else [])
+    """Las líneas «Aprobó:» de un pull request o un release: las que guarda recoger_github.py."""
+    return list(x.get("aprobo") or [])
 
 
 def aprobo(x):
@@ -1266,7 +1270,7 @@ def check_de(d):
         return None
     if tiene_check(r):
         return True
-    return None if d.get("clasica", "leida") == "sin leer" else False
+    return None if d.get("clasica") == "sin leer" else False
 
 
 # ---------- el cálculo ----------
@@ -1296,38 +1300,42 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
             sin_leer.append({"repo": repo, "motivo": d.get("motivo") or "sin acceso"})
         else:
             leidos.append(d)
-    comp = lambda d, k: (d.get("completo") or {}).get(k, k in ("abiertos", "unidas"))
+    comp = lambda d, k: (d.get("completo") or {}).get(k) is True
     motivo = lambda d, k: (d.get("completo_motivo") or {}).get(k) or "no se leyó entera"
     cortadas = [(d["repo"], k, motivo(d, k)) for d in leidos for k in ("prs", "abiertos") if not comp(d, k)]
     rel_cortados = [(d["repo"], k, motivo(d, k)) for d in leidos for k in ("releases", "unidas") if por_release and not comp(d, k)]
 
     # cada pull request de pieza, en el orden en que se unió; los abiertos aparte
     eventos, abiertos, fuera, kit, escenarios, bots, tocan = [], {}, [], [], [], [], []
-    releases, unidas_antes = {}, {}
+    releases, unidas_antes, buscadas = {}, {}, {}
     for d in leidos:
         c = control_de(d)
         releases[d["repo"]] = [r for r in d.get("releases") or [] if aprobo(r)]
         for u in d.get("unidas_antes") or []:
             unidas_antes[(d["repo"], u.get("number"))] = u
+        for i, n in (d.get("buscadas") or {}).items():   # la unida sin nota: el pull request que la nombra, el más reciente
+            u = unidas_antes.get((d["repo"], n))
+            if u and (i not in buscadas or (u.get("merged_at") or "") > (buscadas[i].get("merged_at") or "")):
+                buscadas[i] = dict(u, repo=d["repo"])
+            else:
+                buscadas.setdefault(i, None)
         for p in d.get("abiertos") or []:
             for i in piezas_del_titulo(p.get("title")):
                 abiertos.setdefault(i, []).append(f"{d['repo']}#{p.get('number')}")
         for p in d.get("prs") or []:
             n = p.get("number")
-            if p.get("state") == "open" and not p.get("merged_at"):   # un JSON de antes, con los abiertos en la lista
-                for i in piezas_del_titulo(p.get("title")):
-                    abiertos.setdefault(i, []).append(f"{d['repo']}#{n}")
-                continue
             if not p.get("merged_at"):
                 continue
             tipo, que = clasificar(p, ids, c)
             ref = {"repo": d["repo"], "number": n, "title": p.get("title") or "", "merged_by": p.get("merged_by"),
                    "user": p.get("user"), "merge_commit_sha": p.get("merge_commit_sha")}
             if any(toca_pruebas(a, c) for a in p.get("files") or []):
-                tocan.append(dict(ref, tipo=tipo, piezas=que if tipo != "fuera" else [], revisiones=p.get("revisiones"),
-                                  quitadas=p.get("activas_quitadas") or [], puestas=p.get("activas_puestas"),
-                                  solo_lista=all(a == c.get("ACTIVAS") for a in p.get("files") or [] if toca_pruebas(a, c)),
-                                  cita=cita_del_plan(p)))
+                t = dict(ref, tipo=tipo, piezas=que if tipo != "fuera" else [], revisiones=p.get("revisiones"),
+                         quitadas=p.get("activas_quitadas") or [], puestas=p.get("activas_puestas"),
+                         solo_lista=all(a == c.get("ACTIVAS") for a in p.get("files") or [] if toca_pruebas(a, c)),
+                         cita=cita_del_plan(p), quien_motivo=p.get("quien_motivo") or "")
+                t["quien"], t["dudoso"] = quien_toco(t, sec, aprobo_plan)
+                tocan.append(t)
             if tipo == "fuera":
                 fuera.append(dict(ref, motivo=que[0]))
             elif tipo == "kit":
@@ -1364,8 +1372,15 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
             if estados[i] != "unida":
                 continue
             if ref is None:
-                notas[i] = "unida, sin saber con qué pull request: la entrada anterior no lo dice y no se comparó con los releases"
-                continue
+                b = buscadas.get(i)
+                if b is None:
+                    faltan.append(i)
+                    notas[i] = ("la entrada anterior la deja unida sin decir con qué pull request, y "
+                                + ("ningún pull request unido a la rama principal la nombra en su título (sin contar reversiones)"
+                                   if i in buscadas else "no se buscó: recoger_github.py va con lo que dice seguimiento.py --recoger"))
+                    continue
+                ref = detalle[i] = {"repo": b["repo"], "number": b["number"], "title": b.get("title") or "", "si": None,
+                                    "merge_commit_sha": b.get("merge_commit_sha"), "merged_by": b.get("merged_by")}
             sha = ref.get("merge_commit_sha") or (unidas_antes.get((ref["repo"], ref["number"])) or {}).get("merge_commit_sha")
             if not sha:
                 if (ref["repo"], ref["number"]) not in unidas_antes and any(d["repo"] == ref["repo"] for d in leidos):
@@ -1398,7 +1413,8 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
     vals = [check_de(d) for d in leidos]
     check = None if not leidos else (True if all(v is True for v in vals) else (False if False in vals else None))
 
-    completa = bool(leidos) and not sin_leer and not cortadas and not rel_cortados and not raros and not faltan
+    completa = bool(leidos) and not sin_leer and not cortadas and not rel_cortados and not raros and not faltan \
+        and not any(t["dudoso"] for t in tocan)
     return {"sec": sec, "plan": plan, "fases": fases, "estados": estados, "detalle": detalle, "abiertos": abiertos,
             "antes_de_abrir": antes_de_abrir, "notas": notas, "raros": raros, "faltan": faltan, "fuera": fuera,
             "kit": kit, "escenarios": escenarios, "bots": bots, "tocan": tocan, "sin_leer": sin_leer, "leidos": leidos,
@@ -1421,10 +1437,11 @@ def usuarios(personas):
     return {clave(p.user) for p in personas if p.user}
 
 
-def quien_toco(t, x):
+def quien_toco(t, sec, aprobo_plan):
     """Quién unió y quién aprobó un pull request que tocó las pruebas, y si no fue quien acepta, se señala; si quien
-    acepta no tiene cuenta, la cita de su aprobación del plan, comprobada contra el «Aprobó:» de esa pieza en el plan."""
-    acepta = gente(x["sec"], "Acepta")
+    acepta no tiene cuenta, la cita de su aprobación del plan, comprobada contra el «Aprobó:» de esa pieza en el plan.
+    (texto, dudoso): dudoso si no se pudo leer quién lo unió o lo aprobó y no se sabe si fue quien acepta."""
+    acepta = gente(sec, "Acepta")
     us = usuarios(acepta)
     partes = [f"lo unió {t['merged_by']}" if t.get("merged_by") else "sin saber quién lo unió"]
     rev = t.get("revisiones")
@@ -1433,27 +1450,28 @@ def quien_toco(t, x):
     elif rev == []:
         partes.append("sin aprobaciones")
     if t["tipo"] == "pieza" and t["solo_lista"] and not t["quitadas"] and (t["puestas"] is None or set(t["puestas"]) <= set(t["piezas"])):
-        return "; ".join(partes) + "; añade su pieza a la lista de piezas activas, que lo hace quien construye"
+        return "; ".join(partes) + "; añade su pieza a la lista de piezas activas, que lo hace quien construye", False
     if us:
         if any(clave(u) in us for u in [t.get("merged_by")] + list(rev or []) if u):
-            return "; ".join(partes) + " (quien acepta)"
-        if not t.get("merged_by") and rev is None:
-            return "; ".join(partes) + "; sin comprobar si fue quien acepta"
-        return "; ".join(partes) + "; no lo unió ni lo aprobó quien acepta"
+            return "; ".join(partes) + " (quien acepta)", False
+        if not t.get("merged_by") or rev is None:
+            return "; ".join(partes) + "; sin comprobar si fue quien acepta: " + \
+                (t.get("quien_motivo") or "no se leyó quién lo unió o lo aprobó"), True
+        return "; ".join(partes) + "; no lo unió ni lo aprobó quien acepta", False
     cita = t.get("cita")
     if not cita:
         return "; ".join(partes) + ("; quien acepta no tiene cuenta de GitHub y el pull request no cita su aprobación del plan "
-                                    "(«Aprobó: Nombre Apellido, AAAA-MM-DD, en el plan»)")
+                                    "(«Aprobó: Nombre Apellido, AAAA-MM-DD, en el plan»)"), False
     nombre, fecha = cita
-    del_plan = {i: x["aprobo_plan"].get(i, "") for i in t.get("piezas") or []}
+    del_plan = {i: aprobo_plan.get(i, "") for i in t.get("piezas") or []}
     for i, a in del_plan.items():
         m = re.match(r"^\s*(.+?)\s*,\s*(\d{4}-\d{2}-\d{2})", a or "")
         if m and clave(m.group(1)) == clave(nombre) and m.group(2) == fecha:
             if clave(nombre) not in nombres(acepta):
-                return "; ".join(partes) + f"; cita la aprobación de {i} en el plan, de {nombre}, que no es quien acepta"
-            return "; ".join(partes) + f"; cita la aprobación de {i} en el plan ({nombre}, {fecha}), que coincide"
+                return "; ".join(partes) + f"; cita la aprobación de {i} en el plan, de {nombre}, que no es quien acepta", False
+            return "; ".join(partes) + f"; cita la aprobación de {i} en el plan ({nombre}, {fecha}), que coincide", False
     plan_dice = "; ".join(f"{i} dice «{a or 'sin Aprobó:'}»" for i, a in del_plan.items()) or "el pull request no nombra pieza"
-    return "; ".join(partes) + f"; cita «Aprobó: {nombre}, {fecha}, en el plan», que no coincide con el plan ({plan_dice})"
+    return "; ".join(partes) + f"; cita «Aprobó: {nombre}, {fecha}, en el plan», que no coincide con el plan ({plan_dice})", False
 
 
 def entrada(x, hoy_, punto4=None):
@@ -1487,8 +1505,8 @@ def entrada(x, hoy_, punto4=None):
             notas.append(f"{i}: sin comprobar: en la entrada anterior dice «{x['raros'][i]}», que no es un estado de la regla del "
                          f"plan ({', '.join(ESTADOS)}); se corrige a mano en esa entrada")
         elif i in x["faltan"]:
-            notas.append(f"{i}: sin comprobar si se entregó: su pull request {num(ref)} no se leyó; recoger_github.py va con "
-                         "lo que dice seguimiento.py --recoger")
+            notas.append(f"{i}: sin comprobar si se entregó: " + (x["notas"].get(i) or f"su pull request {num(ref)} no se leyó; "
+                                                                  "recoger_github.py va con lo que dice seguimiento.py --recoger"))
         elif e in (SIN_COMPROBAR, SIN_ESTADO):
             continue
         elif i in x["notas"]:
@@ -1537,7 +1555,7 @@ def entrada(x, hoy_, punto4=None):
         c = control_de(d)
         if not c["_leido"]:
             L.append(f"- {d['repo']}: no se pudo leer {CONTROL}; la carpeta y la lista son las de la plantilla")
-        if d.get("activas") is None and "activas" in d:
+        if d.get("activas") is None:
             L.append(f"- {d['repo']}: {d.get('activas_motivo') or 'no se pudo leer la lista de piezas activas'}")
         elif d.get("activas") is not None and d.get("con_pruebas") is not None:
             fuera_lista = [i for i in d["con_pruebas"] if i not in d["activas"]]
@@ -1550,7 +1568,7 @@ def entrada(x, hoy_, punto4=None):
     for t in x["tocan"]:
         que = "sacó de la lista de piezas activas " + ", ".join(t["quitadas"]) if t["quitadas"] else \
             "tocó las pruebas de aceptación, su workflow o la lista de piezas activas"
-        L.append(f"- {num(t)} «{t['title']}» {que}; " + quien_toco(t, x))
+        L.append(f"- {num(t)} «{t['title']}» {que}; " + t["quien"])
     if not x["tocan"] and x["leidos"] and not x["cortadas"]:
         L.append("- ningún pull request unido tocó las pruebas de aceptación, su workflow ni la lista de piezas activas")
     L += ["", "6. Pasos a Prod:"]
@@ -1620,12 +1638,15 @@ def recoger(raiz, proyecto, hoy_):
     paso = key(sec.step_to_prod)
     por_release = "release" in paso and not re.search(r"unir el pull request de version", paso)
     out = []
+    sin_nota = [i for i in ids if base.get(i) == "unida" and not (i in refs and refs[i][0] == "unida")]
     for repo in sec.repositories:
         unidas = sorted({refs[i][2] for i in ids if base.get(i) == "unida" and i in refs and refs[i][1].lower() == repo.lower()
                          and refs[i][0] == "unida"})
         args = ["python3", str(AQUI / "recoger_github.py"), repo, "--desde", desde]
         if unidas and por_release:
             args += ["--unidas", ",".join(str(n) for n in unidas)]
+        if sin_nota and por_release:
+            args += ["--buscar", ",".join(sin_nota)]
         if not por_release:
             args.append("--sin-releases")
         out.append({"repo": repo, "args": args})

@@ -7,7 +7,8 @@ R3 (el control de secretos es obligatorio), R6 (cada pull request unido desde la
 «Escenarios · », «Kit · », es una reversión o de un bot), PL1 (la organización pide verificación en dos pasos y tiene un
 plan de pago) y PL2 (dos personas administran), junto al estado que tiene ahora cada fila, y lista lo que la API no ve,
 para quien administra. Lo que no puede leer lo dice «sin comprobar», con el motivo: nunca lo adivina; tampoco lo que
-depende de la protección clásica de la rama cuando no se pudo leer, salvo que los rulesets ya lo prueben. No escribe
+depende de la protección clásica de la rama cuando no se pudo leer, salvo que los rulesets o sus checks obligatorios,
+que se leen aparte, ya lo prueben. No escribe
 nada sin --escribir, que es el sí de quien acepta: entonces cambia esas filas en el archivo de «Configuración de
 plataforma» y de «Configuración de repositorios» con la fecha de hoy, en una sola escritura por archivo, sin tocar las
 demás ni las que dicen «excepción» o «no aplica», y nombra lo que no pudo escribir. Sin esos archivos propone igual;
@@ -31,7 +32,7 @@ CUMPLE, NO_CUMPLE, SIN = "cumple", "no cumple", "sin comprobar"
 PLATAFORMA, REPOSITORIO = ("PL1", "PL2"), ("R1", "R2", "R3", "R6")
 SIN_API = ("PL3", "PL4", "PL5", "PL6", "PL7", "R4", "R5", "R7")   # las de la plantilla, sin archivo que leer
 FILA = re.compile(r"^\s*\|\s*((?:PL|R)\d+)\s*\|")
-SECRETOS = re.compile(r"secret|gitleaks|trufflehog", re.I)
+SECRETOS = re.compile(r"\w*(?:secret|gitleaks|trufflehog)\w*", re.I)
 NO_SE_TOCA = ("excepcion", "no aplica")
 
 
@@ -45,10 +46,10 @@ def checks(reglas):
             for c in (x.get("parameters") or {}).get("required_status_checks") or []]
 
 
-def sin_clasica(d, que):
+def sin_clasica(d, que, checks=False):
     """Si la protección clásica no se pudo leer, lo que no prueban los rulesets queda «sin comprobar»: puede que ella lo
-    cumpla. None si se leyó (o no la hay)."""
-    if d.get("clasica", "leida") != "sin leer":
+    cumpla. None si se leyó (o no la hay), y con checks, también si se leyeron sus checks obligatorios."""
+    if d.get("clasica") not in ("sin leer", "solo checks") or (checks and d.get("clasica") == "solo checks"):
         return None
     return SIN, f"{que}; {d.get('clasica_motivo') or 'la protección clásica no se pudo leer'}, y puede que ella lo exija"
 
@@ -65,10 +66,9 @@ def r1(d):
     aj = d.get("ajustes") or {}
     solo_squash = metodos == ["squash"] or (aj.get("allow_squash_merge") and aj.get("allow_merge_commit") is False
                                             and aj.get("allow_rebase_merge") is False)
-    if not solo_squash:
-        return sin_clasica(d, f"los rulesets de {rama} dejan unir con {', '.join(metodos or ['cualquier método'])}") or \
-            (NO_CUMPLE, f"la regla de {rama} exige pull request pero deja unir con {', '.join(metodos or ['cualquier método'])}"
-                        " y el repositorio no admite solo squash")
+    if not solo_squash:   # la protección clásica no elige el método de unión: no hace falta leerla
+        return NO_CUMPLE, (f"la regla de {rama} exige pull request pero deja unir con "
+                           f"{', '.join(metodos or ['cualquier método'])} y el repositorio no admite solo squash")
     if d.get("bypass") is None:
         return SIN, f"la regla de {rama} exige pull request y solo squash; quién se la puede saltar: {d.get('bypass_motivo') or 'sin leer'}"
     if d["bypass"]:
@@ -90,7 +90,7 @@ def r2(d):
     if any(S.clave(c) == S.clave(S.CHECK) for c in cs):
         return CUMPLE, f"la regla de {rama} exige los checks: {', '.join(cs)} ({SOLO_EL_CHECK})"
     falta = f"la regla de {rama} exige {('los checks: ' + ', '.join(cs)) if cs else 'ningún check'}; falta «{S.CHECK}»"
-    return sin_clasica(d, falta) or (NO_CUMPLE, f"{falta} ({SOLO_EL_CHECK})")
+    return sin_clasica(d, falta, checks=True) or (NO_CUMPLE, f"{falta} ({SOLO_EL_CHECK})")
 
 
 def r3(d):
@@ -100,14 +100,11 @@ def r3(d):
     s = [c for c in cs if SECRETOS.search(S.clave(c))]
     if s:
         return CUMPLE, f"el control de secretos es obligatorio: {', '.join(s)}"
-    prueba = d.get("como_se_prueba") or ""
-    if SECRETOS.search(prueba):   # «Cómo se prueba» del CLAUDE.md dice qué check corre los secretos
-        s = [c for c in cs if c and re.search(r"(?<!\w)" + re.escape(S.clave(c)) + r"(?!\w)", S.clave(prueba))]
-        if s:
-            return CUMPLE, (f"es obligatorio {', '.join(s)}, que según «Cómo se prueba» del CLAUDE.md corre el control de "
-                            "secretos")
     falta = f"ningún check obligatorio es de secretos ({', '.join(cs) or 'no hay checks obligatorios'})"
-    return sin_clasica(d, falta) or (NO_CUMPLE, falta)
+    m = SECRETOS.search(S.clave(d.get("como_se_prueba") or ""))
+    if m:   # «Cómo se prueba» nombra los secretos, y ningún check lleva ese nombre: pueden correr dentro de otro
+        return SIN, f"{falta}; «Cómo se prueba» del CLAUDE.md dice «{m.group(0)}», y puede que corra dentro de otro check"
+    return sin_clasica(d, falta, checks=True) or (NO_CUMPLE, falta)
 
 
 def r6(d, ids):
@@ -156,6 +153,9 @@ def pl2(d):
         return CUMPLE, f"administran la organización {o.get('login')}: {', '.join(ps)}"
     if not o.get("propietarios_completo", True):
         return SIN, f"la lista de propietarios de {o.get('login')} llegó al límite"
+    if o.get("dos_pasos") is None:   # sin los datos de propietario, puede que GitHub no enseñe los propietarios ocultos
+        return SIN, (f"se ven como propietarios de {o.get('login')} solo {', '.join(ps) or 'nadie'}, y puede haber ocultos: "
+                     "hace falta el token de quien la administra")
     return NO_CUMPLE, f"administra la organización {o.get('login')} solo {', '.join(ps) or 'nadie que se vea'}"
 
 
@@ -373,7 +373,7 @@ def main(argv=None):
     if a.json:
         sys.stdout.write(json.dumps({"filas": {k: {"estado": v[2], "evidencia": v[3], "actual": donde[k][3] if k in donde else None}
                                                for k, v in filas.items()},
-                                     "sin_api": faltan, "escrita": bool(a.escribir),
+                                     "sin_api": faltan, "escrita": bool(escritas),
                                      "sin_tocar": [k for k in filas if k in donde and intocable(donde[k][3])],
                                      "no_escritas": {k: motivo[k] for k in filas if k not in donde}}, ensure_ascii=False) + "\n")
     else:

@@ -5,33 +5,39 @@ No escribe nada en GitHub ni en la carpeta. Lee con la API REST de `gh` (`gh api
 `page=`): los comandos de `gh` que van por GraphQL (`gh pr list`, `gh repo view`) no funcionan en una sesión de Claude en
 la nube. Python 3.9, sin dependencias.
 
-Uso:  recoger_github.py <owner/repo> --desde AAAA-MM-DD [--unidas N,N…] [--sin-releases] [--auditoria] [--paginas N]
+Uso:  recoger_github.py <owner/repo> --desde AAAA-MM-DD [--unidas N,N…] [--buscar P01,P02…] [--sin-releases] [--auditoria]
+                        [--paginas N]
 
   --unidas        los pull requests con que se unieron las piezas que la entrada anterior deja `unida`, aunque sean
                   anteriores a --desde: se comparan también con los releases (los da `seguimiento.py --recoger`)
+  --buscar        las piezas que la entrada anterior deja `unida` sin decir con qué pull request (las de antes de la
+                  1.32): una búsqueda por pieza de los unidos a la rama principal que la nombran en su título, y el más
+                  reciente que no es una reversión va con los de --unidas (los da `seguimiento.py --recoger`)
   --sin-releases  no lee los releases: «Paso a Prod» no es un release (lo dice `seguimiento.py --recoger`)
   --auditoria     lo que pide la auditoría mensual, sin releases
 
 Lee la rama principal y su último commit; el control de pruebas de aceptación; los pull requests unidos a esa rama desde
---desde, con sus archivos y las líneas «Aprobó:» de su descripción (nunca la descripción entera), y quién unió y quién
-aprobó solo los que tocan la carpeta de aceptación, el control, la lista de piezas activas o el kit, o traen «Aprobó:»;
-los abiertos, aparte y sin corte por fecha; los releases publicados desde la fecha más antigua que haga falta, cada uno
-con los commits de unión que contiene, por una sola lista de commits de su etiqueta (nunca por fechas); la regla de la
+--desde, con sus archivos y las líneas «Aprobó:» de su descripción (nunca la descripción entera), quién unió solo los
+que tocan la carpeta de aceptación, el control, la lista de piezas activas o el kit, o traen «Aprobó:», y quién aprobó
+solo los que tocan las pruebas; los abiertos, aparte y sin corte por fecha; los releases con «Aprobó:» publicados desde
+la fecha más antigua que haga falta, cada uno con los commits de unión que contiene, por una sola lista de commits de su
+etiqueta (nunca por fechas), que para cuando ya vio todos los que busca; la regla de la
 rama principal (rulesets y protección clásica); y la lista de piezas activas y las piezas con pruebas de la rama
 principal. Con --auditoria, además, quién se puede saltar la regla, cómo se une en el repositorio, «Cómo se prueba» del
 CLAUDE.md y, si es de una organización, su verificación en dos pasos, su plan y sus propietarios.
 
 Forma: {"repo", "rama", "ultimo_commit", "desde", "acceso", "motivo", "control": {...} | null,
 "prs": [{"number", "title", "state", "merged_at", "merge_commit_sha", "user", "aprobo", "files", "merged_by",
-"revisiones", "activas_quitadas", "activas_puestas"}], "abiertos": [{"number", "title", "user"}],
-"unidas_antes": [{"number", "title", "merged_at", "merge_commit_sha", "merged_by"}],
+"revisiones", "quien_motivo", "activas_quitadas", "activas_puestas"}], "abiertos": [{"number", "title", "user"}],
+"unidas_antes": [{"number", "title", "merged_at", "merge_commit_sha", "merged_by"}], "buscadas": {pieza: número | null},
 "releases": [{"tag_name", "aprobo", "autor", "published_at", "contiene"}], "completo": {"prs", "abiertos", "unidas",
 "releases"}, "completo_motivo": {...}, "reglas": [...] | null, "reglas_motivo", "clasica", "clasica_motivo",
 "activas": [...] | null, "con_pruebas": [...] | null, "activas_motivo"}; con --auditoria, también "ajustes", "bypass",
 "bypass_motivo", "como_se_prueba", "como_se_prueba_motivo", "organizacion" y "organizacion_motivo". Una lista que no
-se leyó entera da su «completo» falso y en «completo_motivo» por qué: puede faltar algo. «clasica» es "leida", "no hay"
-o "sin leer": la protección clásica pide ser administrador, y sin serlo GitHub responde igual si no la hay que si no deja
-verla.
+se leyó entera da su «completo» falso y en «completo_motivo» por qué: puede faltar algo; los releases que no se leyeron
+(--sin-releases, --auditoria), también. «quien_motivo» dice por qué no se pudo leer quién unió o quién aprobó un pull
+request. «clasica» es "leida", "no hay", "solo checks" o "sin leer": la protección clásica pide ser administrador, y sin
+serlo GitHub responde igual si no la hay que si no deja verla; entonces `branches/<rama>` da sus checks obligatorios.
 
 Sale con 0 si escribió el JSON (aunque diga que no hubo acceso) y con 2 si los argumentos no valen.
 """
@@ -106,6 +112,12 @@ def pieza(raw):
     """«p02A» → «P02a», como lo leen el control y el tablero."""
     m = re.match(r"^([A-Za-z]+)(\d+)([A-Za-z]?)$", raw or "")
     return m.group(1).upper() + m.group(2) + m.group(3).lower() if m else raw
+
+
+def piezas_del_titulo(titulo):
+    """Los identificadores con que empieza un título («P01 + P02 · …»), o []."""
+    m = re.match(r"^\s*(" + ID + r"(?:\s*\+\s*" + ID + r")*)\s*·", titulo or "")
+    return [pieza(x.strip()) for x in m.group(1).split("+")] if m else []
 
 
 def lineas_aprobo(texto):
@@ -205,7 +217,9 @@ def leer_control(repo, rama):
 
 def revisiones(repo, n):
     """Quién aprobó un pull request: los usuarios cuya última revisión es «APPROVED»."""
-    rs, _ = paginas(f"repos/{repo}/pulls/{n}/reviews", 3)
+    rs, m = paginas(f"repos/{repo}/pulls/{n}/reviews", 3)
+    if m:
+        raise ErrorGH(None, f"la lista de revisiones {m}")
     ultimo = {}
     for r in rs:
         if isinstance(r, dict) and r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED") and login(r.get("user")):
@@ -228,7 +242,7 @@ def leer_pulls(repo, rama, desde, limite, c):
         o = {"number": n, "title": p.get("title") or "", "state": p.get("state"), "merged_at": unido,
              "merge_commit_sha": p.get("merge_commit_sha"), "user": login(p.get("user")),
              "aprobo": lineas_aprobo(p.get("body")), "files": [], "merged_by": None, "revisiones": None,
-             "activas_quitadas": [], "activas_puestas": [], "updated_at": p.get("updated_at")}
+             "quien_motivo": "", "activas_quitadas": [], "activas_puestas": [], "updated_at": p.get("updated_at")}
         archivos, m = paginas(f"repos/{repo}/pulls/{n}/files", 30)
         o["files"] = [a.get("filename") for a in archivos if isinstance(a, dict) and a.get("filename")]
         if m:
@@ -241,13 +255,13 @@ def leer_pulls(repo, rama, desde, limite, c):
         if pruebas or any(es_del_kit(f, c) for f in o["files"]) or o["aprobo"]:
             try:
                 o["merged_by"] = login((gh(f"repos/{repo}/pulls/{n}") or {}).get("merged_by"))
-            except ErrorGH:
-                pass
+            except ErrorGH as e:
+                o["quien_motivo"] = f"no se pudo leer quién lo unió ({e.motivo()})"
         if pruebas:
             try:
                 o["revisiones"] = revisiones(repo, n)
-            except ErrorGH:
-                pass
+            except ErrorGH as e:
+                o["quien_motivo"] = f"no se pudo leer quién lo aprobó ({e.motivo()})"
         out.append(o)
     return out, motivo
 
@@ -274,32 +288,62 @@ def leer_unidas(repo, numeros):
     return out, motivo
 
 
+def leer_buscadas(repo, rama, ids):
+    """De cada pieza que la entrada anterior deja `unida` sin su pull request, el unido a la rama más reciente que la
+    nombra en su título y no es una reversión: una búsqueda por pieza y `pulls/<n>` del que sale. ({pieza: número o
+    None}, [pull requests como los de leer_unidas], motivo)"""
+    buscadas, out, motivo = {}, [], ""
+    for i in ids:
+        try:
+            r = gh("search/issues", q=f"{i} repo:{repo} is:pr is:merged base:{rama} in:title", per_page=POR_PAGINA) or {}
+            items = [x for x in r.get("items") or [] if isinstance(x, dict) and i in piezas_del_titulo(x.get("title"))
+                     and (x.get("pull_request") or {}).get("merged_at")]
+            if (r.get("total_count") or 0) > len(r.get("items") or []):
+                motivo = motivo or f"la búsqueda de {i} da {r.get('total_count')} y solo se leyeron {len(r.get('items') or [])}"
+                continue
+            if not items:
+                buscadas[i] = None
+                continue
+            n = max(items, key=lambda x: x["pull_request"]["merged_at"])["number"]
+            u, _ = leer_unidas(repo, [n])
+            if not u:
+                raise ErrorGH(None, f"no se pudo leer #{n}")
+            buscadas[i] = n
+            out.append(u[0])
+        except ErrorGH as e:
+            motivo = motivo or f"no se pudo buscar el pull request de {i} ({e.motivo()})"
+    return buscadas, out, motivo
+
+
 def leer_releases(repo, desde, prs, limite):
-    """Los releases publicados desde la fecha más antigua que haga falta, con los commits de unión que contiene cada
-    uno: una sola lista de commits por etiqueta, paginada hasta pasar de la unión más antigua que puede contener."""
+    """Los releases con «Aprobó:» publicados desde la fecha más antigua que haga falta, del más reciente al más viejo,
+    con los commits de unión que contiene cada uno: una sola lista de commits por etiqueta, paginada hasta ver todas las
+    uniones que busca o pasar de la más antigua; una unión que ya contiene un release no se busca en los anteriores."""
     unidos = [(p["merged_at"], p["merge_commit_sha"]) for p in prs if p.get("merged_at") and p.get("merge_commit_sha")]
     desde = min([desde] + [dia(u) for u, _ in unidos])
     def sigue(pag):
         return any(dia(r.get("published_at") or r.get("created_at")) >= desde for r in pag)
     todos, motivo = paginas(f"repos/{repo}/releases", limite, sigue)
-    out = []
+    out, ya = [], set()
     for r in todos:
         publicado = r.get("published_at") or r.get("created_at")
-        if r.get("draft") or dia(publicado) < desde:
+        if r.get("draft") or dia(publicado) < desde or not lineas_aprobo(r.get("body")):
             continue
         etiqueta = r.get("tag_name")
-        candidatos = {s: u for u, s in unidos if u <= (publicado or "")}
+        candidatos = {s: u for u, s in unidos if u <= (publicado or "") and s not in ya}
         contiene = []
         if candidatos:
-            mas_vieja = dia(min(candidatos.values()))
-            def basta(pag):   # sigue mientras la página no pase de la unión más vieja
+            mas_vieja, vistos = dia(min(candidatos.values())), set()
+            def basta(pag):   # sigue mientras falte alguna y la página no pase de la unión más vieja
+                vistos.update(x.get("sha") for x in pag if isinstance(x, dict))
                 fechas = [f for f in (dia(((x.get("commit") or {}).get("committer") or {}).get("date"))
                                       for x in pag if isinstance(x, dict)) if f]
-                return not fechas or min(fechas) >= mas_vieja
+                return not set(candidatos) <= vistos and (not fechas or min(fechas) >= mas_vieja)
             try:
                 commits, m = paginas(f"repos/{repo}/commits", limite, basta, sha=etiqueta)
-                vistos = {x.get("sha") for x in commits if isinstance(x, dict)}
+                vistos.update(x.get("sha") for x in commits if isinstance(x, dict))
                 contiene = [s for s in candidatos if s in vistos]
+                ya.update(contiene)
                 if m:
                     motivo = motivo or f"la lista de commits de {etiqueta} {m}"
             except ErrorGH as e:
@@ -311,18 +355,33 @@ def leer_releases(repo, desde, prs, limite):
 
 def leer_proteccion(repo, rama, admin):
     """La protección clásica de la rama, con la forma de `rules/branches/<rama>` (un repositorio puede tener las dos:
-    los checks obligatorios en la clásica y el pull request en un ruleset). ([] si no hay, ""); (None, motivo) si no se
-    pudo leer: un 403, o un 404 sin ser administrador (`permissions.admin` falso), que GitHub da igual si no la hay que
-    si no deja verla."""
+    los checks obligatorios en la clásica y el pull request en un ruleset). ([] si no hay, ""); si no se pudo leer (un
+    403, o un 404 sin ser administrador, `permissions.admin` falso, que GitHub da igual si no la hay que si no deja
+    verla), sus checks obligatorios de `branches/<rama>`, que ve quien lee, y por qué no el resto ([...], motivo), o
+    (None, motivo) si tampoco."""
     try:
         p = gh(f"repos/{repo}/branches/{rama}/protection") or {}
     except ErrorGH as e:
         if e.http == 404 and admin is not False:
             return [], ""
-        if e.http == 404:
-            return None, f"HTTP 404 sin ser administrador del repositorio: GitHub responde igual si no hay protección que si no deja verla"
-        return None, e.motivo()
-    fuente = {"ruleset_source_type": "Protección clásica", "ruleset_source": repo}
+        motivo = "HTTP 404 sin ser administrador del repositorio: GitHub responde igual si no hay protección que si no " \
+                 "deja verla" if e.http == 404 else e.motivo()
+        try:
+            resumen = (gh(f"repos/{repo}/branches/{rama}") or {}).get("protection")
+        except ErrorGH:
+            resumen = None
+        if not isinstance(resumen, dict) or "enabled" not in resumen:
+            return None, motivo
+        if not resumen["enabled"]:
+            return [], ""
+        p = {"required_status_checks": resumen.get("required_status_checks") or {"contexts": []}}
+        return leer_proteccion_de(p)[:1], motivo
+    return leer_proteccion_de(p), ""
+
+
+def leer_proteccion_de(p):
+    """Las reglas de una protección clásica leída: los checks primero."""
+    fuente = {"ruleset_source_type": "Protección clásica"}
     out = []
     rsc = p.get("required_status_checks")
     if isinstance(rsc, dict):
@@ -337,7 +396,7 @@ def leer_proteccion(repo, rama, admin):
         out.append(dict(fuente, type="non_fast_forward"))
     if not (p.get("enforce_admins") or {}).get("enabled"):   # sin «Do not allow bypassing», los administradores se la saltan
         out.append(dict(fuente, type="bypass_administradores"))
-    return out, ""
+    return out
 
 
 def como_se_prueba(texto):
@@ -349,9 +408,9 @@ def como_se_prueba(texto):
     return None
 
 
-def recoger(repo, desde, auditoria, limite, unidas=(), releases=True):
+def recoger(repo, desde, auditoria, limite, unidas=(), releases=True, buscar=()):
     d = {"repo": repo, "rama": None, "ultimo_commit": None, "desde": desde, "acceso": False, "motivo": "",
-         "control": None, "prs": [], "abiertos": [], "unidas_antes": [], "releases": [],
+         "control": None, "prs": [], "abiertos": [], "unidas_antes": [], "buscadas": {}, "releases": [],
          "completo": {"prs": False, "abiertos": False, "unidas": False, "releases": False},
          "completo_motivo": {"prs": "sin leer", "abiertos": "sin leer", "unidas": "sin leer", "releases": "sin leer"},
          "reglas": None, "reglas_motivo": "sin leer", "clasica": "sin leer", "clasica_motivo": "sin leer",
@@ -387,19 +446,25 @@ def recoger(repo, desde, auditoria, limite, unidas=(), releases=True):
     d["prs"] = lista("prs", leer_pulls, repo, rama, desde, limite, c)
     d["abiertos"] = lista("abiertos", leer_abiertos, repo, rama, limite)
     d["unidas_antes"] = lista("unidas", leer_unidas, repo, [n for n in unidas if n not in {p["number"] for p in d["prs"]}])
+    if buscar and d["completo"]["unidas"]:
+        d["buscadas"], halladas, m = leer_buscadas(repo, rama, buscar)
+        d["unidas_antes"] += halladas
+        d["completo"]["unidas"], d["completo_motivo"]["unidas"] = not m, m
     if releases and not auditoria:
         d["releases"] = lista("releases", leer_releases, repo, desde, d["prs"] + d["unidas_antes"], limite)
     else:
-        d["completo"]["releases"], d["completo_motivo"]["releases"] = True, "no se pidieron"
+        d["completo_motivo"]["releases"] = "no se leyeron: " + ("--auditoria" if auditoria else "--sin-releases")
     try:
         reglas = gh(f"repos/{repo}/rules/branches/{rama}")
         d["reglas"], d["reglas_motivo"] = (reglas if isinstance(reglas, list) else []), ""
         clasica, m = leer_proteccion(repo, rama, admin)
-        if clasica is None:
-            d["clasica"], d["clasica_motivo"] = "sin leer", f"la protección clásica de {rama} no se pudo leer ({m})"
+        if clasica is None or m:
+            d["clasica"] = "sin leer" if clasica is None else "solo checks"
+            d["clasica_motivo"] = f"la protección clásica de {rama} no se pudo leer ({m})" + \
+                ("" if clasica is None else "; sus checks obligatorios sí, en branches/" + rama)
         else:
             d["clasica"], d["clasica_motivo"] = ("leida" if clasica else "no hay"), ""
-            d["reglas"] += clasica
+        d["reglas"] += clasica or []
     except ErrorGH as e:
         d["reglas_motivo"] = f"no se pudo leer la regla de {rama} ({e.motivo()})"
         d["clasica_motivo"] = d["reglas_motivo"]
@@ -433,6 +498,8 @@ def recoger(repo, desde, auditoria, limite, unidas=(), releases=True):
         for rid in sorted({r.get("ruleset_id") for r in d["reglas"] if isinstance(r, dict) and r.get("ruleset_id")}):
             try:
                 rs = gh(f"repos/{repo}/rulesets/{rid}") or {}
+                if "bypass_actors" not in rs:   # GitHub solo lo da a quien puede editar el ruleset
+                    motivo = f"el ruleset {rid} no dice quién se lo puede saltar: GitHub solo lo enseña a quien puede editarlo"
                 bypass.extend(rs.get("bypass_actors") or [])
             except ErrorGH as e:
                 motivo = f"no se pudo leer el ruleset {rid} ({e.motivo()})"
@@ -462,16 +529,20 @@ def main(argv=None):
     ap.add_argument("repo")
     ap.add_argument("--desde", required=True)
     ap.add_argument("--unidas", default="", help="números de pull request separados por comas")
+    ap.add_argument("--buscar", default="", help="piezas separadas por comas")
     ap.add_argument("--sin-releases", action="store_true")
     ap.add_argument("--auditoria", action="store_true")
     ap.add_argument("--paginas", type=int, default=10, help="límite de páginas de 100 por lista (10)")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", a.repo) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", a.desde) \
-            or not re.fullmatch(r"(\d+(,\d+)*)?", a.unidas.replace(" ", "")):
-        sys.stderr.write("uso: recoger_github.py <owner/repo> --desde AAAA-MM-DD [--unidas N,N…] [--sin-releases] [--auditoria]\n")
+            or not re.fullmatch(r"(\d+(,\d+)*)?", a.unidas.replace(" ", "")) \
+            or not re.fullmatch(r"((" + ID + r")(,(" + ID + r"))*)?", a.buscar.replace(" ", "")):
+        sys.stderr.write("uso: recoger_github.py <owner/repo> --desde AAAA-MM-DD [--unidas N,N…] [--buscar P01,P02…] "
+                         "[--sin-releases] [--auditoria]\n")
         return 2
     unidas = [int(n) for n in a.unidas.replace(" ", "").split(",") if n]
-    d = recoger(a.repo, a.desde, a.auditoria, max(1, a.paginas), unidas, not a.sin_releases)
+    buscar = [pieza(i) for i in a.buscar.replace(" ", "").split(",") if i]
+    d = recoger(a.repo, a.desde, a.auditoria, max(1, a.paginas), unidas, not a.sin_releases, buscar)
     sys.stdout.write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
     return 0
 

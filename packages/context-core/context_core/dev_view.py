@@ -11,7 +11,8 @@ from typing import Callable
 from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD)
 
 __all__ = ["read_design", "read_plan", "read_follow_up", "design_detail_path", "development_view", "vista_desarrollo",
-           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending"]
+           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending",
+           "phase_notes"]
 
 
 # ── the design, the plan and the follow-up, for the board's «Desarrollo» tab (1.28.0) ─────────────────────────────
@@ -398,6 +399,39 @@ def _hours(cell: str, pid: str, warn):
 _PLAIN = re.compile(r"^###\s+(" + PIECE_ID + r")\s*[·:—-]?\s*(?:en llano|in plain words)\s*$", re.I)
 
 
+def _plain_blocks(phases_section: str) -> dict:
+    """{phase: [lines]} of each «### F1 · en llano» block of the plan's «Fases» section."""
+    plain, cur = {}, None
+    for l in _nfc(phases_section).split("\n"):
+        m = _PLAIN.match(l.strip())
+        if m:
+            cur = plain.setdefault(piece_key(m.group(1)), [])
+        elif l.startswith("### "):
+            cur = None
+        elif cur is not None:
+            cur.append(l)
+    return plain
+
+
+def phase_notes(text: str) -> dict:
+    """What the follow-up reads of each phase and the board does not (1.32.0): {phase: {"estado": its «Estado» cell,
+    "recibio": its «Recibió:» line, "bloque": its whole «en llano» block without that line}}."""
+    sec = _sections(text).get(key("Fases"))
+    t, rows = _table(sec[1].split("\n")) if sec else ([], [])
+    cf, ce = _optional(t, "Fase"), _optional(t, "Estado")
+    out = {}
+    for r in rows:
+        fid = _split_id(_cell(r, cf))[0]
+        if fid and fid not in out:
+            out[fid] = {"estado": _cell(r, ce), "recibio": "", "bloque": ""}
+    for fid, ls in _plain_blocks(sec[1] if sec else "").items():
+        rec = [re.match(r"^\s*\**\s*Recibi[oó]\s*\**\s*:\s*(.+)$", l) for l in ls]
+        n = out.setdefault(fid, {"estado": "", "recibio": "", "bloque": ""})
+        n["recibio"] = next((m.group(1).strip() for m in rec if m), "")
+        n["bloque"] = "\n".join(l for l, m in zip(ls, rec) if not m).strip()
+    return out
+
+
 def read_plan(text: str) -> tuple:
     """The plan as the tab draws it: its phases in order with their pieces, and each piece with what it delivers, who
     approved its scenarios and the scenarios. Warnings as [(part, text)]."""
@@ -417,15 +451,7 @@ def read_plan(text: str) -> tuple:
                 warn(f"no se lee el identificador de la fase «{_cell(r, c['Fase'])}»: va como «F1 · nombre»")
             phases.append({"id": fid, "nombre": name, "que_podra": _cell(r, c["Qué podrá hacer quién"]), "version": _cell(r, c["Versión"]),
                            "listo_cuando": _cell(r, c["Listo cuando"]), "en_llano": "", "arregla": [], "piezas": []})
-        plain, cur = {}, None
-        for l in _nfc(sec[1]).split("\n"):
-            m = _PLAIN.match(l.strip())
-            if m:
-                cur = plain.setdefault(piece_key(m.group(1)), [])
-            elif l.startswith("### "):
-                cur = None
-            elif cur is not None:
-                cur.append(l)
+        plain = _plain_blocks(sec[1])
         for f in phases:
             ls = plain.get(f["id"], [])
             f["en_llano"] = _paragraph("\n".join(ls))
@@ -652,8 +678,8 @@ def _built(view: dict, states: dict, outside: list, pending: bool = False) -> No
             box["estado"] = states.get(pid) if pid and pid in known else None
             if pid and view.get("plan") is not None and pid not in known and pid not in unknown:
                 unknown.append(pid)
-    design["piezas_desconocidas"] = unknown
-    design["fuera_del_diseno"] = outside
+    design["piezas_desconocidas"] = unknown   # these two, and each box's «pieza» and «estado», go even empty: P34 asks
+    design["fuera_del_diseno"] = outside      # for them (as P36 asks for «esencial» on every scenario)
     if pending:
         design["punto4_pendiente"] = True
 
