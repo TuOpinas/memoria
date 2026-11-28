@@ -52,8 +52,8 @@ def _context_core():
     'rules': '11b5a591b02632ccf7f2fd2df551f16305ee58245e86f15e847f357e241ade45',
     'compat': '2d7b357ba25bef9e78c5ab08b995b5bbe0f86c6a504bbb84bf1739e16c4a8dab',
     'minimum': '6f201e7a41557d8fa840f17df7d3d239dbd1c9b926b179488ac6cce399246630',
-    'development': '9cf816f24d477f31d4c3925b0cdd7a8fc3c5c920cbc22ecbffbc6c28c08e9575',
-    'dev_view': 'f7a2cb5787360fb6aa8366746350a0d32cbdf92f97c22dde33b8686848ac19ac',
+    'development': '265930df497bb675e84757d2ee1298c66f805820270f60276edc44985867f1d6',
+    'dev_view': 'd9eb67ee4d17326f1d9255427af07fd006c148e311047cfc0eb22f7d12d3b0e0',
     }
     _pkg, _todo = _s.modules.get("context_core"), list(_fp)
     if _pkg is not None:
@@ -1262,9 +1262,9 @@ def _context_core():
         '(tecnologia/metodologia-desarrollo#2026-11-18-4). The section points to each piece of the kit (the configuration, the\n'
         'design, the plan and the follow-up) and names the people of each role. This module reads the section and says which\n'
         'pieces are missing; it reads nothing else. \xabAudita\xbb may say \xabnadie\xbb and \xabRecibe\xbb is an optional line (1.30.0,\n'
-        'shared-memory/plugin-memoria#2026-11-25-4). The design, the plan and the follow-up are read for the board by `dev_view`\n'
-        "(1.28.0), which only the board's generator imports. The status of each piece in GitHub is applied by the model from the\n"
-        "plan's rule (tecnologia/metodologia-desarrollo#2026-11-19-2).\n"
+        'shared-memory/plugin-memoria#2026-11-25-4). The design, the plan and the follow-up are read by `dev_view` (1.28.0), for\n'
+        "the board and for `seguimiento.py`, which since 1.32.0 applies the plan's rule to each piece's pull requests\n"
+        '(tecnologia/metodologia-desarrollo#2026-11-19-2).\n'
         '\n'
         "The keys of the method's files are Spanish and are compared as the decisions say: NFC, without accents or case. The code\n"
         'names things in English; `seccion_desarrollo` and `piezas_faltantes` are aliases of the same functions, at the end.\n'
@@ -1510,7 +1510,8 @@ def _context_core():
     'dev_view': (
         '"""The board\'s \xabDesarrollo\xbb tab (1.28.0, P05): reads the design, the plan and the newest follow-up entry of a development\n'
         'project and says what it cannot read or what does not match, instead of failing. Pure functions: text in, data out.\n'
-        "Only the board's generator imports it, so the scripts that open a session do not carry it.\n"
+        "The board's generator and the follow-up's `seguimiento.py` (1.32.0) import it; the scripts that open a session do not\n"
+        'carry it.\n'
         '"""\n'
         'from __future__ import annotations\n'
         '\n'
@@ -1520,7 +1521,7 @@ def _context_core():
         'from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD)\n'
         '\n'
         '__all__ = ["read_design", "read_plan", "read_follow_up", "design_detail_path", "development_view", "vista_desarrollo",\n'
-        '           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design"]\n'
+        '           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending"]\n'
         '\n'
         '\n'
         "# \u2500\u2500 the design, the plan and the follow-up, for the board's \xabDesarrollo\xbb tab (1.28.0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
@@ -2037,11 +2038,11 @@ def _context_core():
         '_POINT4 = re.compile(r"^\\s*4\\s*[.)]\\s*Lo que lo unido a\xf1ade y el dise\xf1o no tiene\\s*:?\\s*$", re.I)\n'
         '_NEXT_POINT = re.compile(r"^\\s*\\d+\\s*[.)]\\s+\\S")\n'
         '_NOTHING = re.compile(r"^(nada|ninguno|ninguna|pendiente de revisar)\\.?$", re.I)\n'
+        '_PENDING = re.compile(r"^pendiente de revisar\\.?$", re.I)\n'
         '\n'
         '\n'
-        'def read_outside_design(text: str) -> list:\n'
-        '    """What the newest entry of a follow-up says was merged and the design does not have (1.32.0, P34): the lines under\n'
-        '    its point 4, without the dash, or [] when it says \xabnada\xbb, is still \xabpendiente de revisar\xbb or has no point 4."""\n'
+        'def _point4(text: str) -> list:\n'
+        '    """The list lines under point 4 of the newest entry of a follow-up, without the dash; [] without a point 4."""\n'
         '    _, body = _newest_entry(text or "")\n'
         '    out, inside = [], False\n'
         '    for l in _nfc(body).split("\\n"):\n'
@@ -2053,9 +2054,21 @@ def _context_core():
         '        if _NEXT_POINT.match(l) or l.startswith("#"):\n'
         '            break\n'
         '        m = re.match(r"^\\s*[-*]\\s+(.+?)\\s*$", l)\n'
-        '        if m and not _NOTHING.match(m.group(1)):\n'
+        '        if m:\n'
         '            out.append(m.group(1))\n'
         '    return out\n'
+        '\n'
+        '\n'
+        'def read_outside_design(text: str) -> list:\n'
+        '    """What the newest entry of a follow-up says was merged and the design does not have (1.32.0, P34): the lines under\n'
+        '    its point 4, without the dash, or [] when it says \xabnada\xbb, is still \xabpendiente de revisar\xbb or has no point 4."""\n'
+        '    return [l for l in _point4(text) if not _NOTHING.match(l)]\n'
+        '\n'
+        '\n'
+        'def point4_pending(text: str) -> bool:\n'
+        '    """Whether point 4 of the newest entry is still \xabpendiente de revisar\xbb: nobody looked at what was merged against the\n'
+        '    design, which is not the same as \xabnada\xbb (review of 1.32.0, finding 5)."""\n'
+        '    return any(_PENDING.match(l) for l in _point4(text))\n'
         '\n'
         '\n'
         'def read_follow_up(text: str) -> tuple:\n'
@@ -2110,7 +2123,7 @@ def _context_core():
         '        view["avisos"] += [{"parte": p, "texto": t} for p, t in w]\n'
         '        view["fuentes"]["plan"] = {"ruta": path, "actualizado": _header(text).get("actualizado")}\n'
         '    path = section.paths.get(FOLLOW_UP, "")\n'
-        '    states, outside = {}, []\n'
+        '    states, outside, pending = {}, [], False\n'
         '    if not path or path == TO_BUILD:\n'
         '        say("seguimiento", "a\xfan no hay seguimiento: las piezas salen sin estado")\n'
         '    else:\n'
@@ -2128,14 +2141,15 @@ def _context_core():
         '                if p["id"] in states:\n'
         '                    p["estado"], p["fecha_estado"] = states[p["id"]], date\n'
         '        if text is not None and date:\n'
-        '            outside = read_outside_design(text)\n'
-        '    _built(view, states if view["fuentes"]["seguimiento"] else {}, outside)\n'
+        '            outside, pending = read_outside_design(text), point4_pending(text)\n'
+        '    _built(view, states if view["fuentes"]["seguimiento"] else {}, outside, pending)\n'
         '    return view\n'
         '\n'
         '\n'
-        'def _built(view: dict, states: dict, outside: list) -> None:\n'
+        'def _built(view: dict, states: dict, outside: list, pending: bool = False) -> None:\n'
         '    """1.32.0 (P34): each box of the drawings with its piece and that piece\'s state in the newest follow-up, the pieces\n'
-        '    the design names and the plan does not have, and what the follow-up found merged outside the design. A box whose\n'
+        '    the design names and the plan does not have, and what the follow-up found merged outside the design; with point 4\n'
+        '    still \xabpendiente de revisar\xbb, `punto4_pendiente` (only then: the page reads its absence as reviewed). A box whose\n'
         '    piece the plan does not have goes without state."""\n'
         '    design = view.get("diseno")\n'
         '    if design is None:\n'
@@ -2150,6 +2164,8 @@ def _context_core():
         '                unknown.append(pid)\n'
         '    design["piezas_desconocidas"] = unknown\n'
         '    design["fuera_del_diseno"] = outside\n'
+        '    if pending:\n'
+        '        design["punto4_pendiente"] = True\n'
         '\n'
         '\n'
         'vista_desarrollo = development_view\n'

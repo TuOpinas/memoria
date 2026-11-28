@@ -1,6 +1,7 @@
 """The board's «Desarrollo» tab (1.28.0, P05): reads the design, the plan and the newest follow-up entry of a development
 project and says what it cannot read or what does not match, instead of failing. Pure functions: text in, data out.
-Only the board's generator imports it, so the scripts that open a session do not carry it.
+The board's generator and the follow-up's `seguimiento.py` (1.32.0) import it; the scripts that open a session do not
+carry it.
 """
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ from typing import Callable
 from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD)
 
 __all__ = ["read_design", "read_plan", "read_follow_up", "design_detail_path", "development_view", "vista_desarrollo",
-           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design"]
+           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending"]
 
 
 # ── the design, the plan and the follow-up, for the board's «Desarrollo» tab (1.28.0) ─────────────────────────────
@@ -527,11 +528,11 @@ def _newest_entry(text: str) -> tuple:
 _POINT4 = re.compile(r"^\s*4\s*[.)]\s*Lo que lo unido añade y el diseño no tiene\s*:?\s*$", re.I)
 _NEXT_POINT = re.compile(r"^\s*\d+\s*[.)]\s+\S")
 _NOTHING = re.compile(r"^(nada|ninguno|ninguna|pendiente de revisar)\.?$", re.I)
+_PENDING = re.compile(r"^pendiente de revisar\.?$", re.I)
 
 
-def read_outside_design(text: str) -> list:
-    """What the newest entry of a follow-up says was merged and the design does not have (1.32.0, P34): the lines under
-    its point 4, without the dash, or [] when it says «nada», is still «pendiente de revisar» or has no point 4."""
+def _point4(text: str) -> list:
+    """The list lines under point 4 of the newest entry of a follow-up, without the dash; [] without a point 4."""
     _, body = _newest_entry(text or "")
     out, inside = [], False
     for l in _nfc(body).split("\n"):
@@ -543,9 +544,21 @@ def read_outside_design(text: str) -> list:
         if _NEXT_POINT.match(l) or l.startswith("#"):
             break
         m = re.match(r"^\s*[-*]\s+(.+?)\s*$", l)
-        if m and not _NOTHING.match(m.group(1)):
+        if m:
             out.append(m.group(1))
     return out
+
+
+def read_outside_design(text: str) -> list:
+    """What the newest entry of a follow-up says was merged and the design does not have (1.32.0, P34): the lines under
+    its point 4, without the dash, or [] when it says «nada», is still «pendiente de revisar» or has no point 4."""
+    return [l for l in _point4(text) if not _NOTHING.match(l)]
+
+
+def point4_pending(text: str) -> bool:
+    """Whether point 4 of the newest entry is still «pendiente de revisar»: nobody looked at what was merged against the
+    design, which is not the same as «nada» (review of 1.32.0, finding 5)."""
+    return any(_PENDING.match(l) for l in _point4(text))
 
 
 def read_follow_up(text: str) -> tuple:
@@ -600,7 +613,7 @@ def development_view(section: DevSection, read: Callable[[str], object]) -> dict
         view["avisos"] += [{"parte": p, "texto": t} for p, t in w]
         view["fuentes"]["plan"] = {"ruta": path, "actualizado": _header(text).get("actualizado")}
     path = section.paths.get(FOLLOW_UP, "")
-    states, outside = {}, []
+    states, outside, pending = {}, [], False
     if not path or path == TO_BUILD:
         say("seguimiento", "aún no hay seguimiento: las piezas salen sin estado")
     else:
@@ -618,14 +631,15 @@ def development_view(section: DevSection, read: Callable[[str], object]) -> dict
                 if p["id"] in states:
                     p["estado"], p["fecha_estado"] = states[p["id"]], date
         if text is not None and date:
-            outside = read_outside_design(text)
-    _built(view, states if view["fuentes"]["seguimiento"] else {}, outside)
+            outside, pending = read_outside_design(text), point4_pending(text)
+    _built(view, states if view["fuentes"]["seguimiento"] else {}, outside, pending)
     return view
 
 
-def _built(view: dict, states: dict, outside: list) -> None:
+def _built(view: dict, states: dict, outside: list, pending: bool = False) -> None:
     """1.32.0 (P34): each box of the drawings with its piece and that piece's state in the newest follow-up, the pieces
-    the design names and the plan does not have, and what the follow-up found merged outside the design. A box whose
+    the design names and the plan does not have, and what the follow-up found merged outside the design; with point 4
+    still «pendiente de revisar», `punto4_pendiente` (only then: the page reads its absence as reviewed). A box whose
     piece the plan does not have goes without state."""
     design = view.get("diseno")
     if design is None:
@@ -640,6 +654,8 @@ def _built(view: dict, states: dict, outside: list) -> None:
                 unknown.append(pid)
     design["piezas_desconocidas"] = unknown
     design["fuera_del_diseno"] = outside
+    if pending:
+        design["punto4_pendiente"] = True
 
 
 vista_desarrollo = development_view

@@ -5,17 +5,22 @@ Con lo que `recoger_github.py --auditoria` leyó de cada repositorio, propone el
 llega a la rama principal, solo squash y nadie se salta la regla), R2 (el check «pruebas de aceptación» es obligatorio),
 R3 (el control de secretos es obligatorio), R6 (cada pull request unido desde la última auditoría empieza por su pieza,
 «Escenarios · », «Kit · », es una reversión o de un bot), PL1 (la organización pide verificación en dos pasos y tiene un
-plan de pago) y PL2 (dos personas administran), y lista lo que la API no ve, para quien administra. Lo que no puede leer
-lo dice «sin comprobar», con el motivo: nunca lo adivina. No escribe nada sin --escribir, que es el sí de quien acepta:
-entonces cambia esas filas en el archivo de «Configuración de plataforma» y de «Configuración de repositorios» con la
-fecha de hoy, en una sola escritura por archivo, sin tocar las demás. Python 3.9, sin dependencias.
+plan de pago) y PL2 (dos personas administran), junto al estado que tiene ahora cada fila, y lista lo que la API no ve,
+para quien administra. Lo que no puede leer lo dice «sin comprobar», con el motivo: nunca lo adivina; tampoco lo que
+depende de la protección clásica de la rama cuando no se pudo leer, salvo que los rulesets ya lo prueben. No escribe
+nada sin --escribir, que es el sí de quien acepta: entonces cambia esas filas en el archivo de «Configuración de
+plataforma» y de «Configuración de repositorios» con la fecha de hoy, en una sola escritura por archivo, sin tocar las
+demás ni las que dicen «excepción» o «no aplica», y nombra lo que no pudo escribir. Sin esos archivos propone igual;
+solo --escribir los necesita. Python 3.9, sin dependencias.
 
 Uso:  auditoria.py <raíz> <área/proyecto> --datos <json> [--datos <json> …] [--json] [--escribir]
 
-  --json      en lugar del texto, {"filas": {"R1": {"estado", "evidencia"}, …}, "sin_api": ["PL3", …], "escrita"}
-              (#2026-11-27-15); con varios repositorios, las filas de repositorio van como «R1 · owner/repo»
+  --json      en lugar del texto, {"filas": {"R1": {"estado", "evidencia", "actual"}, …}, "sin_api": ["PL3", …],
+              "escrita", "sin_tocar", "no_escritas"} (#2026-11-27-15); con varios repositorios, las filas de repositorio
+              van como «R1 · owner/repo»
 
-Sale con 0, con 3 si alguna fila queda «sin comprobar» y con 2 si no puede leer la raíz, la configuración o los datos.
+Sale con 0, con 3 si alguna fila queda «sin comprobar» y con 2 si no puede leer la raíz o los datos, o si con
+--escribir no hay configuración donde escribir.
 """
 import argparse, json, pathlib, re, sys
 
@@ -24,7 +29,10 @@ import seguimiento as S  # noqa: E402
 
 CUMPLE, NO_CUMPLE, SIN = "cumple", "no cumple", "sin comprobar"
 PLATAFORMA, REPOSITORIO = ("PL1", "PL2"), ("R1", "R2", "R3", "R6")
+SIN_API = ("PL3", "PL4", "PL5", "PL6", "PL7", "R4", "R5", "R7")   # las de la plantilla, sin archivo que leer
 FILA = re.compile(r"^\s*\|\s*((?:PL|R)\d+)\s*\|")
+SECRETOS = re.compile(r"secret|gitleaks|trufflehog", re.I)
+NO_SE_TOCA = ("excepcion", "no aplica")
 
 
 def regla(reglas, tipo):
@@ -32,8 +40,17 @@ def regla(reglas, tipo):
 
 
 def checks(reglas):
-    r = regla(reglas, "required_status_checks")
-    return [x.get("context") if isinstance(x, dict) else x for x in ((r or {}).get("parameters") or {}).get("required_status_checks") or []]
+    r = [x for x in reglas or [] if isinstance(x, dict) and x.get("type") == "required_status_checks"]
+    return [c.get("context") if isinstance(c, dict) else c for x in r
+            for c in (x.get("parameters") or {}).get("required_status_checks") or []]
+
+
+def sin_clasica(d, que):
+    """Si la protección clásica no se pudo leer, lo que no prueban los rulesets queda «sin comprobar»: puede que ella lo
+    cumpla. None si se leyó (o no la hay)."""
+    if d.get("clasica", "leida") != "sin leer":
+        return None
+    return SIN, f"{que}; {d.get('clasica_motivo') or 'la protección clásica no se pudo leer'}, y puede que ella lo exija"
 
 
 def r1(d):
@@ -42,21 +59,27 @@ def r1(d):
     rama = d.get("rama") or "la rama principal"
     pr = regla(d["reglas"], "pull_request")
     if pr is None:
-        return NO_CUMPLE, f"la regla de {rama} no exige pull request"
+        return sin_clasica(d, f"los rulesets de {rama} no exigen pull request") or \
+            (NO_CUMPLE, f"la regla de {rama} no exige pull request")
     metodos = (pr.get("parameters") or {}).get("allowed_merge_methods")
     aj = d.get("ajustes") or {}
     solo_squash = metodos == ["squash"] or (aj.get("allow_squash_merge") and aj.get("allow_merge_commit") is False
                                             and aj.get("allow_rebase_merge") is False)
     if not solo_squash:
-        return NO_CUMPLE, (f"la regla de {rama} exige pull request pero deja unir con {', '.join(metodos or ['cualquier método'])}"
-                           " y el repositorio no admite solo squash")
+        return sin_clasica(d, f"los rulesets de {rama} dejan unir con {', '.join(metodos or ['cualquier método'])}") or \
+            (NO_CUMPLE, f"la regla de {rama} exige pull request pero deja unir con {', '.join(metodos or ['cualquier método'])}"
+                        " y el repositorio no admite solo squash")
     if d.get("bypass") is None:
         return SIN, f"la regla de {rama} exige pull request y solo squash; quién se la puede saltar: {d.get('bypass_motivo') or 'sin leer'}"
     if d["bypass"]:
         quien = ", ".join(str(b.get("actor_type") or "") + (f" {b.get('actor_id')}" if b.get("actor_id") else "")
                           for b in d["bypass"] if isinstance(b, dict))
-        return NO_CUMPLE, f"la regla de {rama} exige pull request y solo squash, pero se la pueden saltar: {quien}"
+        return sin_clasica(d, f"los rulesets de {rama} se los pueden saltar: {quien}") or \
+            (NO_CUMPLE, f"la regla de {rama} exige pull request y solo squash, pero se la pueden saltar: {quien}")
     return CUMPLE, f"la regla de {rama} exige pull request, solo squash, y nadie se la puede saltar"
+
+
+SOLO_EL_CHECK = "se mira solo que el check sea obligatorio en la regla; que las pruebas pasen lo ven el check y quien une"
 
 
 def r2(d):
@@ -65,25 +88,33 @@ def r2(d):
     rama = d.get("rama") or "la rama principal"
     cs = checks(d["reglas"])
     if any(S.clave(c) == S.clave(S.CHECK) for c in cs):
-        return CUMPLE, f"la regla de {rama} exige los checks: {', '.join(cs)}"
-    return NO_CUMPLE, (f"la regla de {rama} exige {('los checks: ' + ', '.join(cs)) if cs else 'ningún check'}; "
-                       f"falta «{S.CHECK}»")
+        return CUMPLE, f"la regla de {rama} exige los checks: {', '.join(cs)} ({SOLO_EL_CHECK})"
+    falta = f"la regla de {rama} exige {('los checks: ' + ', '.join(cs)) if cs else 'ningún check'}; falta «{S.CHECK}»"
+    return sin_clasica(d, falta) or (NO_CUMPLE, f"{falta} ({SOLO_EL_CHECK})")
 
 
 def r3(d):
     if d.get("reglas") is None:
         return SIN, d.get("reglas_motivo") or "no se pudo leer la regla de la rama principal"
     cs = checks(d["reglas"])
-    s = [c for c in cs if "secret" in S.clave(c)]
+    s = [c for c in cs if SECRETOS.search(S.clave(c))]
     if s:
         return CUMPLE, f"el control de secretos es obligatorio: {', '.join(s)}"
-    return NO_CUMPLE, f"ningún check obligatorio es de secretos ({', '.join(cs) or 'no hay checks obligatorios'})"
+    prueba = d.get("como_se_prueba") or ""
+    if SECRETOS.search(prueba):   # «Cómo se prueba» del CLAUDE.md dice qué check corre los secretos
+        s = [c for c in cs if c and re.search(r"(?<!\w)" + re.escape(S.clave(c)) + r"(?!\w)", S.clave(prueba))]
+        if s:
+            return CUMPLE, (f"es obligatorio {', '.join(s)}, que según «Cómo se prueba» del CLAUDE.md corre el control de "
+                            "secretos")
+    falta = f"ningún check obligatorio es de secretos ({', '.join(cs) or 'no hay checks obligatorios'})"
+    return sin_clasica(d, falta) or (NO_CUMPLE, falta)
 
 
 def r6(d, ids):
     desde = d.get("desde") or "la última auditoría"
     if not (d.get("completo") or {}).get("prs"):
-        return SIN, f"la lista de pull requests desde {desde} llegó al límite: puede faltar alguno"
+        m = (d.get("completo_motivo") or {}).get("prs") or "no se leyó entera"
+        return SIN, f"la lista de pull requests desde {desde} {m}: puede faltar alguno"
     c = S.control_de(d)
     malos = []
     for p in d.get("prs") or []:
@@ -159,23 +190,19 @@ def columna(titulos, repo, n_repos):
     return len(titulos) - 1 if n_repos == 1 and len(titulos) > 3 else None
 
 
-def leer_config(raiz, rel):
-    texto = S.leer(raiz / rel)
-    if texto is None:
-        raise S.Fallo(f"no se puede leer la configuración ({rel})")
-    return texto
-
-
 def proponer(raiz, proyecto, datos):
     sec = S.seccion(raiz, proyecto)
-    plan_ruta = S.ruta(sec, "plan")
-    ids = list(S.leer_plan(S.leer(raiz / plan_ruta) or "")["piezas"]) if plan_ruta else []
-    repos = sec["_repos"] or [d.get("repo") for d in datos]
-    por_repo = {d.get("repo"): d for d in datos}
+    try:
+        plan, _ = S.leer_plan(raiz, sec)
+        ids = [p["id"] for p in plan["piezas"]]
+    except S.Fallo:
+        ids = []
+    repos = sec.repositories or [d.get("repo") for d in datos]
+    por_repo = {str(d.get("repo") or "").lower(): d for d in datos}
     varios = len(repos) > 1
     filas = {}   # nombre en el JSON: (fila, repo o None, estado, evidencia)
     for repo in repos:
-        d = por_repo.get(repo)
+        d = por_repo.get(str(repo).lower())
         for f, fn in (("R1", r1), ("R2", r2), ("R3", r3), ("R6", lambda x: r6(x, ids))):
             if d is None:
                 e = (SIN, "no se recogió con recoger_github.py --auditoria")
@@ -198,81 +225,124 @@ def proponer(raiz, proyecto, datos):
 
 
 def archivos_config(sec):
-    out = []
-    for k, que in (("configuracion de plataforma", "plataforma"), ("configuracion de repositorios", "repositorios")):
+    """[(qué, ruta)] de las líneas de la sección que la tienen, y [clave] de las que no."""
+    out, faltan = [], []
+    for k, que in ((S.PLATFORM, "plataforma"), (S.REPOSITORY_CONFIG, "repositorios")):
         r = S.ruta(sec, k)
-        if r is None:
-            raise S.Fallo(f"«{k.capitalize()}» de la sección dice «{sec.get(k) or 'nada'}»: no hay dónde escribir la {que}")
-        out.append((que, r))
-    return out
+        (out.append((que, r)) if r else faltan.append(k))
+    return out, faltan
 
 
-def sin_api(raiz, sec, propuestas):
-    vistas, out = set(), []
-    for _, rel in archivos_config(sec):
-        for l in (leer_config(raiz, rel)).split("\n"):
-            m = FILA.match(l)
-            if m and m.group(1) not in propuestas and m.group(1) not in vistas:
-                vistas.add(m.group(1))
-                out.append(m.group(1))
-    return out
+def leer_config(raiz, sec):
+    """{ruta: texto} de los archivos de configuración que se pueden leer, y [(ruta, por qué)] de los que no."""
+    textos, malos = {}, []
+    for _, rel in archivos_config(sec)[0]:
+        if rel in textos:
+            continue
+        try:
+            t = S.leer(S.en_raiz(raiz, rel))
+        except S.Fallo as e:
+            t, why = None, str(e)
+        else:
+            why = "no se puede leer"
+        if t is None:
+            malos.append((rel, why))
+        else:
+            textos[rel] = t
+    return textos, malos
 
 
-def escribir(raiz, sec, filas, repos, hoy_):
-    """Pone «<estado> · hoy» en las filas propuestas (no las «sin comprobar») y «actualizado:» a hoy, una escritura por
-    archivo. Devuelve las filas escritas."""
-    escritas, por_archivo = [], {}
-    for que, rel in archivos_config(sec):
-        por_archivo.setdefault(rel, []).append(que)
-    for rel, ques in por_archivo.items():
-        texto = leer_config(raiz, rel)
+def ubicar(sec, textos, filas, repos):
+    """Dónde va cada fila propuesta: {nombre: (ruta, nº de línea, columna, celda de ahora)}, y {nombre: por qué no}."""
+    ques = {}
+    for que, rel in archivos_config(sec)[0]:
+        ques.setdefault(rel, set()).add(que)
+    donde, motivo = {}, {}
+    for rel, texto in textos.items():
         lineas = texto.split("\n")
         for i_tit, ns in tablas(texto):
             titulos = celdas(lineas[i_tit])
             for n in ns:
                 c = celdas(lineas[n])
-                nombre = c[0]
-                if nombre.startswith("PL") and "plataforma" in ques:
-                    objetivo = [(k, v) for k, v in filas.items() if v[0] == nombre and v[1] is None]
-                    cols = [(len(c) - 1, objetivo[0][1])] if objetivo else []
-                elif nombre.startswith("R") and "repositorios" in ques:
-                    cols = []
-                    for k, v in filas.items():
-                        if v[0] == nombre and v[1] is not None:
-                            col = columna(titulos, v[1], len(repos))
-                            if col is not None and col < len(c):
-                                cols.append((col, v))
-                else:
-                    cols = []
-                cambio = False
-                for col, (fila, repo, estado, _) in cols:
-                    if estado == SIN:
+                for k, (fila, repo, _, _) in filas.items():
+                    if c[0] != fila or k in donde:
                         continue
-                    c[col] = f"{estado} · {hoy_}"
-                    cambio = True
-                    escritas.append(fila if repo is None or len(repos) == 1 else f"{fila} · {repo}")
-                if cambio:
-                    lineas[n] = "| " + " | ".join(c) + " |"
+                    if fila.startswith("PL") and "plataforma" in ques[rel]:
+                        donde[k] = (rel, n, len(c) - 1, c[-1])
+                    elif fila.startswith("R") and "repositorios" in ques[rel]:
+                        col = columna(titulos, repo, len(repos))
+                        if col is not None and col < len(c):
+                            donde[k] = (rel, n, col, c[col])
+                        else:
+                            motivo[k] = f"la tabla de {rel} no tiene la columna de {repo}"
+    for k, (fila, _, _, _) in filas.items():
+        if k not in donde and k not in motivo:
+            motivo[k] = (f"{', '.join(textos)} no {'tienen' if len(textos) > 1 else 'tiene'} la fila {fila}" if textos
+                         else "no hay archivo de configuración que leer")
+    return donde, motivo
+
+
+def sin_api(textos, propuestas):
+    vistas, out = set(), []
+    for texto in textos.values():
+        for l in texto.split("\n"):
+            m = FILA.match(l)
+            if m and m.group(1) not in propuestas and m.group(1) not in vistas:
+                vistas.add(m.group(1))
+                out.append(m.group(1))
+    return out if textos else list(SIN_API)
+
+
+def intocable(celda):
+    return any(S.clave(celda).startswith(x) for x in NO_SE_TOCA)
+
+
+def escribir(raiz, filas, donde, hoy_):
+    """Pone «<estado> · hoy» en las filas propuestas que se pueden escribir (no las «sin comprobar» ni las que dicen
+    «excepción» o «no aplica») y «actualizado:» a hoy, una escritura por archivo. Devuelve las filas escritas."""
+    escritas, por_archivo = [], {}
+    for k, (fila, repo, estado, _) in filas.items():
+        if k not in donde or estado == SIN or intocable(donde[k][3]):
+            continue
+        rel, n, col, _ = donde[k]
+        por_archivo.setdefault(rel, []).append((n, col, f"{estado} · {hoy_}", k))
+    for rel, cambios in por_archivo.items():
+        p = S.en_raiz(raiz, rel)
+        texto = S.leer(p)
+        lineas = texto.split("\n")
+        for n, col, valor, k in cambios:
+            c = celdas(lineas[n])
+            c[col] = valor
+            lineas[n] = "| " + " | ".join(c) + " |"
+            escritas.append(k)
         out = "\n".join(lineas)
         if out.startswith("---"):
             out = re.sub(r"^(actualizado:\s*).*$", lambda m: m.group(1) + hoy_, out, count=1, flags=re.M)
         if out != texto:
-            p = raiz / rel
             tmp = p.with_name(p.name + ".tmp")
             tmp.write_text(out, encoding="utf-8")
             tmp.replace(p)
     return escritas
 
 
-def texto_propuesta(filas, faltan, escritas, escribir_):
-    L = ["Auditoría de la configuración: lo que GitHub deja ver, con su evidencia.", ""]
+def texto_propuesta(filas, donde, motivo, faltan, escritas, escribir_, avisos):
+    L = ["Auditoría de la configuración: lo que GitHub deja ver, con su evidencia y el estado que tiene ahora cada fila.", ""]
     for k, (_, _, estado, ev) in filas.items():
-        L.append(f"- {k}: {estado}. {ev[:1].upper() + ev[1:]}.")
+        ahora = f"ahora «{donde[k][3] or 'vacía'}»" if k in donde else "sin fila donde escribirla"
+        toca = "; sin tocar: " + donde[k][3].split("·")[0].strip() if k in donde and intocable(donde[k][3]) else ""
+        L.append(f"- {k}: {estado} ({ahora}{toca}). {ev[:1].upper() + ev[1:]}.")
     L += ["", "La API no ve, y lo comprueba quien administra: " + (", ".join(faltan) if faltan else "nada más") + "."]
+    L += avisos
+    no = [f"{k} ({motivo[k]})" for k in filas if k not in donde]
     if escribir_:
-        L.append(f"Escrito con la fecha de hoy: {', '.join(escritas) or 'nada (todo quedó sin comprobar)'}; lo «sin comprobar» se queda como estaba.")
+        L.append(f"Escrito con la fecha de hoy: {', '.join(escritas) or 'nada'}; lo «sin comprobar» y lo que dice «excepción» "
+                 "o «no aplica» se queda como estaba.")
+        if no:
+            L.append(f"No se escribió, porque no hay dónde: {'; '.join(no)}.")
     else:
         L.append("No se escribió nada: con el sí de quien acepta, se escribe con --escribir.")
+        if no:
+            L.append(f"Con --escribir no se podría escribir: {'; '.join(no)}.")
     return "\n".join(L) + "\n"
 
 
@@ -288,16 +358,26 @@ def main(argv=None):
     try:
         datos = S.cargar_datos(a.datos)
         sec, filas, repos = proponer(raiz, a.proyecto.strip("/"), datos)
-        faltan = sin_api(raiz, sec, PLATAFORMA + REPOSITORIO)
-        escritas = escribir(raiz, sec, filas, repos, S.hoy(raiz)) if a.escribir else []
+        _, faltan_lineas = archivos_config(sec)
+        textos, malos = leer_config(raiz, sec)
+        avisos = [f"La sección dice «{k}: {sec.paths.get(k) or 'nada'}»: la propuesta no enseña el estado de ahora de esas filas."
+                  for k in faltan_lineas] + [f"{rel}: {why}." for rel, why in malos]
+        if a.escribir and (faltan_lineas or malos):
+            raise S.Fallo("con --escribir hace falta la configuración: " + " ".join(avisos))
+        donde, motivo = ubicar(sec, textos, filas, repos)
+        escritas = escribir(raiz, filas, donde, S.hoy(raiz)) if a.escribir else []
+        faltan = sin_api(textos, PLATAFORMA + REPOSITORIO)
     except S.Fallo as e:
         sys.stderr.write(f"auditoria.py: {e}\n")
         return 2
     if a.json:
-        sys.stdout.write(json.dumps({"filas": {k: {"estado": v[2], "evidencia": v[3]} for k, v in filas.items()},
-                                     "sin_api": faltan, "escrita": bool(a.escribir)}, ensure_ascii=False) + "\n")
+        sys.stdout.write(json.dumps({"filas": {k: {"estado": v[2], "evidencia": v[3], "actual": donde[k][3] if k in donde else None}
+                                               for k, v in filas.items()},
+                                     "sin_api": faltan, "escrita": bool(a.escribir),
+                                     "sin_tocar": [k for k in filas if k in donde and intocable(donde[k][3])],
+                                     "no_escritas": {k: motivo[k] for k in filas if k not in donde}}, ensure_ascii=False) + "\n")
     else:
-        sys.stdout.write(texto_propuesta(filas, faltan, escritas, a.escribir))
+        sys.stdout.write(texto_propuesta(filas, donde, motivo, faltan, escritas, a.escribir, avisos))
     return 3 if any(v[2] == SIN for v in filas.values()) else 0
 
 

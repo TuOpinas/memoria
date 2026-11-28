@@ -44,7 +44,7 @@ Cada línea va separada de la siguiente por una línea en blanco, para que cada 
 | `arreglos` | los revisores de una revisión de arreglos | Opus 5.5 medio |
 | `verifica` | la verificación sobre Release, antes del sí | el más barato de los que no construyeron: Sonnet 5.5 alto si construyó Opus; Opus 5.5 medio si construyó otro |
 | `escenarios` | el subagente que escribe las pruebas de aceptación | Opus 5.5 medio |
-| `seguimiento` | el subagente que prepara el seguimiento | Sonnet 5.5 medio |
+| `seguimiento` | el subagente que llena el punto 4 del seguimiento (lo demás lo calcula `seguimiento.py`) | Sonnet 5.5 medio |
 | `consulta` | el segundo modelo de los puntos de control del `CLAUDE.md` | Fable 5.2 medio; si construyó Fable, Opus 5.5 medio |
 
 Salen de revisiones medidas (shared-memory/plugin-memoria#2026-11-26-8) y se revisan en cada lectura de la efectividad (paso 8 de `calidad`); `verifica` todavía no tiene verificaciones medidas con Sonnet.
