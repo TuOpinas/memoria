@@ -318,14 +318,15 @@ def leer_buscadas(repo, rama, ids):
 def leer_releases(repo, desde, prs, limite):
     """Los releases con «Aprobó:» publicados desde la fecha más antigua que haga falta, del más reciente al más viejo,
     con los commits de unión que contiene cada uno: una sola lista de commits por etiqueta, paginada hasta ver todas las
-    uniones que busca o pasar de la más antigua; una unión que ya contiene un release no se busca en los anteriores."""
+    uniones que busca o pasar de la más antigua. Se miran del más viejo al más reciente, y una unión va solo con el
+    primero que la contiene, el que la entregó: no se busca en los siguientes."""
     unidos = [(p["merged_at"], p["merge_commit_sha"]) for p in prs if p.get("merged_at") and p.get("merge_commit_sha")]
     desde = min([desde] + [dia(u) for u, _ in unidos])
     def sigue(pag):
         return any(dia(r.get("published_at") or r.get("created_at")) >= desde for r in pag)
     todos, motivo = paginas(f"repos/{repo}/releases", limite, sigue)
     out, ya = [], set()
-    for r in todos:
+    for r in sorted((r for r in todos if isinstance(r, dict)), key=lambda r: r.get("published_at") or r.get("created_at") or ""):
         publicado = r.get("published_at") or r.get("created_at")
         if r.get("draft") or dia(publicado) < desde or not lineas_aprobo(r.get("body")):
             continue
@@ -350,7 +351,7 @@ def leer_releases(repo, desde, prs, limite):
                 motivo = motivo or f"no se pudo leer la lista de commits de {etiqueta} ({e.motivo()})"
         out.append({"tag_name": etiqueta, "name": r.get("name"), "aprobo": lineas_aprobo(r.get("body")),
                     "autor": login(r.get("author")), "published_at": r.get("published_at"), "contiene": contiene})
-    return out, motivo
+    return out[::-1], motivo
 
 
 def leer_proteccion(repo, rama, admin):
