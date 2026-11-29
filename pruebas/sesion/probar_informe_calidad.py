@@ -110,6 +110,10 @@ acepta(BUENO.replace("Lens: errors, risks ·", "Lens: risks (efficiency) ·") + 
 c, out = corre_como(CON + ARR, "revision-de-calidad-x-ronda.md")
 ok(c == 1 and "arreglos-1.md" in out, "una ronda por «Tipo:» con otro nombre de archivo se rechaza")
 # 1.32.2: el tamaño en la línea de «Tipo:», como lo pide release.sh
-rechaza(BUENO + medicion().replace(" · Tamaño:", "\nTamaño:"), "en la misma línea", "rechaza «Tamaño:» en su propia línea")
+rechaza(BUENO + medicion().replace(" · Tamaño:", "\nTamaño:"), "Tamaño", "rechaza «Tamaño:» en su propia línea")
+rechaza(BUENO + medicion().replace("Fecha: 2026-11-10\n", ""), "Fecha", "rechaza una medición sin «Fecha:», como release.sh")
+rechaza(BUENO + medicion().replace(" · Tamaño: 58", " · Tamaño: \u0665\u0668"), "Tamaño", "rechaza un tamaño con dígitos que no son 0-9")
+c, out = corre_como(CON + ARR.replace("Tamaño: ", "Tamaño: no consta (sin diff aparte) · antes: ", 1), "revision-de-calidad-x-arreglos-1.md")
+ok(c == 0, "una ronda con «Tamaño: no consta» pasa, como en release.sh" + ("" if c == 0 else f" — dijo: {out[:200]}"))
 print(); print("Todo bien." if fallos == 0 else f"{fallos} fallo(s).")
 sys.exit(1 if fallos else 0)
