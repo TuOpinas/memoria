@@ -1430,21 +1430,24 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
     # entregó (recoger_github.py ya deja fuera de «contiene» lo que entregó uno anterior con sí)
     sin_si = []
     if por_release:
-        de_sha = {}
-        for i in ids:
+        de_sha = {}   # el commit de cada unión de pieza (no de una reversión), con todas las piezas que trae
+        for _, tipo, que, ref in eventos:
+            if tipo == "pieza" and ref.get("merge_commit_sha"):
+                for i in que:
+                    de_sha.setdefault((ref["repo"], ref["merge_commit_sha"]), set()).add(i)
+        for i in ids:   # la unida o entregada que viene de la entrada anterior, por el commit de su pull request
             ref = detalle.get(i)
-            if ref is None:
-                continue
-            sha = ref.get("merge_commit_sha") or (unidas_antes.get((ref["repo"], ref.get("number"))) or {}).get("merge_commit_sha")
-            if sha:
-                de_sha[(ref["repo"], sha)] = i
+            if ref and ref.get("anterior") and base.get(i) in ("unida", "entregada"):
+                sha = (unidas_antes.get((ref["repo"], ref.get("number"))) or {}).get("merge_commit_sha")
+                if sha:
+                    de_sha.setdefault((ref["repo"], sha), set()).add(i)
         for d in leidos:
             for r in reversed(sin_si_de.get(d["repo"], [])):   # del más viejo al más reciente
-                piezas = sorted({de_sha[(d["repo"], s)] for s in r.get("contiene") or [] if (d["repo"], s) in de_sha},
+                piezas = sorted(set().union(*[de_sha.get((d["repo"], s), set()) for s in r.get("contiene") or []]),
                                 key=ids.index)
                 if piezas:
                     sin_si.append({"repo": d["repo"], "etiqueta": r.get("tag_name"), "piezas": piezas,
-                                   "publico": r.get("autor"), "published_at": r.get("published_at")})
+                                   "publico": r.get("autor")})
     antes_de_abrir = {}
     for i in ids:
         if i in abiertos and estados[i] != "entregada":   # alguno abierto: en curso (lo entregado sigue entregado)
@@ -1472,7 +1475,7 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
             "kit": kit, "escenarios": escenarios, "bots": bots, "tocan": tocan, "sin_leer": sin_leer, "leidos": leidos,
             "cortadas": cortadas, "rel_cortados": rel_cortados, "check": check, "completa": completa,
             "fecha_ant": fecha_ant, "unir_publica": unir_publica, "por_release": por_release,
-            "aprobo_plan": aprobo_plan, "sin_si": sin_si, "auditoria": ultima_auditoria(raiz, sec), "pidio": pidio,
+            "aprobo_plan": aprobo_plan, "sin_si": sin_si, "con_evento": con_evento, "auditoria": ultima_auditoria(raiz, sec), "pidio": pidio,
             "proyecto": proyecto, "desde": min([d.get("desde") or "" for d in datos_lista] or [""])}
 
 
@@ -1670,11 +1673,13 @@ def entrada(x, hoy_, punto4=None):
 
 
 def verificaciones(x):
-    """P44: los informes de taller/ cuyo nombre empieza por «verificacion-» y lleva, entre guiones y en mayúsculas o
-    minúsculas, el identificador entero de alguna pieza unida (la que tiene su pull request); cada uno una vez, por
-    nombre. «verificacion-P06-P07-…» cuenta para las dos; «verificacion-P070-…» no cuenta para P07."""
-    raiz = x.get("_raiz")
-    unidas = {clave(i) for i in x["detalle"]}
+    """P44: los informes .md de taller/ cuyo nombre empieza por «verificacion-» y lleva, entre guiones y en mayúsculas o
+    minúsculas, el identificador entero de alguna pieza unida desde la entrada anterior o que sigue unida; cada uno una
+    vez, por nombre. «verificacion-P06-P07-…» cuenta para las dos; «verificacion-P070-…» no cuenta para P07."""
+    if "_verificaciones" in x:
+        return x["_verificaciones"]
+    raiz = x.get("_raiz")   # las unidas desde la entrada anterior, o que siguen unidas; no todo lo que tuvo pull request
+    unidas = {clave(i) for i in x["detalle"] if i in x.get("con_evento", ()) or x["estados"].get(i) == "unida"}
     if raiz is None or not unidas:
         return []
     taller = en_raiz(raiz, x["proyecto"].rstrip("/") + "/taller")
@@ -1685,8 +1690,10 @@ def verificaciones(x):
     out = []
     for n in sorted(nombres):
         partes = nfc(n[:-3] if n.lower().endswith(".md") else n).split("-")
-        if len(partes) > 1 and clave(partes[0]) == "verificacion" and unidas & {clave(t) for t in partes[1:]}:
+        if n.lower().endswith(".md") and len(partes) > 1 and clave(partes[0]) == "verificacion" \
+                and unidas & {clave(t) for t in partes[1:]}:
             out.append(n)
+    x["_verificaciones"] = out
     return out
 
 
@@ -1694,7 +1701,7 @@ def para_json(x, punto4, guardada_):
     return {"piezas": dict(x["estados"]), "fuera_del_plan": [f["number"] for f in x["fuera"]],
             "kit": [k["number"] for k in x["kit"]], "sin_leer": x["sin_leer"], "check_obligatorio": x["check"],
             "punto4": [l for l in (punto4 or [SIN_REVISAR])], "completa": x["completa"], "guardada": guardada_,
-            "sin_si": [{k: r[k] for k in ("repo", "etiqueta", "piezas", "publico")} for r in x["sin_si"]],
+            "sin_si": x["sin_si"],
             "verificaciones": verificaciones(x)}
 
 

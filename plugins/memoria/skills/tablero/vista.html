@@ -3231,7 +3231,7 @@ function desarrolloTab(p){
   const hace = us.dias === null ? "" : us.dias <= 0 ? ", hoy" : us.dias === 1 ? ", hace 1 día" : `, hace ${us.dias} días`;
   const cambio = us.cambiaron.map(k => k === "plan" ? "el plan" : "el diseño").join(" y ");
   const seguimiento = `<section class="card"><p>${us.fecha ? `<b>${ROT_ULTIMO}:</b> ${fecha(us.fecha)}${hace}` : "Sin seguimiento todavía"}</p>${cambio ? `<p class="aviso">Después de él cambió ${cambio}: los estados de las piezas pueden no cuadrar.</p>` : ""}<div class="frase"><code class="frase-t">${esc(pide)}</code><button type="button" class="chip" data-copy="${esc(pide)}" data-copy-msg="Copiado. Pégalo en una conversación con la carpeta conectada.">${ROT_PEDIR}</button></div></section>`;
-  const fuentes = seguimiento + `<p class="more">Diseño del ${fecha((f.diseno||{}).actualizado)} · plan del ${fecha((f.plan||{}).actualizado)} · ${f.seguimiento ? `seguimiento del ${fecha(f.seguimiento.fecha)}` : "sin seguimiento todavía"}</p>`;
+  const fuentes = seguimiento + `<p class="more">Diseño del ${fecha((f.diseno||{}).actualizado)} · plan del ${fecha((f.plan||{}).actualizado)}</p>`;
   const resumen = v.diseno ? `<section class="card"><h2>Qué es</h2>${d.objetivo?`<p>${inline(d.objetivo)}</p>`:""}
     ${(d.como_funciona||[]).length?`<h3>Cómo funciona</h3><ol class="dev-flujo">${d.como_funciona.map(x=>`<li>${inline(x)}</li>`).join("")}</ol>`:""}
     ${(d.reglas||[]).length?`<h3>Reglas</h3><ul>${d.reglas.map(r=>`<li>${inline(r.regla)}${r.excepcion && !/^ninguna$/i.test(r.excepcion)?` <span class="more">· salvo: ${inline(r.excepcion)}</span>`:""}</li>`).join("")}</ul>`:""}</section>` : "";
