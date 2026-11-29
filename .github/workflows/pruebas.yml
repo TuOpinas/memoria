@@ -7,7 +7,7 @@
 # Las acciones van fijadas por commit, con su etiqueta al lado: una etiqueta que se mueve no cambia lo que corre (paso 0).
 name: Pruebas
 # Además corre cada lunes sobre main, sin pull request: un cambio del entorno de GitHub (el 2026-11-03, ubuntu-latest sin
-# Python 3.9) se ve antes del siguiente pull request, como un issue y no como una sorpresa (metodología, sección 5).
+# Python 3.9) se ve antes del siguiente pull request, como un issue y no como una sorpresa.
 on:
   pull_request:
     branches: [main]
