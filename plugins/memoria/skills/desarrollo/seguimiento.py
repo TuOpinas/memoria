@@ -24,8 +24,9 @@ Uso:  seguimiento.py <raíz> <área/proyecto> --recoger
   --datos       la salida de recoger_github.py, una por repositorio (un repositorio sin la suya queda sin leer)
   --json        en lugar del texto, {"piezas", "fuera_del_plan", "kit", "sin_leer", "check_obligatorio", "punto4",
                 "completa", "guardada", "sin_si", "verificaciones"} (#2026-11-27-15): «sin_si», los releases publicados
-                sin el sí con las piezas que ningún release anterior con sí entregó, {"repo", "etiqueta", "piezas",
-                "publico"} (P43, #2026-11-29); «verificaciones», los informes de taller/ de las piezas unidas (P44)
+                sin el sí, sin los pre-releases, con las uniones de pieza que ningún release anterior entregó ni nombró
+                ya otro sin sí, {"repo", "etiqueta", "piezas", "publico"} (P43, #2026-11-29 y -4); «verificaciones»,
+                los informes de taller/ de las piezas unidas desde la entrada anterior o que esta dejaba unidas (P44)
   --punto4      un archivo con las líneas del punto 4 ya juzgadas («- <nombre> (<repositorio>#<número>)» o «- nada»): las
                 pone en lugar de «- pendiente de revisar»
   --guardar     escribe la entrada arriba del archivo de «Seguimiento:», sin tocar las anteriores, solo si está entera
@@ -1426,8 +1427,8 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
                                                "fecha": a[1], "unio": r.get("autor")})
                     estados[i] = "entregada"
                     break
-    # los releases publicados sin un sí válido, con las piezas que contienen y que ningún release anterior con sí
-    # entregó (recoger_github.py ya deja fuera de «contiene» lo que entregó uno anterior con sí)
+    # los releases publicados sin un sí válido, con las piezas que contienen (recoger_github.py ya deja fuera de
+    # «contiene» lo que entregó uno anterior con sí y lo que ya nombró otro sin sí, y no trae los pre-releases)
     sin_si = []
     if por_release:
         de_sha = {}   # el commit de cada unión de pieza (no de una reversión), con todas las piezas que trae
@@ -1435,12 +1436,11 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
             if tipo == "pieza" and ref.get("merge_commit_sha"):
                 for i in que:
                     de_sha.setdefault((ref["repo"], ref["merge_commit_sha"]), set()).add(i)
-        for i in ids:   # la unida o entregada que viene de la entrada anterior, por el commit de su pull request
-            ref = detalle.get(i)
-            if ref and ref.get("anterior") and base.get(i) in ("unida", "entregada"):
-                sha = (unidas_antes.get((ref["repo"], ref.get("number"))) or {}).get("merge_commit_sha")
+        for i, (est, repo, n) in refs.items():   # la que la entrada anterior deja unida, por el commit de su pull
+            if i in ids and est == "unida" and repo:   # request, aunque desde entonces se uniera otro de la misma pieza
+                sha = (unidas_antes.get((repo, n)) or {}).get("merge_commit_sha")
                 if sha:
-                    de_sha.setdefault((ref["repo"], sha), set()).add(i)
+                    de_sha.setdefault((repo, sha), set()).add(i)
         for d in leidos:
             for r in reversed(sin_si_de.get(d["repo"], [])):   # del más viejo al más reciente
                 piezas = sorted(set().union(*[de_sha.get((d["repo"], s), set()) for s in r.get("contiene") or []]),
@@ -1475,7 +1475,9 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
             "kit": kit, "escenarios": escenarios, "bots": bots, "tocan": tocan, "sin_leer": sin_leer, "leidos": leidos,
             "cortadas": cortadas, "rel_cortados": rel_cortados, "check": check, "completa": completa,
             "fecha_ant": fecha_ant, "unir_publica": unir_publica, "por_release": por_release,
-            "aprobo_plan": aprobo_plan, "sin_si": sin_si, "con_evento": con_evento, "auditoria": ultima_auditoria(raiz, sec), "pidio": pidio,
+            "aprobo_plan": aprobo_plan, "sin_si": sin_si,
+            "verificaciones": verificaciones(raiz, proyecto, con_evento | {i for i in ids if base.get(i) == "unida"}),
+            "auditoria": ultima_auditoria(raiz, sec), "pidio": pidio,
             "proyecto": proyecto, "desde": min([d.get("desde") or "" for d in datos_lista] or [""])}
 
 
@@ -1661,7 +1663,7 @@ def entrada(x, hoy_, punto4=None):
         pasos.append(f"- el release {r['etiqueta']} de {r['repo']} publicó {', '.join(r['piezas'])} sin la línea "
                      f"«Aprobó: Nombre Apellido, AAAA-MM-DD»: pasó a Prod sin el sí; {quien}")
     L += pasos or ["- ninguno desde la entrada anterior"]
-    verifs = verificaciones(x)
+    verifs = x["verificaciones"]
     L.append(f"- verificaciones: {', '.join(verifs)}" if verifs else "- verificaciones: ninguna de las piezas unidas")
     L += ["", "7. Recibidas:"]
     if gente(sec, "Recibe"):
@@ -1672,17 +1674,14 @@ def entrada(x, hoy_, punto4=None):
     return "\n".join(L).rstrip() + "\n"
 
 
-def verificaciones(x):
+def verificaciones(raiz, proyecto, unidas):
     """P44: los informes .md de taller/ cuyo nombre empieza por «verificacion-» y lleva, entre guiones y en mayúsculas o
-    minúsculas, el identificador entero de alguna pieza unida desde la entrada anterior o que sigue unida; cada uno una
+    minúsculas, el identificador entero de alguna pieza unida desde la entrada anterior o que esta dejaba unida; cada uno una
     vez, por nombre. «verificacion-P06-P07-…» cuenta para las dos; «verificacion-P070-…» no cuenta para P07."""
-    if "_verificaciones" in x:
-        return x["_verificaciones"]
-    raiz = x.get("_raiz")   # las unidas desde la entrada anterior, o que siguen unidas; no todo lo que tuvo pull request
-    unidas = {clave(i) for i in x["detalle"] if i in x.get("con_evento", ()) or x["estados"].get(i) == "unida"}
-    if raiz is None or not unidas:
+    unidas = {clave(i) for i in unidas}
+    if not unidas:
         return []
-    taller = en_raiz(raiz, x["proyecto"].rstrip("/") + "/taller")
+    taller = en_raiz(raiz, proyecto.rstrip("/") + "/taller")
     try:
         nombres = [p.name for p in taller.iterdir() if p.is_file()]
     except OSError:
@@ -1693,7 +1692,6 @@ def verificaciones(x):
         if n.lower().endswith(".md") and len(partes) > 1 and clave(partes[0]) == "verificacion" \
                 and unidas & {clave(t) for t in partes[1:]}:
             out.append(n)
-    x["_verificaciones"] = out
     return out
 
 
@@ -1702,7 +1700,7 @@ def para_json(x, punto4, guardada_):
             "kit": [k["number"] for k in x["kit"]], "sin_leer": x["sin_leer"], "check_obligatorio": x["check"],
             "punto4": [l for l in (punto4 or [SIN_REVISAR])], "completa": x["completa"], "guardada": guardada_,
             "sin_si": x["sin_si"],
-            "verificaciones": verificaciones(x)}
+            "verificaciones": x["verificaciones"]}
 
 
 # ---------- lo que se le pide a recoger_github.py, y los esenciales ----------
@@ -1841,7 +1839,6 @@ def main(argv=None):
             p4 = [l.rstrip() for l in (leer(pathlib.Path(a.punto4)) or "").split("\n") if re.match(r"\s*- \S", l)]
             if not p4:
                 raise Fallo(f"{a.punto4} no trae ninguna línea «- …» para el punto 4")
-        x["_raiz"] = raiz
         h = hoy(raiz)
         texto = entrada(x, h, p4)
         guardada_, aviso = False, ""
