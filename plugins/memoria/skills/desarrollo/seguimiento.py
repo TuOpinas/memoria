@@ -1033,6 +1033,8 @@ SIN_COMPROBAR, SIN_ESTADO = "sin comprobar", "sin estado"
 PUNTO4 = "4. Lo que lo unido añade y el diseño no tiene:"
 SIN_REVISAR = "- pendiente de revisar"
 CHECK = "pruebas de aceptación"
+DESCONOCIDO = "unida sin pull request conocido"   # la nota de una unida de antes de la 1.32 que ningún pull request nombra
+NOTA_DESCONOCIDO = re.compile(r"^\s*-\s+(" + ID + r"):\s+" + DESCONOCIDO, re.M)
 NOTA = re.compile(r"^\s*-\s+(" + ID + r"):\s+(?:[^\n]*?;\s*antes\s+)?(unida|entregada|revertida)\s+con\s+([\w.-]+/[\w.-]+)#(\d+)", re.M)
 AUDITADAS = re.compile(r"^\s*\|\s*(PL1|PL2|R1|R2|R3|R6)\s*\|")
 
@@ -1134,6 +1136,8 @@ def referencias(texto):
     out = {}
     for m in NOTA.finditer(_nfc(cuerpo)):
         out.setdefault(pieza(m.group(1)), (m.group(2), m.group(3), int(m.group(4))))
+    for m in NOTA_DESCONOCIDO.finditer(_nfc(cuerpo)):   # ya se buscó y no hay: no se vuelve a leer el historial
+        out.setdefault(pieza(m.group(1)), ("unida", None, None))
     return out
 
 
@@ -1277,8 +1281,9 @@ def falta_historial(d, i, fecha):
         return (f"no se leyeron los pull requests unidos a {d['repo']} desde {fecha}: recoger_github.py va con lo que dice "
                 "seguimiento.py --recoger")
     if (d.get("completo") or {}).get("historial") is not True:
-        return (f"la lista de pull requests unidos a {d['repo']} desde {fecha} "
-                f"{(d.get('completo_motivo') or {}).get('historial') or 'no se leyó entera'}")
+        motivo = (d.get("completo_motivo") or {}).get("historial") or "no se leyó entera"
+        mas = "; para leer más, vuelve a correr recoger_github.py con --paginas y un número mayor" if "límite" in motivo else ""
+        return f"la lista de pull requests unidos a {d['repo']} desde {fecha} {motivo}{mas}"
     return ""
 
 
@@ -1318,6 +1323,7 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
     eventos, abiertos, fuera, kit, escenarios, bots, tocan = [], {}, [], [], [], [], []
     releases, unidas_antes, nuevas = {}, {}, set()
     sin_pr = sin_nota(ids, base, refs) if por_release else []
+    nombran_fuera = {}
     for d in leidos:
         c = control_de(d)
         releases[d["repo"]] = [r for r in d.get("releases") or [] if aprobo(r)]
@@ -1326,6 +1332,10 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
         for p in d.get("historial") or []:   # las unidas sin nota: la misma regla, solo para su estado (no cuenta en 3 a 5)
             tipo, que = clasificar(dict(p, files=[]), ids, c)
             que = [i for i in que if i in sin_pr]
+            if p.get("merged_at") and tipo not in ("pieza", "reversion"):
+                for i in piezas_del_titulo(p.get("title")):
+                    if i in sin_pr:
+                        nombran_fuera.setdefault(i, []).append(f"{d['repo']}#{p.get('number')}")
             if p.get("merged_at") and tipo in ("pieza", "reversion") and que:
                 eventos.append((p["merged_at"], tipo, que, {"repo": d["repo"], "number": p.get("number"), "si": None,
                                                             "title": p.get("title") or "", "user": p.get("user"),
@@ -1369,7 +1379,7 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
     estados, detalle, notas = {}, {}, {}
     for i in ids:
         estados[i] = base.get(i, "pendiente")
-        if i in refs and refs[i][0] == estados[i]:
+        if i in refs and refs[i][0] == estados[i] and refs[i][1]:
             detalle[i] = {"repo": refs[i][1], "number": refs[i][2], "title": "", "anterior": True, "si": None}
     con_evento = set()
     for _, tipo, que, ref in eventos:
@@ -1383,10 +1393,18 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
         if i in nuevas:
             continue
         falta = next((m for m in (falta_historial(d, i, fecha_h) for d in leidos) if m), "") or \
-            ("" if i in detalle else f"ningún pull request unido desde {fecha_h} la nombra")
+            ("; ".join(f"{s['repo']} no se leyó" for s in sin_leer) if sin_leer and i not in detalle else "")
+        if not falta and i not in detalle:   # se leyó entero y nada la une: sigue unida, sin compararla con los releases
+            fuera_i = f" (solo la nombra {', '.join(nombran_fuera[i])}, que cuenta como fuera del plan)" if i in nombran_fuera else ""
+            notas[i] = (f"{DESCONOCIDO}: ningún pull request de pieza del plan unido desde {fecha_h} la nombra{fuera_i}, "
+                        "así que no se compara con los releases")
+            continue
         if falta:
             faltan.append(i)
             notas[i] = "la entrada anterior la deja unida sin decir con qué pull request, y " + falta
+    for i in ids:   # la que ya se dejó sin pull request conocido sigue así, y la nota se repite para la vuelta siguiente
+        if refs.get(i) == ("unida", None, None) and estados[i] == "unida" and i not in detalle and i not in notas:
+            notas[i] = f"{DESCONOCIDO}, como en la entrada anterior"
     if por_release:
         for i in ids:
             ref = detalle.get(i)
@@ -1651,7 +1669,7 @@ def recoger(raiz, proyecto, hoy_):
     out = []
     sin_pr = sin_nota(ids, base, refs)
     for repo in sec.repositories:
-        unidas = sorted({refs[i][2] for i in ids if base.get(i) == "unida" and i in refs and refs[i][1].lower() == repo.lower()
+        unidas = sorted({refs[i][2] for i in ids if base.get(i) == "unida" and i in refs and (refs[i][1] or "").lower() == repo.lower()
                          and refs[i][0] == "unida"})
         args = ["python3", str(AQUI / "recoger_github.py"), repo, "--desde", desde]
         if unidas and por_release:
