@@ -851,7 +851,7 @@ html,body{overflow-x:clip}
 // Los datos viven en la base de la página: colecciones "areas" y "proyectos", el documento "meta/estado"
 // y la cola "cambios" (lo que se toca aquí y todavía no está escrito en la carpeta).
 // Los escribe generar_vista.py desde la raíz; la vista solo lee la raíz y escribe en su cola.
-const VERSION_TABLERO = "1.32.0"; // la misma que el plugin memoria; la sube release.sh
+const VERSION_TABLERO = "1.32.1"; // la misma que el plugin memoria; la sube release.sh
 let PERMISOS = null, AREAS = [], PROJ = [], META = null, CAMBIOS = [], PROPUESTAS = [], CIERRES = [], ENFOQUE = null, MCP = null, QUERY = "", byId = {}, areaBy = {}, DB = null, CAN = null, OWNER = false, ready = {a:false,p:false};
 const DAY = 864e5;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2543,6 +2543,20 @@ function pestanaAlCambiar(abierta, destino){
   return t === "desarrollo" && !(destino && destino.desarrollo) ? "estatus" : t;
 }
 // <<< pestaña
+// >>> ultimo seguimiento (1.32.1, P45): la fecha del último seguimiento, los días hasta hoy (los de calendario, en
+// cualquier zona) y si el plan o el diseño cambiaron después; y la frase que lo pide. Sin DOM ni nada de fuera del bloque
+const ROT_ULTIMO = "Último seguimiento", ROT_PEDIR = "Pedir seguimiento";
+function ultimoSeguimiento(fuentes, hoy){
+  const f = fuentes || {}, s = f.seguimiento || {}, dia = x => (String(x || "").match(/^\d{4}-\d{2}-\d{2}/) || [""])[0];
+  const fecha = dia(s.fecha) || null;
+  if(!fecha) return {fecha: null, dias: null, cambiaron: []};
+  const utc = x => { const [a, m, d] = x.split("-").map(Number); return Date.UTC(a, m - 1, d); };
+  const dias = dia(hoy) ? Math.round((utc(dia(hoy)) - utc(fecha)) / 864e5) : null;
+  const cambiaron = ["plan", "diseno"].filter(k => f[k] && dia(f[k].actualizado) > fecha);
+  return {fecha, dias, cambiaron};
+}
+function fraseSeguimiento(proyecto){ return `haz el seguimiento de ${proyecto}`; }
+// <<< ultimo seguimiento
 INI_TAB = RAIZ_DE[NTAB] || "estatus";
 // al pulsar una pestaña en cualquier nivel, se recuerda la pregunta, no la pestaña
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ini],.tab[data-tab],[data-atab]"); if(!b) return;
@@ -3211,7 +3225,13 @@ function desarrolloTab(p){
   if(sinDetalle(p)) return SIN_DETALLE;
   const v = TEXTOS[p.id].desarrollo || {}, d = v.diseno || {}, pl = v.plan || {}, f = v.fuentes || {};
   const fecha = x => x ? fmtD(x) : "—";
-  const fuentes = `<p class="more">Diseño del ${fecha((f.diseno||{}).actualizado)} · plan del ${fecha((f.plan||{}).actualizado)} · ${f.seguimiento ? `seguimiento del ${fecha(f.seguimiento.fecha)}` : "sin seguimiento todavía"}</p>`;
+  // P45: arriba, cuándo fue el último seguimiento, contado hasta el día en que se generó el tablero, y el botón que copia
+  // la frase para pedir otro (la página no lo corre: necesita GitHub y un modelo)
+  const us = ultimoSeguimiento(f, (META && META.snapshot) || today()), pide = fraseSeguimiento(`${p.area}/${p.slug}`);
+  const hace = us.dias === null ? "" : us.dias <= 0 ? ", hoy" : us.dias === 1 ? ", hace 1 día" : `, hace ${us.dias} días`;
+  const cambio = us.cambiaron.map(k => k === "plan" ? "el plan" : "el diseño").join(" y ");
+  const seguimiento = `<section class="card"><p>${us.fecha ? `<b>${ROT_ULTIMO}:</b> ${fecha(us.fecha)}${hace}` : "Sin seguimiento todavía"}</p>${cambio ? `<p class="aviso">Después de él cambió ${cambio}: los estados de las piezas pueden no cuadrar.</p>` : ""}<div class="frase"><code class="frase-t">${esc(pide)}</code><button type="button" class="chip" data-copy="${esc(pide)}" data-copy-msg="Copiado. Pégalo en una conversación con la carpeta conectada.">${ROT_PEDIR}</button></div></section>`;
+  const fuentes = seguimiento + `<p class="more">Diseño del ${fecha((f.diseno||{}).actualizado)} · plan del ${fecha((f.plan||{}).actualizado)}</p>`;
   const resumen = v.diseno ? `<section class="card"><h2>Qué es</h2>${d.objetivo?`<p>${inline(d.objetivo)}</p>`:""}
     ${(d.como_funciona||[]).length?`<h3>Cómo funciona</h3><ol class="dev-flujo">${d.como_funciona.map(x=>`<li>${inline(x)}</li>`).join("")}</ol>`:""}
     ${(d.reglas||[]).length?`<h3>Reglas</h3><ul>${d.reglas.map(r=>`<li>${inline(r.regla)}${r.excepcion && !/^ninguna$/i.test(r.excepcion)?` <span class="more">· salvo: ${inline(r.excepcion)}</span>`:""}</li>`).join("")}</ul>`:""}</section>` : "";

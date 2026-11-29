@@ -23,7 +23,10 @@ Uso:  seguimiento.py <raíz> <área/proyecto> --recoger
                 no es un release
   --datos       la salida de recoger_github.py, una por repositorio (un repositorio sin la suya queda sin leer)
   --json        en lugar del texto, {"piezas", "fuera_del_plan", "kit", "sin_leer", "check_obligatorio", "punto4",
-                "completa", "guardada"} (#2026-11-27-15)
+                "completa", "guardada", "sin_si", "verificaciones"} (#2026-11-27-15): «sin_si», los releases publicados
+                sin el sí, sin los pre-releases, con las uniones de pieza que ningún release anterior entregó ni nombró
+                ya otro sin sí, {"repo", "etiqueta", "piezas", "publico"} (P43, #2026-11-29 y -4); «verificaciones»,
+                los informes de taller/ de las piezas unidas desde la entrada anterior o que esta dejaba unidas (P44)
   --punto4      un archivo con las líneas del punto 4 ya juzgadas («- <nombre> (<repositorio>#<número>)» o «- nada»): las
                 pone en lugar de «- pendiente de revisar»
   --guardar     escribe la entrada arriba del archivo de «Seguimiento:», sin tocar las anteriores, solo si está entera
@@ -1322,12 +1325,13 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
 
     # cada pull request de pieza, en el orden en que se unió; los abiertos aparte
     eventos, abiertos, fuera, kit, escenarios, bots, tocan = [], {}, [], [], [], [], []
-    releases, unidas_antes, nuevas = {}, {}, set()
+    releases, sin_si_de, unidas_antes, nuevas = {}, {}, {}, set()
     sin_pr = sin_nota(ids, base, refs) if por_release else []
     nombran_fuera = {}
     for d in leidos:
         c = control_de(d)
         releases[d["repo"]] = [r for r in d.get("releases") or [] if aprobo(r)]
+        sin_si_de[d["repo"]] = [r for r in d.get("releases") or [] if not aprobo(r)]
         for u in d.get("unidas_antes") or []:
             unidas_antes[(d["repo"], u.get("number"))] = u
         for p in d.get("historial") or []:   # las unidas sin nota: la misma regla, solo para su estado (no cuenta en 3 a 5)
@@ -1423,6 +1427,27 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
                                                "fecha": a[1], "unio": r.get("autor")})
                     estados[i] = "entregada"
                     break
+    # los releases publicados sin un sí válido, con las piezas que contienen (recoger_github.py ya deja fuera de
+    # «contiene» lo que entregó uno anterior con sí y lo que ya nombró otro sin sí, y no trae los pre-releases)
+    sin_si = []
+    if por_release:
+        de_sha = {}   # el commit de cada unión de pieza (no de una reversión), con todas las piezas que trae
+        for _, tipo, que, ref in eventos:
+            if tipo == "pieza" and ref.get("merge_commit_sha"):
+                for i in que:
+                    de_sha.setdefault((ref["repo"], ref["merge_commit_sha"]), set()).add(i)
+        for i, (est, repo, n) in refs.items():   # la que la entrada anterior deja unida, por el commit de su pull
+            if i in ids and est == "unida" and repo:   # request, aunque desde entonces se uniera otro de la misma pieza
+                sha = (unidas_antes.get((repo, n)) or {}).get("merge_commit_sha")
+                if sha:
+                    de_sha.setdefault((repo, sha), set()).add(i)
+        for d in leidos:
+            for r in reversed(sin_si_de.get(d["repo"], [])):   # del más viejo al más reciente
+                piezas = sorted(set().union(*[de_sha.get((d["repo"], s), set()) for s in r.get("contiene") or []]),
+                                key=ids.index)
+                if piezas:
+                    sin_si.append({"repo": d["repo"], "etiqueta": r.get("tag_name"), "piezas": piezas,
+                                   "publico": r.get("autor")})
     antes_de_abrir = {}
     for i in ids:
         if i in abiertos and estados[i] != "entregada":   # alguno abierto: en curso (lo entregado sigue entregado)
@@ -1450,7 +1475,9 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
             "kit": kit, "escenarios": escenarios, "bots": bots, "tocan": tocan, "sin_leer": sin_leer, "leidos": leidos,
             "cortadas": cortadas, "rel_cortados": rel_cortados, "check": check, "completa": completa,
             "fecha_ant": fecha_ant, "unir_publica": unir_publica, "por_release": por_release,
-            "aprobo_plan": aprobo_plan, "auditoria": ultima_auditoria(raiz, sec), "pidio": pidio,
+            "aprobo_plan": aprobo_plan, "sin_si": sin_si,
+            "verificaciones": verificaciones(raiz, proyecto, con_evento | {i for i in ids if base.get(i) == "unida"}),
+            "auditoria": ultima_auditoria(raiz, sec), "pidio": pidio,
             "proyecto": proyecto, "desde": min([d.get("desde") or "" for d in datos_lista] or [""])}
 
 
@@ -1631,13 +1658,12 @@ def entrada(x, hoy_, punto4=None):
                          + (f"; lo unió {si['unio']}" if si.get("unio") else ""))
     if not (x["unir_publica"] or x["por_release"]):
         pasos.append(f"- el sí no se lee en GitHub: «Paso a Prod» dice «{sec.step_to_prod or 'sin decir'}»")
+    for r in x["sin_si"]:   # P43: lo que pasó a Prod sin el sí, aunque después lo entregue un release con sí
+        quien = f"lo publicó {r['publico']}" if r.get("publico") else "sin saber quién lo publicó"
+        pasos.append(f"- el release {r['etiqueta']} de {r['repo']} publicó {', '.join(r['piezas'])} sin la línea "
+                     f"«Aprobó: Nombre Apellido, AAAA-MM-DD»: pasó a Prod sin el sí; {quien}")
     L += pasos or ["- ninguno desde la entrada anterior"]
-    taller = x["proyecto"].rstrip("/") + "/taller"
-    verifs = []
-    raiz = x.get("_raiz")
-    for i in sorted(x["detalle"]):
-        if raiz is not None:
-            verifs += sorted(p.name for p in (raiz / taller).glob(f"verificacion-{i}-*.md"))
+    verifs = x["verificaciones"]
     L.append(f"- verificaciones: {', '.join(verifs)}" if verifs else "- verificaciones: ninguna de las piezas unidas")
     L += ["", "7. Recibidas:"]
     if gente(sec, "Recibe"):
@@ -1648,10 +1674,33 @@ def entrada(x, hoy_, punto4=None):
     return "\n".join(L).rstrip() + "\n"
 
 
+def verificaciones(raiz, proyecto, unidas):
+    """P44: los informes .md de taller/ cuyo nombre empieza por «verificacion-» y lleva, entre guiones y en mayúsculas o
+    minúsculas, el identificador entero de alguna pieza unida desde la entrada anterior o que esta dejaba unida; cada uno una
+    vez, por nombre. «verificacion-P06-P07-…» cuenta para las dos; «verificacion-P070-…» no cuenta para P07."""
+    unidas = {clave(i) for i in unidas}
+    if not unidas:
+        return []
+    taller = en_raiz(raiz, proyecto.rstrip("/") + "/taller")
+    try:
+        nombres = [p.name for p in taller.iterdir() if p.is_file()]
+    except OSError:
+        return []
+    out = []
+    for n in sorted(nombres):
+        partes = nfc(n[:-3] if n.lower().endswith(".md") else n).split("-")
+        if n.lower().endswith(".md") and len(partes) > 1 and clave(partes[0]) == "verificacion" \
+                and unidas & {clave(t) for t in partes[1:]}:
+            out.append(n)
+    return out
+
+
 def para_json(x, punto4, guardada_):
     return {"piezas": dict(x["estados"]), "fuera_del_plan": [f["number"] for f in x["fuera"]],
             "kit": [k["number"] for k in x["kit"]], "sin_leer": x["sin_leer"], "check_obligatorio": x["check"],
-            "punto4": [l for l in (punto4 or [SIN_REVISAR])], "completa": x["completa"], "guardada": guardada_}
+            "punto4": [l for l in (punto4 or [SIN_REVISAR])], "completa": x["completa"], "guardada": guardada_,
+            "sin_si": x["sin_si"],
+            "verificaciones": x["verificaciones"]}
 
 
 # ---------- lo que se le pide a recoger_github.py, y los esenciales ----------
@@ -1790,7 +1839,6 @@ def main(argv=None):
             p4 = [l.rstrip() for l in (leer(pathlib.Path(a.punto4)) or "").split("\n") if re.match(r"\s*- \S", l)]
             if not p4:
                 raise Fallo(f"{a.punto4} no trae ninguna línea «- …» para el punto 4")
-        x["_raiz"] = raiz
         h = hoy(raiz)
         texto = entrada(x, h, p4)
         guardada_, aviso = False, ""

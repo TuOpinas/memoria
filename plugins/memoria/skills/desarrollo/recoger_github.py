@@ -21,8 +21,8 @@ Lee la rama principal y su último commit; el control de pruebas de aceptación;
 --desde (con --historial, desde esa fecha, aparte), con sus archivos y las líneas «Aprobó:» de su descripción (nunca
 la descripción entera), quién unió solo los
 que tocan la carpeta de aceptación, el control, la lista de piezas activas o el kit, o traen «Aprobó:», y quién aprobó
-solo los que tocan las pruebas; los abiertos, aparte y sin corte por fecha; los releases con su sí («Aprobó: Nombre
-Apellido, AAAA-MM-DD», la regla `si`, que usa también `seguimiento.py`) publicados desde
+solo los que tocan las pruebas; los abiertos, aparte y sin corte por fecha; los releases, con su sí («Aprobó: Nombre
+Apellido, AAAA-MM-DD», la regla `si`, que usa también `seguimiento.py`) o sin él, publicados desde
 la fecha más antigua que haga falta, cada uno con los commits de unión que contiene, por una sola lista de commits de su
 etiqueta (nunca por fechas), que para cuando ya vio todos los que busca; la regla de la
 rama principal (rulesets y protección clásica); y la lista de piezas activas y las piezas con pruebas de la rama
@@ -325,22 +325,25 @@ def leer_unidas(repo, numeros):
 
 
 def leer_releases(repo, desde, prs, limite):
-    """Los releases con su sí (`si`) publicados desde la fecha más antigua que haga falta, del más reciente al más viejo,
-    con los commits de unión que contiene cada uno: una sola lista de commits por etiqueta, paginada hasta ver todas las
-    uniones que busca o pasar de la más antigua. Se miran del más viejo al más reciente, y una unión va solo con el
-    primero que la contiene, el que la entregó: no se busca en los siguientes."""
+    """Los releases publicados desde la fecha más antigua que haga falta, con su sí (`si`) o sin él, del más reciente al
+    más viejo, con los commits de unión que contiene cada uno: una sola lista de commits por etiqueta, paginada hasta ver
+    todas las uniones que busca o pasar de la más antigua. Se miran del más viejo al más reciente, y una unión va solo con
+    el primero con sí que la contiene, el que la entregó: no se busca en los siguientes. Uno sin sí lleva las que ningún
+    release anterior entregó ni nombró ya otro sin sí (P43, #2026-11-29-4). Los borradores y los pre-releases no cuentan."""
     unidos = [(p["merged_at"], p["merge_commit_sha"]) for p in prs if p.get("merged_at") and p.get("merge_commit_sha")]
     desde = min([desde] + [dia(u) for u, _ in unidos])
     def sigue(pag):
         return any(dia(r.get("published_at") or r.get("created_at")) >= desde for r in pag)
     todos, motivo = paginas(f"repos/{repo}/releases", limite, sigue)
-    out, ya = [], set()
+    out, ya, dichas = [], set(), set()   # ya: las que entregó uno con sí; dichas: las que ya nombró uno sin sí
     for r in sorted((r for r in todos if isinstance(r, dict)), key=lambda r: r.get("published_at") or r.get("created_at") or ""):
         publicado = r.get("published_at") or r.get("created_at")
-        if r.get("draft") or dia(publicado) < desde or not si(lineas_aprobo(r.get("body"))):
+        if r.get("draft") or r.get("prerelease") or dia(publicado) < desde:   # un pre-release no es Prod (#2026-11-29-4)
             continue
+        con_si = bool(si(lineas_aprobo(r.get("body"))))
         etiqueta = r.get("tag_name")
-        candidatos = {s: u for u, s in unidos if u <= (publicado or "") and s not in ya}
+        fuera = ya if con_si else ya | dichas   # una pieza sale solo en el primer release sin sí que la publicó
+        candidatos = {s: u for u, s in unidos if u <= (publicado or "") and s not in fuera}
         contiene = []
         if candidatos:
             mas_vieja, vistos = dia(min(candidatos.values())), set()
@@ -353,7 +356,7 @@ def leer_releases(repo, desde, prs, limite):
                 commits, m = paginas(f"repos/{repo}/commits", limite, basta, sha=etiqueta)
                 vistos.update(x.get("sha") for x in commits if isinstance(x, dict))
                 contiene = [s for s in candidatos if s in vistos]
-                ya.update(contiene)
+                (ya if con_si else dichas).update(contiene)
                 if m:
                     motivo = motivo or f"la lista de commits de {etiqueta} {m}"
             except ErrorGH as e:
