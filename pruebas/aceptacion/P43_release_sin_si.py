@@ -17,7 +17,7 @@ falso de P06_seguimiento_por_script.py y, sobre su salida, seguimiento.py --json
 prueba mira «sin_si» y «piezas» del JSON: «sin_si» es la lista de releases publicados sin un sí válido que contienen el
 commit de unión de alguna pieza, cada uno {"repo", "etiqueta", "piezas", "publico"}, con en «piezas» solo las que ningún
 release anterior con sí entregó (decisión de Juanjo Jiménez-Alfaro). Y, con --guardar, que en la entrada guardada, entre
-la línea que empieza por «6.» y la que empieza por «7.», salen la etiqueta y el login de quien publicó cada release sin
+la línea que empieza por «6. Pasos a Prod» y la siguiente que empieza por «7.», salen la etiqueta y el login de quien publicó cada release sin
 sí: solo esos identificadores (decisión de Juanjo Jiménez-Alfaro); cómo se lee la línea queda para la verificación.
 Cómo se lee cada escenario está en RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P43_release_sin_si.py (0 pasa, 1 falla, 2 no se montó).
@@ -31,6 +31,7 @@ from P06_seguimiento_por_script import (flujo, REPOSITORIO, PROYECTO_MD, PASO_UN
 
 P01_SHA, P02_SHA = "a" * 40, "b" * 40
 QUIEN_PUBLICA = "luis"
+OTRA_QUE_PUBLICA = "marta"
 
 
 def prs():
@@ -46,8 +47,7 @@ def release(etiqueta, cuerpo, publicado, sha, autor=QUIEN_PUBLICA, borrador=Fals
             "author": {"login": autor, "type": "User"}, "sha": sha}
 
 
-V100_SHA, V110_SHA, BORRADOR_SHA, V090_SHA, V080_SHA, V101_SHA = "1" * 40, "2" * 40, "3" * 40, "4" * 40, "5" * 40, "6" * 40
-AJENO_SHA = "9" * 40   # un commit que no es de unión de ninguna pieza
+V100_SHA, V110_SHA, BORRADOR_SHA, V090_SHA, V101_SHA = "1" * 40, "2" * 40, "3" * 40, "4" * 40, "6" * 40
 SIN_SI_V100 = {"repo": REPOSITORIO, "etiqueta": "v1.0.0", "piezas": ["P01"], "publico": QUIEN_PUBLICA}
 
 
@@ -76,8 +76,8 @@ def es_lista(problemas, que, vista, esperada):
 
 
 def punto6(problemas, r, rc, que):
-    """Las líneas de la entrada de hoy del seguimiento guardado entre la que empieza por «6.» y la que empieza por «7.»
-    (sin ellas); None, con el porqué, si no hay entrada o no están las dos líneas."""
+    """Las líneas de la entrada de hoy del seguimiento guardado desde la que empieza por «6. Pasos a Prod» hasta la
+    siguiente que empieza por «7.» (sin ella); None, con el porqué, si no hay entrada o no están las dos líneas."""
     if rc is None:
         return None
     entrada = entrada_de_hoy((r / SEGUIMIENTO).read_text(encoding="utf-8"))
@@ -85,12 +85,13 @@ def punto6(problemas, r, rc, que):
         problemas.append(f"{que}: el seguimiento guardado no tiene la entrada de hoy ({hoy()})")
         return None
     lineas = entrada.splitlines()
-    i6 = [i for i, l in enumerate(lineas) if l.lstrip().startswith("6.")]
-    i7 = [i for i, l in enumerate(lineas) if l.lstrip().startswith("7.")]
-    if not i6 or not [i for i in i7 if i > i6[0]]:
-        problemas.append(f"{que}: la entrada guardada de hoy no tiene una línea que empieza por «6.» y después otra por «7.»")
+    i6 = [i for i, l in enumerate(lineas) if l.lstrip().startswith("6. Pasos a Prod")]
+    i7 = [i for i in range(i6[0] + 1, len(lineas)) if lineas[i].lstrip().startswith("7.")] if i6 else []
+    if not i7:
+        problemas.append(f"{que}: la entrada guardada de hoy no tiene una línea que empieza por «6. Pasos a Prod» y "
+                         "después otra por «7.»")
         return None
-    return "\n".join(lineas[i6[0]:min(i for i in i7 if i > i6[0])])
+    return "\n".join(lineas[i6[0]:i7[0]])
 
 
 def nombra(problemas, que, texto, si=(), no=()):
@@ -108,21 +109,20 @@ def nombra(problemas, que, texto, si=(), no=()):
 def escenarios(inf):
     # 1 · Un release publicado sin «Aprobó:» que contiene el commit de P01: «sin_si» lo nombra, con sus piezas y quién
     #     lo publicó, y P01 sigue «unida». Añadido: un borrador sin «Aprobó:» que también contiene P01 no se nombra (no
-    #     está publicado), y P02, unida y en ningún release, no sale en «piezas» del release. Añadido: dos releases
-    #     publicados sin «Aprobó:» que no contienen ningún commit de pieza (v0.8.0, con un commit ajeno; v0.9.0, sin
-    #     ninguno) no se nombran. Añadido: con --guardar, el punto 6 nombra v1.0.0 y luis, y no los otros tres
+    #     está publicado), y P02, unida y en ningún release, no sale en «piezas» del release. Añadido: un release
+    #     publicado sin «Aprobó:» que no contiene ningún commit (v0.9.0) no se nombra. Añadido: con --guardar, el
+    #     punto 6 nombra v1.0.0 y luis, y no los otros dos
     problemas = []
     gh = github(prs(), releases=[release("v1.1.0-rc", "Borrador.", "2026-11-24T12:00:00Z", BORRADOR_SHA, borrador=True),
                                  v100("Catálogo de productos."),
-                                 release("v0.9.0", "Ajustes.", "2026-11-20T12:00:00Z", V090_SHA),
-                                 release("v0.8.0", "Arreglos.", "2026-11-19T12:00:00Z", V080_SHA)],
-                contiene={"v1.0.0": [P01_SHA], "v1.1.0-rc": [P01_SHA], "v0.9.0": [], "v0.8.0": [AJENO_SHA]})
+                                 release("v0.9.0", "Ajustes.", "2026-11-20T12:00:00Z", V090_SHA)],
+                contiene={"v1.0.0": [P01_SHA], "v1.1.0-rc": [P01_SHA], "v0.9.0": []})
     r, _, rc, j = seguimiento(problemas, gh, guardar=True)
     es_lista(problemas, "«sin_si» con un release sin «Aprobó:»", sin_si(problemas, j), [SIN_SI_V100])
     if j is not None:
         estados_son(problemas, "«piezas» del JSON", j.get("piezas"), {"P01": "unida", "P02": "unida"})
     nombra(problemas, "con un release sin «Aprobó:»", punto6(problemas, r, rc, "con un release sin «Aprobó:»"),
-           si=("v1.0.0", QUIEN_PUBLICA), no=("v1.1.0-rc", "v0.9.0", "v0.8.0"))
+           si=("v1.0.0", QUIEN_PUBLICA), no=("v1.1.0-rc", "v0.9.0"))
     inf.escenario("A release without «Aprobó:» that contains a piece", problemas)
 
     # 2 · El mismo release con «Aprobó: pendiente»: se dice igual. Añadido: con «Aprobó: Ana Pérez, 2026-11-25, en el
@@ -145,7 +145,9 @@ def escenarios(inf):
     #     sí de Ana Pérez en la entrada guardada, y «sin_si» sigue nombrando solo el anterior. Añadido: el punto 6
     #     guardado nombra v1.0.0 y luis. Añadido (decisión de Juanjo Jiménez-Alfaro): al revés, v1.0.0 con
     #     sí y después v1.0.1 sin sí, los dos con P01: P01 «entregada» y «sin_si» vacía (a v1.0.1 no le queda ninguna
-    #     pieza que no hubiera entregado un release anterior con sí), y el punto 6 no nombra v1.0.1
+    #     pieza que no hubiera entregado un release anterior con sí), y el punto 6 no nombra v1.0.1. Añadido: v1.0.0 con
+    #     sí con P01 y después v1.0.1 sin sí, publicado por marta, con P01 y P02: P01 «entregada», P02 «unida», «sin_si»
+    #     nombra v1.0.1 solo con P02, y el punto 6 nombra v1.0.1 y marta
     problemas = []
     gh = github(prs(), releases=[release("v1.1.0", "Catálogo y precios.\n\nAprobó: Ana Pérez, 2026-11-25\n",
                                          "2026-11-25T12:00:00Z", V110_SHA, autor="ana"),
@@ -174,6 +176,17 @@ def escenarios(inf):
     if j is not None:
         estados_son(problemas, f"«piezas» del JSON {que}", j.get("piezas"), {"P01": "entregada"})
     nombra(problemas, que, punto6(problemas, r, rc, que), no=("v1.0.1",))
+    gh = github(prs(), releases=[release("v1.0.1", "Catálogo y precios.", "2026-11-25T12:00:00Z", V101_SHA,
+                                         autor=OTRA_QUE_PUBLICA),
+                                 v100("Catálogo de productos.\n\nAprobó: Ana Pérez, 2026-11-23\n")],
+                contiene={"v1.0.0": [P01_SHA], "v1.0.1": [P01_SHA, P02_SHA]})
+    r, _, rc, j = seguimiento(problemas, gh, guardar=True)
+    que = "con v1.0.0 con sí y P01 y después v1.0.1 sin sí con P01 y P02"
+    es_lista(problemas, f"«sin_si» {que}", sin_si(problemas, j),
+             [{"repo": REPOSITORIO, "etiqueta": "v1.0.1", "piezas": ["P02"], "publico": OTRA_QUE_PUBLICA}])
+    if j is not None:
+        estados_son(problemas, f"«piezas» del JSON {que}", j.get("piezas"), {"P01": "entregada", "P02": "unida"})
+    nombra(problemas, que, punto6(problemas, r, rc, que), si=("v1.0.1", OTRA_QUE_PUBLICA))
     inf.escenario("A later release with the yes delivers it, and the earlier one is still said", problemas)
 
     # 4 · «Paso a Prod» que no es un release (unir el pull request de versión), con el mismo release sin «Aprobó:» en

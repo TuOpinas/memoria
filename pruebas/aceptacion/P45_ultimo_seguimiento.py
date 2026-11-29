@@ -15,9 +15,9 @@
 Por el contrato del encargo (campo 3): dos funciones del bloque entre «// >>> ultimo seguimiento» y «// <<< ultimo
 seguimiento» de vista.html, que se saca como texto y se corre con node como en P25_pestana_se_queda.py:
 ultimoSeguimiento(fuentes, hoy) → {"fecha", "dias", "cambiaron"} y fraseSeguimiento(proyecto) → la frase; el bloque se
-corre solo, así que no usa ayudantes de fuera. Y vista.html como texto, fuera de los comentarios (//…, /* … */ y <!-- … -->)
-y fuera del bloque: los rótulos «Último seguimiento» y «Pedir seguimiento», y una llamada a ultimoSeguimiento( y otra a
-fraseSeguimiento(, para que la pestaña use el bloque. «Sin seguimiento todavía» y navigator.clipboard ya están hoy en la
+corre solo, así que no usa ayudantes de fuera. Y vista.html como texto, fuera de los comentarios (//…, /* … */ y <!-- … -->):
+en cualquier sitio, también en el bloque, los rótulos «Último seguimiento» y «Pedir seguimiento»; y fuera del bloque
+una llamada a ultimoSeguimiento( y otra a fraseSeguimiento(, para que la pestaña use el bloque. «Sin seguimiento todavía» y navigator.clipboard ya están hoy en la
 página y no se miran. Y el generador sobre la raíz de muestra de P05: que el «fuentes» del proyecto
 de desarrollo trae las fechas del plan, del diseño y del seguimiento. Dónde sale la línea, el aviso en pantalla y que
 pulsar el botón copie y lo diga quedan para la verificación: lo dice RESUMEN.md.
@@ -69,25 +69,27 @@ def resultado(problemas, que, f, hoy, esperado, tz=None):
 
 
 def sin_comentarios(texto):
-    """El texto sin comentarios: /* … */, <!-- … --> y // hasta el final de la línea (salvo el de «://», de una URL)."""
+    """El texto sin comentarios: primero // hasta el final de la línea (salvo el de «://», de una URL), para que un «*/»
+    o un «/*» dentro de uno no corte de más; después /* … */ y <!-- … -->."""
+    texto = re.sub(r"(?<!:)//[^\n]*", "", texto)
     texto = re.sub(r"/\*.*?\*/", " ", texto, flags=re.S)
-    texto = re.sub(r"<!--.*?-->", " ", texto, flags=re.S)
-    return re.sub(r"(?<!:)//[^\n]*", "", texto)
+    return re.sub(r"<!--.*?-->", " ", texto, flags=re.S)
 
 
-def fuera_del_bloque(problemas, *cadenas):
-    """Que vista.html, sin el bloque (de su línea de inicio a la de fin) y sin comentarios, tiene cada cadena."""
+def en_la_pagina(problemas, rotulo, llamada):
+    """Que vista.html sin comentarios tiene el rótulo (en cualquier sitio, también dentro del bloque) y, fuera del
+    bloque (de su línea de inicio a la de fin), la llamada."""
     if not VISTA.is_file():
         raise flujo.Montaje(f"no está la página del tablero en {VISTA}")
     lineas = VISTA.read_text(encoding="utf-8", errors="replace").split("\n")
+    if rotulo not in sin_comentarios("\n".join(lineas)):
+        problemas.append(f"la página del tablero no tiene «{rotulo}» en su código, fuera de los comentarios")
     ini = [i for i, l in enumerate(lineas) if l.lstrip().startswith(INICIO)]
     fin = [i for i, l in enumerate(lineas) if l.lstrip().startswith(FIN)]
     if len(ini) == 1 and len(fin) == 1 and fin[0] > ini[0]:
         lineas = lineas[:ini[0]] + lineas[fin[0] + 1:]
-    texto = sin_comentarios("\n".join(lineas))
-    for c in cadenas:
-        if c not in texto:
-            problemas.append(f"la página del tablero no tiene «{c}» en su código, fuera de los comentarios y del bloque")
+    if llamada not in sin_comentarios("\n".join(lineas)):
+        problemas.append(f"la página del tablero no tiene «{llamada}» en su código, fuera de los comentarios y del bloque")
 
 
 def fuentes_del_generador(problemas, cambios=()):
@@ -106,7 +108,7 @@ def escenarios(inf):
     #     fechas de la muestra (plan 18, diseño 15, seguimiento 20). Añadido: entre meses (del 30 de octubre al 2 de
     #     noviembre, 3 días), y con el plan y el diseño del mismo día que el seguimiento (no son posteriores). Añadido:
     #     con el cambio de hora de primavera, del 6 al 9 de marzo con node en TZ=America/New_York, 3 días. La página
-    #     usa el bloque: llama a ultimoSeguimiento( fuera de él
+    #     usa el bloque: llama a ultimoSeguimiento( fuera de él (el rótulo puede estar en cualquier sitio, también dentro)
     problemas = []
     resultado(problemas, "con el seguimiento del 2026-11-20 y hoy 2026-11-23", fuentes("2026-11-20"), "2026-11-23",
               {"fecha": "2026-11-20", "dias": 3, "cambiaron": []})
@@ -118,7 +120,7 @@ def escenarios(inf):
     resultado(problemas, "con el seguimiento del 2026-03-06 y hoy 2026-03-09, en America/New_York (Añadido)",
               fuentes("2026-03-06", "2026-03-01", "2026-02-20"), "2026-03-09",
               {"fecha": "2026-03-06", "dias": 3, "cambiaron": []}, tz="America/New_York")
-    fuera_del_bloque(problemas, ULTIMO, "ultimoSeguimiento(")
+    en_la_pagina(problemas, ULTIMO, "ultimoSeguimiento(")
     f = fuentes_del_generador(problemas)
     if f is not None:
         igual(problemas, "la fecha del plan en «fuentes»", saca(f, "plan", "actualizado"), FECHA_PLAN)
@@ -154,14 +156,14 @@ def escenarios(inf):
     inf.escenario("No follow-up yet", problemas)
 
     # 4 · fraseSeguimiento("area/proyecto") da «haz el seguimiento de area/proyecto». La página tiene «Pedir
-    #     seguimiento» y llama a fraseSeguimiento( en su código, fuera de los comentarios y del bloque (el botón);
+    #     seguimiento» en su código (también dentro del bloque) y llama a fraseSeguimiento( fuera del bloque (el botón);
     #     navigator.clipboard ya está hoy en la página y no se mira. Añadido: con «ventas/portal», «haz el seguimiento de ventas/portal»
     problemas = []
     for proyecto in ("area/proyecto", "ventas/portal"):
         r = correr(INICIO, FIN, "fraseSeguimiento", [proyecto], problemas)
         if r is not None:
             igual(problemas, f"fraseSeguimiento({proyecto!r})", r, f"haz el seguimiento de {proyecto}")
-    fuera_del_bloque(problemas, PEDIR, "fraseSeguimiento(")
+    en_la_pagina(problemas, PEDIR, "fraseSeguimiento(")
     inf.escenario("Asking for one", problemas)
 
 

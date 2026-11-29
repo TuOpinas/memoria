@@ -12,8 +12,8 @@ Por el contrato del encargo (campo 3, decisión #2026-11-27-15): «el seguimient
 falso de P06_seguimiento_por_script.py y, sobre su salida, seguimiento.py --json contra la raíz de muestra de P05, a cuyo
 plan la prueba añade P06 y P07 (en F2) y en cuyo taller/ del proyecto escribe los informes de verificación. La prueba
 mira «verificaciones» del JSON: los nombres de archivo de taller/ que el punto 6 cita como verificaciones de las piezas
-unidas, sin repetir, en su orden. Y, con --guardar, que en la entrada guardada, entre la línea que empieza por «6.» y
-la que empieza por «7.», sale el nombre de archivo de cada verificación, y no el de los que no cuentan: solo esos
+unidas, sin repetir, en su orden. Y, con --guardar, que en la entrada guardada, entre la línea que empieza por «6. Pasos a
+Prod» y la siguiente que empieza por «7.», sale el nombre de archivo de cada verificación, y no el de los que no cuentan: solo esos
 identificadores (decisión de Juanjo Jiménez-Alfaro); cómo se lee la línea queda para la verificación. Cómo se lee cada
 escenario está en RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P44_verificaciones_sin_mayusculas.py (0 pasa, 1 falla, 2 no se montó).
