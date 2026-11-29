@@ -58,6 +58,8 @@ def comprobar(texto, ruta=""):
     modelo = next((m for m in medicion if m.startswith("Modelo: ")), "")
     contraste = "contraste" in modelo
     tipo = next((m for m in medicion if m.startswith("Tipo: ")), "")
+    if not re.search(r"Tamaño: \d+ líneas", tipo):   # como lo pide release.sh, en la misma línea (1.32.2)
+        problemas.append("«Tipo:» lleva el tamaño en la misma línea: «Tipo: … · Tamaño: <n> líneas …» (paso 7)")
     en_tipo = re.search(r", arreglos (\d+) de \S", tipo.split("·")[0])
     ronda = re.search(r"-arreglos-(\d+)\.md$", ruta or "")
     if ronda and not (en_tipo and en_tipo.group(1).lstrip("0") == ronda.group(1).lstrip("0")):

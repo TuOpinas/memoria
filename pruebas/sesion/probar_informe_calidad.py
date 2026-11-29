@@ -109,5 +109,7 @@ rechaza(CON.replace("(en el original)\nPropuesta", "(lo abrió un arreglo anteri
 acepta(BUENO.replace("Lens: errors, risks ·", "Lens: risks (efficiency) ·") + medicion().replace("Lentes: E, R, O", "Lentes: E, R, O, sin F por el tema"), "un «sin F» suelto no cuenta como lente que corrió")
 c, out = corre_como(CON + ARR, "revision-de-calidad-x-ronda.md")
 ok(c == 1 and "arreglos-1.md" in out, "una ronda por «Tipo:» con otro nombre de archivo se rechaza")
+# 1.32.2: el tamaño en la línea de «Tipo:», como lo pide release.sh
+rechaza(BUENO + medicion().replace(" · Tamaño:", "\nTamaño:"), "en la misma línea", "rechaza «Tamaño:» en su propia línea")
 print(); print("Todo bien." if fallos == 0 else f"{fallos} fallo(s).")
 sys.exit(1 if fallos else 0)
