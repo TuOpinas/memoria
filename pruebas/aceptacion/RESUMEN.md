@@ -785,3 +785,63 @@ En las cuatro, `auditoria.py --json` sale con 0, o con 3 si alguna fila queda «
 
 - P06 y P07 solo necesitan Python 3. P07 importa de P06 la raíz, el `gh` falso, cómo se corren los scripts y cómo se lee su `--json`; P06 importa la raíz de P05.
 - Lo que se apunta como `recoger_github.py` salió sin JSON incluye las últimas llamadas que hizo a `gh`, para ver qué ruta pidió.
+
+## Fase F10 · El release sin sí, las verificaciones en cualquier caja y la fecha del último seguimiento (P43, P44 y P45)
+
+Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-28, en el plan (fase F10, versión 1.32.1): los cuatro de P43, los tres de P44 y los cuatro de P45.
+
+**Cómo están planteadas.** De dos maneras:
+
+- **El seguimiento por script (P43 y P44)**, como P06: la raíz de muestra de P05 en una carpeta temporal, el `gh` falso de P06 delante en el PATH, `recoger_github.py` y, con su JSON, `seguimiento.py --json`. Las pruebas leen dos claves nuevas del JSON (decisión shared-memory/plugin-memoria#2026-11-27-15), no el texto: **`sin_si`**, la lista de los releases publicados sin un sí válido que contienen el commit de unión de alguna pieza, cada uno con su repositorio, su etiqueta, sus piezas y quién lo publicó; y **`verificaciones`**, los nombres de los informes de `taller/` que el punto 6 cita para las piezas unidas. Y siguen mirando `piezas`, como hoy. Para P44, el plan de la muestra lleva además P06 y P07 (en F2), y los informes se escriben en `ventas/portal/taller/` de la copia.
+- **La página (P45)**, como P25: dos funciones de un bloque de `vista.html`, sacado como texto y corrido con node. `ultimoSeguimiento(fuentes, hoy)` da la fecha del último seguimiento, los días que han pasado hasta hoy y qué cambió después («plan» y «diseno»); `fraseSeguimiento(proyecto)` da la frase que copia el botón. Además, que la página traiga los rótulos y use el portapapeles, y que el generador dé las fechas en `fuentes`.
+
+Hoy fallan las once filas, y deben: `seguimiento.py --json` no trae `sin_si` ni `verificaciones`, y la página no trae el bloque.
+
+### P43 · Un release sin el sí se dice
+
+En la muestra, «P01 · Lista de productos» unido el 22 y «P02 · Precios» unido el 18. El release v1.0.0, del 23, lo publicó luis y contiene el commit de P01 y no el de P02.
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| A release without «Aprobó:» that contains a piece | «Paso a Prod: release de GitHub»; v1.0.0 sin ninguna línea «Aprobó:». **Añadido:** un borrador (v1.1.0-rc), sin «Aprobó:», que también contiene P01 | `sin_si` es exactamente `[{"repo": "muestra/portal", "etiqueta": "v1.0.0", "piezas": ["P01"], "publico": "luis"}]` (el borrador no sale: no está publicado; P02 no sale: el release no la contiene). P01 y P02 siguen `unida` | P43 |
+| A line «Aprobó:» that is not a yes counts as none | v1.0.0 con «Aprobó: pendiente». **Añadido:** otra vez, con «Aprobó: Ana Pérez, 2026-11-25 en el plan» | En los dos casos, `sin_si` como en la fila de arriba y P01 `unida` | P43 |
+| A later release with the yes delivers it, and the earlier one is still said | v1.0.0 sin «Aprobó:» y v1.1.0, del 25, publicado por ana, con «Aprobó: Ana Pérez, 2026-11-25», que también contiene P01; se guarda | P01 `entregada`; `sin_si` nombra solo v1.0.0 (como arriba); sale con 0 y una línea de la entrada de hoy del seguimiento guardado dice Ana Pérez y 2026-11-25 | P43 |
+| Where Prod is not a release, nothing is said | «Paso a Prod: unir el pull request de versión es el paso a Prod»; unido «P01 · 1.2.0» con «Aprobó: Ana Pérez, 2026-11-21»; en GitHub, el mismo v1.0.0 sin «Aprobó:» con el commit de P01 | `sin_si` es `[]`. **Añadido:** P01 `entregada`, por el sí de su pull request de versión | P43 |
+
+### P44 · Las verificaciones, en mayúsculas o en minúsculas
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| A name in lower case | «P07 · …» unido; en `taller/`, `verificacion-p07-2026-11-28.md`. **Añadido:** también `verificacion-P02-2026-11-28.md`, y P02 no está unida (`pendiente`) | `verificaciones` es `["verificacion-p07-2026-11-28.md"]`; P07 `unida` | P44 |
+| A report that covers several pieces counts for each | «P06 · …» y «P07 · …» unidos; en `taller/`, `verificacion-P06-P07-2026-11-28.md` | `verificaciones` es `["verificacion-P06-P07-2026-11-28.md"]`, una sola vez; P06 y P07 `unida` | P44 |
+| A piece with a longer identifier does not count | «P07 · …» unido; en `taller/`, solo `verificacion-P070-2026-11-28.md` | `verificaciones` es `[]`; P07 `unida` | P44 |
+
+### P45 · Cuándo fue el último seguimiento, en la pestaña Desarrollo
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| The date of the last follow-up is seen | Seguimiento del 2026-11-20, hoy 2026-11-23, plan del 18 y diseño del 15. **Añadido:** del 30 de octubre al 2 de noviembre (cambio de mes); y con el plan y el diseño del mismo día que el seguimiento | `ultimoSeguimiento` da `{"fecha": "2026-11-20", "dias": 3, "cambiaron": []}` (en el añadido, `dias` 3 y `cambiaron` vacía en los dos). La página tiene «Último seguimiento». El generador da en `fuentes` el plan del 18, el diseño del 15 y el seguimiento del 20 (esta parte ya pasa hoy) | P45 |
+| The plan or the design changed after it | Seguimiento del 20 y: el plan del 21; el diseño del 22; los dos. **Añadido:** el plan y el diseño en null | `cambiaron` es `["plan"]`, `["diseno"]` y `["plan", "diseno"]` (en ese orden), con la fecha y los 3 días; en el añadido, `[]` | P45 |
+| No follow-up yet | `fuentes` con el seguimiento en null y el plan y el diseño con fecha. **Añadido:** el generador con el seguimiento de la muestra sin ninguna entrada | `{"fecha": null, "dias": null, "cambiaron": []}`. La página tiene «Sin seguimiento todavía» (ya lo tiene hoy). En el añadido, `fuentes.seguimiento` es null (o con la fecha en null) y siguen las fechas del plan y del diseño (ya pasa hoy) | P45 |
+| Asking for one | El proyecto `area/proyecto`. **Añadido:** también `ventas/portal` | `fraseSeguimiento` da «haz el seguimiento de area/proyecto» (y «haz el seguimiento de ventas/portal»). La página tiene «Pedir seguimiento», usa `navigator.clipboard` (ya lo usa hoy, para otra cosa) y llama a `fraseSeguimiento` fuera de su bloque | P45 |
+
+### Cómo se leyó lo que el escenario no precisa
+
+1. **«Point 6 says that release published P01 without the yes and who published it»** se mira en `sin_si`, como dice el contrato: su etiqueta, sus piezas y `publico`, el login de quien publicó el release («author» del release en GitHub). La lista se compara entera: ni más ni menos releases. Las demás claves de cada elemento no se miran.
+2. **Un sí válido** es una línea «Aprobó: Nombre Apellido, AAAA-MM-DD» que no termina en «en el plan», como dice el contrato. «Aprobó: pendiente» no es un sí; «… en el plan» tampoco (es la aprobación de los escenarios), y se añade como caso: hoy el script lo da por sí y entrega P01, y esa fila falla también por eso.
+3. **«With Ana Pérez's yes»** no tiene clave en el JSON: se mira, como en P06, en la entrada guardada (una línea con «Ana Pérez» y «2026-11-25»). Hoy ya lo dice.
+4. **«Where Prod is not a release, nothing is said».** Con «Paso a Prod» que es unir el pull request de versión, unir sin sí ya es un paso a Prod sin sí, y P06 hace que el punto 6 lo diga. Para que el escenario no choque con eso, el pull request de versión de la muestra lleva su sí. Lo que se comprueba es lo del contrato: `sin_si` vacía, aunque GitHub tenga un release sin sí que contiene P01. «No release is read» no se puede ver desde fuera: `recoger_github.py` no sabe el «Paso a Prod» y lee los releases igual; lo que se ve es que `seguimiento.py` no los usa.
+5. **P44, las piezas.** La muestra de P05 solo tiene P01 a P03; el escenario habla de P06 y P07, así que la prueba las añade al plan de la copia (en F2, con un escenario aprobado cada una) y une un pull request «P06 · …» y otro «P07 · …». El informe va en el `taller/` del proyecto (`ventas/portal/taller/`).
+6. **P44, el nombre.** `verificaciones` trae nombres de archivo; la prueba acepta también la ruta con `taller/` delante y compara el nombre. «Listed once, for the merged pieces» es que el informe de P06 y P07 salga una sola vez. **Añadido:** un informe de una pieza que no está unida no se cita («de las piezas unidas», dice el contrato).
+7. **P45, los días** son días de calendario de la fecha del seguimiento a `hoy`, las dos `AAAA-MM-DD`. «Cambió después» es una fecha `actualizado` posterior a la del seguimiento: el mismo día no cuenta.
+
+### Lo que queda para la verificación en pantalla
+
+- **P43.** Cómo se lee en el punto 6 del texto la línea del release sin sí: que nombre el release, la pieza y quién lo publicó, y que diga que pasó a Prod sin el sí.
+- **P44.** Cómo se lee en el punto 6 la línea de las verificaciones.
+- **P45.** Que la línea «Último seguimiento: <fecha>, hace 3 días» salga arriba de la pestaña Desarrollo, sin aviso; que avise cuando el plan o el diseño cambiaron después (y que los estados pueden no cuadrar); que sin seguimiento diga «Sin seguimiento todavía»; y que pulsar «Pedir seguimiento» copie la frase y la página diga que la copió. La prueba solo ve las funciones del bloque y que la página tenga los rótulos, el portapapeles y la llamada a `fraseSeguimiento`.
+
+### Lo que queda sabido
+
+- P43 y P44 solo necesitan Python 3, e importan de P06 la raíz, el `gh` falso, cómo se corren los scripts y cómo se lee su `--json`, sin cambiarlo. **P45 necesita node** (importa de P21, como P25, cómo se saca y se corre un bloque, y de P05 la muestra y el generador): la línea «Pruebas de aceptación» del `CLAUDE.md`, que lista las que necesitan node, no la nombra, y cambiarla es de un pull request «Kit · ».
+- Partes que ya pasan hoy: en P43, la línea de Ana Pérez en la entrada guardada; en P45, las fechas de `fuentes` del generador (con y sin seguimiento), el rótulo «Sin seguimiento todavía» y `navigator.clipboard`. Cada fila falla igual por lo que falta de la pieza.
