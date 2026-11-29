@@ -47,7 +47,7 @@ descargado, que el modo Auto de la app frena cuando la petición no tiene que ve
 """
 import datetime, json, os, pathlib, re, sys, time
 
-ESTE_PLUGIN = "1.31.3"   # la versión del plugin de este script: la pone release.sh, y con ella se compara la versión mínima de la raíz (1.26)
+ESTE_PLUGIN = "1.32.0"   # la versión del plugin de este script: la pone release.sh, y con ella se compara la versión mínima de la raíz (1.26)
 
 
 def copia_del_metodo(plugin_linea, version):
@@ -336,7 +336,7 @@ def _context_core():
     'rules': '11b5a591b02632ccf7f2fd2df551f16305ee58245e86f15e847f357e241ade45',
     'compat': '2d7b357ba25bef9e78c5ab08b995b5bbe0f86c6a504bbb84bf1739e16c4a8dab',
     'minimum': '6f201e7a41557d8fa840f17df7d3d239dbd1c9b926b179488ac6cce399246630',
-    'development': '9cf816f24d477f31d4c3925b0cdd7a8fc3c5c920cbc22ecbffbc6c28c08e9575',
+    'development': '265930df497bb675e84757d2ee1298c66f805820270f60276edc44985867f1d6',
     }
     _pkg, _todo = _s.modules.get("context_core"), list(_fp)
     if _pkg is not None:
@@ -1545,9 +1545,9 @@ def _context_core():
         '(tecnologia/metodologia-desarrollo#2026-11-18-4). The section points to each piece of the kit (the configuration, the\n'
         'design, the plan and the follow-up) and names the people of each role. This module reads the section and says which\n'
         'pieces are missing; it reads nothing else. \xabAudita\xbb may say \xabnadie\xbb and \xabRecibe\xbb is an optional line (1.30.0,\n'
-        'shared-memory/plugin-memoria#2026-11-25-4). The design, the plan and the follow-up are read for the board by `dev_view`\n'
-        "(1.28.0), which only the board's generator imports. The status of each piece in GitHub is applied by the model from the\n"
-        "plan's rule (tecnologia/metodologia-desarrollo#2026-11-19-2).\n"
+        'shared-memory/plugin-memoria#2026-11-25-4). The design, the plan and the follow-up are read by `dev_view` (1.28.0), for\n'
+        "the board and for `seguimiento.py`, which since 1.32.0 applies the plan's rule to each piece's pull requests\n"
+        '(tecnologia/metodologia-desarrollo#2026-11-19-2).\n'
         '\n'
         "The keys of the method's files are Spanish and are compared as the decisions say: NFC, without accents or case. The code\n"
         'names things in English; `seccion_desarrollo` and `piezas_faltantes` are aliases of the same functions, at the end.\n'
@@ -1806,6 +1806,26 @@ from context_core.compat import (CORREO, registro_personas, persona, nombres_de,
 from context_core.minimum import puerta_de_escritura, RECETA_ACTUALIZAR, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
 from context_core.development import seccion_desarrollo, piezas_faltantes, PATH_KEYS as CLAVES_RUTA  # noqa: E402
 # --- fin de quién escribe ---
+def cuentas_que_construyen(kit):
+    """Las cuentas que construyen un proyecto de desarrollo (1.32.0, P35): las de «Construye», por su correo o, sin él, por
+    su nombre en «Quién es quién» (#2026-11-27-12), con todas las cuentas de esa persona; los nombres sin cuenta que no
+    están en el registro, y quien está de baja en él, que no construye aunque «Construye» traiga su correo.
+    (cuentas, nombres sin cuenta, nombres de baja)"""
+    cuentas, sin, baja = set(), [], []
+    for b in (kit.roles.get("Construye") or []):
+        p = persona(b.email, REG) if b.email else (persona(b.name, REG) if REG.get("hay") and b.name else None)
+        if p and p.get("baja"):
+            baja.append(b.name or b.email)
+            continue
+        if b.email:
+            cuentas.add(b.email.lower())
+        if p:
+            cuentas |= {c.lower() for c in (p.get("cuentas") or set())}
+        elif not b.email and b.name:
+            sin.append(b.name)
+    return cuentas, sin, baja
+
+
 # --- el administrador principal: una sola persona (1.22.2) ---
 # La misma función en abrir.py y permisos.py (cada uno se descarga suelto); pruebas/sesion/probar_permisos.py comprueba
 # que las dos copias son idénticas. Recibe el texto de «Quién responde por qué» y {nombre en minúscula: cuentas} de la
@@ -2427,7 +2447,26 @@ def respuesta(sueltos, completa=False, sin_proyecto=False):
     # escritura, y el que no puede lo dice en una línea y sigue. Solo con la sección «## Desarrollo» y repositorios en ella.
     # En cada uno comprueba el kit en el clon, sin leer GitHub, y dice en una línea lo que falta (1.30.0, P31).
     kit_ = globals().get("KIT")
-    if completa and not sin_proyecto and kit_ is not None and kit_.found and kit_.repositories:
+    # 1.32.0 (P35): con escritura, solo la cuenta de quien está en «Construye» (por su correo o, sin él, por su nombre en
+    # «Quién es quién»); a cualquier otra no se le conecta nada al abrir, y solo para leer si lo que pide necesita el código
+    construye_, sin_cuenta_, de_baja_ = cuentas_que_construyen(kit_) if kit_ is not None and kit_.found else (set(), [], [])
+    if completa and not sin_proyecto and kit_ is not None and kit_.found and kit_.repositories and (CUENTA or "").lower() not in construye_:
+        _por_que = ""
+        if de_baja_:
+            _por_que += (f" «Construye» nombra a {' y a '.join(de_baja_)}, que {'están' if len(de_baja_) > 1 else 'está'} de baja en "
+                         "«Quién es quién» de guia.md: de baja no se construye; dilo en una línea.")
+        if sin_cuenta_:
+            _por_que += (f" «Construye» nombra a {' y a '.join(sin_cuenta_)}, que no {'están' if len(sin_cuenta_) > 1 else 'está'} en «Quién es quién» de guia.md "
+                        "con su cuenta: hasta que el responsable de contexto la añada, o la línea «Construye» lleve su correo, nadie construye desde la apertura; dilo en una línea.")
+        elif not construye_ and not de_baja_:
+            _por_que += " «Construye» no nombra a nadie en este proyecto: nadie construye desde la apertura hasta que se escriba; dilo en una línea."
+        _quien = ("no se sabe con qué cuenta se abre (la apertura corrió sin --cuenta), y con escritura solo va quien está en «Construye» de este proyecto"
+                  if not CUENTA else "esta cuenta no está en «Construye» de este proyecto")
+        pasos.append(f"No conectes ningún repositorio al abrir: {_quien} ("
+                     + " · ".join(kit_.repositories) + ")." + _por_que + " Si lo que se pide necesita el código, conéctalo entonces solo para leer, con la "
+                     "herramienta que añade repositorios a la sesión, y clónalo como diga su resultado; no cambies nada en él ni abras pull requests: lo que haga "
+                     "falta cambiar se prepara en la conversación para quien construye.")
+    elif completa and not sin_proyecto and kit_ is not None and kit_.found and kit_.repositories:
         pasos.append("Conecta con escritura, antes de trabajar, cada repositorio de «Repositorios:» de este proyecto ("
                      + " · ".join(kit_.repositories) + "): con la herramienta que añade repositorios a la sesión, con acceso de escritura, y después clónalo "
                      "como diga su resultado. Todo el desarrollo se hace en remoto, ahí, nunca en la computadora de la persona. Si uno no se puede conectar, "
