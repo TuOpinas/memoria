@@ -6,10 +6,10 @@ del plugin (`context_core`, metido en este archivo por `packages/context-core/in
 cada repositorio y da a cada pieza su estado con la regla del plan («Cómo se sabe en qué estado está cada pieza»): las
 mismas listas de GitHub dan siempre la misma entrada. «En curso» y «pendiente» salen de los pull requests abiertos;
 de la entrada anterior solo se conservan `unida`, `entregada` y `revertida`, y una pieza que deja `unida` se compara con
-los releases aunque se uniera antes (si la entrada no dice con qué pull request, el que la nombra en su título, y si no
-hay ninguno, «sin comprobar»). Imprime la entrada con los siete puntos de `plantillas/seccion-desarrollo.md`; el
-punto 4 (lo que lo unido añade y el diseño no tiene) es juicio y lo deja «- pendiente de revisar»: lo llena el subagente
-`seguimiento` antes de guardar (shared-memory/plugin-memoria#2026-11-27-14). Python 3.9, sin dependencias.
+los releases aunque se uniera antes (si la entrada no dice con qué pull request, con la misma regla sobre los unidos
+desde el «Aprobó:» más antiguo del plan que la nombran en su título, y si no hay ninguno, «sin comprobar»). Imprime la
+entrada con los siete puntos de `plantillas/seccion-desarrollo.md`; el punto 4 (lo que lo unido añade y el diseño no
+tiene) es juicio y lo deja «- pendiente de revisar»: lo llena el subagente `seguimiento` antes de guardar (shared-memory/plugin-memoria#2026-11-27-14). Python 3.9, sin dependencias.
 
 Uso:  seguimiento.py <raíz> <área/proyecto> --recoger
       seguimiento.py <raíz> <área/proyecto> --datos <json> [--datos <json> …] [--pidio "Nombre Apellido"] [--json]
@@ -18,8 +18,9 @@ Uso:  seguimiento.py <raíz> <área/proyecto> --recoger
 
   --recoger     imprime, uno por repositorio de «Repositorios:», el comando de recoger_github.py: desde la entrada
                 anterior (en la primera, el «Aprobó:» más antiguo del plan, o dos semanas), con --unidas para los pull
-                requests de las piezas que esa entrada deja `unida`, --buscar para las que deja `unida` sin decir con
-                qué pull request, y --sin-releases si «Paso a Prod» no es un release
+                requests de las piezas que esa entrada deja `unida`, --historial (el «Aprobó:» más antiguo del plan) y
+                --nombran para las que deja `unida` sin decir con qué pull request, y --sin-releases si «Paso a Prod»
+                no es un release
   --datos       la salida de recoger_github.py, una por repositorio (un repositorio sin la suya queda sin leer)
   --json        en lugar del texto, {"piezas", "fuera_del_plan", "kit", "sin_leer", "check_obligatorio", "punto4",
                 "completa", "guardada"} (#2026-11-27-15)
@@ -32,8 +33,7 @@ Uso:  seguimiento.py <raíz> <área/proyecto> --recoger
 Sale con 0 si la entrada está entera, con 3 si algo dice «sin comprobar» (una lista cortada, un repositorio sin leer, un
 estado anterior que no se entiende, una pieza unida sin su pull request, un pull request que tocó las pruebas sin saber si
 lo unió o aprobó quien acepta: entonces no se guarda, porque su fecha diría que se comparó lo unido) y con 2 si no
-puede leer la raíz o los datos. Que no se pueda leer la regla de la rama principal se dice en el punto 5 y no impide
-guardar.
+puede leer la raíz o los datos. Solo la regla de la rama principal sin leer se dice en el punto 5 sin impedir guardar.
 """
 import argparse, datetime, json, pathlib, re, shlex, sys, unicodedata
 
@@ -1025,7 +1025,7 @@ from context_core.dev_view import (read_plan, read_follow_up, scenarios_to_verif
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.append(str(AQUI))   # recoger_github.py, a su lado: qué es el kit y qué son las pruebas de un repositorio
 from recoger_github import (control, es_del_kit, en_aceptacion, arnes, toca_pruebas, piezas_del_titulo, CONTROL, ID,  # noqa: E402,F401
-                            pieza)
+                            pieza, revertido, si as si_de, SI as APROBO)
 
 ESTADOS = ("pendiente", "en curso", "unida", "revertida", "entregada")
 SE_CONSERVAN = ("unida", "entregada", "revertida")   # lo único que se arrastra de la entrada anterior
@@ -1033,7 +1033,6 @@ SIN_COMPROBAR, SIN_ESTADO = "sin comprobar", "sin estado"
 PUNTO4 = "4. Lo que lo unido añade y el diseño no tiene:"
 SIN_REVISAR = "- pendiente de revisar"
 CHECK = "pruebas de aceptación"
-APROBO = re.compile(r"Aprob[oó]\s*:\s*\**\s*([^,\n*]+?)\s*,\s*(\d{4}-\d{2}-\d{2})(\s*,\s*en el plan)?")
 NOTA = re.compile(r"^\s*-\s+(" + ID + r"):\s+(?:[^\n]*?;\s*antes\s+)?(unida|entregada|revertida)\s+con\s+([\w.-]+/[\w.-]+)#(\d+)", re.M)
 AUDITADAS = re.compile(r"^\s*\|\s*(PL1|PL2|R1|R2|R3|R6)\s*\|")
 
@@ -1157,6 +1156,17 @@ def anterior(raiz, sec, ids):
     return fecha, base, refs, raros
 
 
+def sin_nota(ids, base, refs):
+    """Las piezas que la entrada anterior deja `unida` sin decir con qué pull request (las de antes de la 1.32)."""
+    return [i for i in ids if base.get(i) == "unida" and not (i in refs and refs[i][0] == "unida")]
+
+
+def historial_desde(plan):
+    """La fecha del «Aprobó:» más antiguo del plan, o None."""
+    fechas = sorted(re.findall(r"\d{4}-\d{2}-\d{2}", " ".join(p.get("aprobo") or "" for p in plan["piezas"])))
+    return fechas[0] if fechas else None
+
+
 def ultima_auditoria(raiz, sec):
     """(fecha más reciente que la auditoría escribió en las filas PL1, PL2, R1, R2, R3 y R6, "" si ninguna) del archivo
     de configuración, o None si la sección no lo tiene o no se puede leer."""
@@ -1182,16 +1192,6 @@ def es_bot(pr):
 
 def control_de(datos):
     return control(datos.get("control"))
-
-
-def revertido(titulo):
-    """(cuántas veces «Revert "…"», el título de dentro): un «Revert "Revert …"» devuelve la pieza."""
-    n, t = 0, titulo or ""
-    while True:
-        r = re.match(r'^\s*Revert\s+"(.*)"\s*$', t)
-        if not r:
-            return n, t
-        n, t = n + 1, r.group(1)
 
 
 def clasificar(pr, ids_del_plan, c):
@@ -1236,12 +1236,8 @@ def lineas(x):
 
 
 def aprobo(x):
-    """(nombre, fecha) de la línea «Aprobó: Nombre Apellido, AAAA-MM-DD», o None; la que cita el plan no es un sí."""
-    for l in lineas(x):
-        m = APROBO.search(l)
-        if m and not m.group(3):
-            return m.group(1).strip(), m.group(2)
-    return None
+    """(nombre, fecha) del sí, con la regla de recoger_github.py (`si`), o None; la que cita el plan no es un sí."""
+    return si_de(lineas(x))
 
 
 def cita_del_plan(x):
@@ -1271,6 +1267,19 @@ def check_de(d):
     if tiene_check(r):
         return True
     return None if d.get("clasica") == "sin leer" else False
+
+
+def falta_historial(d, i, fecha):
+    """Por qué el historial de un repositorio no dice el estado de una pieza sin nota, o "" si se leyó entero."""
+    if not fecha:
+        return "el plan no tiene ningún «Aprobó:» con fecha desde la que leer los pull requests unidos"
+    if d.get("historial_desde") != fecha or i not in (d.get("historial_piezas") or []):
+        return (f"no se leyeron los pull requests unidos a {d['repo']} desde {fecha}: recoger_github.py va con lo que dice "
+                "seguimiento.py --recoger")
+    if (d.get("completo") or {}).get("historial") is not True:
+        return (f"la lista de pull requests unidos a {d['repo']} desde {fecha} "
+                f"{(d.get('completo_motivo') or {}).get('historial') or 'no se leyó entera'}")
+    return ""
 
 
 # ---------- el cálculo ----------
@@ -1307,18 +1316,20 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
 
     # cada pull request de pieza, en el orden en que se unió; los abiertos aparte
     eventos, abiertos, fuera, kit, escenarios, bots, tocan = [], {}, [], [], [], [], []
-    releases, unidas_antes, buscadas = {}, {}, {}
+    releases, unidas_antes, nuevas = {}, {}, set()
+    sin_pr = sin_nota(ids, base, refs) if por_release else []
     for d in leidos:
         c = control_de(d)
         releases[d["repo"]] = [r for r in d.get("releases") or [] if aprobo(r)]
         for u in d.get("unidas_antes") or []:
             unidas_antes[(d["repo"], u.get("number"))] = u
-        for i, n in (d.get("buscadas") or {}).items():   # la unida sin nota: el pull request que la nombra, el más reciente
-            u = unidas_antes.get((d["repo"], n))
-            if u and (i not in buscadas or (u.get("merged_at") or "") > (buscadas[i].get("merged_at") or "")):
-                buscadas[i] = dict(u, repo=d["repo"])
-            else:
-                buscadas.setdefault(i, None)
+        for p in d.get("historial") or []:   # las unidas sin nota: la misma regla, solo para su estado (no cuenta en 3 a 5)
+            tipo, que = clasificar(dict(p, files=[]), ids, c)
+            que = [i for i in que if i in sin_pr]
+            if p.get("merged_at") and tipo in ("pieza", "reversion") and que:
+                eventos.append((p["merged_at"], tipo, que, {"repo": d["repo"], "number": p.get("number"), "si": None,
+                                                            "title": p.get("title") or "", "user": p.get("user"),
+                                                            "merged_by": None, "merge_commit_sha": p.get("merge_commit_sha")}))
         for p in d.get("abiertos") or []:
             for i in piezas_del_titulo(p.get("title")):
                 abiertos.setdefault(i, []).append(f"{d['repo']}#{p.get('number')}")
@@ -1351,6 +1362,7 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
                     si = {"como": "pull request", "nombre": a[0], "fecha": a[1], "unio": p.get("merged_by")} if a \
                         else {"como": "pull request", "unio": p.get("merged_by")}
                 eventos.append((p.get("merged_at"), tipo, que, dict(ref, si=si)))
+                nuevas.update(que)
     eventos.sort(key=lambda e: e[0] or "")
 
     # el estado: lo que se conserva de la entrada anterior, lo unido desde entonces, los releases y los abiertos
@@ -1366,21 +1378,20 @@ def calcular(raiz, proyecto, datos_lista, pidio=""):
             estados[i] = "revertida" if tipo == "reversion" else ("entregada" if ref["si"] is not None else "unida")
             detalle[i] = ref
     faltan = []   # piezas unidas cuyo pull request no se leyó: no se sabe si se entregaron
+    fecha_h = historial_desde(plan)
+    for i in (sin_pr if leidos else []):   # sin nota y sin nada unido desde la fecha: su estado sale del historial, si se leyó entero
+        if i in nuevas:
+            continue
+        falta = next((m for m in (falta_historial(d, i, fecha_h) for d in leidos) if m), "") or \
+            ("" if i in detalle else f"ningún pull request unido desde {fecha_h} la nombra")
+        if falta:
+            faltan.append(i)
+            notas[i] = "la entrada anterior la deja unida sin decir con qué pull request, y " + falta
     if por_release:
         for i in ids:
             ref = detalle.get(i)
-            if estados[i] != "unida":
+            if estados[i] != "unida" or ref is None or i in faltan:
                 continue
-            if ref is None:
-                b = buscadas.get(i)
-                if b is None:
-                    faltan.append(i)
-                    notas[i] = ("la entrada anterior la deja unida sin decir con qué pull request, y "
-                                + ("ningún pull request unido a la rama principal la nombra en su título (sin contar reversiones)"
-                                   if i in buscadas else "no se buscó: recoger_github.py va con lo que dice seguimiento.py --recoger"))
-                    continue
-                ref = detalle[i] = {"repo": b["repo"], "number": b["number"], "title": b.get("title") or "", "si": None,
-                                    "merge_commit_sha": b.get("merge_commit_sha"), "merged_by": b.get("merged_by")}
             sha = ref.get("merge_commit_sha") or (unidas_antes.get((ref["repo"], ref["number"])) or {}).get("merge_commit_sha")
             if not sha:
                 if (ref["repo"], ref["number"]) not in unidas_antes and any(d["repo"] == ref["repo"] for d in leidos):
@@ -1629,24 +1640,24 @@ def recoger(raiz, proyecto, hoy_):
     plan, _ = leer_plan(raiz, sec)
     ids = [p["id"] for p in plan["piezas"]]
     fecha_ant, base, refs, _ = anterior(raiz, sec, ids)
+    fecha_h = historial_desde(plan)
     if fecha_ant:
         desde, por = fecha_ant, "la entrada anterior"
     else:
-        aprobados = sorted(re.findall(r"\d{4}-\d{2}-\d{2}", " ".join(p.get("aprobo") or "" for p in plan["piezas"])))
-        desde, por = (aprobados[0], "el «Aprobó:» más antiguo del plan") if aprobados else \
+        desde, por = (fecha_h, "el «Aprobó:» más antiguo del plan") if fecha_h else \
             ((datetime.date.fromisoformat(hoy_) - datetime.timedelta(days=14)).isoformat(), "dos semanas, sin entrada anterior ni «Aprobó:» en el plan")
     paso = key(sec.step_to_prod)
     por_release = "release" in paso and not re.search(r"unir el pull request de version", paso)
     out = []
-    sin_nota = [i for i in ids if base.get(i) == "unida" and not (i in refs and refs[i][0] == "unida")]
+    sin_pr = sin_nota(ids, base, refs)
     for repo in sec.repositories:
         unidas = sorted({refs[i][2] for i in ids if base.get(i) == "unida" and i in refs and refs[i][1].lower() == repo.lower()
                          and refs[i][0] == "unida"})
         args = ["python3", str(AQUI / "recoger_github.py"), repo, "--desde", desde]
         if unidas and por_release:
             args += ["--unidas", ",".join(str(n) for n in unidas)]
-        if sin_nota and por_release:
-            args += ["--buscar", ",".join(sin_nota)]
+        if sin_pr and por_release and fecha_h:
+            args += ["--historial", fecha_h, "--nombran", ",".join(sin_pr)]
         if not por_release:
             args.append("--sin-releases")
         out.append({"repo": repo, "args": args})

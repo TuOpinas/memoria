@@ -5,21 +5,24 @@ No escribe nada en GitHub ni en la carpeta. Lee con la API REST de `gh` (`gh api
 `page=`): los comandos de `gh` que van por GraphQL (`gh pr list`, `gh repo view`) no funcionan en una sesión de Claude en
 la nube. Python 3.9, sin dependencias.
 
-Uso:  recoger_github.py <owner/repo> --desde AAAA-MM-DD [--unidas N,N…] [--buscar P01,P02…] [--sin-releases] [--auditoria]
-                        [--paginas N]
+Uso:  recoger_github.py <owner/repo> --desde AAAA-MM-DD [--unidas N,N…] [--historial AAAA-MM-DD --nombran P01,P02…]
+                        [--sin-releases] [--auditoria] [--paginas N]
 
   --unidas        los pull requests con que se unieron las piezas que la entrada anterior deja `unida`, aunque sean
                   anteriores a --desde: se comparan también con los releases (los da `seguimiento.py --recoger`)
-  --buscar        las piezas que la entrada anterior deja `unida` sin decir con qué pull request (las de antes de la
-                  1.32): una búsqueda por pieza de los unidos a la rama principal que la nombran en su título, y el más
-                  reciente que no es una reversión va con los de --unidas (los da `seguimiento.py --recoger`)
+  --historial     con --nombran, las piezas que la entrada anterior deja `unida` sin decir con qué pull request (las de
+                  antes de la 1.32): la misma lista de unidos sigue hasta esa fecha, y de lo unido antes de --desde se
+                  queda solo con los que nombran una de esas piezas en su título, sin sus archivos (los da
+                  `seguimiento.py --recoger`, con la fecha del «Aprobó:» más antiguo del plan)
   --sin-releases  no lee los releases: «Paso a Prod» no es un release (lo dice `seguimiento.py --recoger`)
   --auditoria     lo que pide la auditoría mensual, sin releases
 
 Lee la rama principal y su último commit; el control de pruebas de aceptación; los pull requests unidos a esa rama desde
---desde, con sus archivos y las líneas «Aprobó:» de su descripción (nunca la descripción entera), quién unió solo los
+--desde (con --historial, desde esa fecha, aparte), con sus archivos y las líneas «Aprobó:» de su descripción (nunca
+la descripción entera), quién unió solo los
 que tocan la carpeta de aceptación, el control, la lista de piezas activas o el kit, o traen «Aprobó:», y quién aprobó
-solo los que tocan las pruebas; los abiertos, aparte y sin corte por fecha; los releases con «Aprobó:» publicados desde
+solo los que tocan las pruebas; los abiertos, aparte y sin corte por fecha; los releases con su sí («Aprobó: Nombre
+Apellido, AAAA-MM-DD», la regla `si`, que usa también `seguimiento.py`) publicados desde
 la fecha más antigua que haga falta, cada uno con los commits de unión que contiene, por una sola lista de commits de su
 etiqueta (nunca por fechas), que para cuando ya vio todos los que busca; la regla de la
 rama principal (rulesets y protección clásica); y la lista de piezas activas y las piezas con pruebas de la rama
@@ -29,9 +32,10 @@ CLAUDE.md y, si es de una organización, su verificación en dos pasos, su plan 
 Forma: {"repo", "rama", "ultimo_commit", "desde", "acceso", "motivo", "control": {...} | null,
 "prs": [{"number", "title", "state", "merged_at", "merge_commit_sha", "user", "aprobo", "files", "merged_by",
 "revisiones", "quien_motivo", "activas_quitadas", "activas_puestas"}], "abiertos": [{"number", "title", "user"}],
-"unidas_antes": [{"number", "title", "merged_at", "merge_commit_sha", "merged_by"}], "buscadas": {pieza: número | null},
+"unidas_antes": [{"number", "title", "merged_at", "merge_commit_sha", "merged_by"}], "historial_desde": fecha | null,
+"historial_piezas": [...], "historial": [{"number", "title", "merged_at", "merge_commit_sha", "user"}],
 "releases": [{"tag_name", "aprobo", "autor", "published_at", "contiene"}], "completo": {"prs", "abiertos", "unidas",
-"releases"}, "completo_motivo": {...}, "reglas": [...] | null, "reglas_motivo", "clasica", "clasica_motivo",
+"historial", "releases"}, "completo_motivo": {...}, "reglas": [...] | null, "reglas_motivo", "clasica", "clasica_motivo",
 "activas": [...] | null, "con_pruebas": [...] | null, "activas_motivo"}; con --auditoria, también "ajustes", "bypass",
 "bypass_motivo", "como_se_prueba", "como_se_prueba_motivo", "organizacion" y "organizacion_motivo". Una lista que no
 se leyó entera da su «completo» falso y en «completo_motivo» por qué: puede faltar algo; los releases que no se leyeron
@@ -48,6 +52,7 @@ ID = r"[A-Za-z]+\d+[A-Za-z]?"
 CONTROL = ".github/workflows/pruebas-aceptacion.yml"
 POR_DEFECTO = {"ACEPTACION": "tests/aceptacion", "ACTIVAS": ".github/piezas-activas.txt", "CORREDOR": "pytest"}
 APROBO = re.compile(r"^.*\bAprob[oó]\s*:.*$", re.M)
+SI = re.compile(r"Aprob[oó]\s*:\s*\**\s*([^,\n*]+?)\s*,\s*(\d{4}-\d{2}-\d{2})(\s*,\s*en el plan)?")
 
 
 class ErrorGH(Exception):
@@ -120,9 +125,29 @@ def piezas_del_titulo(titulo):
     return [pieza(x.strip()) for x in m.group(1).split("+")] if m else []
 
 
+def revertido(titulo):
+    """(cuántas veces «Revert "…"», el título de dentro): un «Revert "Revert …"» devuelve la pieza."""
+    n, t = 0, titulo or ""
+    while True:
+        r = re.match(r'^\s*Revert\s+"(.*)"\s*$', t)
+        if not r:
+            return n, t
+        n, t = n + 1, r.group(1)
+
+
 def lineas_aprobo(texto):
     """Las líneas «Aprobó: …» de una descripción: lo único que se guarda de ella."""
     return [l.strip() for l in APROBO.findall((texto or "").replace("\r\n", "\n"))]
+
+
+def si(lineas):
+    """El sí de un pull request o un release: (nombre, fecha) de su primera línea «Aprobó: Nombre Apellido, AAAA-MM-DD»,
+    o None; la que cita el plan («…, en el plan») no es un sí."""
+    for l in lineas or []:
+        m = SI.search(l)
+        if m and not m.group(3):
+            return m.group(1).strip(), m.group(2)
+    return None
 
 
 # ---------- el kit y las pruebas de aceptación de un repositorio (también los usan seguimiento.py y auditoria.py) ----------
@@ -227,18 +252,29 @@ def revisiones(repo, n):
     return sorted(u for u, s in ultimo.items() if s == "APPROVED")
 
 
-def leer_pulls(repo, rama, desde, limite, c):
-    """Los pull requests unidos a la rama desde la fecha, de los cerrados por actualización hacia atrás. (lista, motivo)"""
+def leer_pulls(repo, rama, desde, limite, c, historial=None, nombran=()):
+    """Los pull requests unidos a la rama desde la fecha, de los cerrados por actualización hacia atrás. Con historial,
+    la misma lista sigue hasta esa fecha, y de lo unido entre ella y desde se queda solo con los que nombran en su título
+    una pieza de nombran (también al revertirla), sin leer sus archivos ni pulls/<n>. (lista, motivo, historial, su
+    motivo)"""
+    hasta = min(desde, historial) if historial else desde
     def sigue(pag):   # del más reciente: basta cuando una página entera es anterior
-        return any(dia(p.get("updated_at")) >= desde for p in pag)
-    todos, motivo = paginas(f"repos/{repo}/pulls", limite, sigue, state="closed", base=rama, sort="updated",
-                            direction="desc")
-    out, vistos = [], set()
+        return any(dia(p.get("updated_at")) >= hasta for p in pag)
+    todos, corte = paginas(f"repos/{repo}/pulls", limite, sigue, state="closed", base=rama, sort="updated",
+                           direction="desc")
+    # cortada en el límite: lo unido desde desde está entero si la última página ya llega a antes de desde
+    motivo = corte if corte and all(dia(p.get("updated_at")) >= desde for p in todos[-POR_PAGINA:]) else ""
+    out, vistos, hist = [], set(), []
     for p in todos:
         n, unido = p.get("number"), p.get("merged_at")
-        if n in vistos or not (unido and dia(unido) >= desde):
+        if n in vistos or not unido:
             continue
         vistos.add(n)
+        if dia(unido) < desde:
+            if historial and dia(unido) >= historial and set(piezas_del_titulo(revertido(p.get("title"))[1])) & set(nombran):
+                hist.append({"number": n, "title": p.get("title") or "", "merged_at": unido,
+                             "merge_commit_sha": p.get("merge_commit_sha"), "user": login(p.get("user"))})
+            continue
         o = {"number": n, "title": p.get("title") or "", "state": p.get("state"), "merged_at": unido,
              "merge_commit_sha": p.get("merge_commit_sha"), "user": login(p.get("user")),
              "aprobo": lineas_aprobo(p.get("body")), "files": [], "merged_by": None, "revisiones": None,
@@ -263,7 +299,7 @@ def leer_pulls(repo, rama, desde, limite, c):
             except ErrorGH as e:
                 o["quien_motivo"] = f"no se pudo leer quién lo aprobó ({e.motivo()})"
         out.append(o)
-    return out, motivo
+    return out, motivo, hist, corte
 
 
 def leer_abiertos(repo, rama, limite):
@@ -288,35 +324,8 @@ def leer_unidas(repo, numeros):
     return out, motivo
 
 
-def leer_buscadas(repo, rama, ids):
-    """De cada pieza que la entrada anterior deja `unida` sin su pull request, el unido a la rama más reciente que la
-    nombra en su título y no es una reversión: una búsqueda por pieza y `pulls/<n>` del que sale. ({pieza: número o
-    None}, [pull requests como los de leer_unidas], motivo)"""
-    buscadas, out, motivo = {}, [], ""
-    for i in ids:
-        try:
-            r = gh("search/issues", q=f"{i} repo:{repo} is:pr is:merged base:{rama} in:title", per_page=POR_PAGINA) or {}
-            items = [x for x in r.get("items") or [] if isinstance(x, dict) and i in piezas_del_titulo(x.get("title"))
-                     and (x.get("pull_request") or {}).get("merged_at")]
-            if (r.get("total_count") or 0) > len(r.get("items") or []):
-                motivo = motivo or f"la búsqueda de {i} da {r.get('total_count')} y solo se leyeron {len(r.get('items') or [])}"
-                continue
-            if not items:
-                buscadas[i] = None
-                continue
-            n = max(items, key=lambda x: x["pull_request"]["merged_at"])["number"]
-            u, _ = leer_unidas(repo, [n])
-            if not u:
-                raise ErrorGH(None, f"no se pudo leer #{n}")
-            buscadas[i] = n
-            out.append(u[0])
-        except ErrorGH as e:
-            motivo = motivo or f"no se pudo buscar el pull request de {i} ({e.motivo()})"
-    return buscadas, out, motivo
-
-
 def leer_releases(repo, desde, prs, limite):
-    """Los releases con «Aprobó:» publicados desde la fecha más antigua que haga falta, del más reciente al más viejo,
+    """Los releases con su sí (`si`) publicados desde la fecha más antigua que haga falta, del más reciente al más viejo,
     con los commits de unión que contiene cada uno: una sola lista de commits por etiqueta, paginada hasta ver todas las
     uniones que busca o pasar de la más antigua. Se miran del más viejo al más reciente, y una unión va solo con el
     primero que la contiene, el que la entregó: no se busca en los siguientes."""
@@ -328,7 +337,7 @@ def leer_releases(repo, desde, prs, limite):
     out, ya = [], set()
     for r in sorted((r for r in todos if isinstance(r, dict)), key=lambda r: r.get("published_at") or r.get("created_at") or ""):
         publicado = r.get("published_at") or r.get("created_at")
-        if r.get("draft") or dia(publicado) < desde or not lineas_aprobo(r.get("body")):
+        if r.get("draft") or dia(publicado) < desde or not si(lineas_aprobo(r.get("body"))):
             continue
         etiqueta = r.get("tag_name")
         candidatos = {s: u for u, s in unidos if u <= (publicado or "") and s not in ya}
@@ -409,11 +418,13 @@ def como_se_prueba(texto):
     return None
 
 
-def recoger(repo, desde, auditoria, limite, unidas=(), releases=True, buscar=()):
+def recoger(repo, desde, auditoria, limite, unidas=(), releases=True, historial=None, nombran=()):
     d = {"repo": repo, "rama": None, "ultimo_commit": None, "desde": desde, "acceso": False, "motivo": "",
-         "control": None, "prs": [], "abiertos": [], "unidas_antes": [], "buscadas": {}, "releases": [],
-         "completo": {"prs": False, "abiertos": False, "unidas": False, "releases": False},
-         "completo_motivo": {"prs": "sin leer", "abiertos": "sin leer", "unidas": "sin leer", "releases": "sin leer"},
+         "control": None, "prs": [], "abiertos": [], "unidas_antes": [], "historial_desde": historial,
+         "historial_piezas": list(nombran) if historial else [], "historial": [], "releases": [],
+         "completo": {"prs": False, "abiertos": False, "unidas": False, "historial": False, "releases": False},
+         "completo_motivo": {"prs": "sin leer", "abiertos": "sin leer", "unidas": "sin leer",
+                             "historial": "sin leer" if historial else "no se pidió", "releases": "sin leer"},
          "reglas": None, "reglas_motivo": "sin leer", "clasica": "sin leer", "clasica_motivo": "sin leer",
          "activas": None, "con_pruebas": None, "activas_motivo": "sin leer"}
     if auditoria:
@@ -444,15 +455,18 @@ def recoger(repo, desde, auditoria, limite, unidas=(), releases=True, buscar=())
             d["motivo"] = (d["motivo"] + "; " if d["motivo"] else "") + f"{k}: {m}"
         d["completo"][k], d["completo_motivo"][k] = not m, m
         return v
-    d["prs"] = lista("prs", leer_pulls, repo, rama, desde, limite, c)
+    def pulls():
+        prs, m, d["historial"], mh = leer_pulls(repo, rama, desde, limite, c, historial, nombran)
+        if historial:
+            d["completo"]["historial"], d["completo_motivo"]["historial"] = not mh, mh
+        return prs, m
+    d["prs"] = lista("prs", pulls)
+    if historial and not d["completo"]["prs"] and d["completo_motivo"]["historial"] == "sin leer":
+        d["completo_motivo"]["historial"] = d["completo_motivo"]["prs"]
     d["abiertos"] = lista("abiertos", leer_abiertos, repo, rama, limite)
     d["unidas_antes"] = lista("unidas", leer_unidas, repo, [n for n in unidas if n not in {p["number"] for p in d["prs"]}])
-    if buscar and d["completo"]["unidas"]:
-        d["buscadas"], halladas, m = leer_buscadas(repo, rama, buscar)
-        d["unidas_antes"] += halladas
-        d["completo"]["unidas"], d["completo_motivo"]["unidas"] = not m, m
     if releases and not auditoria:
-        d["releases"] = lista("releases", leer_releases, repo, desde, d["prs"] + d["unidas_antes"], limite)
+        d["releases"] = lista("releases", leer_releases, repo, desde, d["prs"] + d["unidas_antes"] + d["historial"], limite)
     else:
         d["completo_motivo"]["releases"] = "no se leyeron: " + ("--auditoria" if auditoria else "--sin-releases")
     try:
@@ -530,20 +544,23 @@ def main(argv=None):
     ap.add_argument("repo")
     ap.add_argument("--desde", required=True)
     ap.add_argument("--unidas", default="", help="números de pull request separados por comas")
-    ap.add_argument("--buscar", default="", help="piezas separadas por comas")
+    ap.add_argument("--historial", default=None, help="AAAA-MM-DD, con --nombran")
+    ap.add_argument("--nombran", default="", help="piezas separadas por comas, con --historial")
     ap.add_argument("--sin-releases", action="store_true")
     ap.add_argument("--auditoria", action="store_true")
     ap.add_argument("--paginas", type=int, default=10, help="límite de páginas de 100 por lista (10)")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", a.repo) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", a.desde) \
             or not re.fullmatch(r"(\d+(,\d+)*)?", a.unidas.replace(" ", "")) \
-            or not re.fullmatch(r"((" + ID + r")(,(" + ID + r"))*)?", a.buscar.replace(" ", "")):
-        sys.stderr.write("uso: recoger_github.py <owner/repo> --desde AAAA-MM-DD [--unidas N,N…] [--buscar P01,P02…] "
-                         "[--sin-releases] [--auditoria]\n")
+            or not re.fullmatch(r"((" + ID + r")(,(" + ID + r"))*)?", a.nombran.replace(" ", "")) \
+            or (a.historial is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", a.historial)) \
+            or (a.historial is None) != (not a.nombran.strip()):
+        sys.stderr.write("uso: recoger_github.py <owner/repo> --desde AAAA-MM-DD [--unidas N,N…] "
+                         "[--historial AAAA-MM-DD --nombran P01,P02…] [--sin-releases] [--auditoria]\n")
         return 2
     unidas = [int(n) for n in a.unidas.replace(" ", "").split(",") if n]
-    buscar = [pieza(i) for i in a.buscar.replace(" ", "").split(",") if i]
-    d = recoger(a.repo, a.desde, a.auditoria, max(1, a.paginas), unidas, not a.sin_releases, buscar)
+    nombran = [pieza(i) for i in a.nombran.replace(" ", "").split(",") if i]
+    d = recoger(a.repo, a.desde, a.auditoria, max(1, a.paginas), unidas, not a.sin_releases, a.historial, nombran)
     sys.stdout.write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
     return 0
 

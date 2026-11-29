@@ -64,6 +64,9 @@ def r1(d):
             (NO_CUMPLE, f"la regla de {rama} no exige pull request")
     metodos = (pr.get("parameters") or {}).get("allowed_merge_methods")
     aj = d.get("ajustes") or {}
+    if metodos != ["squash"] and any(aj.get(k) is None for k in ("allow_merge_commit", "allow_squash_merge", "allow_rebase_merge")):
+        return SIN, ("no se leyeron los métodos de unión del repositorio: GitHub los da solo con permiso de escritura en el "
+                     "contenido")
     solo_squash = metodos == ["squash"] or (aj.get("allow_squash_merge") and aj.get("allow_merge_commit") is False
                                             and aj.get("allow_rebase_merge") is False)
     if not solo_squash:   # la protección clásica no elige el método de unión: no hace falta leerla
@@ -102,8 +105,11 @@ def r3(d):
         return CUMPLE, f"el control de secretos es obligatorio: {', '.join(s)}"
     falta = f"ningún check obligatorio es de secretos ({', '.join(cs) or 'no hay checks obligatorios'})"
     m = SECRETOS.search(S.clave(d.get("como_se_prueba") or ""))
-    if m:   # «Cómo se prueba» nombra los secretos, y ningún check lleva ese nombre: pueden correr dentro de otro
+    if cs and m:   # «Cómo se prueba» nombra los secretos, y ningún check lleva ese nombre: pueden correr dentro de otro
         return SIN, f"{falta}; «Cómo se prueba» del CLAUDE.md dice «{m.group(0)}», y puede que corra dentro de otro check"
+    sin_claude = d.get("como_se_prueba_motivo") or ""
+    if cs and d.get("como_se_prueba") is None and sin_claude and sin_claude != "el repositorio no tiene CLAUDE.md":
+        return SIN, f"{falta}; {sin_claude}, que diría si corren dentro de otro check"
     return sin_clasica(d, falta, checks=True) or (NO_CUMPLE, falta)
 
 
