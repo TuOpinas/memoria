@@ -19,6 +19,9 @@ puede contar deja sin crédito a la lente que lo encontró.
 - Las dudas van en su sección («## Dudas», «## Doubts»…), sin «Lens:».
 - La medición más nueva es la primera «## Medición»; sus «Hallazgos» por peso cuadran con las entradas, y lleva
   «Razonamiento:» (máximo, extra, alto, medio, bajo o no consta, uno por modelo si se quiere) y «Tokens:».
+- La medición lleva las líneas que pide release.sh, en el mismo orden de campos por línea: «Tipo: … · Tamaño: <n> líneas»
+  (en una ronda, «Tamaño:» con su número o «no consta»), «Profundidad: … · Lentes: …», «Hallazgos: n · impiden n · riesgo n
+  · mejoran n» y «Arreglados: n» (1.32.2).
 Los bloques de código (```) no se miran: un informe puede citar el formato.
 """
 import re, sys
@@ -36,6 +39,13 @@ LISTA_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)]|\|).*[(\[]\s*(?:%s)\b" % NOMBRES, r
 HALLAZGOS_RE = re.compile(r"^Hallazgos: (\d+) · impiden (\d+) · riesgo (\d+) · mejoran (\d+)\s*$")
 DUDAS_RE = re.compile(r"^## .*\b(dudas?|doubts?)\b", re.I)
 SECCION_HALLAZGOS_RE = re.compile(r"^## .*\b(impide|riesgo|mejora|hallazgos|blocks?|risk|improves?|findings)\b", re.I)
+
+
+HALLAZGOS = r"^Hallazgos: [0-9]+ · impiden [0-9]+ · riesgo [0-9]+ · mejoran [0-9]+"
+LINEAS_PRIMERA = (r"^Fecha: [0-9]{4}-[0-9]{2}-[0-9]{2}", r"^Tipo: .*Tamaño: [0-9]+ líneas", r"^Modelo: .",
+                  r"^Profundidad: .*Lentes: .", HALLAZGOS, r"^Arreglados: [0-9]+")
+LINEAS_RONDA = (r"^Fecha: [0-9]{4}-[0-9]{2}-[0-9]{2}", r"^Tipo: .*, arreglos [0-9]+ de .*Tamaño: ",
+                r"^Profundidad: .*Revisores: [0-9]+.*Lentes: .", r"^Modelo: .", HALLAZGOS, r"^Arreglados: [0-9]+")
 
 
 def comprobar(texto, ruta=""):
@@ -66,6 +76,10 @@ def comprobar(texto, ruta=""):
     if en_tipo and nombre.startswith("revision-de-calidad-") and not ronda:
         return [f"«Tipo:» dice que es la ronda de arreglos {en_tipo.group(1)}: el archivo se llama «…-arreglos-{en_tipo.group(1)}.md» (anexo arreglos.md)"]
     arreglos = bool(en_tipo or ronda)
+    # las mismas líneas que pide release.sh antes de publicar (1.32.2): lo que pasa aquí lo pasa allí
+    for patron in (LINEAS_RONDA if arreglos else LINEAS_PRIMERA):
+        if not any(re.search(patron, m, re.ASCII) for m in medicion):
+            problemas.append(f"a «## Medición» le falta una línea como «{patron.lstrip('^')}», la que pide release.sh (paso 7)")
     n_ronda = int((en_tipo or ronda).group(1)) if arreglos else 0
     prof = next((m for m in medicion if m.startswith("Profundidad: ")), "")
     ini = re.match(r"\s*([EIORF](?:\s*,\s*[EIORF])*)", prof.split("Lentes:", 1)[1]) if "Lentes:" in prof else None

@@ -1,6 +1,6 @@
 # El informe de una revisión de arreglos
 
-Anexo de la skill `calidad` (paso 1, «Una revisión de arreglos»). Se lee al acordar el alcance de una ronda, porque los revisores marcan el origen de cada hallazgo. `comprobar_informe.py` comprueba el nombre y el tipo, los revisores, el origen y los arreglados; `release.sh`, además, la medición entera de cada ronda de una versión.
+Anexo de la skill `calidad` (paso 1, «Una revisión de arreglos»). Se lee al acordar el alcance de una ronda, porque los revisores marcan el origen de cada hallazgo. `comprobar_informe.py` comprueba el nombre y el tipo, los revisores, el origen, los arreglados y las líneas de la medición que pide `release.sh` entera de cada ronda de una versión.
 
 - **Dónde va.** En un informe aparte, `revision-de-calidad-<tema>-arreglos-<n>.md`, junto al de la primera revisión, con `<n>` la ronda (1, 2…). No reescribe el cuerpo de ningún otro informe; el de una versión sigue siendo el que pide `release.sh`, que mira también la última ronda.
 - **Tipo.** `Tipo: <tipo>, arreglos <n> de <informe de la primera revisión, sin .md>`, con el mismo `<n>` que el nombre del archivo.
