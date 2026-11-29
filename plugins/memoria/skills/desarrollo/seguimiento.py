@@ -1276,7 +1276,8 @@ def check_de(d):
 def falta_historial(d, i, fecha):
     """Por qué el historial de un repositorio no dice el estado de una pieza sin nota, o "" si se leyó entero."""
     if not fecha:
-        return "el plan no tiene ningún «Aprobó:» con fecha desde la que leer los pull requests unidos"
+        return ("el plan no tiene ningún «Aprobó:» con fecha desde la que leer los pull requests unidos; para seguir, "
+                "escribe en el plan el «Aprobó:» de la pieza con su fecha")
     if d.get("historial_desde") != fecha or i not in (d.get("historial_piezas") or []):
         return (f"no se leyeron los pull requests unidos a {d['repo']} desde {fecha}: recoger_github.py va con lo que dice "
                 "seguimiento.py --recoger")
@@ -1539,7 +1540,10 @@ def entrada(x, hoy_, punto4=None):
         elif e in (SIN_COMPROBAR, SIN_ESTADO):
             continue
         elif i in x["notas"]:
-            notas.append(f"{i}: {x['notas'][i]}")
+            n = f"{i}: {x['notas'][i]}"
+            if e == "en curso" and x["abiertos"].get(i):   # la nota de la pieza sin pull request conocido no tapa el abierto
+                n += f"; en curso, abierto {', '.join(x['abiertos'][i])}"
+            notas.append(n)
         elif e == "en curso":
             n = f"{i}: en curso, abierto {', '.join(x['abiertos'][i])}"
             if ref and x["antes_de_abrir"].get(i) in SE_CONSERVAN:
