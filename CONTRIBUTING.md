@@ -1,6 +1,6 @@
 # Contribuir
 
-*Summary: issues are welcome. Pull requests are accepted for review only: the maintainer may reject them without explanation, and nobody else can write to `main`. Contributions are licensed under MIT. The TuOpinas name and logo are not licensed. No support, and no commitment to answer or to a timeline.*
+*Summary: issues are welcome. Pull requests are accepted for review only: the maintainer may reject them without explanation, and nobody else can write to `main`. Contributions are licensed under MIT. The Decisionbits and TuOpinas names and logos are not licensed. No support, and no commitment to answer or to a timeline.*
 
 ## Issues
 
@@ -19,4 +19,4 @@ Se aceptan para revisión, no para fusión automática.
 
 ## Licencia de lo que aportas
 
-Al enviar un pull request aceptas que tu aportación entra bajo la licencia MIT de este repositorio (`LICENSE`). El nombre TuOpinas y su logotipo no forman parte de esa licencia y no se pueden usar para presentar una adaptación como si fuera nuestra.
+Al enviar un pull request aceptas que tu aportación entra bajo la licencia MIT de este repositorio (`LICENSE`). Los nombres Decisionbits y TuOpinas y sus logotipos no forman parte de esa licencia y no se pueden usar para presentar una adaptación como si fuera nuestra.

@@ -4,7 +4,7 @@ Marketplace con el plugin `memoria`: la memoria de la organización. Un método 
 
 Trece skills que escriben y mantienen una estructura de carpetas compartida (Drive, OneDrive, iCloud o cualquier otra), con sesiones, decisiones y entregables en Markdown, para que la carpeta sirva de memoria que la IA lee antes de ayudar a cualquiera.
 
-Lo mantiene [TuOpinas](https://tuopinas.ai), que lo usa en su propia memoria de trabajo y en la de las organizaciones con las que trabaja.
+Lo mantiene [Decisionbits](https://github.com/decisionbits), una marca de TuOpinas, que lo usa en su propia memoria de trabajo y en la de las organizaciones con las que trabaja.
 
 ## Instalación
 
@@ -12,12 +12,12 @@ Requiere la app de Claude de escritorio con Cowork (macOS 14 o posterior, o Wind
 
 En Windows, una carpeta de Google Drive para escritorio (la unidad G: o la carpeta donde se monte) se conecta igual, pero la consola de Claude no la monta: esas computadoras trabajan sin consola, sobre una copia, con todo el método disponible y algo más lento. Para mover archivos necesitan el conector de Google Drive activado en Claude.
 
-En la app, en Cowork: Customize › Plugins, flecha del botón Add › Add marketplace › Add from a repository. Escribe `TuOpinas/memoria`, deja activado Sync automatically y pulsa Sync. Luego, en la pestaña Discover, busca Memoria y pulsa Add. En algunas versiones hace falta comprobar en Add › Manage marketplaces que `memoria` aparece como Synced. Con Sync automatically, las versiones nuevas llegan solas. La receta paso a paso para cada persona, con el tablero, es la sección «Cómo conectarte» que la skill `nuevo` escribe en cada `guia.md`.
+En la app, en Cowork: Customize › Plugins, flecha del botón Add › Add marketplace › Add from a repository. Escribe `decisionbits/memoria`, deja activado Sync automatically y pulsa Sync. Luego, en la pestaña Discover, busca Memoria y pulsa Add. En algunas versiones hace falta comprobar en Add › Manage marketplaces que `memoria` aparece como Synced. Con Sync automatically, las versiones nuevas llegan solas. La receta paso a paso para cada persona, con el tablero, es la sección «Cómo conectarte» que la skill `nuevo` escribe en cada `guia.md`.
 
 Para avanzados, por comando (en Claude Code o en la app):
 
 ```
-/plugin marketplace add TuOpinas/memoria
+/plugin marketplace add decisionbits/memoria
 /plugin install memoria@memoria-marketplace
 ```
 
@@ -85,11 +85,11 @@ Las skills participan: cuando `donde-va`, `migrar`, `entregable` o el cierre de 
 
 El método está vivo: cambia seguido y cada versión dice en la sección de abajo qué hay que hacer en cada raíz. Se publica tal cual, sin soporte ni garantía de ningún tipo, y sin compromiso de versiones ni de compatibilidad. Quien lo instala responde por su carpeta y por los permisos de su Drive.
 
-**Nada de tu carpeta pasa por TuOpinas.** El plugin no tiene servidor ni conector nuestro: lee y escribe archivos `.md` en la carpeta que tú conectas, con las herramientas de tu propia cuenta de Claude, y puedes leer aquí todo lo que corre.
+**Nada de tu carpeta pasa por Decisionbits.** El plugin no tiene servidor ni conector nuestro: lee y escribe archivos `.md` en la carpeta que tú conectas, con las herramientas de tu propia cuenta de Claude, y puedes leer aquí todo lo que corre.
 
 Los issues son bienvenidos y las contribuciones siguen `CONTRIBUTING.md`; no hay compromiso de respuesta ni de plazo.
 
-*Published as is, in Spanish, with no support, no warranty and no commitment of versions or compatibility. Nothing of yours passes through TuOpinas: there is no server or connector of ours. Contributions: see `CONTRIBUTING.md`.*
+*Published as is, in Spanish, with no support, no warranty and no commitment of versions or compatibility. Nothing of yours passes through Decisionbits: there is no server or connector of ours. Contributions: see `CONTRIBUTING.md`.*
 
 ## Licencia
 
