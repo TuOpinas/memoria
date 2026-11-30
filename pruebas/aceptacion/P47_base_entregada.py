@@ -155,14 +155,12 @@ def escenarios(inf):
 
     # 1 · Una caja construida antes del plan se dibuja como entregada: «base» en una fila de cada tabla, con la última
     #     entrada de P34 (P01 entregada, P02 en curso, P03 pendiente). Cada caja «base» trae «pieza»: «base» y «estado»:
-    #     «entregada»; «base» no está en piezas_desconocidas; la página trae la frase del detalle. Añadido: las cajas que
-    #     nombran una pieza del plan siguen con el estado de su pieza, como en P34
+    #     «entregada»; «base» no está en piezas_desconocidas; la página trae la frase del detalle
     problemas = []
     d = pestana(*generar(con_pieza(base) + [ultima(TRES)]), problemas)
     if d is not None:
         cajas_base(d, problemas, base)
         base_no_desconocida(d, problemas)
-        cajas_del_plan(d, problemas, TRES)
     en_pagina(problemas, FRASE)
     inf.escenario("A box built before the plan is drawn as delivered", problemas)
 

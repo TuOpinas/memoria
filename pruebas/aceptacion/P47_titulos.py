@@ -121,7 +121,7 @@ TITULOS = (
 )
 # El restringido: «# Ronda», en una carpeta que no se llama como su título, responsable Ana; Luis no puede leerlo
 RONDA, RONDA_CARPETA = "Ronda", "shared-memory/interno"
-RONDA_LINEA = "- `interno/` — restringido: responsable Ana Pérez"
+RONDA_LINEA = "- `interno/` — restringido: responsable Ana Pérez. Lo interno de la organización"
 
 
 def muestra_titulos():
@@ -246,7 +246,8 @@ def escenarios(inf):
     inf.escenario("The opening finds a project by its title", problemas)
 
     # 6 · Un título de dos proyectos no abre ninguno: «Website», el de ventas/sitio y el de shared-memory/website. Sale
-    #     con 0, sin «=== PROYECTO <ruta>», y la RESPUESTA nombra las dos carpetas y pide elegir
+    #     con 0, sin «=== PROYECTO <ruta>», y la RESPUESTA nombra las dos carpetas y pide elegir, sin decir «no se
+    #     encuentra» (eso es de un título que no existe)
     problemas = []
     texto = no_abre(*abrir_t(["Website"]), "con «Website»", problemas)
     if texto is not None:
@@ -257,6 +258,9 @@ def escenarios(inf):
         if not any(f in texto.lower() for f in ("cuál", "elige", "elegir")):
             problemas.append(f"con «Website», la RESPUESTA no pide elegir («cuál», «elige» o «elegir»): "
                              f"{json.dumps(texto, ensure_ascii=False)[:500]}")
+        if "no se encuentra" in texto.lower():
+            problemas.append(f"con «Website», que tienen dos proyectos, la RESPUESTA dice «no se encuentra», como con un "
+                             f"título que no existe: {json.dumps(texto, ensure_ascii=False)[:500]}")
     inf.escenario("A title two projects share opens neither", problemas)
 
     # 7 · Un título que ningún proyecto tiene: «Ventas», que es el título del área, no de un proyecto. Como hoy con una
@@ -281,7 +285,7 @@ def escenarios(inf):
         if lineas is None:
             continue
         l = linea_de(lineas, RONDA_CARPETA, f"con {LUIS}, {que}", problemas)
-        if l is not None and RONDA_LINEA.split(" — ", 1)[1] not in l:
+        if l is not None and "restringido: responsable Ana Pérez" not in l:
             problemas.append(f"con {LUIS}, {que}: la línea de «{RONDA_CARPETA}/» no sigue con «restringido: "
                              f"responsable Ana Pérez»: {l.strip()[:200]}")
         con_ronda = [x for x in lineas if RONDA in x]

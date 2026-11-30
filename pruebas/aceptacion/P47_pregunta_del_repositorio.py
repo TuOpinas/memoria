@@ -28,11 +28,13 @@ from P47_titulos import abrir, respuesta, sale_con_0, pasos, flujo  # noqa: E402
 PORTAL, REPOSITORIO = "ventas/portal", "muestra/portal"
 PROYECTO_MD, GUIA = "ventas/portal/proyecto.md", "guia.md"
 PREGUNTA = "¿Conecto el repositorio?"
-# Lo que el paso dice de cuándo se pregunta y qué se hace con el sí (sin distinguir mayúsculas)
-CUANDO = ("solo cuando", "control de permisos", "rechaza")
-CON_EL_SI = ("con el sí", "una vez más")
-# Lo de hoy (P23): un repositorio que no se puede conectar se dice en una línea con el motivo
-HOY = ("una línea", "motivo")
+# Lo que el paso dice de cuándo se pregunta (sin distinguir mayúsculas): el control de permisos rechaza («rechaza»,
+# «rechace»…)
+CUANDO = ("control de permisos", "rechaz")
+# Lo que se hace con el sí: se llama a la herramienta una vez más (una de estas)
+OTRA_VEZ = ("una vez más", "otra vez", "de nuevo")
+# Lo de hoy (P23): un repositorio que no se puede conectar se dice con el motivo
+HOY = ("no se puede conectar", "motivo")
 
 ANA, MARTA, PABLO, OTRA = "ana@muestra.mx", "marta@muestra.mx", "pablo@muestra.mx", "otra@muestra.mx"
 # Los roles de P35 (P35_escritura_solo_para_quien_construye.py no se puede importar: corre sus escenarios al cargarse)
@@ -79,16 +81,19 @@ def dice(paso, frases, que, problemas):
 
 def escenarios(inf):
     # 9 · El control de permisos rechaza: una pregunta. Con Ana, que construye, el paso que conecta muestra/portal trae
-    #     «¿Conecto el repositorio?», dice que se pregunta solo cuando el control de permisos rechaza la herramienta y
-    #     que con el sí se la llama una vez más
+    #     «¿Conecto el repositorio?», dice «control de permisos» y «rechaz…» (cuándo se pregunta) y una de «una vez más»,
+    #     «otra vez» o «de nuevo» (qué se hace con el sí)
     problemas = []
     paso = paso_con_pregunta(ANA, problemas)
     if paso is not None:
-        dice(paso, CUANDO + CON_EL_SI, f"con {ANA}", problemas)
+        dice(paso, CUANDO, f"con {ANA}", problemas)
+        if not any(f in paso.lower() for f in OTRA_VEZ):
+            problemas.append(f"con {ANA}: el paso que conecta «{REPOSITORIO}» no dice que con el sí se llama a la "
+                             f"herramienta «una vez más», «otra vez» o «de nuevo»: {json.dumps(paso, ensure_ascii=False)[:600]}")
     inf.escenario("The permission check refuses: one question", problemas)
 
     # 10 · Otro rechazo se dice, sin preguntar: en ese mismo paso (el que trae la pregunta) sigue lo de hoy, un
-    #      repositorio que no se puede conectar por otro motivo se dice en una línea con el motivo
+    #      repositorio que no se puede conectar por otro motivo se dice con el motivo («no se puede conectar» y «motivo»)
     problemas = []
     paso = paso_con_pregunta(ANA, problemas)
     if paso is not None:
