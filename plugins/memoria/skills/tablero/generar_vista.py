@@ -53,7 +53,7 @@ def _context_core():
     'compat': '2d7b357ba25bef9e78c5ab08b995b5bbe0f86c6a504bbb84bf1739e16c4a8dab',
     'minimum': '6f201e7a41557d8fa840f17df7d3d239dbd1c9b926b179488ac6cce399246630',
     'development': '265930df497bb675e84757d2ee1298c66f805820270f60276edc44985867f1d6',
-    'dev_view': '1d22a251e7240f20222cc1409b7247b7232faf2dc6c0d5839cfa3d08fa31aa00',
+    'dev_view': '1b794b04e1141b542b5cae2ea7dddf34ee3f5f746f7076b174c1220b4dd63802',
     }
     _pkg, _todo = _s.modules.get("context_core"), list(_fp)
     if _pkg is not None:
@@ -1618,6 +1618,7 @@ def _context_core():
         '# The identifier of a piece or a phase: letters, digits and at most one letter at the end (P01, H22a), as the tests\n'
         "# control reads it. The readers here and the board's generator use this one definition (review of 1.30.0, finding 3).\n"
         'PIECE_ID = r"[A-Za-z]+\\d+[A-Za-z]?"\n'
+        'BASE = "base"   # in a design\'s \xabPieza\xbb column: the box was built before the plan, and shows as delivered (P47)\n'
         '\n'
         '\n'
         'def piece_key(raw: str) -> str:\n'
@@ -1632,6 +1633,8 @@ def _context_core():
         '    cell = _clean(cell or "")\n'
         '    if not cell:\n'
         '        return None\n'
+        '    if cell.strip().lower() == BASE:   # 1.32.3 (P47, #2026-11-29-7): built before the plan, whatever its case\n'
+        '        return BASE\n'
         '    m = re.match(r"^\\s*(" + PIECE_ID + r")\\b", cell)\n'
         '    return piece_key(m.group(1)) if m else cell\n'
         '\n'
@@ -2176,7 +2179,7 @@ def _context_core():
         '    """1.32.0 (P34): each box of the drawings with its piece and that piece\'s state in the newest follow-up, the pieces\n'
         '    the design names and the plan does not have, and what the follow-up found merged outside the design; with point 4\n'
         '    still \xabpendiente de revisar\xbb, `punto4_pendiente` (only then: the page reads its absence as reviewed). A box whose\n'
-        '    piece the plan does not have goes without state."""\n'
+        '    piece the plan does not have goes without state; one marked \xabbase\xbb (1.32.3, P47) is delivered."""\n'
         '    design = view.get("diseno")\n'
         '    if design is None:\n'
         '        return\n'
@@ -2185,6 +2188,9 @@ def _context_core():
         '    for part in ("entidades", "componentes", "infraestructura"):\n'
         '        for box in design.get(part) or []:\n'
         '            pid = box.setdefault("pieza", None)\n'
+        '            if pid == BASE:   # built before the plan: delivered, with or without a follow-up, and never unknown (P47)\n'
+        '                box["estado"] = "entregada"\n'
+        '                continue\n'
         '            box["estado"] = states.get(pid) if pid and pid in known else None\n'
         '            if pid and view.get("plan") is not None and pid not in known and pid not in unknown:\n'
         '                unknown.append(pid)\n'

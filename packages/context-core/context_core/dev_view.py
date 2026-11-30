@@ -108,6 +108,7 @@ def _list(cell: str) -> list:
 # The identifier of a piece or a phase: letters, digits and at most one letter at the end (P01, H22a), as the tests
 # control reads it. The readers here and the board's generator use this one definition (review of 1.30.0, finding 3).
 PIECE_ID = r"[A-Za-z]+\d+[A-Za-z]?"
+BASE = "base"   # in a design's «Pieza» column: the box was built before the plan, and shows as delivered (P47)
 
 
 def piece_key(raw: str) -> str:
@@ -122,6 +123,8 @@ def _piece_cell(cell: str):
     cell = _clean(cell or "")
     if not cell:
         return None
+    if cell.strip().lower() == BASE:   # 1.32.3 (P47, #2026-11-29-7): built before the plan, whatever its case
+        return BASE
     m = re.match(r"^\s*(" + PIECE_ID + r")\b", cell)
     return piece_key(m.group(1)) if m else cell
 
@@ -666,7 +669,7 @@ def _built(view: dict, states: dict, outside: list, pending: bool = False) -> No
     """1.32.0 (P34): each box of the drawings with its piece and that piece's state in the newest follow-up, the pieces
     the design names and the plan does not have, and what the follow-up found merged outside the design; with point 4
     still «pendiente de revisar», `punto4_pendiente` (only then: the page reads its absence as reviewed). A box whose
-    piece the plan does not have goes without state."""
+    piece the plan does not have goes without state; one marked «base» (1.32.3, P47) is delivered."""
     design = view.get("diseno")
     if design is None:
         return
@@ -675,6 +678,9 @@ def _built(view: dict, states: dict, outside: list, pending: bool = False) -> No
     for part in ("entidades", "componentes", "infraestructura"):
         for box in design.get(part) or []:
             pid = box.setdefault("pieza", None)
+            if pid == BASE:   # built before the plan: delivered, with or without a follow-up, and never unknown (P47)
+                box["estado"] = "entregada"
+                continue
             box["estado"] = states.get(pid) if pid and pid in known else None
             if pid and view.get("plan") is not None and pid not in known and pid not in unknown:
                 unknown.append(pid)

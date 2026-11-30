@@ -110,7 +110,8 @@ c, o = abrir("ventas/no-existe")
 ok("no se pudo leer proyecto.md" in o, "un proyecto que no existe se dice y se para")
 ok("=== RESPUESTA" in o and "| Memoria de trabajo ·" in o and "«ventas/no-existe» no se encuentra" in o and "la cola del tablero" not in o, "y aun así imprime la RESPUESTA con el recuadro, que pregunta cuál era, sin la cola del tablero (1.24.9)")
 c, o = abrir("cuentas")
-ok(c != 0 and "<area>/<proyecto>" in o, "el proyecto se pide como area/proyecto")
+ok(c == 0 and "«cuentas» no se encuentra" in o and "=== PROYECTO " not in o,
+   "un nombre sin área que no es el título de ningún proyecto no se abre: se dice y se pregunta (1.32.3, P47)")
 # casos que encontró la revisión de la 1.14.8, sobre la misma copia
 (R / "ventas/oculto/decisiones.md").write_text((R / "ventas/oculto/decisiones.md").read_text(encoding="utf-8")
     + "\n## 2026-10-15 · Algo de un proyecto fuera del índice\nDecidió: Ana Prueba\nPor qué: prueba.\nAfecta a: operacion/soporte (SECRETO-OCULTO)\n", encoding="utf-8")
