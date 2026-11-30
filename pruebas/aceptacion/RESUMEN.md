@@ -848,3 +848,63 @@ En la muestra, «P01 · Lista de productos» unido el 22 y «P02 · Precios» un
 
 - P43 y P44 solo necesitan Python 3, e importan de P06 la raíz, el `gh` falso, cómo se corren los scripts, cómo se lee su `--json` y cómo se comparan los valores (`es`, `estados_son`), sin cambiarlo; P44 importa además de P43 cómo se lee el punto 6 guardado. **P45 necesita node** (importa de P21, como P25, cómo se saca y se corre un bloque, y de P05 la muestra y el generador): la línea «Pruebas de aceptación» del `CLAUDE.md`, que lista las que necesitan node, no la nombra, y cambiarla es de un pull request «Kit · ».
 - Partes que ya pasan hoy: en P43, la línea de Ana Pérez en la entrada guardada, que el punto 6 no nombre los releases que no debe, y P01 `entregada` en el caso al revés; en P44, que el punto 6 nombre `verificacion-P06-P07-…` con P06 y P07 unidas, y que no nombre los archivos que no cuentan; en P45, las fechas de `fuentes` del generador (con y sin seguimiento). Cada fila falla igual por lo que falta de la pieza.
+
+## P47 · «base», los títulos y la pregunta del repositorio
+
+Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-29, en el plan (versión 1.32.3): los once de P47, en tres archivos.
+
+**Cómo están planteadas.** De tres maneras:
+
+- **Lo que el tablero prepara (`P47_base_entregada.py`, escenarios 1 a 3).** A la organización de mentira de P05 se le pone la columna «Pieza» de P34 al final de «Datos», «Componentes» e «Infraestructura» (en esta, la primera columna se llama «Recurso»), y en la fila que en P34 va sin pieza (categoria, Panel interno y Dominio) se escribe «base». Se genera el tablero y se lee lo que prepara para la pestaña Desarrollo: la pieza y el estado de cada caja, y las piezas que el plan no tiene. La página del tablero se lee como texto, buscando la frase del detalle «Se construyó antes del plan».
+- **Lo que dice la apertura sin proyecto o con un título (`P47_titulos.py`, escenarios 4 a 8).** A la organización de mentira se le añade un área `shared-memory` (en la tabla de áreas de `guia.md`, con Ana Pérez de responsable y Luis Gómez, que pasa a tener cuenta, de colaborador) y su `area.md` con su bloque «Proyectos». Los proyectos, cada uno con el `proyecto.md` del portal con otro título: `shared-memory/product-design` («Platform»), `shared-memory/plugin-memoria` («Plugin»), `shared-memory/website` y `ventas/sitio` (los dos «Website»), y el restringido `shared-memory/interno` («Ronda»), cuya línea en el bloque es «- `interno/` — restringido: responsable Ana Pérez». El área de ventas lleva también su bloque, con el portal («Portal»), la campaña («Campaña») y el sitio. Las descripciones de las líneas no contienen el título, para que la línea lo lleve solo si la apertura lo pone. Se abre con la cuenta de Ana, o de Luis para el restringido, y se leen la lista «PROYECTOS POR ÁREA», la sección «=== PROYECTO <ruta>» y la «RESPUESTA».
+- **Lo que pide la apertura al conectar (`P47_pregunta_del_repositorio.py`, escenarios 9 a 11).** Se abre el portal de mentira con los roles de P35 (acepta Marta, audita Pablo, construye y administra Ana) y se lee el paso de la «RESPUESTA» que conecta el repositorio (`muestra/portal`, en lugar de `TuOpinas/memoria`). Como dice el plan, los tres escenarios se prueban por esa instrucción.
+
+Hoy fallan todas las filas, y deben: la pieza aún no existe (las cajas «base» salen sin estado y como pieza desconocida; la lista no lleva títulos; un título en lugar de `area/proyecto` hace salir la apertura con 1, «El proyecto va como <area>/<proyecto>»; el paso no trae la pregunta).
+
+### «base» en los dibujos
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| A box built before the plan is drawn as delivered | «base» en una fila de cada tabla; la última entrada de P34 da P01 `entregada`, P02 `en curso` y P03 `pendiente` | Cada caja «base» trae `"pieza": "base"` y `"estado": "entregada"`; «base», en ninguna forma, está en las piezas desconocidas; la página trae «Se construyó antes del plan». **Añadido:** las cajas que nombran una pieza del plan siguen con su pieza y el estado de esa pieza, como en P34 | P47 |
+| «base» needs no follow-up (the follow-up has no entry) | El mismo diseño; el seguimiento con su cabecera y sin ninguna entrada | Las cajas «base», `entregada`; las que nombran una pieza del plan, con su pieza y sin estado (null); «base» no es pieza desconocida | P47 |
+| «base» needs no follow-up (no follow-up file) | El mismo diseño, sin el archivo del seguimiento | Lo mismo | P47 |
+| «base» is read whatever its case | «Base» en «Datos», «base» con espacios de más alrededor en «Componentes» y, **añadido**, «BASE» en «Infraestructura» | Cada una trae `"pieza": "base"` y `"estado": "entregada"`, y ninguna forma de «base» está en las piezas desconocidas | P47 |
+
+### Los títulos al abrir
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| The list carries the board's title | Ana abre sin proyecto, completa y con `--minima` | En «PROYECTOS POR ÁREA», la línea que nombra la carpeta de cada proyecto (`shared-memory/product-design/`…) lleva su título («Platform»…): los seis que Ana lee sin restricción | P47 |
+| The opening finds a project by its title | Ana abre con «Platform» y con «plugin» (en otra caja que «# Plugin»), y con sus carpetas | Con el título, sale con 0 y trae «=== PROYECTO shared-memory/product-design/proyecto.md» (o el de plugin-memoria), con el mismo texto que con la carpeta; con la carpeta, como hoy | P47 |
+| A title two projects share opens neither | Ana abre con «Website» | Sale con 0, sin ninguna sección «=== PROYECTO <ruta>», y la RESPUESTA nombra `ventas/sitio` y `shared-memory/website` y pide elegir | P47 |
+| A title no project has | Ana abre con «Ventas», que es el título del área de ventas y de ningún proyecto | Como hoy con una carpeta que no existe: sale con 0, sin sección «=== PROYECTO <ruta>», y la RESPUESTA dice «Ventas» entre comillas latinas, «no se encuentra» y «cuál se abre» | P47 |
+| A restricted project the account cannot read is not found by its title | Luis, que colabora en `shared-memory` y no es el responsable de «Ronda», abre sin proyecto (completa y mínima) y con «Ronda» | En su lista, la línea de `shared-memory/interno/` sigue con «restringido: responsable Ana Pérez» y ninguna línea dice «Ronda»; con «Ronda», como un título que no existe (sale con 0, sin sección «=== PROYECTO <ruta>», «no se encuentra» y «cuál se abre»). **Añadido:** en la misma lista de Luis, la línea de `shared-memory/product-design/` lleva «Platform» (sin esto la fila pasaría con una lista sin títulos) | P47 |
+
+### La pregunta del repositorio
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| The permission check refuses: one question | Abre Ana, que construye | El paso de la RESPUESTA que nombra `muestra/portal` trae, literal, «¿Conecto el repositorio?», y dice «solo cuando», «control de permisos», «rechaza», «con el sí» y «una vez más» | P47 |
+| Another refusal is said, without asking | Abre Ana | En ese mismo paso, el que trae la pregunta, sigue lo de hoy: dice «una línea» y «motivo» | P47 |
+| Nobody else is asked | Abren Marta (solo «Acepta»), Pablo (solo «Audita») y una cuenta en ningún rol | Su RESPUESTA tiene pasos y no trae «¿Conecto el repositorio?». **Añadido:** con Ana, que construye, sí la trae (sin esto la fila pasaría hoy, que no la trae nadie) | P47 |
+
+### Cómo se leyó lo que el escenario no precisa
+
+1. **«Drawn as delivered»** es que la caja traiga `"estado": "entregada"`, y **«read as base»**, `"pieza": "base"`, sea cual sea la forma de la celda. **«Not named under the drawing»** es que ninguna forma de «base» esté en `diseno.piezas_desconocidas`. **«Its detail says it was built before the plan»** es que la página traiga la frase «Se construyó antes del plan»; la prueba no ve que la ventana de la caja la enseñe.
+2. **«No follow-up entry yet»** se prueba de las dos formas que dice el encargo: el archivo del seguimiento sin entradas, y sin el archivo. Las cajas que nombran una pieza del plan llevan su pieza y `"estado": null`.
+3. **«Each project's line»** es la línea de «PROYECTOS POR ÁREA» que nombra la carpeta del proyecto con su barra final; lleva el título tal cual lo escribe el primer «# » de su `proyecto.md`, distinguiendo mayúsculas. La prueba no fija dónde va el título en la línea ni con qué signos. Al restringido no se le pide el título en la lista de Ana, aunque ella es su responsable: el contrato no dice si lo lleva.
+4. **«As if given its folder»** es la misma sección «=== PROYECTO <ruta>», con el mismo texto (el `proyecto.md`); las demás secciones no se comparan, porque llevan la hora.
+5. **«Opens neither»** y **«not found»** son que la apertura salga con 0 y no traiga ninguna sección que empiece por «=== PROYECTO » con espacio (la «=== PROYECTO» sola, que hoy sale con una carpeta que no existe, y «=== PROYECTOS POR ÁREA» no cuentan). **«Asks which one»** es que la RESPUESTA diga «cuál», «elige» o «elegir». **«Is not found and asks which project opens»** es que la RESPUESTA diga el título entre comillas latinas, «no se encuentra» y «cuál se abre», como dice hoy con una carpeta que no existe.
+6. **«Cannot read»**: la línea del proyecto en el bloque «Proyectos» de `area.md` empieza por «restringido: responsable Ana Pérez», y la cuenta es de Luis. El restringido vive en una carpeta (`interno`) que no se llama como su título, para que «Ronda» no se confunda con la carpeta.
+7. **La pregunta**: que el paso diga «se pregunta solo cuando el control de permisos rechaza la herramienta» y «con el sí se llama una vez más» se busca por esos fragmentos, sin distinguir mayúsculas: «solo cuando», «control de permisos», «rechaza», «con el sí» y «una vez más». Si quien construye necesita decirlo con otras palabras, se cambia la prueba en un pull request de escenarios. «Asks nothing» en el escenario 10 no tiene fragmento propio: la prueba ve que el mismo paso que trae la pregunta sigue diciendo lo de hoy.
+
+### Lo que queda para la verificación en pantalla
+
+- **«base».** Que la caja se dibuje como entregada, con su borde y su intensidad, y que su detalle diga, en pantalla, que se construyó antes del plan.
+- **Los títulos.** Que la conversación diga la lista con los títulos, y que con un título repetido o que no existe pregunte cuál, con la lista. La prueba no ve que, con «Ventas», la apertura enseñe la lista de proyectos: el contrato del encargo no lo fija.
+- **La pregunta.** Que la conversación haga la pregunta en una línea, nombrando el repositorio, solo cuando el control de permisos rechaza conectar; que con el sí reintente una vez; que con el no siga sin el repositorio diciendo que construir espera, nunca en la computadora de la persona; y que ante otro rechazo lo diga en una línea con el motivo, sin preguntar.
+
+### Lo que queda sabido
+
+- Ninguna necesita pytest ni node. Importan de P05 la muestra, el generador y `flujo`, sin cambiarlo; P34, P23 y P35 no se pueden importar (corren sus escenarios al cargarse), así que `P47_base_entregada.py` copia la tabla de la columna «Pieza» de P34 y `P47_pregunta_del_repositorio.py` los roles de P35. `P47_pregunta_del_repositorio.py` importa de `P47_titulos.py` cómo se abre y se lee la apertura.
+- Partes que ya pasan hoy: con la carpeta en lugar del título, la apertura abre el proyecto; las cajas que nombran una pieza del plan llevan el estado de su pieza (o null sin entrada); la línea del restringido sigue con su responsable y no dice «Ronda»; las cuentas que no construyen no reciben la pregunta. Cada fila falla igual por lo que falta de la pieza.
