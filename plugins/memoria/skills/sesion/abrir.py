@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lo que hay que leer para abrir una sesión, en una sola llamada y sin escribir nada.
 
-Uso: abrir.py <raiz> [<area>/<proyecto>] [--cuenta <correo>] [--plugin "<primera línea del metodo.md del plugin>"] [--sin-fechas [--listado <archivo>] [--outputs <archivo>]] [--minima] [--origen "<ruta de la raíz en la computadora>"]
+Uso: abrir.py <raiz> [<area>/<proyecto> o su título] [--cuenta <correo>] [--plugin "<primera línea del metodo.md del plugin>"] [--sin-fechas [--listado <archivo>] [--outputs <archivo>]] [--minima] [--origen "<ruta de la raíz en la computadora>"]
 
 Con --origen (la ruta de la raíz que da get_device_info) y la cuenta del administrador principal, si la raíz vive en
 Google Drive imprime en CUENTA la línea PERMISOS, para ofrecer la revisión de permisos al abrir (1.24.2).
@@ -45,9 +45,9 @@ dice con qué device_commit_files escribirlo: es lo único que escribe, y fuera 
 La apertura mínima corre siempre así, en el contenedor sobre una copia (1.24.9): en la computadora no se ejecuta nada
 descargado, que el modo Auto de la app frena cuando la petición no tiene que ver con la memoria.
 """
-import datetime, json, os, pathlib, re, sys, time
+import datetime, json, os, pathlib, re, sys, time, unicodedata
 
-ESTE_PLUGIN = "1.32.2"   # la versión del plugin de este script: la pone release.sh, y con ella se compara la versión mínima de la raíz (1.26)
+ESTE_PLUGIN = "1.32.3"   # la versión del plugin de este script: la pone release.sh, y con ella se compara la versión mínima de la raíz (1.26)
 
 
 def copia_del_metodo(plugin_linea, version):
@@ -109,7 +109,7 @@ if RAIZ is not None and not (RAIZ / "guia.md").is_file() and len(sys.argv) > 1 a
               "se sabe trayendo guia.md y metodo.md con device_stage_files.")
     sys.exit(0)
 if RAIZ is None or not (RAIZ / "guia.md").is_file():
-    sys.exit("Uso: abrir.py <raiz> [<area>/<proyecto>] [--cuenta <correo>] [--plugin \"<primera línea del metodo.md del plugin>\"] [--sin-fechas [--listado <archivo>]] [--minima] [--origen \"<ruta de la raíz en la computadora>\"]  (la raíz es la carpeta con guia.md y metodo.md: en esta consola, la de $HOME/mnt/ que se llama como el último tramo de la ruta que da get_device_info, o «<padre>--<tramo>»)")
+    sys.exit("Uso: abrir.py <raiz> [<area>/<proyecto> o su título] [--cuenta <correo>] [--plugin \"<primera línea del metodo.md del plugin>\"] [--sin-fechas [--listado <archivo>]] [--minima] [--origen \"<ruta de la raíz en la computadora>\"]  (la raíz es la carpeta con guia.md y metodo.md: en esta consola, la de $HOME/mnt/ que se llama como el último tramo de la ruta que da get_device_info, o «<padre>--<tramo>»)")
 args = [a for a in sys.argv[2:]]
 CUENTA = None
 if "--cuenta" in args:
@@ -133,7 +133,7 @@ if "--outputs" in args:
 LISTADO = None
 if "--listado" in args:
     i = args.index("--listado"); LISTADO = args[i + 1] if i + 1 < len(args) else None; del args[i:i + 2]
-ACTIVO = args[0].strip("/") if args and not MINIMA else None
+ACTIVO = " ".join(args).strip().strip("/") if args and not MINIMA else None   # un título de varias palabras, también sin comillas (1.32.3)
 ZONA_AVISO = None
 VEREDICTO, VERSION_RAIZ, VERSION_PLUGIN = None, None, None
 PERMISOS = False
@@ -2011,6 +2011,68 @@ if not MINIMA:
     titulo("PREMISAS VIGENTES")
     print("\n".join(l for pid, l, _, _ in premisas if pid not in reemplazadas) or "(no hay base/premisas.md o no tiene premisas)")
 
+def indice_proyectos(texto_area):
+    """{slug: línea del índice} del bloque Proyectos, más las líneas de entregables debajo de cada uno."""
+    idx, actual = {}, None
+    for l in seccion(cabecera(texto_area)[1], "Proyectos").split("\n"):
+        m = re.match(r"^- `([^`/]+)/?`\s*[—–:-]?\s*(.*)$", l)
+        if m:
+            actual = m.group(1); idx[actual] = {"linea": l.strip(), "sub": []}; continue
+        if re.match(r"^- `", l):
+            actual = None; continue
+        if actual and re.match(r"^\s+- ", l):
+            idx[actual]["sub"].append(l.rstrip())
+    return idx
+
+
+def declarado(linea):
+    return bool(re.match(r"^- `[^`]+`\s*[—–:-]?\s*[\W_]*restringid[oa]\b", linea, re.I))
+
+
+def _clave_titulo(s):
+    """Un título como se compara: sin acentos, sin mayúsculas y sin espacios de más (1.32.3, P47)."""
+    s = "".join(c for c in unicodedata.normalize("NFD", s or "") if unicodedata.category(c) != "Mn")
+    return " ".join(s.split()).casefold()
+
+
+def _leer_callado(p):
+    """Como leer, sin contar lo que no se deja leer: la búsqueda por título mira proyectos que no son el activo."""
+    k = str(p)
+    if k in _LEIDOS:
+        return _LEIDOS[k]
+    try:
+        return pathlib.Path(p).read_bytes().decode("utf-8-sig", errors="replace").replace("\r\n", "\n")
+    except OSError:
+        return None
+
+
+def _titulo_de(texto):
+    m = re.search(r"^# (.+)$", cabecera(texto)[1], re.M) if texto is not None else None
+    return m.group(1).strip() if m else ""
+
+
+# un título en lugar de <area>/<proyecto>: el que muestra el tablero, el primer «# » de su proyecto.md, o su carpeta si no
+# lo tiene (1.32.3, P47). Se resuelve antes de decir dónde escribe la cuenta, para que salga igual que con la carpeta. Lo
+# restringido que la cuenta no lee y los proyectos declarados restringidos no se casan: se abren por su carpeta
+TITULO_PEDIDO, TITULO_CASAN = None, []
+if ACTIVO and "/" not in ACTIVO:
+    TITULO_PEDIDO, _por_titulo, _por_carpeta = ACTIVO, [], []
+    for a in areas:
+        if a["restringida"] and not (CUENTA and CUENTA in (a["cuentas_dueno"] | a["colaboran"])):
+            continue
+        t_ = leer(RAIZ / a["slug"] / "area.md")
+        for slug, d in (indice_proyectos(t_).items() if t_ is not None else ()):
+            tp_ = None if declarado(d["linea"]) else _leer_callado(RAIZ / a["slug"] / slug / "proyecto.md")
+            if tp_ is None:
+                continue
+            if _clave_titulo(_titulo_de(tp_) or slug) == _clave_titulo(ACTIVO):
+                _por_titulo.append(f"{a['slug']}/{slug}")
+            elif _clave_titulo(slug) == _clave_titulo(ACTIVO):
+                _por_carpeta.append(f"{a['slug']}/{slug}")
+    TITULO_CASAN = _por_titulo + _por_carpeta   # un título y la carpeta de otro proyecto: los dos, y se pregunta
+    if len(TITULO_CASAN) == 1:
+        ACTIVO = TITULO_CASAN[0]
+
 if CUENTA:
     titulo("CUENTA")
     mias = [a["slug"] for a in areas if CUENTA in a["cuentas_dueno"]]
@@ -2217,22 +2279,6 @@ def primera_frase(l, minimo=40, maximo=220):
     return l
 
 
-def indice_proyectos(texto_area):
-    """{slug: línea del índice} del bloque Proyectos, más las líneas de entregables debajo de cada uno."""
-    idx, actual = {}, None
-    for l in seccion(cabecera(texto_area)[1], "Proyectos").split("\n"):
-        m = re.match(r"^- `([^`/]+)/?`\s*[—–:-]?\s*(.*)$", l)
-        if m:
-            actual = m.group(1); idx[actual] = {"linea": l.strip(), "sub": []}; continue
-        if re.match(r"^- `", l):
-            actual = None; continue
-        if actual and re.match(r"^\s+- ", l):
-            idx[actual]["sub"].append(l.rstrip())
-    return idx
-
-
-def declarado(linea):
-    return bool(re.match(r"^- `[^`]+`\s*[—–:-]?\s*[\W_]*restringid[oa]\b", linea, re.I))
 
 
 def lectores_de(celda):
@@ -2343,7 +2389,7 @@ def metodo_para_subir():
     return copia_del_metodo(PLUGIN, VERSION_PLUGIN)
 
 
-def respuesta(sueltos, completa=False, sin_proyecto=False):
+def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
     """El recuadro con sus filas y, en orden, lo que toca, ya decidido (1.24.8). Así la conversación hace la apertura mínima
     sin cargar la skill sesion (su anexo minima.md, que inyecta el aviso de arranque), y la completa no recalcula filas.
     Nada de aquí remite a una skill: lo que hay que hacer viene escrito."""
@@ -2469,16 +2515,21 @@ def respuesta(sueltos, completa=False, sin_proyecto=False):
     elif completa and not sin_proyecto and kit_ is not None and kit_.found and kit_.repositories:
         pasos.append("Conecta con escritura, antes de trabajar, cada repositorio de «Repositorios:» de este proyecto ("
                      + " · ".join(kit_.repositories) + "): con la herramienta que añade repositorios a la sesión, con acceso de escritura, y después clónalo "
-                     "como diga su resultado. Todo el desarrollo se hace en remoto, ahí, nunca en la computadora de la persona. Si uno no se puede conectar, "
-                     "dilo en una línea con su nombre y el motivo que dé la herramienta, y sigue con lo demás. En cada uno que conectes, comprueba en el clon "
+                     "como diga su resultado. Todo el desarrollo se hace en remoto, ahí, nunca en la computadora de la persona. Si el control de permisos "
+                     "rechaza la herramienta, pregunta en una línea «¿Conecto el repositorio?» con su nombre: con el sí, llámala una vez más, y con el no, "
+                     "sigue sin él y di que construir espera a que se conecte, nunca en la computadora de la persona. Si uno no se puede conectar por otro "
+                     "motivo, dilo en una línea con su nombre y el motivo que dé la herramienta, sin preguntar, y sigue con lo demás. En cada uno que conectes, comprueba en el clon "
                      "que tiene el kit: el CLAUDE.md con las reglas del kit, el control de pruebas de aceptación (.github/workflows/pruebas-aceptacion.yml) "
                      "y su corredor (el que dice CORREDOR: con vitest, el archivo de CONFIG; con uno propio, su archivo, ejecutable). Si algo falta, dilo en "
                      "una línea por repositorio («<repositorio>: falta …») y propón montarlo con las plantillas de la skill desarrollo; no lo montes sin un sí. "
                      "Un CLAUDE.md con «Audita» en su tabla o un control con PRUEBA (los de la 1.29.1) siguen valiendo y no faltan: "
                      "di en una línea que hay kit nuevo (los puntos de control pasan a quien acepta y el control declara CORREDOR) y propón ponerlo al día.")
     # con un proyecto que no se pudo leer, la apertura sale igual, con el recuadro, y la respuesta pregunta cuál era (1.24.9)
-    pasos.append(f"Di en una línea que «{ACTIVO}» no se encuentra (no existe, es restringido o no está descargado) y pregunta cuál se abre, con los proyectos de su área del bloque Proyectos de arriba; "
-                 "no lo crees sin que lo pidan (la skill nuevo)." if sin_proyecto else
+    pasos.append(f"Di en una línea que «{ACTIVO}» es el título de " + " y de ".join(f"{c}/" for c in repetido) + " y pregunta cuál de ellos se abre; "
+                 "no abras ninguno sin que lo elijan." if sin_proyecto and repetido else
+                 f"Di en una línea que «{ACTIVO}» no se encuentra (no existe, es restringido o no está descargado) y pregunta cuál se abre, con "
+                 + ("la lista de proyectos de arriba" if "/" not in (ACTIVO or "") else "los proyectos de su área del bloque Proyectos de arriba")
+                 + "; no lo crees sin que lo pidan (la skill nuevo)." if sin_proyecto else
                  "Responde con la sesión: dónde quedó todo, los recuadros de la memoria, los avisos y la propuesta de trabajo, como dice «Qué respondo» de la skill sesion."
                  if completa else "Responde a lo que se pidió.")
     if sueltos and PUEDE_ESCRIBIR:
@@ -2489,40 +2540,73 @@ def respuesta(sueltos, completa=False, sin_proyecto=False):
         print(f"{i}. {p_}")
     if not completa:
         print("Nada más de esta salida se dice: ni la lista de proyectos, que solo sirve para saber si la petición es trabajo de uno, ni avisos.")
+        print("Un nombre de proyecto que la lista no tiene puede ser su título: abre la sesión completa con él en lugar de <area>/<proyecto>.")
 
 
-area_activa = ACTIVO.split("/")[0] if ACTIVO and "/" in ACTIVO else None
-TOPE_PROYECTOS = 40
-n_proy = 0
-if not ACTIVO:
-    titulo("PROYECTOS POR ÁREA (para saber cuál se abre)")
+PROYECTOS_LISTA = []   # (área, slug, línea del índice, título o «»), en el orden de las áreas y de sus índices
+
+
+def _proyectos():
+    """Cada proyecto de las áreas que se leen, con el título que muestra el tablero: el primer «# » de su proyecto.md
+    (1.32.3, P47). Lo restringido que la cuenta no lee sale sin título; un área que no se lee, como (área, None, motivo)."""
+    if PROYECTOS_LISTA:
+        return PROYECTOS_LISTA
     for a in areas:
         if a["restringida"] and not de_la_cuenta(a):
             # lo restringido no sale salvo que la cuenta sea de esa área o el proyecto activo esté dentro
-            print(f"- {a['slug']}/ · {motivo_area(a['slug'])}"); continue
+            PROYECTOS_LISTA.append((a["slug"], None, motivo_area(a["slug"]), "")); continue
         t = leer(RAIZ / a["slug"] / "area.md")
         if t is None:
-            print(f"- {a['slug']}/ · {motivo_area(a['slug'])}"); continue
+            PROYECTOS_LISTA.append((a["slug"], None, motivo_area(a["slug"]), "")); continue
         for slug, d in indice_proyectos(t).items():
-            # solo para saber cuál se abre: la primera frase de la línea, no el resumen entero (1.19)
-            l_ = d["linea"].replace(f"`{slug}/`", f"`{a['slug']}/{slug}/`", 1)
-            # en la mínima basta reconocer el proyecto: la ruta y unas palabras, no la frase entera, y con tope (1.24.8)
-            if MINIMA:
-                n_proy += 1
-                if n_proy > TOPE_PROYECTOS:
-                    continue
-            print(primera_frase(l_, minimo=20, maximo=90) if MINIMA else primera_frase(l_))
-    if MINIMA and n_proy > TOPE_PROYECTOS:
-        print(f"(y {n_proy - TOPE_PROYECTOS} proyectos más: sin --minima se listan todos)")
+            # la mínima no abre ningún proyecto.md (1.22.1): corre sobre una copia que no los trae (#2026-11-30); un
+            # proyecto declarado restringido va sin título, y quien lo lee lo abre por su carpeta
+            tit = "" if MINIMA or declarado(d["linea"]) else _titulo_de(_leer_callado(RAIZ / a["slug"] / slug / "proyecto.md"))
+            PROYECTOS_LISTA.append((a["slug"], slug, d["linea"], tit))
+    return PROYECTOS_LISTA
+
+
+def listar_proyectos():
+    titulo("PROYECTOS POR ÁREA (para saber cuál se abre)")
+    n_ = 0
+    for area_, slug, linea, tit in _proyectos():
+        if slug is None:
+            print(f"- {area_}/ · {linea}"); continue
+        # solo para saber cuál se abre: la primera frase de la línea, no el resumen entero (1.19); con el título del
+        # tablero delante de la carpeta, para que la mínima no lo corte (1.32.3, P47)
+        l_ = linea.replace(f"`{slug}/`", f"`{area_}/{slug}/`", 1)
+        # en la mínima basta reconocer el proyecto: la ruta y unas palabras, no la frase entera, y con tope (1.24.8)
+        if MINIMA:
+            n_ += 1
+            if n_ > TOPE_PROYECTOS:
+                continue
+        l_ = primera_frase(l_, minimo=20, maximo=90) if MINIMA else primera_frase(l_)
+        # el título va delante después de cortar la frase: un título con «. » no deja la línea sin su carpeta (1.32.3)
+        print(l_.replace("- `", f"- «{tit}» · `", 1) if tit else l_)
+    if MINIMA and n_ > TOPE_PROYECTOS:
+        print(f"(y {n_ - TOPE_PROYECTOS} proyectos más: sin --minima se listan todos)")
     if no_legibles:
         print(f"\n(no se pudieron leer: {len(no_legibles)})")
+
+
+TOPE_PROYECTOS = 40
+if not ACTIVO:
+    listar_proyectos()
     # sin proyecto todavía, la RESPUESTA también sale: la apertura completa que sigue con el proyecto no la repite
     respuesta(claude_outputs(), completa=not MINIMA)
     sys.exit(0)
 
-# ---------- nivel 1 ----------
+# un título que no casó un solo proyecto (arriba, antes de la cuenta): la lista, y se pregunta cuál (1.32.3, P47)
 if "/" not in ACTIVO:
-    sys.exit(f"El proyecto va como <area>/<proyecto>, no «{ACTIVO}».")
+    listar_proyectos()
+    titulo("PROYECTO")
+    print(f"(«{ACTIVO}» es el título o la carpeta de {len(TITULO_CASAN)} proyectos: " + " · ".join(f"{c}/" for c in TITULO_CASAN) + ")"
+          if TITULO_CASAN else f"(ningún proyecto legible se titula «{ACTIVO}» ni tiene esa carpeta)")
+    respuesta(claude_outputs(), completa=True, sin_proyecto=True, repetido=TITULO_CASAN)
+    sys.exit(0)
+area_activa = ACTIVO.split("/")[0]
+
+# ---------- nivel 1 ----------
 pc = RAIZ / ACTIVO
 area_txt = leer(RAIZ / area_activa / "area.md")
 titulo(f"AREA {area_activa} · bloque Proyectos")

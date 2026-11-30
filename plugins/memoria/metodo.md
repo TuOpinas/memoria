@@ -1,4 +1,4 @@
-# Método de trabajo · versión 1.32.2 · huella e688322 · generado desde el plugin memoria, no se edita a mano
+# Método de trabajo · versión 1.32.3 · huella 6c8fa53 · generado desde el plugin memoria, no se edita a mano
 
 Este archivo reúne el contrato del método, las normas de estilo y el índice de skills del plugin `memoria`. Sirve a quien trabaja con Gemini u otro modelo sin el plugin, y a quien abre la carpeta sin IA delante. Para ponerlo al día se vuelve a generar desde el plugin y se copia a la raíz.
 
@@ -381,7 +381,7 @@ Nunca se lee todo, y casi nunca se lee `base/`. Al abrir, se carga lo justo para
 3. El bloque `Proyectos` del `area.md` que toca. Dice qué proyectos hay y qué entregables vigentes tiene cada uno.
 4. `base/premisas.md`, si existe: las premisas vigentes, las que ninguna otra reemplaza. Es corta y todo se ancla en ella.
 
-Con eso ya se sabe qué existe, de quién es y dónde está. Todo lo demás se pide por su nombre.
+Con eso ya se sabe qué existe, de quién es y dónde está. Todo lo demás se pide por su nombre. Una excepción (1.32.3): para listar los proyectos sin saber cuál se abre, o encontrar uno por su título, la apertura completa lee el primer «# » de cada `proyecto.md` legible; la mínima no abre ninguno.
 
 **La apertura mínima**, en la primera respuesta de cualquier conversación con la carpeta conectada aunque no se trabaje en ningún proyecto, lee menos que el nivel 0: la primera línea de `metodo.md`, el título y la tabla de áreas de `guia.md` (sin imprimirla), una línea por proyecto de cada área y cuántos archivos hay sueltos en «Claude outputs» y de cuándo es el último. Sin premisas ni `guia.md` entero: entran con el nivel 0 en cuanto se abre un proyecto (skill `sesion`).
 

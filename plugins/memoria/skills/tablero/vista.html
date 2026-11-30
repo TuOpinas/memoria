@@ -851,7 +851,7 @@ html,body{overflow-x:clip}
 // Los datos viven en la base de la página: colecciones "areas" y "proyectos", el documento "meta/estado"
 // y la cola "cambios" (lo que se toca aquí y todavía no está escrito en la carpeta).
 // Los escribe generar_vista.py desde la raíz; la vista solo lee la raíz y escribe en su cola.
-const VERSION_TABLERO = "1.32.2"; // la misma que el plugin memoria; la sube release.sh
+const VERSION_TABLERO = "1.32.3"; // la misma que el plugin memoria; la sube release.sh
 let PERMISOS = null, AREAS = [], PROJ = [], META = null, CAMBIOS = [], PROPUESTAS = [], CIERRES = [], ENFOQUE = null, MCP = null, QUERY = "", byId = {}, areaBy = {}, DB = null, CAN = null, OWNER = false, ready = {a:false,p:false};
 const DAY = 864e5;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2811,7 +2811,7 @@ function devDetalle(p, k){
   const horas = hDev;
   // 1.29.1 (P19): el papel de la caja en su dibujo, en palabras, y su «En corto»
   const enLaBase = n => ((d.datos_disposicion||{}).flujo||[]).length && (d.datos_disposicion.abajo||[]).includes(n);
-  const papel = x => `${x.en_corto?`<p><i>${inline(x.en_corto)}</i></p>`:""}${x.rol?`<p class="more">En el dibujo: ${tipo==="e" && enLaBase(x.nombre) ? "la base que comparte el flujo" : esc(ROL_PALABRA[x.rol]||x.rol)}</p>`:""}${x.pieza?`<p class="more">La construye ${esc(x.pieza)}${x.estado?` · ${esc(x.estado)}`:(d.piezas_desconocidas||[]).includes(x.pieza)?" · el plan no tiene esa pieza":" · sin estado en el último seguimiento"}</p>`:""}`;
+  const papel = x => `${x.en_corto?`<p><i>${inline(x.en_corto)}</i></p>`:""}${x.rol?`<p class="more">En el dibujo: ${tipo==="e" && enLaBase(x.nombre) ? "la base que comparte el flujo" : esc(ROL_PALABRA[x.rol]||x.rol)}</p>`:""}${x.pieza==="base"?`<p class="more">Se construyó antes del plan · entregada</p>`:x.pieza?`<p class="more">La construye ${esc(x.pieza)}${x.estado?` · ${esc(x.estado)}`:(d.piezas_desconocidas||[]).includes(x.pieza)?" · el plan no tiene esa pieza":" · sin estado en el último seguimiento"}</p>`:""}`;
   if(tipo==="f"){ const x = (pl.fases||[]).find(y=>y.id===id); if(!x) return "";
     return `${t(`${esc(x.id)}${x.nombre?` · ${esc(x.nombre)}`:""}`)}${x.en_llano?`<p>${inline(x.en_llano)}</p>`:""}${(x.arregla||[]).length?`<ul>${x.arregla.map(a=>`<li><b>${esc(a.pieza)}</b> ${inline(a.que)}</li>`).join("")}</ul>`:""}<p><b>Qué podrá hacer quién:</b> ${inline(x.que_podra||"—")}</p><p><b>Versión:</b> ${esc(x.version||"—")}${x.horas!==null && x.horas!==undefined?` · <b>Horas de sus piezas:</b> ${horas(x.horas)} con IA`:""}${hDev(x.horas_cierre)?` · <b>Cierre de fase:</b> ${horas(x.horas_cierre)}`:""}${x.horas_faltan!==null && x.horas_faltan!==undefined && hDev(x.horas_total)?` · <b>Faltan:</b> ${horas(x.horas_faltan)} de ${horas(x.horas_total)}`:""} · <b>Listo cuando:</b> ${inline(x.listo_cuando||"—")}</p>`; }
   if(tipo==="p"){ const x = (pl.piezas||[]).find(y=>y.id===id); if(!x) return "";
@@ -3173,7 +3173,7 @@ function devConstruido(d, estados, sistema){
   const deCaja = Object.keys(estados).filter(k => !(sistema && k.startsWith("c:"))), hay = deCaja.map(k => devGrupoEstado(estados[k]));
   const marcas = sistema ? (d.componentes||[]).filter(x => x.estado && (d.infraestructura||[]).some(i => (i.componentes||[]).includes(x.nombre))).map(x => devGrupoEstado(x.estado)) : [];
   const desc = d.piezas_desconocidas || [], fuera = d.fuera_del_diseno || [], sinRevisar = !!d.punto4_pendiente;
-  const ley = [["hecha","Borde grueso: su pieza está unida o entregada"],["en_curso","Borde punteado: su pieza va en curso (en una caja externa, raya y punto)"],["pendiente","Atenuada: su pieza está pendiente o revertida"]].filter(([g]) => hay.includes(g));
+  const ley = [["hecha","Borde grueso: su pieza está unida o entregada, o se construyó antes del plan"],["en_curso","Borde punteado: su pieza va en curso (en una caja externa, raya y punto)"],["pendiente","Atenuada: su pieza está pendiente o revertida"]].filter(([g]) => hay.includes(g));
   const mar = [["hecha","unida o entregada"],["en_curso","en curso"],["pendiente","pendiente o revertida"]].filter(([g]) => marcas.includes(g));
   if(!ley.length && !mar.length && !desc.length && !fuera.length && !sinRevisar) return "";
   return `<div class="dev-construido">${ley.length?`<p class="dev-ley">${ley.map(([g, t]) => `<span><i class="s-${g}"></i>${esc(t)}</span>`).join("")}</p>`:""}${mar.length?`<p class="more">Junto a cada componente, dentro de su recurso, el estado de su pieza: ${mar.map(([g, t]) => `${DEV_MARCA[g]} ${esc(t)}`).join(" · ")}.</p>`:""}${desc.length?`<p class="more">${desc.length > 1 ? "Estas piezas no están" : "Esta pieza no está"} en el plan, y ${desc.length > 1 ? "sus cajas salen" : "su caja sale"} sin estado: ${desc.map(x => `<b>${esc(x)}</b>`).join(", ")}.</p>`:""}${fuera.length?`<p class="more">Lo unido que el diseño no tiene, según el último seguimiento:</p><ul>${fuera.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`:""}${sinRevisar?`<p class="more">El punto 4 del último seguimiento está sin revisar: nadie ha mirado aún si lo unido trae algo que el diseño no tiene.</p>`:""}</div>`;
