@@ -114,6 +114,21 @@ ok(c == 0 and "=== PROYECTO ventas/cuentas/proyecto.md" in o, "un nombre sin ár
 c, o = abrir("compras")
 ok(c == 0 and "«compras» no se encuentra" in o and "=== PROYECTO " not in o,
    "un nombre sin área que no es el título de ningún proyecto no se abre: se dice y se pregunta (1.32.3, P47)")
+c, o = abrir("Soporte", "--cuenta", "dani@ejemplo.test")
+ok("dani@ejemplo.test: escribe en operacion/soporte (colabora en el proyecto)" in o,
+   "por el título, quien colabora solo en el proyecto escribe en él, como por la carpeta (1.32.3)")
+_cs = R / "ventas/cuentas/proyecto.md"; _cs_viejo = _cs.read_text(encoding="utf-8")
+_cs.write_text(_cs_viejo.replace("\n# Cuentas\n", "\n# Cuentas Grandes\n", 1), encoding="utf-8")
+c, o = abrir("Cuentas", "grandes")
+ok(c == 0 and "=== PROYECTO ventas/cuentas/proyecto.md" in o, "un título de varias palabras se abre también sin comillas (1.32.3)")
+c, o = abrir("cuentas")
+ok(c == 0 and "=== PROYECTO ventas/cuentas/proyecto.md" in o, "sin ningún título que case, la carpeta sola de un proyecto lo abre (1.32.3)")
+_sp = R / "operacion/soporte/proyecto.md"; _sp_viejo = _sp.read_text(encoding="utf-8")
+_sp.write_text(_sp_viejo.replace("\n# Soporte\n", "\n# cuentas\n", 1), encoding="utf-8")
+c, o = abrir("cuentas")
+ok(c == 0 and "=== PROYECTO " not in o and "operacion/soporte/" in o and "ventas/cuentas/" in o and "no se encuentra" not in o,
+   "un título de un proyecto que es la carpeta de otro no abre ninguno: pregunta cuál (1.32.3)")
+_cs.write_text(_cs_viejo, encoding="utf-8"); _sp.write_text(_sp_viejo, encoding="utf-8")
 # casos que encontró la revisión de la 1.14.8, sobre la misma copia
 (R / "ventas/oculto/decisiones.md").write_text((R / "ventas/oculto/decisiones.md").read_text(encoding="utf-8")
     + "\n## 2026-10-15 · Algo de un proyecto fuera del índice\nDecidió: Ana Prueba\nPor qué: prueba.\nAfecta a: operacion/soporte (SECRETO-OCULTO)\n", encoding="utf-8")
