@@ -40,28 +40,26 @@ ANA, LUIS = "ana@muestra.mx", "luis@muestra.mx"   # Ana responde por las dos ár
 
 # Cuenta los proyecto.md que abre la apertura, como pruebas/sesion/probar_abrir.py en «En una raíz migrada, la apertura
 # mínima no baja a los proyectos (1.22.1)»: un audit hook de «open» en el mismo proceso, que corre abrir.py con runpy.
-# Imprime al final una línea propia (LEIDOS) y el código de salida de la apertura (SALIDA), que abrir() separa de lo demás
-LEIDOS, SALIDA = "@@P47-LEIDOS@@ ", "@@P47-SALIDA@@ "
+# Al salir (atexit) imprime el conteo en una línea propia (LEIDOS), que abrir() separa de lo demás; la salida de la
+# apertura, sus excepciones y su código de salida siguen su curso: el código lo da el subproceso
+LEIDOS = "@@P47-LEIDOS@@ "
 CONTAR = (
-    "import os, sys, runpy\n"
+    "import atexit, os, sys, runpy\n"
     "n = [0]\n"
     "def h(ev, args):\n"
     "    if ev == 'open' and args and isinstance(args[0], (str, bytes, os.PathLike)):\n"
     "        if os.path.basename(os.fsdecode(args[0])) == 'proyecto.md': n[0] += 1\n"
     "sys.addaudithook(h)\n"
+    f"atexit.register(lambda: (sys.stdout.write('\\n' + {LEIDOS!r} + str(n[0]) + '\\n'), sys.stdout.flush()))\n"
     "sys.argv = sys.argv[1:]\n"
-    "cod = 0\n"
-    "try:\n    runpy.run_path(sys.argv[0], run_name='__main__')\n"
-    "except SystemExit as e:\n    cod = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)\n"
-    "sys.stdout.flush()\n"
-    f"print({LEIDOS!r} + str(n[0]))\n"
-    f"print({SALIDA!r} + str(cod))\n")
+    "runpy.run_path(sys.argv[0], run_name='__main__')\n")
 
 
 def abrir(argumentos, cuenta, cambios=(), muestra=None, contar=False):
     """Escribe la muestra (MUESTRA si no se da otra) en una carpeta temporal, le hace los cambios (ruta, texto que está una
     sola vez, texto nuevo) y corre la apertura del plugin con esos argumentos tras la raíz y «--cuenta», desde la raíz del
-    repositorio. Devuelve (código de salida, salida); con contar=True, (código de salida, salida, proyecto.md abiertos)."""
+    repositorio. Devuelve (código de salida, salida); con contar=True, (código de salida, salida, proyecto.md abiertos), con
+    None en lugar del conteo si la apertura no llegó a imprimirlo."""
     if not ABRIR.is_file():
         raise flujo.Montaje(f"no está la apertura de sesión en {ABRIR}")
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="aceptacion-p47-"))
@@ -83,19 +81,13 @@ def abrir(argumentos, cuenta, cambios=(), muestra=None, contar=False):
                        text=True, errors="replace")
     if not contar:
         return r.returncode, r.stdout
-    lineas, leidos, cod = [], None, None
+    lineas, leidos = [], None
     for l in r.stdout.splitlines():
-        if l.startswith(LEIDOS):
+        if l.startswith(LEIDOS) and l[len(LEIDOS):].isdigit():
             leidos = int(l[len(LEIDOS):])
-        elif l.startswith(SALIDA):
-            cod = int(l[len(SALIDA):])
         else:
             lineas.append(l)
-    if leidos is None or cod is None:
-        ultimas = [l for l in r.stdout.splitlines() if l.strip()][-3:]
-        raise flujo.Montaje(f"la apertura con el contador de proyecto.md no terminó (salió con {r.returncode}): "
-                            f"{' | '.join(ultimas)}")
-    return cod, "\n".join(lineas), leidos
+    return r.returncode, "\n".join(lineas), leidos
 
 
 def seccion(salida, empieza):
@@ -189,14 +181,10 @@ def muestra_titulos():
     m[AREA_SM] = ('---\nestado: vigente\nactualizado: 2026-11-20\naportacion: "La memoria compartida de la organización '
                   'de muestra."\nbasado_en: []\n---\n\n# Memoria compartida\n\n## Proyectos\n'
                   + "\n".join(bloques["shared-memory"]) + "\n")
-    # Una raíz migrada, como pide el contador de la 1.22.1: cada area.md dice en su «## Quién participa» que el
-    # responsable y los colaboradores están en la tabla de áreas de guia.md (si no tiene la sección, va al final)
+    # Una raíz migrada, como pide el contador de la 1.22.1: cada area.md lleva al final un «## Quién participa» que dice que el
+    # responsable y los colaboradores están en la tabla de áreas de guia.md (los area.md de la muestra no tienen la sección)
     for ruta in (AREA_VENTAS, AREA_SM):
-        if "## Quién participa\n" in m[ruta]:
-            if MIGRADA not in m[ruta]:
-                m[ruta] = m[ruta].replace("## Quién participa\n", "## Quién participa\n" + MIGRADA + "\n", 1)
-        else:
-            m[ruta] = m[ruta].rstrip("\n") + "\n\n## Quién participa\n" + MIGRADA + "\n"
+        m[ruta] = m[ruta].rstrip("\n") + "\n\n## Quién participa\n" + MIGRADA + "\n"
     return m
 
 
@@ -218,7 +206,9 @@ def minima(cuenta, problemas):
     rc, salida, leidos = abrir_t(["--minima"], cuenta, contar=True)
     if not sale_con_0(rc, salida, que, problemas):
         return
-    if leidos:
+    if leidos is None:
+        problemas.append(f"{que}: la apertura no llegó a imprimir cuántos proyecto.md abrió")
+    elif leidos:
         problemas.append(f"{que}: la apertura abrió {leidos} archivo(s) «proyecto.md», y no abre ninguno")
     if "=== RESPUESTA" not in salida:
         problemas.append(f"{que}: la apertura no imprimió ninguna sección «=== RESPUESTA»")
@@ -341,7 +331,7 @@ def escenarios(inf):
     #     pero no es el responsable de «Ronda» (shared-memory/interno). En la lista, su línea sigue como hoy, con su
     #     nombre y su responsable, y ninguna línea lleva «Ronda»; con «Ronda», como un título que no existe. Añadido: en
     #     la lista completa de Luis, la línea de shared-memory/product-design lleva «Platform» (sin esto la fila pasaría
-    #     con una lista sin ningún título); en la mínima, lo del escenario 4 (minima()) en lugar de «Platform»
+    #     con una lista sin ningún título). En la mínima, que no lleva títulos, que no salga «Ronda» es vacío por diseño
     problemas = []
     for argumentos, que in (([], "completa"), (["--minima"], "mínima")):
         rc, salida = abrir_t(argumentos, LUIS)
@@ -360,7 +350,6 @@ def escenarios(inf):
                              f"{json.dumps(con_ronda, ensure_ascii=False)}")
         if que == "completa":
             con_titulo(lineas, "shared-memory/product-design", "Platform", f"con {LUIS}, {que}", problemas)
-    minima(LUIS, problemas)
     texto = no_abre(*abrir_t([RONDA], LUIS), f"con {LUIS} y «{RONDA}»", problemas)
     no_se_encuentra(texto, RONDA, f"con {LUIS} y «{RONDA}»", problemas)
     inf.escenario("A restricted project the account cannot read is not found by its title", problemas)
