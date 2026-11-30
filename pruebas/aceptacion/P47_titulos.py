@@ -161,6 +161,9 @@ RONDA, RONDA_CARPETA = "Ronda", "shared-memory/interno"
 RONDA_LINEA = "- `interno/` — restringido: responsable Ana Pérez. Lo interno de la organización"
 
 
+MIGRADA = "Responsable y colaboradores: en la tabla de áreas de guia.md."
+
+
 def muestra_titulos():
     m = dict(MUESTRA)
     fila = "| ventas | Las ventas | Ana Pérez | — | todos |\n"
@@ -186,6 +189,14 @@ def muestra_titulos():
     m[AREA_SM] = ('---\nestado: vigente\nactualizado: 2026-11-20\naportacion: "La memoria compartida de la organización '
                   'de muestra."\nbasado_en: []\n---\n\n# Memoria compartida\n\n## Proyectos\n'
                   + "\n".join(bloques["shared-memory"]) + "\n")
+    # Una raíz migrada, como pide el contador de la 1.22.1: cada area.md dice en su «## Quién participa» que el
+    # responsable y los colaboradores están en la tabla de áreas de guia.md (si no tiene la sección, va al final)
+    for ruta in (AREA_VENTAS, AREA_SM):
+        if "## Quién participa\n" in m[ruta]:
+            if MIGRADA not in m[ruta]:
+                m[ruta] = m[ruta].replace("## Quién participa\n", "## Quién participa\n" + MIGRADA + "\n", 1)
+        else:
+            m[ruta] = m[ruta].rstrip("\n") + "\n\n## Quién participa\n" + MIGRADA + "\n"
     return m
 
 
