@@ -85,17 +85,19 @@ Las skills participan: cuando `donde-va`, `migrar`, `entregable` o el cierre de 
 
 El método está vivo: cambia seguido y cada versión dice en la sección de abajo qué hay que hacer en cada raíz. Se publica tal cual, sin soporte ni garantía de ningún tipo, y sin compromiso de versiones ni de compatibilidad. Quien lo instala responde por su carpeta y por los permisos de su Drive.
 
-**Nada de tu carpeta pasa por Decisionbits.** El plugin no tiene servidor ni conector nuestro: lee y escribe archivos `.md` en la carpeta que tú conectas, con las herramientas de tu propia cuenta de Claude, y puedes leer aquí todo lo que corre.
+**El plugin no manda nada de tu carpeta a Decisionbits.** No tiene servidor ni conector nuestro: lee y escribe archivos `.md` en la carpeta que tú conectas, con las herramientas de tu propia cuenta de Claude, y puedes leer aquí todo lo que corre.
 
 Los issues son bienvenidos y las contribuciones siguen `CONTRIBUTING.md`; no hay compromiso de respuesta ni de plazo.
 
-*Published as is, in Spanish, with no support, no warranty and no commitment of versions or compatibility. Nothing of yours passes through Decisionbits: there is no server or connector of ours. Contributions: see `CONTRIBUTING.md`.*
+*Published as is, in Spanish, with no support, no warranty and no commitment of versions or compatibility. The plugin sends nothing of yours to Decisionbits: it has no server or connector of ours. Contributions: see `CONTRIBUTING.md`.*
 
 ## Licencia
 
 MIT, ver `LICENSE`. Puedes usarlo, adaptarlo y redistribuirlo, también con fines comerciales, siempre que conserves el aviso de copyright de TuOpinas; la licencia excluye toda garantía y toda responsabilidad. El nombre TuOpinas y su logotipo quedan fuera de la licencia: no los uses para presentar una adaptación como si fuera nuestra. Si la adaptas para otra organización, se agradece que lo cites. Lo que alguien contribuya entra bajo esta misma licencia (`CONTRIBUTING.md`).
 
 ## Versiones
+
+**1.32.4** · **El plugin pasa a Decisionbits: su repositorio es ahora `decisionbits/memoria`.** El repositorio se transfirió de `TuOpinas/memoria` a `decisionbits/memoria`, y GitHub redirige la dirección vieja, así que las instalaciones anteriores siguen bajando sus scripts y recibiendo versiones. El plugin y el marketplace conservan sus nombres (`memoria` y `memoria-marketplace`). Lo mantiene Decisionbits, una marca de TuOpinas, que sigue siendo la titular de la licencia. `preparar.py` descarga de la dirección nueva, y la instalación que dan este README, la ayuda del tablero y el «Cómo conectarte» que escribe `nuevo` usa `decisionbits/memoria`. **Qué hacer en cada raíz:** quien responde por el contexto cambia `TuOpinas/memoria` por `decisionbits/memoria` en «Cómo conectarte» de su `guia.md` (lo puede pedir en su sesión).
 
 **1.32.3** · **Lo construido antes del plan sale entregado en los dibujos, la apertura encuentra un proyecto por el título del tablero, y pregunta antes de conectar un repositorio que el control de permisos rechaza.** En la columna «Pieza» de un diseño, «base» (en cualquier caja de letra) dice que la fila se construyó antes del plan: su caja sale entregada, haya seguimiento o no, y ya no se nombra bajo el dibujo como una pieza que el plan no tiene. La apertura completa lista cada proyecto con el título que muestra el tablero, el primer «# » de su `proyecto.md`, y lo abre con ese título, o con su carpeta sola, en lugar de `<area>/<proyecto>` («Platform» abre product-design), también de varias palabras sin comillas; si casan dos proyectos no abre ninguno y pregunta cuál, y un proyecto declarado restringido va sin título y se abre por su carpeta. Para eso lee el primer «# » de cada `proyecto.md` legible, solo sin proyecto o con un título; con `<area>/<proyecto>` no lee nada más que antes, y sin consola el proyecto sigue yendo por su carpeta. La apertura mínima sigue sin abrir ningún `proyecto.md` y dice que un nombre que su lista no tiene se prueba como título (#2026-11-30). Cuando el control de permisos rechaza conectar un repositorio, la sesión pregunta «¿Conecto el repositorio?»: con el sí lo intenta otra vez, y con el no sigue sin él, sin construir en la computadora. **Qué hacer en cada raíz:** nada.
 
