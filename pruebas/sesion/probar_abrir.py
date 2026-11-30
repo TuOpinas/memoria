@@ -128,6 +128,10 @@ _sp.write_text(_sp_viejo.replace("\n# Soporte\n", "\n# cuentas\n", 1), encoding=
 c, o = abrir("cuentas")
 ok(c == 0 and "=== PROYECTO " not in o and "operacion/soporte/" in o and "ventas/cuentas/" in o and "no se encuentra" not in o,
    "un título de un proyecto que es la carpeta de otro no abre ninguno: pregunta cuál (1.32.3)")
+_cs.write_text(_cs_viejo.replace("\n# Cuentas\n", "\n# Las cuentas por cobrar de la organización. Segunda parte del cierre\n", 1), encoding="utf-8")
+c, o = abrir()
+ok(any("«Las cuentas por cobrar de la organización. Segunda parte del cierre»" in l and "`ventas/cuentas/`" in l for l in o.splitlines()),
+   "un título largo con «. » no deja la línea de la lista sin su carpeta (1.32.3)")
 _cs.write_text(_cs_viejo, encoding="utf-8"); _sp.write_text(_sp_viejo, encoding="utf-8")
 # casos que encontró la revisión de la 1.14.8, sobre la misma copia
 (R / "ventas/oculto/decisiones.md").write_text((R / "ventas/oculto/decisiones.md").read_text(encoding="utf-8")

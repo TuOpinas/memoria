@@ -2575,14 +2575,14 @@ def listar_proyectos():
         # solo para saber cuál se abre: la primera frase de la línea, no el resumen entero (1.19); con el título del
         # tablero delante de la carpeta, para que la mínima no lo corte (1.32.3, P47)
         l_ = linea.replace(f"`{slug}/`", f"`{area_}/{slug}/`", 1)
-        if tit:
-            l_ = l_.replace("- `", f"- «{tit}» · `", 1)
         # en la mínima basta reconocer el proyecto: la ruta y unas palabras, no la frase entera, y con tope (1.24.8)
         if MINIMA:
             n_ += 1
             if n_ > TOPE_PROYECTOS:
                 continue
-        print(primera_frase(l_, minimo=20, maximo=90) if MINIMA else primera_frase(l_))
+        l_ = primera_frase(l_, minimo=20, maximo=90) if MINIMA else primera_frase(l_)
+        # el título va delante después de cortar la frase: un título con «. » no deja la línea sin su carpeta (1.32.3)
+        print(l_.replace("- `", f"- «{tit}» · `", 1) if tit else l_)
     if MINIMA and n_ > TOPE_PROYECTOS:
         print(f"(y {n_ - TOPE_PROYECTOS} proyectos más: sin --minima se listan todos)")
     if no_legibles:
