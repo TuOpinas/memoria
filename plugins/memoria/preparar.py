@@ -7,7 +7,7 @@ sesion al abrir un proyecto, no el aviso de arranque, que ya no las lleva):
 
   VERSION <versión del plugin>
   METODO <primera línea del metodo.md del plugin>
-  DESCARGA <comando para device_bash: trae cada archivo del repositorio en esa versión y lo comprueba>
+  DESCARGA <comando para device_bash: trae cada archivo del repositorio del plugin (decisionbits/local) en esa versión y lo comprueba>
   REINTENTO <el mismo comando con main en lugar de v<versión>>
 
 De DESCARGA y REINTENTO se usa lo que va detrás de la etiqueta y su espacio.
@@ -30,7 +30,9 @@ import os
 import shlex
 import sys
 
-REPO = "https://raw.githubusercontent.com/decisionbits/plugins"
+# De donde se publica el plugin, con el plugin en la raíz (1.32.6): cada versión llega ahí con su etiqueta v<versión> en el
+# mismo empuje, así que quien tiene una versión instalada encuentra sus scripts
+REPO = "https://raw.githubusercontent.com/decisionbits/local"
 
 
 def main(argv):
@@ -94,7 +96,7 @@ def main(argv):
         partes = [f'mkdir -p "{destino}"', f'cd "{destino}"']
         for nombre, ruta, h in huellas:
             n = shlex.quote(nombre)
-            url = shlex.quote(f"{REPO}/{ref}/plugins/memoria/{ruta}")
+            url = shlex.quote(f"{REPO}/{ref}/{ruta}")
             partes.append(f"{{ echo '{h}  {nombre}' | sha256sum -c --status 2>/dev/null || curl -sfL --compressed -o {n} {url}; }}")
         lista = " ".join(f"{h} {shlex.quote(n)}" for n, _, h in huellas)
         partes.append(f"printf '%s  %s\\n' {lista} | sha256sum -c --quiet")

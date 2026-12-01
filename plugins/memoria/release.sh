@@ -191,9 +191,10 @@ trap - ERR
 
 echo
 echo "Publicada la versión $VERSION en el repo. Lo que no hace este script:"
-echo "  1. Commitear y llevar a main (pull request). La etiqueta v$VERSION la crea sola la acción de GitHub"
-echo "     .github/workflows/etiquetar.yml al llegar a main; es de donde las sesiones descargan los scripts del tablero."
-echo "     Compruébala después con:  git ls-remote --tags origin v$VERSION"
+echo "  1. Commitear y llevar a main (pull request). Al llegar a main, .github/workflows/etiquetar.yml crea la etiqueta v$VERSION"
+echo "     y .github/workflows/publicar-local.yml copia el plugin a decisionbits/local con la misma etiqueta: de ahí lo"
+echo "     instala el marketplace y de ahí descargan las sesiones sus scripts. Compruébala después con:"
+echo "     git ls-remote --tags https://github.com/decisionbits/local v$VERSION"
 echo "  2. Copiar metodo.md a cada raíz: se copia sola en la próxima sesión o sincronización de cualquier cuenta con el plugin nuevo."
 echo "     Compruébalo con:  head -1 plugins/memoria/metodo.md <raiz>/metodo.md"
 [ -n "$TABLERO_CAMBIO" ] && echo "  2b. El tablero cambió: cada tablero republica su página en la siguiente puesta al día (con el botón, con «sincroniza el tablero» o con la tarea diaria); si no, «actualiza el tablero»."

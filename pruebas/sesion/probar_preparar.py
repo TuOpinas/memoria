@@ -27,7 +27,9 @@ c, o, _ = prep("$HOME/memoria", "skills/sesion/abrir.py")
 lineas = dict(l.split(" ", 1) for l in o.strip().split("\n"))
 ok(c == 0 and set(lineas) == {"VERSION", "METODO", "DESCARGA", "REINTENTO"}, "imprime VERSION, METODO, DESCARGA y REINTENTO (sin METODO_DESCARGA desde la 1.25.1: el método se escribe con device_commit_files)")
 ok('mkdir -p "$HOME/memoria"' in lineas["DESCARGA"], "deja $HOME sin expandir, entre comillas dobles, para que se expanda en la computadora")
-ok("/v" + lineas["VERSION"] + "/plugins/memoria/skills/sesion/abrir.py" in lineas["DESCARGA"] and "/main/plugins/memoria/" in lineas["REINTENTO"], "DESCARGA va a la etiqueta de la versión y REINTENTO a main")
+ok("raw.githubusercontent.com/decisionbits/local/v" + lineas["VERSION"] + "/skills/sesion/abrir.py" in lineas["DESCARGA"] and "raw.githubusercontent.com/decisionbits/local/main/skills/sesion/abrir.py" in lineas["REINTENTO"],
+   "DESCARGA va a la etiqueta de la versión en decisionbits/local, con el plugin en la raíz, y REINTENTO a su main")
+ok("plugins/memoria" not in lineas["DESCARGA"] + lineas["REINTENTO"] and "decisionbits/plugins" not in lineas["DESCARGA"] + lineas["REINTENTO"], "ninguna descarga va ya al repositorio fuente")
 # comprimido (revisión de la 1.25.2, hallazgo 4): raw.githubusercontent.com sirve gzip, y cada script lleva context_core
 ok(all(l.count("curl -sfL --compressed ") == l.count("curl ") for l in (lineas["DESCARGA"], lineas["REINTENTO"])), "cada descarga pide el archivo comprimido (curl --compressed)")
 ok(lineas["METODO"] == (PLUGIN / "metodo.md").read_text(encoding="utf-8").split("\n")[0], "METODO es la primera línea del metodo.md del plugin")
