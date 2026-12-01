@@ -1,6 +1,7 @@
 {
-  "name": "memoria",
-  "description": "Memoria de la organizacion: metodo de trabajo y documentacion por proyecto que la IA lee y sobre el que los equipos construyen.",
+  "name": "decisionbits-local",
+  "displayName": "Decisionbits Local",
+  "description": "Your organization's memory: a working method and per-project documentation that AI reads and teams build on.",
   "version": "1.32.5",
   "author": {
     "name": "Juanjo Jiménez-Alfaro · Decisionbits",

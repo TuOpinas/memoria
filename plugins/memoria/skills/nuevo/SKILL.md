@@ -78,7 +78,7 @@ Y una más, que se pregunta siempre porque de ella cuelga todo lo restringido: �
 
 Esta carpeta es su memoria de trabajo: cada área documenta aquí sus proyectos, y la IA
 la lee antes de ayudar a cualquiera. Cómo se trabaja está en `metodo.md`, que no hace
-falta leer: lo aplica el plugin `memoria` cuando trabajas con Claude. Aquí solo está lo nuestro.
+falta leer: lo aplica el plugin `decisionbits-local` cuando trabajas con Claude. Aquí solo está lo nuestro.
 
 ## Áreas
 
@@ -212,7 +212,7 @@ igual **Disponible sin conexión**.
    dentro de la carpeta de la memoria: Drive le añade archivos que confunden a Git.
    Conéctala también al proyecto.
 
-**Paso 5. Instala el plugin Memoria**
+**Paso 5. Instala el plugin Decisionbits Local**
 
 Si tu organización ya te lo instaló, sáltate este paso.
 
@@ -222,7 +222,7 @@ Si tu organización ya te lo instaló, sáltate este paso.
 3. Escribe exactamente: `decisionbits/plugins`
 4. Deja encendido **Sync automatically** y pulsa **Sync**. Así las versiones nuevas te
    llegan solas.
-5. Ve a la pestaña **Discover**, busca **Memoria** y pulsa **Add**.
+5. Ve a la pestaña **Discover**, busca **Decisionbits Local** y pulsa **Add**.
 6. Comprueba que quedó activo, porque en algunas versiones de Claude hace falta: pulsa
    otra vez la flechita junto a **Add** y elige **Manage marketplaces**. Tiene que
    aparecer **memoria** con la etiqueta **Synced**. Pulsa **Done**. Si no aparece, repite
@@ -307,7 +307,7 @@ estar abierta en tu computadora.
 En lugar del paso 5, puedes escribirle a Claude estas dos líneas, una y luego la otra:
 
     /plugin marketplace add decisionbits/plugins
-    /plugin install memoria@memoria-marketplace
+    /plugin install decisionbits-local@memoria-marketplace
 
 Después, en `/plugin`, pestaña Marketplaces, elige `memoria-marketplace` y activa la
 actualización automática.
