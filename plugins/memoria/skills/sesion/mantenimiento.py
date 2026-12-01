@@ -1465,7 +1465,7 @@ def main(argv):
             from context_core.minimum import VERSION_MINIMA_ESTRUCTURA as _vme
             if tuple(int(x) for x in (minima or "0.0.0").split(".")) < tuple(int(x) for x in _vme.split(".")):
                 print("los arreglos dentro de un proyecto no dejan rastro en su bitácora hasta que la raíz pida la %s%s" % (
-                    _vme, ": la sube el responsable de contexto, que eres tú (migracion.md, con --personas)" if es_resp else ": la sube el responsable de contexto"))
+                    _vme, ": la sube el responsable de contexto, que eres tú" if es_resp else ": la sube el responsable de contexto"))
         except Exception:
             pass
     print("\n=== VENTANA\n%s a %s (%d días, en la zona de guia.md)" % (desde, hoy, dias))

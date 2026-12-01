@@ -9,7 +9,7 @@ import json, os, pathlib, shutil, subprocess, sys, tempfile, time
 
 PRUEBAS = pathlib.Path(__file__).resolve().parent
 RAIZ = PRUEBAS / "tablero" / "raiz"
-MIG = PRUEBAS.parent / "plugins" / "memoria" / "skills" / "sesion" / "migrar_estructura.py"
+MIG = PRUEBAS / "herramientas" / "migrar_estructura.py"   # out of the plugin since 2.0.0 (P53): a test tool
 
 
 def guia_122(texto, personas="Dirección", legal="Ana Prueba y Beto Prueba"):

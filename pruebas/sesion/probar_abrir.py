@@ -274,14 +274,14 @@ g.write_text(nueva, encoding="utf-8")
 c, o = abrir("--cuenta", "ana@ejemplo.test")
 ok(c == 0 and "personas/ · restringida a Dirección" in o and "nomina" not in o and "futura/ · es de esta cuenta" in o, "con «Acceso», lo restringido sale por esa columna y «Quién la lee» dice a quiénes")
 ok("(aviso: la fila" not in o and "ana@ejemplo.test: escribe en ventas (responsable)" in o, "las filas de seis columnas se leen y «Responsable» vale como «Dueño»")
-ok("Veredicto: ANTERIOR en ventas, operacion, archivo · se pregunta" in o, "con guia.md al día, la estructura anterior se dice solo por las áreas (y, sin ser responsable de contexto, solo las suyas)")
+ok("=== ESTRUCTURA" not in o and "ANTERIOR" not in o and "Migrar ahora" not in o, "old forms left in 2.0.0: the opening neither detects them nor offers a migration")
 g.write_text(nueva.replace("| Dirección | Restringida |", "| Restringida: dirección |  |"), encoding="utf-8")
 c, o = abrir("--cuenta", "carla@ejemplo.test", "--minima")
 ok("personas/ · restringida" in o and "nomina" not in o, "una celda «Acceso» vacía no abre el área: vale la regla de «Quién la lee»")
 g.write_text(g_viejo, encoding="utf-8")
 c, o = abrir("--minima")
-ok("Veredicto: SIN CUENTA" in o, "sin --cuenta no se ofrece migrar")
-print("En una raíz migrada, la apertura mínima no baja a los proyectos (1.22.1)")
+ok(c == 0 and "=== ESTRUCTURA" not in o, "sin --cuenta, tampoco")
+print("La apertura mínima no baja a los proyectos (1.22.1)")
 RM, _ = raiz_migrada()
 _cod = (
     "import sys, runpy\n"
@@ -294,7 +294,7 @@ _cod = (
     "except SystemExit: pass\n"
     "print('LEIDOS', n[0])\n")
 o = subprocess.run([sys.executable, "-c", _cod, str(ABRIR), str(RM)], capture_output=True, text=True).stdout
-ok("Veredicto: AL DIA" in o and "LEIDOS 0" in o, "AL DIA sin abrir ningún proyecto.md, también en un área migrada sin Estatus (archivo/)" + ("" if "LEIDOS 0" in o else f" ({o.splitlines()[-1:]})"))
+ok("LEIDOS 0" in o, "sin abrir ningún proyecto.md, también en un área sin Estatus (archivo/)" + ("" if "LEIDOS 0" in o else f" ({o.splitlines()[-1:]})"))
 print("El administrador principal es una sola persona (1.22.2)")
 RX = pathlib.Path(tempfile.mkdtemp()) / "raiz"; shutil.copytree(AQUI.parent / "tablero" / "raiz", RX)
 (RX / "guia.md").write_text((RX / "guia.md").read_text(encoding="utf-8").replace("Administra la carpeta: Ana Prueba", "Administra la carpeta: Beto Prueba"), encoding="utf-8")

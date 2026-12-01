@@ -44,9 +44,7 @@ Quien escribe en un área o en un proyecto sin ser su responsable (`convenciones
 - **En un solo proyecto**: en `Quién participa` de su `proyecto.md`, la línea `Colabora: Nombre Apellido`, o la persona al final de la que ya hay. Si no está en «Quién es quién», va con su cuenta, `Nombre Apellido (correo)`: es el alta provisional, que la deja escribir desde ya; el responsable de contexto pasa su línea al registro y quita el correo del proyecto (la revisión de permisos, el tablero y `verificar` se lo recuerdan). Solo lo escribe la sesión del responsable del área.
 - **Cambiar la cuenta de alguien** es cambiar su línea de «Quién es quién», y nada más; **darle de baja**, añadirle `· baja AAAA-MM-DD`, nunca borrar la línea, y quitar su nombre de la tabla y de los proyectos abiertos. Otro nombre para la misma persona va como `· también: …`.
 
-**Sin «Quién es quién»** (una raíz de hasta la 1.24, que no se ha migrado), como antes: en toda un área, su cuenta en la celda Cuenta de esa área, después de la del responsable (`responsable@… · colabora: ana@…`), con su nombre junto al correo si se sabe (`colabora: Ana Ruiz (ana@…)`); en un solo proyecto, `Colabora: Nombre Apellido (correo)`. No se añade «Quién es quién» a mano a una raíz vieja: lo hace la migración.
-
-- **Cambiar el responsable de un área**: «[nombre] con [correo] es el responsable del área [área]» cambia el Responsable de su fila (y, sin registro, la primera cuenta de su celda), en la sesión del responsable de contexto, y deja a quienes colaboraban como estaban; si la persona no está en «Quién es quién», se añade su línea en la misma sesión.
+- **Cambiar el responsable de un área**: «[nombre] con [correo] es el responsable del área [área]» cambia el Responsable de su fila, en la sesión del responsable de contexto, y deja a quienes colaboraban como estaban; si la persona no está en «Quién es quién», se añade su línea en la misma sesión.
 
 En los tres casos se recuerda en una línea el permiso que falta en la carpeta compartida («Gestor de contenido» en la carpeta del área, o solo en la del proyecto; «Editor» si la carpeta está en «Mi unidad»), que pone quien administra la carpeta; cuando diga que ya lo puso, se ofrece comprobarlo (skill `sesion`, anexo `permisos.md`); y que en el tablero, «Sumar a un compañero», está el mensaje para mandarle a esa persona.
 
@@ -407,11 +405,11 @@ actualizado: 2026-09-01
 Responsable y colaboradores: en la tabla de áreas de guia.md.
 ```
 
-En una raíz que todavía tiene la columna «Cuenta» en la tabla de áreas (sin migrar a «Quién es quién»), `Quién participa` lleva como antes `Responsable: Marta Ruiz`. Una raíz nueva se monta con «Quién es quién» y, al final de `guia.md`, la sección «Versión mínima del plugin» con la versión que pide su estructura (hoy la 1.26.8: el rastro del mantenimiento), como la escribe la migración.
+Una raíz nueva se monta con «Quién es quién» y, al final de `guia.md`, la sección «Versión mínima del plugin» con la versión que pide su estructura (hoy la 1.26.8: el rastro del mantenimiento).
 
 El `Estatus` nace con la fecha de hoy, una frase y las prioridades; lo reescribe el cierre de cada sesión en el área.
 
-**3. La fila del área en la tabla de `guia.md`**, con su responsable, quienes colaboran, quién la lee y su acceso («Abierta» o «Restringida»); con «Quién es quién», por sus nombres, y quien no esté en él se añade con su cuenta en la misma sesión (`· sin confirmar`); sin él (una raíz de hasta la 1.24), la cuenta en la celda Cuenta. La escribe la sesión del responsable de contexto; desde la de otra persona se prepara la fila y se le pasa, y el área existe igual mientras tanto.
+**3. La fila del área en la tabla de `guia.md`**, con su responsable, quienes colaboran, quién la lee y su acceso («Abierta» o «Restringida»); con «Quién es quién», por sus nombres, y quien no esté en él se añade con su cuenta en la misma sesión (`· sin confirmar`). La escribe la sesión del responsable de contexto; desde la de otra persona se prepara la fila y se le pasa, y el área existe igual mientras tanto.
 
 Nada más: ni proyectos vacíos, ni plantillas, ni un `README`.
 

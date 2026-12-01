@@ -6,7 +6,7 @@ Uso: python3 pruebas/sesion/probar_cuentas.py
 import pathlib, re, sys
 AQUI = pathlib.Path(__file__).resolve().parent
 PL = AQUI.parent.parent / "plugins" / "memoria"
-sitios = [PL / "skills/sesion/abrir.py", PL / "skills/sesion/permisos.py", PL / "skills/sesion/cerrar.py", PL / "skills/sesion/migrar_estructura.py", PL / "skills/tablero/aplicar_cambios.py", PL / "skills/tablero/generar_vista.py", PL / "skills/tablero/barrido.py", PL / "verificar.sh"]
+sitios = [PL / "skills/sesion/abrir.py", PL / "skills/sesion/permisos.py", PL / "skills/sesion/cerrar.py", PL / "skills/tablero/aplicar_cambios.py", PL / "skills/tablero/generar_vista.py", PL / "skills/tablero/barrido.py", PL / "verificar.sh"]
 fallos = 0
 def ok(c, t):
     global fallos

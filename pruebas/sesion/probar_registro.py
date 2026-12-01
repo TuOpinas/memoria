@@ -168,10 +168,6 @@ _cs = (PL / "skills/sesion/cerrar.py").read_text(encoding="utf-8")
 _nc = {"__name__": "x"}; exec(compile(_cs.split("\nif __name__")[0], "cerrar.py", "exec"), _nc)
 for a_ in ["ventas", "legal", "personas", "operacion"]:
     ok(_nc["celda_cuenta"](R2, a_) == _nc["celda_cuenta"](R5, a_) and _nc["celda_cuenta"](R5, a_)[0], f"cerrar.py: quién escribe el Estatus de {a_} es lo mismo ({_nc['celda_cuenta'](R5, a_)})")
-MIG = PL / "skills/sesion/migrar_estructura.py"
-m5 = subprocess.run([sys.executable, str(MIG), str(R5), "--cuenta", "ana@ejemplo.test", "--plan"], capture_output=True, text=True)
-ok(m5.returncode == 0 and json.loads(m5.stdout).get("pendiente") in (None, [], False, 0) or "nada" in m5.stdout.lower() or '"cambios": []' in m5.stdout, "migrar_estructura.py no ve nada que migrar en una raíz de la 1.25: " + m5.stdout[:160].replace("\n", " "))
-
 print("\nLo que encontró la revisión de la 1.25: nada da escritura a quien no debe")
 g0 = (R5 / "guia.md").read_text(encoding="utf-8"); pm = R5 / "operacion/soporte/proyecto.md"; tp0 = pm.read_text(encoding="utf-8")
 def con(guia=None, proy=None):

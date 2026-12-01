@@ -9,7 +9,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from comun
 
 AQUI = pathlib.Path(__file__).resolve().parent
 MANT = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "sesion" / "mantenimiento.py"
-MIG = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "sesion" / "migrar_estructura.py"
+MIG = AQUI.parent / "herramientas" / "migrar_estructura.py"
 fallos = 0
 
 

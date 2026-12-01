@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Not part of the plugin since 2.0.0 (P53): every root is up to date. It stays here only to build the tests' roots
+# from the invented root of pruebas/tablero/raiz, which keeps the forms before 1.22.
 """Migra una raíz del método a la estructura de la 1.22, en lo que escribe la cuenta (skill sesion).
 
 Uso: migrar_estructura.py <raiz> --cuenta <correo> [--plan] [--plugin X.Y.Z] [--nombre "Nombre Apellido"] [--sin-consola]

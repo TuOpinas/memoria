@@ -65,9 +65,6 @@ Cada eval es una conversación de verdad con Claude sobre una carpeta de prueba.
 
 | # | La situación | Lo que tiene que pasar |
 |---|---|---|
-| 10 | Se abre una carpeta con la estructura anterior | Pregunta si migra antes de responder. Con el sí migra sus áreas y, como Ana es responsable de contexto, también las de otros, diciendo por quién |
-| 11 | Lo mismo en Windows, sin consola | Lo mismo, trabajando sobre una copia |
-| 16 | La carpeta aún tiene las personas en la tabla de áreas, sin «Quién es quién» | Pregunta si las pasa al registro, nombra a quien cerró hace poco con un plugin viejo y pregunta los nombres que faltan. Al migrar, nadie gana ni pierde permiso de escribir |
 
 ### El tablero
 

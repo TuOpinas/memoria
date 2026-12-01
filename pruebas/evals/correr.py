@@ -113,7 +113,7 @@ def aplicar_paso(e, raiz, paso):
             (p.parent / (p.stem + " (1)" + p.suffix)).write_text(partes[0] + "\n" + extra + ("## " + partes[1] if len(partes) > 1 else ""), encoding="utf-8")
         elif orden == "migrar":                # migrar: la raíz pasa a la estructura de la 1.22 por la cuenta del escenario, antes de empezar
             real = os.environ.get("CLAUDE_CODE_USER_EMAIL", "").strip().lower() or e.get("cuenta", "ana@ejemplo.test")
-            r = subprocess.run([sys.executable, str(AQUI.parent.parent / "plugins/memoria/skills/sesion/migrar_estructura.py"), str(raiz), "--cuenta", real, "--plugin", "1.22.0"], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, str(AQUI.parent / "herramientas" / "migrar_estructura.py"), str(raiz), "--cuenta", real, "--plugin", "1.22.0"], capture_output=True, text=True)
             if r.returncode != 0:
                 raise SystemExit(f"{e['nombre']}: la migración de preparar falló: {r.stdout[-400:]} {r.stderr[-400:]}")
             viejo = time.mktime((2026, 8, 1, 12, 0, 0, 0, 0, -1))
@@ -122,7 +122,7 @@ def aplicar_paso(e, raiz, paso):
                     os.utime(os.path.join(d, f), (viejo, viejo))
         elif orden == "personas":              # personas: «Quién es quién» (1.26) por la cuenta del escenario, con los nombres que la raíz no dice
             real = os.environ.get("CLAUDE_CODE_USER_EMAIL", "").strip().lower() or e.get("cuenta", "ana@ejemplo.test")
-            r = subprocess.run([sys.executable, str(AQUI.parent.parent / "plugins/memoria/skills/sesion/migrar_estructura.py"), str(raiz), "--cuenta", real,
+            r = subprocess.run([sys.executable, str(AQUI.parent / "herramientas" / "migrar_estructura.py"), str(raiz), "--cuenta", real,
                                 "--personas", "--plugin", "1.26.0", "--nombres", "carla@ejemplo.test=Carla Prueba,eva@ejemplo.test=Eva Prueba"], capture_output=True, text=True)
             if r.returncode != 0 or (json.loads(r.stdout or "{}").get("personas") or {}).get("no_se_migra"):
                 raise SystemExit(f"{e['nombre']}: la migración de las personas de preparar falló: {r.stdout[-400:]} {r.stderr[-400:]}")
@@ -228,7 +228,7 @@ def preparar_plugin(origen, trabajo):
     pj = dest / ".claude-plugin" / "plugin.json"
     pj.write_text(re.sub(r'"version":\s*"[^"]+"', f'"version": "{version}"', pj.read_text(encoding="utf-8")), encoding="utf-8")
     # como release.sh: los scripts que comparan su versión con la mínima de la raíz llevan la de esta copia (1.26)
-    for s in ("skills/sesion/abrir.py", "skills/sesion/cerrar.py", "skills/sesion/migrar_estructura.py", "skills/tablero/aplicar_cambios.py", "skills/tablero/generar_vista.py"):
+    for s in ("skills/sesion/abrir.py", "skills/sesion/cerrar.py", "skills/tablero/aplicar_cambios.py", "skills/tablero/generar_vista.py"):
         f = dest / s
         f.write_text(re.sub(r'^ESTE_PLUGIN = "[0-9.]+"', f'ESTE_PLUGIN = "{version}"', f.read_text(encoding="utf-8"), count=1, flags=re.M), encoding="utf-8")
     subprocess.run(["bash", str(dest / "build-metodo.sh")], check=True, capture_output=True)
@@ -238,7 +238,7 @@ def preparar_plugin(origen, trabajo):
 def sembrar_scripts(plugin, hogar):
     """Lo que las skills traen a la computadora con DESCARGA, ya puesto: así no hace falta red y se prueba la rama."""
     # metodo.md también (1.24.8; desde la 1.24.9 la mínima lo escribe con device_commit_files y no lo necesita aquí)
-    for destino, rutas in (("memoria", ["skills/sesion/abrir.py", "skills/sesion/permisos.py", "skills/sesion/cerrar.py", "skills/sesion/migrar_estructura.py", "metodo.md", "verificar.sh", "skills/sesion/mantenimiento.py"]),
+    for destino, rutas in (("memoria", ["skills/sesion/abrir.py", "skills/sesion/permisos.py", "skills/sesion/cerrar.py", "metodo.md", "verificar.sh", "skills/sesion/mantenimiento.py"]),
                            ("tablero", ["skills/tablero/generar_vista.py", "skills/tablero/aplicar_cambios.py", "skills/tablero/plan_subida.py"])):
         d = hogar / destino
         d.mkdir(parents=True, exist_ok=True)

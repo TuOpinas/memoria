@@ -94,7 +94,7 @@ shutil.rmtree(tmp, ignore_errors=True)
 print("verificar.sh: la prosa detrás de un nombre en «Quién participa» no es otra persona (1.26.6)")
 from comun import raiz_migrada
 RQ, _ = raiz_migrada()
-MIG_ = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "sesion" / "migrar_estructura.py"
+MIG_ = AQUI.parent / "herramientas" / "migrar_estructura.py"
 subprocess.run([sys.executable, str(MIG_), str(RQ), "--cuenta", "ana@ejemplo.test", "--personas", "--plugin", "1.26.0",
                 "--nombres", "carla@ejemplo.test=Carla Prueba,eva@ejemplo.test=Eva Prueba"], capture_output=True, text=True)
 pq = RQ / "ventas" / "cuentas" / "proyecto.md"

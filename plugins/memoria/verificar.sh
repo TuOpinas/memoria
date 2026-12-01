@@ -1132,7 +1132,7 @@ PROHIBIDAS = {"varios", "otros", "temp", "borrador", "metodo", "plantillas"}
 hallazgos = set()
 sin_afirma = []   # entregables y taller sin «aportacion:» (o «afirma:», su nombre hasta la 1.21): se cuentan, no bloquean
 sin_basado = []   # taller sin «basado_en»: se cuenta, no bloquea (obligatoria desde la 1.22 en lo que se crea)
-anterior = []     # lo que sigue con la estructura de la 1.21: se cuenta, no bloquea; lo migra la apertura de su responsable o la del responsable de contexto
+anterior = []     # what still has the form of 1.21: counted, not blocking; since 2.0.0 the plugin does not migrate it
 sin_charset = []  # .html sin <meta charset="utf-8">: abiertos desde la carpeta salen con los acentos rotos
 SUELTOS_OK = {"guia.md", "metodo.md", "desktop.ini", "Icon\r"}
 REPO_PLUGIN = "decisionbits/plugins"   # el repositorio del plugin, el de «repository» en plugin.json (P49 lo comprueba)
@@ -1543,7 +1543,7 @@ def nota_afirma():
     for _n in notas_personas:
         print("\nNota: " + _n + ".")
     if anterior:
-        print("\nNota: %d archivo%s con la estructura de la 1.21 (En corto, Panorama, Dueño, afirma, enlaces.md…). No bloquea: la raíz funciona mezclada, y lo migra la apertura de su responsable, o la del responsable de contexto, con el plugin 1.22: %s" % (len(anterior), "" if len(anterior) == 1 else "s", ", ".join(anterior[:5]) + (" …" if len(anterior) > 5 else "")))
+        print("\nNota: %d archivo%s con la estructura de la 1.21 (En corto, Panorama, Dueño, afirma, enlaces.md…). No bloquea, pero desde la 2.0.0 el plugin ya no lo migra: se pasa a mano a la forma de hoy: %s" % (len(anterior), "" if len(anterior) == 1 else "s", ", ".join(anterior[:5]) + (" …" if len(anterior) > 5 else "")))
 
 if not hallazgos:
     print("La raíz cumple el contrato.")

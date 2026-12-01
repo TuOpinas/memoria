@@ -1799,7 +1799,7 @@ _context_core()
 # --- end of context_core ---
 from context_core.compat import (CORREO, registro_personas, persona, nombres_de, fila_cuentas,  # noqa: E402
                                  nombre_contexto, cuentas_contexto, colaboran_en, sin_carpeta,
-                                 con_archivados, area_restringida, personas_en_area,
+                                 con_archivados, area_restringida,
                                  es_sesion, es_mantenimiento, arreglados, rastro_mantenimiento,
                                  descontado)
 from context_core.minimum import puerta_de_escritura, RECETA_ACTUALIZAR, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
@@ -1947,7 +1947,7 @@ def columnas_areas(cab):
 # Si un área está restringida lo dice area_restringida(fila, encabezado), de context_core (arriba): con columna «Acceso»
 # (1.22), restringida si dice «Restringida» y abierta si dice «Abierta»; con otra cosa o vacía, restringida si la tabla
 # tiene «Colabora» (1.25), y si no, la regla de «Quién la lee» de la 1.21: nunca se falla abierto. La misma regla en el
-# tablero, permisos.py, migrar_estructura.py y verificar.sh (1.25.3).
+# tablero, permisos.py y verificar.sh (1.25.3).
 
 
 areas = []
@@ -1956,14 +1956,12 @@ col_areas = None
 cab_areas = None
 REG = registro_personas(guia)
 AVISOS_FILA = set()
-guia_anterior = False
 for l in filas:
     if not l.startswith("|") or re.match(r"^\|[\s:|-]+\|?\s*$", l):
         continue
     c = [x.strip() for x in l.strip().strip("|").split("|")]
     if col_areas is None:
         col_areas = columnas_areas(c); cab_areas = c
-        guia_anterior = col_areas["acceso"] is None or any(re.sub(r"[*_`]", "", x).strip().lower() in ("dueño", "dueno") for x in c)
         continue
     minimo = max(v for v in col_areas.values() if v is not None) + 1
     if len(c) >= minimo:
@@ -1994,7 +1992,7 @@ cuenta_resp = cuentas_contexto(resp_contexto, REG)
 if REG["hay"] and resp_contexto and not cuenta_resp:
     print(f"(aviso: «Contexto común» de guia.md nombra a «{nombre_contexto(resp_contexto)}», que no está en «Quién es quién»: nadie responde por guia.md ni base/ hasta que se corrija)")
 resp_contexto = re.sub(r"\s*\([^)]*\)", "", resp_contexto).strip()
-# el nombre de la celda sin lo que va entre paréntesis, como migrar_estructura.py: los dos tienen que reconocer a la misma persona
+# el nombre de la celda sin lo que va entre paréntesis
 es_resp = bool(CUENTA) and (CUENTA in cuenta_resp or (bool(resp_contexto) and not cuenta_resp and any(CUENTA in a["cuentas_dueno"] and re.sub(r"\s*\([^)]*\)", "", a["dueno"]).strip().lower() == resp_contexto.lower() for a in areas)))
 
 def indice_proyectos(texto_area):
@@ -2133,113 +2131,6 @@ def solo_nombre(d):
     """El responsable sin las notas entre paréntesis de su celda («Ana (escribe también Beto…)»), que empiezan en minúscula;
     «Dirección (Ana, Beto)» se queda. Como el tablero."""
     return re.sub(r"\s*\((?=[a-záéíóúñ`])[^)]*\)", "", d or "").strip()
-
-
-# ---------- la estructura de la 1.22 ----------
-# La misma función en migrar_estructura.py, que renombra justo lo que esta detecta; probar_migrar.py comprueba que coinciden.
-def marcas_anteriores(texto, tipo):
-    """Qué marcas de la estructura de la 1.21 tiene un area.md («area») o un proyecto.md («proyecto»): las secciones
-    viejas, y «Dueño:» o «Consumen esto:» solo dentro de «Quién participa», que es donde la migración las renombra."""
-    secs = set(re.findall(r"^## (.+?)\s*$", texto or "", re.M))
-    viejas = {"area": ("Panorama", "Prioridades ahora"), "proyecto": ("En corto", "Estado actual", "Terminado significa")}[tipo]
-    out = [x for x in viejas if x in secs]
-    m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", texto or "", re.M | re.S)
-    q = m.group(1) if m else ""
-    if re.search(r"^\s*[-*]?\s*\**\s*Due[ñn][oa]\s*\**\s*:", q, re.M):
-        out.append("Dueño")
-    if tipo == "proyecto" and re.search(r"^\s*[-*]?\s*\**\s*Consumen esto\s*\**\s*:", q, re.M):
-        out.append("Consumen esto")
-    return out
-ARCHIVOS_ANTERIORES = ("fuentes/enlaces.md", "restringido/enlaces.md")
-
-
-def area_anterior(slug):
-    """Cierto si el área (su area.md, o algún proyecto con proyecto.md dentro) tiene todavía la estructura de la 1.21.
-    Un area.md con «Responsable:» en «Quién participa» y ninguna marca vieja se da por migrada sin bajar a sus proyectos:
-    solo la migración o un área creada con la 1.22 lo escriben, y la migración escribe area.md la última, solo si todos
-    sus proyectos quedaron migrados. Así la apertura no lee todos los proyecto.md de una raíz migrada (1.22.1). Con
-    «Estatus» no basta: un cierre 1.22 lo escribe también en un área sin migrar."""
-    t = leer(RAIZ / slug / "area.md")
-    cuerpo = cabecera(t)[1] if t else ""
-    if t and marcas_anteriores(cuerpo, "area"):
-        return True
-    if t and re.search(r"^\s*[-*]?\s*\**\s*Responsable(?: y colaboradores)?\s*\**\s*:", seccion(cuerpo, "Quién participa"), re.M):
-        return False   # «Responsable y colaboradores: en … guia.md» lo deja la migración de las personas (1.26)
-    try:
-        proyectos = sorted(d for d in (RAIZ / slug).iterdir() if d.is_dir() and not d.name.startswith(".") and (d / "proyecto.md").is_file())
-    except OSError:
-        return False
-    for d in proyectos:
-        if marcas_anteriores(cabecera(leer(d / "proyecto.md") or "")[1], "proyecto") or any((d / f).is_file() for f in ARCHIVOS_ANTERIORES):
-            return True
-    return False
-
-
-EN_USO_MIN = 120   # como migrar_estructura.py: un proyecto ajeno tocado hace menos puede estar en sesión en otra computadora
-
-
-def area_en_uso(slug):
-    """Cierto si todo lo que queda por migrar en el área (los proyectos con marcas viejas) lo tocó alguien hace menos de
-    EN_USO_MIN minutos: la migración lo dejaría igual, así que no se ofrece ahora y se dice. Sin fechas (la copia), falso."""
-    if SIN_FECHAS:
-        return False
-    try:
-        proyectos = [d for d in (RAIZ / slug).iterdir() if d.is_dir() and not d.name.startswith(".") and (d / "proyecto.md").is_file()]
-    except OSError:
-        return False
-    viejos = [d for d in proyectos if marcas_anteriores(cabecera(leer(d / "proyecto.md") or "")[1], "proyecto") or any((d / f).is_file() for f in ARCHIVOS_ANTERIORES)]
-    def tocado(d):
-        for n in ("proyecto.md", "sesiones.md"):
-            try:
-                t = os.stat(d / n).st_mtime
-            except OSError:
-                continue
-            if t > time.time() + 60 or time.time() - t < EN_USO_MIN * 60:
-                return True
-        return False
-    return bool(viejos) and all(tocado(d) for d in viejos)
-
-
-titulo("ESTRUCTURA")
-ESTRUCTURA_ANTERIOR = ""
-PERSONAS_ANTERIOR = ""
-VERSION_MINIMA_FALTA = False   # una raíz con «Quién es quién» que todavía no pide el plugin de esa estructura
-
-if not CUENTA:
-    print("Veredicto: SIN CUENTA")
-else:
-    # el responsable de contexto migra también las áreas de otros responsables (1.22.1), las que su carpeta deja leer
-    propias_viejas = [a["slug"] for a in areas if CUENTA in a["cuentas_dueno"] and area_anterior(a["slug"])]
-    # la misma regla que migrar_estructura.py: todas las áreas con carpeta, restringidas incluidas
-    ajenas_viejas, ajenas_en_uso = [], []
-    for a in areas:
-        if es_resp and CUENTA not in a["cuentas_dueno"] and (RAIZ / a["slug"]).is_dir() and area_anterior(a["slug"]):
-            (ajenas_en_uso if area_en_uso(a["slug"]) else ajenas_viejas).append(f"{a['slug']} (de {solo_nombre(a['dueno']) or 'otro responsable'})")
-    guia_vieja = es_resp and guia_anterior
-    if propias_viejas or ajenas_viejas or guia_vieja:
-        ESTRUCTURA_ANTERIOR = ", ".join(propias_viejas + ajenas_viejas + (["guia.md"] if guia_vieja else []))
-        print("Veredicto: ANTERIOR en " + ESTRUCTURA_ANTERIOR
-              + " · se pregunta antes de responder («La estructura» en la skill sesion)")
-    else:
-        print("Veredicto: AL DIA")
-    # las personas (1.26): la guía sin «Quién es quién» la migra el responsable de contexto, con todas las áreas; con el
-    # registro ya en guia.md, cada responsable migra el «Quién participa» de sus area.md en su apertura
-    _gm = REG["hay"] and not any(re.sub(r"[*_`]", "", x).strip().lower() == "cuenta" for x in (cab_areas or []))
-    _vm = VERSION_MINIMA and tuple(int(x) for x in VERSION_MINIMA.split(".")) >= tuple(int(x) for x in VERSION_MINIMA_ESTRUCTURA.split("."))
-    if es_resp and not _gm:
-        PERSONAS_ANTERIOR = "guia.md"
-    elif es_resp and _gm and PUEDE_ESCRIBIR and not _vm:
-        # montada ya con «Quién es quién» (1.25), o migrada a mano: falta que pida el plugin que la lee (revisión de la 1.26)
-        PERSONAS_ANTERIOR, VERSION_MINIMA_FALTA = "guia.md", True
-    if _gm and not PERSONAS_ANTERIOR:
-        PERSONAS_ANTERIOR = ", ".join(a["slug"] for a in areas if (CUENTA in a["cuentas_dueno"] or es_resp) and (RAIZ / a["slug"]).is_dir()
-                                      and personas_en_area(leer(RAIZ / a["slug"] / "area.md") or ""))
-    if PERSONAS_ANTERIOR:
-        print("Personas: ANTERIOR en " + PERSONAS_ANTERIOR + (" (falta la versión mínima del plugin)" if VERSION_MINIMA_FALTA else "")
-              + (" · se pregunta antes de responder (la RESPUESTA)" if PUEDE_ESCRIBIR and not ESTRUCTURA_ANTERIOR
-                 else " · no se pregunta en esta apertura" + (": solo lectura" if not PUEDE_ESCRIBIR else ": antes, la estructura de la 1.22")))
-    if ajenas_en_uso:
-        print(f"(en uso, no se ofrece ahora: {', '.join(ajenas_en_uso)}; alguien tocó lo que queda por migrar hace menos de {EN_USO_MIN} minutos y puede estar en sesión en otra computadora. Se ofrece en una apertura más tarde; no hace falta decir nada.)")
 
 
 def primera_frase(l, minimo=40, maximo=220):
@@ -2436,32 +2327,6 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
                      f"(si no imprime nada, no se pone al día y no se dice); ToolSearch de mcp__remote-devices__device_commit_files y device_commit_files con stagedPath esa ruta y devicePath «{ruta_en_la_computadora('metodo.md')}»; "
                      "después, en el Bash que siga o en uno propio, `rm -rf` de la carpeta de esa copia. Si no sale en «written», no se dice nada y el recuadro lleva "
                      f"v{VERSION_RAIZ or '?'}, la versión que tiene la raíz.")
-    if ESTRUCTURA_ANTERIOR and PUEDE_ESCRIBIR:
-        pasos.append("Antes de responder: la respuesta es solo el recuadro y esta pregunta, con AskUserQuestion si está (opciones «Migrar ahora» y «Después»; sin ella, en texto, y se espera): "
-                     f"«Tu parte de la carpeta usa la estructura de antes de la 1.22 ({ESTRUCTURA_ANTERIOR}). ¿La paso a la nueva antes de seguir? Renombra secciones y claves sin perder nada y deja una línea en la bitácora de cada proyecto.»"
-                     + (" Añade que las áreas «(de …)» son de otros responsables y que su bitácora dirá quién las migró." if "(de " in ESTRUCTURA_ANTERIOR else "")
-                     + " Con «Migrar ahora», el anexo migracion.md de la skill sesion; con «Después», no se vuelve a preguntar en esta conversación. "
-                     "Los pasos que siguen a este van en la respuesta siguiente, después de la contestación; si ya se había respondido cuando llegó esta apertura, la pregunta va igual, sola tras el recuadro. "
-                     "En una tarea programada no se pregunta ni se migra.")
-    if PERSONAS_ANTERIOR and PUEDE_ESCRIBIR and not ESTRUCTURA_ANTERIOR:
-        _pre = "Antes de responder: la respuesta es solo el recuadro y esta pregunta, con AskUserQuestion si está (opciones «Migrar ahora» y «Después»; sin ella, en texto, y se espera): "
-        _pos = (" Con «Migrar ahora», el anexo migracion.md de la skill sesion («Las personas»); con «Después», no se vuelve a preguntar en esta conversación. "
-                "Los pasos que siguen a este van en la respuesta siguiente, después de la contestación. En una tarea programada no se pregunta ni se migra.")
-        if VERSION_MINIMA_FALTA:
-            # sin versión mínima, el motivo es el de la 1.26 (los nombres de «Colabora»); con una anterior a la de la
-            # estructura, el de la 1.26.8: las entradas del mantenimiento, que un plugin anterior contaría como sesiones
-            if VERSION_MINIMA:
-                pasos.append(_pre + f"«Tu carpeta pide el plugin {VERSION_MINIMA} para escribir. Desde la {VERSION_MINIMA_ESTRUCTURA}, el mantenimiento de la carpeta deja en la bitácora de cada proyecto "
-                             "lo que arregla, y un plugin anterior lo contaría como una sesión. ¿Subo la versión mínima a la " + VERSION_MINIMA_ESTRUCTURA + "? Quien tenga uno anterior podrá leer, pero no escribir hasta actualizar: la migración te dirá quién cerró sesión hace poco con uno anterior, para avisarle antes.»" + _pos)
-            else:
-                pasos.append(_pre + f"«Tu carpeta ya nombra a las personas en «Quién es quién», pero no pide el plugin {VERSION_MINIMA_ESTRUCTURA} para escribir, y uno anterior a la 1.25 "
-                             "leería los nombres de «Colabora» como si fueran correos. ¿Añado a guia.md la versión mínima del plugin? Quien tenga uno anterior podrá leer, pero no escribir hasta actualizar.»" + _pos)
-        elif PERSONAS_ANTERIOR == "guia.md":
-            pasos.append(_pre + "«Tu carpeta nombra a las personas como antes de la 1.25: correos en la tabla de áreas y en los proyectos. ¿La paso a «Quién es quién», una línea por persona en guia.md con su cuenta? "
-                         f"Nadie pierde escritura ni lectura, y la carpeta pasa a pedir el plugin {VERSION_MINIMA_ESTRUCTURA} para escribir: la migración te dirá quién cerró sesión hace poco con uno anterior, para avisarle.»" + _pos)
-        else:
-            pasos.append(_pre + f"«En {PERSONAS_ANTERIOR}, el «Quién participa» de area.md todavía repite el responsable y quien colabora, que desde la 1.26 dice solo guia.md. ¿Lo quito, y con él los correos "
-                         "de «Quién participa» de sus proyectos (cada uno deja su línea en la bitácora)? No cambia quién escribe.»" + _pos)
     if PERMISOS and PUEDE_ESCRIBIR:
         if completa:
             pasos.append("Permisos de Drive: como en la apertura mínima; si ya se ofreció en esta conversación, nada.")
@@ -2740,13 +2605,6 @@ cerrado = any(re.search(r"Proyecto terminado el\s*20\d\d-\d\d-\d\d", seccion(cab
 
 titulo("ENTREGABLES (cabeceras)")
 avisos = []
-# un proyecto que la migración dejó a medias (un conflicto) en un área ya migrada: la apertura mínima no baja a los
-# proyectos de un área migrada, así que se dice aquí, al abrirlo
-_marcas = marcas_anteriores(cabecera(tp)[1], "proyecto") + [f for f in ARCHIVOS_ANTERIORES if (pc / f).is_file()]
-if _marcas and not area_anterior(area_activa):
-    avisos.append(f"Estructura a medias: este proyecto conserva {', '.join('«' + m + '»' for m in _marcas)} de antes de la 1.22 y su área ya "
-                  f"está migrada. Se propone pasarlo ahora con migrar_estructura.py (migracion.md, «Con el sí»), que solo toca lo que falta; "
-                  f"si da un conflicto (un estado-anterior.md o un inventario.md que ya existía), se junta a mano en esta sesión.")
 ents = []
 d = pc / "entregables"
 try:
