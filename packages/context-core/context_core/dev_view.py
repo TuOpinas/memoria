@@ -623,7 +623,7 @@ def development_view(section: DevSection, read: Callable[[str], object]) -> dict
     def source(k, part):
         path = section.paths.get(k, "")
         if not path or path == TO_BUILD:
-            say(part, f"«{k}» está por crear" if path == TO_BUILD else f"la sección no dice «{k}»")
+            say(part, f"«{k}» está por crear" if k in section.to_build else f"la sección no dice «{k}»")
             return "", None
         text = read(path)
         if text is None:
@@ -643,10 +643,11 @@ def development_view(section: DevSection, read: Callable[[str], object]) -> dict
         view["fuentes"]["plan"] = {"ruta": path, "actualizado": _header(text).get("actualizado")}
     path = section.paths.get(FOLLOW_UP, "")
     states, outside, pending = {}, [], False
-    if not path or path == TO_BUILD:
+    text = read(path) if path and path != TO_BUILD else None
+    if text is None and (not path or path == TO_BUILD or FOLLOW_UP in section.defaults):
+        # no follow-up yet: the line is missing or «por crear», or the fixed path has nothing (2.0.0, P52)
         say("seguimiento", "aún no hay seguimiento: las piezas salen sin estado")
     else:
-        text = read(path)
         date, states = read_follow_up(text) if text is not None else ("", {})
         if text is None:
             say("seguimiento", f"el seguimiento ({path}) no se pudo leer")

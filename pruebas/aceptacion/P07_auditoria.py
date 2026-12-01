@@ -1,32 +1,25 @@
 #!/usr/bin/env python3
-"""P06 · `seguimiento.py` and `recoger_github.py` (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-27, en el plan).
+"""P07 · The audit, on request (until 2.0.0, «Monthly audit with evidence») (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-27, en el plan).
 
-- Block pull requests and reverts give each piece its state. Dado a merged block pull request «P01 + P02 · …» and a
-  merged revert of P03, Cuando the follow-up runs, Entonces P01 and P02 are `unida` and P03 is `revertida`, in the
-  entry's table that the board reads.
-- An incomplete list is never saved as whole. Dado a pull request list cut at the limit, Cuando the follow-up runs,
-  Entonces each part that needs it says «sin comprobar», and the entry is shown but not saved.
-- Delivered only if the release contains the commit. Dado a piece merged after a release with «Aprobó:» that is dated
-  later but whose tag does not contain the piece's merge commit, Cuando the follow-up runs, Entonces the piece is
-  `unida`, not `entregada`.
-- Where merging publishes, the version pull request's yes delivers. Dado «Paso a Prod» says merging the version pull
-  request is the step to Prod, and a merged «P01 + P02 · 1.2.0» whose description says «Aprobó: Ana Pérez, 2026-11-20»,
-  Cuando the follow-up runs, Entonces P01 and P02 are `entregada`, and the entry says Ana Pérez gave the yes on 2026-11-20.
-- What is outside the plan is listed. Dado merged pull requests with no piece, with a piece the plan does not have, and
-  a «Kit · » that changes code, and a «Bump …» that only changes workflows, Cuando the follow-up runs, Entonces the
-  first three are listed as outside the plan and the «Bump …» counts as kit.
-- No access to a repository is said, and nothing is saved. Dado a repository the follow-up cannot read, Cuando the
-  follow-up runs, Entonces the entry shows the plan's pieces without state, names that repository, and is not saved.
+- A failing rule is proposed with its evidence. Dado a branch rule without the acceptance check required, Cuando the
+  audit runs, Entonces R2 is proposed as «no cumple» with its evidence, and nothing is written without the yes.
+- No access is said, not guessed. Dado no access to the repository's rules, Cuando the audit runs, Entonces R1 and R2
+  are «sin comprobar» with the reason.
+- A merged pull request without a piece fails R6. Dado a pull request merged since the last audit whose title names no
+  piece and is not «Escenarios · », «Kit · », a revert or a bot's, Cuando the audit runs, Entonces R6 is proposed as
+  «no cumple», with that pull request's number as evidence.
+- With the yes, one change; what the API cannot see stays. Dado an audit that proposes R1 «cumple» and R2 «no cumple»,
+  and the yes of whoever accepts, Cuando the audit is written, Entonces `configuracion.md` changes in one write with both
+  states and today's date, and PL3 to PL7, R4, R5 and R7 keep their state and are listed for whoever administers.
 
-Por el contrato del encargo (campo 3): «el seguimiento corre» es recoger_github.py con un `gh` falso delante en el PATH
-(GH_FALSO, abajo: responde la API REST desde un JSON que escribe cada escenario, nunca la red) y, sobre su salida,
-seguimiento.py --json contra la raíz de muestra de P05_lectores.py. La prueba mira el JSON de seguimiento.py
-(#2026-11-27-15), su código de salida y el seguimiento guardado; el texto de la entrada y sus siete puntos, la
-verificación. recoger_github.py lee siempre la regla de la rama principal y la deja en "reglas" (o null); si no se
-puede leer, check_obligatorio es null, y eso no impide guardar ni hace salir con 3. Lo compartido con P07 (la raíz, el
-`gh` falso y cómo se corren los scripts) está aquí y P07 lo importa. Cómo se lee cada escenario está en RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P06_seguimiento_por_script.py (0 pasa, 1 falla, 2 no se montó).
+Por el contrato del encargo (campo 3): «la auditoría corre» es recoger_github.py --auditoria con el `gh` falso de este
+archivo y, sobre su salida, auditoria.py contra la raíz de muestra con un configuracion.md de la
+plantilla; «con el sí» es auditoria.py --escribir. La prueba mira el JSON de auditoria.py --json (#2026-11-27-15), su
+código de salida y configuracion.md; el texto de la propuesta, la verificación. Cómo se lee cada escenario está en RESUMEN.md.
+Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P07_auditoria.py (0 pasa, 1 falla, 2 no se montó).
 """
+# Lo que compartía con P06 (la raíz, el `gh` falso y cómo se corren los scripts) vive aquí desde la 2.0.0, que retira
+# P06 con el seguimiento de antes (P52).
 import atexit, copy, datetime, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 
 sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
@@ -36,7 +29,7 @@ import flujo  # noqa: E402  (Informe, principal y Montaje)
 from P05_lectores import MUESTRA, PROYECTO_MD, PLAN, SEGUIMIENTO, REPO  # noqa: E402  (la raíz de muestra: una sola copia)
 
 SCRIPTS = REPO / "plugins" / "memoria" / "skills" / "desarrollo"
-RECOGER, SEGUIR, AUDITAR = SCRIPTS / "recoger_github.py", SCRIPTS / "seguimiento.py", SCRIPTS / "auditoria.py"
+RECOGER, AUDITAR = SCRIPTS / "recoger_github.py", SCRIPTS / "auditoria.py"
 LECTOR = REPO / "packages" / "context-core"   # context_core.dev_view.read_follow_up: lo que lee el tablero
 REPOSITORIO, PROYECTO = "muestra/portal", "ventas/portal"
 DESDE = "2026-11-16"
@@ -460,272 +453,157 @@ def json_de(problemas, script, rc, out, err, forma):
     return j
 
 
-# La forma del --json de seguimiento.py (el contrato, campo 3: #2026-11-27-15)
-FORMA = {"piezas": (dict,), "fuera_del_plan": (list,), "kit": (list,), "sin_leer": (list,),
-         "check_obligatorio": (bool, type(None)), "punto4": (list,), "completa": (bool,), "guardada": (bool,)}
-
-
-def seguir(problemas, r, datos, guardar=False):
-    """seguimiento.py --json sobre la raíz r con los datos de recoger: (código, su JSON), o (None, None)."""
-    if not SEGUIR.is_file():
-        problemas.append(f"no está seguimiento.py en {SEGUIR.relative_to(REPO)}")
-        return None, None
-    rc, out, err, _ = correr([SEGUIR, r, PROYECTO, "--datos", datos, "--json"] + (["--guardar"] if guardar else []))
-    if rc not in (0, 3):
-        problemas.append(f"seguimiento.py --json salió con {rc}, no con 0 ni con 3: {ultimas(err or out)}")
-    return rc, json_de(problemas, "seguimiento.py", rc, out, err, FORMA)
-
-
-def seguimiento(problemas, gh, cambios=(), guardar=False):
-    """El seguimiento entero: recoger_github.py y, con su JSON, seguimiento.py --json. Devuelve (raíz, datos, código, JSON)."""
-    r = raiz(cambios)
-    datos, ruta = recoger(problemas, gh)
-    if datos is None:
-        return r, None, None, None
-    rc, j = seguir(problemas, r, ruta, guardar)
-    return r, datos, rc, j
-
-
-# ---------- leer el JSON y el archivo ----------
-def numeros(lista):
-    """Los números de pull request de una lista del JSON: 41, «41» o «#41» (y {"number": 41})."""
-    out = set()
-    for x in lista if isinstance(lista, list) else []:
-        x = x.get("number") if isinstance(x, dict) else x
-        if isinstance(x, int) and not isinstance(x, bool):
-            out.add(x)
-        elif isinstance(x, str) and re.fullmatch(r"#?\d+", x.strip()):
-            out.add(int(x.strip().lstrip("#")))
-    return out
-
-
-def es(problemas, que, visto, esperado):
-    if visto != esperado:
-        problemas.append(f"{que} es {json.dumps(visto, ensure_ascii=False)[:200]}, no {json.dumps(esperado, ensure_ascii=False)}")
-
-
-def estados_son(problemas, que, vistos, esperado):
-    vistos = {k: (v.lower() if isinstance(v, str) else v) for k, v in (vistos or {}).items()}
-    for pieza, estado in esperado.items():
-        if pieza not in vistos:
-            problemas.append(f"{que} no trae {pieza}: {json.dumps(vistos, ensure_ascii=False)[:200]}")
-        elif vistos[pieza] != estado:
-            problemas.append(f"en {que}, {pieza} está {json.dumps(vistos[pieza], ensure_ascii=False)}, y tiene que estar «{estado}»")
-
-
 def igual_archivo(problemas, r, ruta, antes, por_que):
     ahora = (r / ruta).read_text(encoding="utf-8") if (r / ruta).is_file() else None
     if ahora != antes:
         problemas.append(f"{ruta} cambió, y {por_que}")
 
 
-def entrada_de_hoy(texto):
-    """La entrada «## <hoy>» del seguimiento, hasta el siguiente «## AAAA-MM-DD»; "" si no la hay."""
-    m = re.search(r"^## " + re.escape(hoy()) + r"\b.*?$(.*?)(?=^## \d{4}-\d{2}-\d{2}\b|\Z)", texto, re.M | re.S)
-    return m.group(1) if m else ""
+ULTIMA_AUDITORIA = "2026-10-28"
+FILAS = ("PL1", "PL2", "PL3", "PL4", "PL5", "PL6", "PL7", "R1", "R2", "R3", "R4", "R5", "R6", "R7")
+LA_API_NO_VE = ("PL3", "PL4", "PL5", "PL6", "PL7", "R4", "R5", "R7")
 
 
-ANTES = MUESTRA[SEGUIMIENTO].replace("## 2026-11-20\n", f"## {DESDE}\n")   # el seguimiento de la muestra, sin tocar
+def sin_aceptacion():
+    """La regla de main bien puesta, salvo el check «pruebas de aceptación», que no es obligatorio."""
+    reglas = copy.deepcopy(REGLAS_BIEN)
+    for r in reglas:
+        if r["type"] == "required_status_checks":
+            r["parameters"]["required_status_checks"] = [{"context": "pruebas"}, {"context": "secretos"}]
+    return reglas
 
 
-PUNTO4 = "4. Lo que lo unido añade y el diseño no tiene:"
-SIN_REVISAR = "- pendiente de revisar"   # la forma fija del punto 4 sin juzgar (#2026-11-27-14)
+PRS_EN_REGLA = [pr(52, "P01 · Lista de productos", "2026-11-03T10:00:00Z"),
+                pr(53, "Escenarios · P02", "2026-11-04T10:00:00Z", ["pruebas/aceptacion/P02_precios.py"]),
+                pr(54, "Kit · El control", "2026-11-06T10:00:00Z", [".github/workflows/pruebas-aceptacion.yml"]),
+                pr(55, 'Revert "P01 · Lista de productos"', "2026-11-07T10:00:00Z"),
+                pr(56, "Bump requests from 2.31 to 2.32", "2026-11-08T10:00:00Z", ["requirements.txt"],
+                   autor="dependabot[bot]")]
 
 
-def punto4_del_archivo(entrada):
-    """Las líneas de lista que siguen al rótulo del punto 4 en la entrada (sin las vacías); None si no está el rótulo."""
-    lineas = entrada.splitlines()
-    i = next((n for n, l in enumerate(lineas) if l.strip() == PUNTO4), None)
-    if i is None:
-        return None
-    out = []
-    for l in lineas[i + 1:]:
-        if l.strip() and not re.match(r"\s*[-*+] ", l):
-            break
-        if l.strip():
-            out.append(l.rstrip())
+# La forma del --json de auditoria.py (el contrato, campo 3: #2026-11-27-15)
+FORMA = {"filas": (dict,), "sin_api": (list,), "escrita": (bool,)}
+
+
+def auditar(problemas, gh, escribir=False):
+    """recoger_github.py --auditoria y auditoria.py --json sobre una raíz con configuracion.md. Devuelve (raíz, código,
+    JSON); el JSON es None si no lo hay."""
+    r = raiz(CON_CONFIG, {CONFIG: CONFIGURACION})
+    datos, ruta = recoger(problemas, gh, auditoria=True, desde=ULTIMA_AUDITORIA)
+    if datos is None:
+        return r, None, None
+    if not AUDITAR.is_file():
+        problemas.append(f"no está auditoria.py en {AUDITAR.relative_to(REPO)}")
+        return r, None, None
+    rc, out, err, _ = correr([AUDITAR, r, PROYECTO, "--datos", ruta, "--json"] + (["--escribir"] if escribir else []))
+    j = json_de(problemas, "auditoria.py", rc, out, err, FORMA)
+    filas = j.get("filas") if j is not None and isinstance(j.get("filas"), dict) else {}
+    sin = [f for f, v in filas.items() if isinstance(v, dict) and v.get("estado") == "sin comprobar"]
+    # Sale con 0, o con 3 si alguna fila queda «sin comprobar»; con alguna así, también vale 0
+    if rc not in (0, 3) or (rc == 3 and j is not None and not sin):
+        problemas.append(f"auditoria.py --json{' --escribir' if escribir else ''} salió con {rc}, no con 0 (ni con 3 con "
+                         f"alguna fila «sin comprobar»): {ultimas(err or out)}")
+    if j is not None and j.get("escrita") is not escribir:
+        problemas.append(f"el JSON de auditoria.py dice escrita={json.dumps(j.get('escrita'))}"
+                         f"{' con' if escribir else ' sin'} --escribir")
+    return r, rc, j
+
+
+def fila(problemas, j, nombre, estado, evidencia=()):
+    """La fila del JSON tiene ese estado y su evidencia nombra cada cosa de evidencia. Devuelve su evidencia ("" si no)."""
+    if j is None:
+        return ""
+    f = (j.get("filas") or {}).get(nombre) if isinstance(j.get("filas"), dict) else None
+    if not isinstance(f, dict):
+        problemas.append(f"«filas» del JSON de auditoria.py no trae {nombre}")
+        return ""
+    if f.get("estado") != estado:
+        problemas.append(f"{nombre} sale propuesta como {json.dumps(f.get('estado'), ensure_ascii=False)}, no como «{estado}»")
+    ev = f.get("evidencia") if isinstance(f.get("evidencia"), str) else json.dumps(f.get("evidencia"), ensure_ascii=False)
+    if not (ev or "").strip() or ev == "null":
+        problemas.append(f"{nombre} no trae evidencia")
+        return ""
+    for e in evidencia:
+        if e.lower() not in ev.lower():
+            problemas.append(f"la evidencia de {nombre} no nombra «{e}»: {ev[:200]!r}")
+    return ev
+
+
+def celdas(texto):
+    """{fila: estado} de las dos tablas de configuracion.md (la última celda de cada fila PL*/R*)."""
+    out = {}
+    for l in texto.splitlines():
+        c = [x.strip() for x in l.strip().strip("|").split("|")] if l.strip().startswith("|") else []
+        if c and c[0] in FILAS:
+            out[c[0]] = c[-1]
     return out
 
 
-def guardada(problemas, r, j, rc, que):
-    """Con --guardar: salió con 0, «guardada» es true, la entrada de hoy va antes que las anteriores, que siguen tal
-    cual, y su punto 4 es «- pendiente de revisar». Devuelve la entrada de hoy del archivo ("" si no está)."""
-    if rc != 0:
-        problemas.append(f"{que}, seguimiento.py --guardar salió con {rc}, no con 0")
-    if j is not None and j.get("guardada") is not True:
-        problemas.append(f"{que}, el JSON dice guardada={json.dumps(j.get('guardada'))}, no true")
-    texto = (r / SEGUIMIENTO).read_text(encoding="utf-8")
-    entrada = entrada_de_hoy(texto)
-    if not entrada.strip():
-        problemas.append(f"{que}, el seguimiento no tiene la entrada de hoy ({hoy()})")
-    else:
-        anteriores = ANTES.split("\n# Seguimiento\n", 1)[1].strip()
-        cabecera = re.search(r"^## " + re.escape(hoy()) + r"\b", texto, re.M)
-        if anteriores not in texto:   # Añadido
-            problemas.append(f"{que}, al guardar, las entradas anteriores del seguimiento no quedaron tal cual")
-        elif cabecera.start() > texto.index(anteriores):   # Añadido: la más reciente arriba
-            problemas.append(f"{que}, la entrada de hoy quedó después de las anteriores, no arriba")
-        p4 = punto4_del_archivo(entrada)   # Añadido (#2026-11-27-14)
-        if p4 is None:
-            problemas.append(f"{que}, la entrada de hoy no tiene la línea «{PUNTO4}»")
-        elif p4 != [SIN_REVISAR]:
-            problemas.append(f"{que}, en la entrada de hoy «{PUNTO4}» va seguida de {json.dumps(p4, ensure_ascii=False)[:200]}, "
-                             f"no solo de «{SIN_REVISAR}»")
-    return entrada
 
 
-def no_guardada(problemas, r, j, rc, que):
-    """Con --guardar y algo sin comprobar: salió con 3, «guardada» es false y el seguimiento no cambió."""
-    if rc != 3:
-        problemas.append(f"{que}, seguimiento.py salió con {rc}, no con 3")
-    if j is not None:
-        if j.get("completa") is not False:
-            problemas.append(f"{que}, el JSON dice completa={json.dumps(j.get('completa'))}, no false")
-        if j.get("guardada") is not False:
-            problemas.append(f"{que}, el JSON dice guardada={json.dumps(j.get('guardada'))}, no false")
-    igual_archivo(problemas, r, SEGUIMIENTO, ANTES, f"{que} la entrada no se guarda")
-
-
-# ---------- los escenarios ----------
 def escenarios(inf):
-    # 1 · Un pull request de bloque y una reversión dan su estado a cada pieza, en la tabla que lee el tablero
+    # 1 · Una regla que falla se propone con su evidencia, y sin el sí no se escribe nada
     problemas = []
-    gh = github([pr(11, "P01 + P02 · Catálogo y precios", "2026-11-18T10:00:00Z"),
-                 pr(12, "P03 · Pedido en línea", "2026-11-19T10:00:00Z", ["src/pedidos.py"]),
-                 pr(13, 'Revert "P03 · Pedido en línea"', "2026-11-21T10:00:00Z", ["src/pedidos.py"],
-                    cuerpo="Reverts muestra/portal#12")])
-    r, datos, rc, j = seguimiento(problemas, gh, guardar=True)
-    tres = {"P01": "unida", "P02": "unida", "P03": "revertida"}
-    if datos is not None:
-        completo = datos.get("completo")
-        if datos.get("acceso") is not True or not isinstance(completo, dict) or completo.get("prs") is not True \
-                or completo.get("releases") is not True:
-            problemas.append(f"con todo leído, el JSON de recoger dice acceso={json.dumps(datos.get('acceso'))} y "
-                             f"completo={json.dumps(datos.get('completo'))}, no true y {{prs: true, releases: true}}")
-        if not isinstance(datos.get("reglas"), list):   # el contrato: la regla se lee siempre
-            problemas.append(f"sin --auditoria, el JSON de recoger no trae la regla de la rama principal en «reglas» "
-                             f"(dice {json.dumps(datos.get('reglas'), ensure_ascii=False)[:120]})")
+    r, rc, j = auditar(problemas, github(PRS_EN_REGLA, reglas=sin_aceptacion()))
     if rc is not None:
-        guardada(problemas, r, j, rc, "con todo leído")
-        sys.path.insert(0, str(LECTOR))
-        from context_core.dev_view import read_follow_up   # el lector del tablero
-        fecha, estados = read_follow_up((r / SEGUIMIENTO).read_text(encoding="utf-8"))
-        if fecha != hoy():
-            problemas.append(f"la entrada más reciente que lee el tablero es la del {fecha or '(ninguna)'}, no la de hoy ({hoy()})")
-        else:
-            estados_son(problemas, "la tabla de la entrada guardada, leída por el tablero", estados, tres)
-    if j is not None:
-        estados_son(problemas, "«piezas» del JSON", j.get("piezas"), tres)
-        es(problemas, "«completa»", j.get("completa"), True)
-        es(problemas, "«check_obligatorio», con «pruebas de aceptación» en la regla", j.get("check_obligatorio"), True)  # Añadido
-        p4 = j.get("punto4")   # Añadido: cada línea, con o sin «- » delante
-        es(problemas, "«punto4», que el script no juzga (#2026-11-27-14)",
-           [re.sub(r"^- ", "", l) if isinstance(l, str) else l for l in p4] if isinstance(p4, list) else p4,
-           ["pendiente de revisar"])
-    # Añadido: los mismos datos con la regla de la rama principal en 403. La lista está completa y hay acceso: se guarda,
-    # sale con 0, y el check obligatorio queda sin comprobar (null)
-    if RECOGER.is_file() and SEGUIR.is_file():
-        r, datos, rc, j = seguimiento(problemas, dict(copy.deepcopy(gh), reglas=None), guardar=True)
-        if datos is not None and datos.get("reglas", "(no está)") is not None:
-            problemas.append(f"con la regla en 403, el JSON de recoger no trae «reglas»: null (dice "
-                             f"{json.dumps(datos.get('reglas', '(no está)'), ensure_ascii=False)[:120]})")
-        if rc is not None:
-            guardada(problemas, r, j, rc, "con la regla en 403 y todo lo demás leído")
-        if j is not None:
-            es(problemas, "«check_obligatorio» con la regla en 403", j.get("check_obligatorio", "(no está)"), None)
-            es(problemas, "«completa» con la regla en 403", j.get("completa"), True)
-    inf.escenario("Block pull requests and reverts give each piece its state", problemas)
+        fila(problemas, j, "R2", "no cumple", ["pruebas de aceptación"])
+        igual_archivo(problemas, r, CONFIG, CONFIGURACION, "sin --escribir (sin el sí) no se escribe nada")
+    inf.escenario("A failing rule is proposed with its evidence", problemas)
 
-    # 2 · Una lista cortada en el límite: «sin comprobar» donde hace falta; se muestra y no se guarda
+    # 2 · Sin acceso a las reglas se dice, no se adivina
     problemas = []
-    r, datos, rc, j = seguimiento(problemas, github(pulls_sin_fin=True), guardar=True)
-    if datos is not None and (datos.get("completo") or {}).get("prs") is not False:
-        problemas.append(f"con la lista de pull requests cortada, el JSON de recoger dice completo="
-                         f"{json.dumps(datos.get('completo'))}, sin prs: false")
+    r, rc, j = auditar(problemas, github(PRS_EN_REGLA, reglas=None))
     if rc is not None:
-        no_guardada(problemas, r, j, rc, "con una lista incompleta")
-    if j is not None:
-        estados_son(problemas, "«piezas» del JSON", j.get("piezas"), {p: "sin comprobar" for p in ("P01", "P02", "P03")})
-    inf.escenario("An incomplete list is never saved as whole", problemas)
+        for nombre in ("R1", "R2"):
+            ev = fila(problemas, j, nombre, "sin comprobar")
+            if ev and not re.search(r"403|acceso|permiso|accessible", ev, re.I):
+                problemas.append(f"la evidencia de {nombre} no da el motivo (HTTP 403, sin acceso a las reglas): {ev[:200]!r}")
+        igual_archivo(problemas, r, CONFIG, CONFIGURACION, "sin --escribir (sin el sí) no se escribe nada")
+    inf.escenario("No access is said, not guessed", problemas)
 
-    # 3 · Entregada solo si el release contiene el commit, aunque su fecha sea posterior
+    # 3 · Un pull request unido sin pieza hace fallar R6, con su número
     problemas = []
-    gh = github([pr(21, "P01 · Lista de productos", "2026-11-22T10:00:00Z", sha="a" * 40,   # Añadido: con «Paso a Prod»
-                    cuerpo="Lista de productos.\n\nAprobó: Ana Pérez, 2026-11-21\n"),       # de release, no entrega
-                 pr(20, "P02 · Precios", "2026-11-18T10:00:00Z", ["src/precios.py"], sha="b" * 40)],
-                releases=[{"tag_name": "v1.0.0", "name": "1.0.0", "body": "Aprobó: Ana Pérez, 2026-11-25 · seguimiento 2026-11-24",
-                           "published_at": "2026-11-25T12:00:00Z", "created_at": "2026-11-25T12:00:00Z",
-                           "target_commitish": "main", "sha": "d" * 40}],
-                contiene={"v1.0.0": ["b" * 40]})
-    r, datos, rc, j = seguimiento(problemas, gh)
-    if datos is not None:
-        rel = [x for x in datos.get("releases") or [] if isinstance(x, dict) and x.get("tag_name") == "v1.0.0"]
-        contiene = rel[0].get("contiene") if rel else None
-        if not isinstance(contiene, list) or "a" * 40 in contiene or "b" * 40 not in contiene:
-            problemas.append(f"en el JSON de recoger, «contiene» del release v1.0.0 es {json.dumps(contiene)}: tiene que "
-                             "traer el commit de P02 (#20) y no el de P01 (#21)")
-    if j is not None:
-        estados_son(problemas, "«piezas» del JSON", j.get("piezas"), {"P01": "unida", "P02": "entregada"})
-    inf.escenario("Delivered only if the release contains the commit", problemas)
-
-    # 4 · Donde unir publica, el sí del pull request de versión entrega; quién y cuándo, en la entrada guardada
-    problemas = []
-    gh = github([pr(31, "P01 + P02 · 1.2.0", "2026-11-21T10:00:00Z",
-                    cuerpo="Catálogo y precios.\n\nAprobó: Ana Pérez, 2026-11-20\n")])
-    r, datos, rc, j = seguimiento(problemas, gh, [(PROYECTO_MD, "Paso a Prod: release de GitHub", PASO_UNIR)], guardar=True)
+    r, rc, j = auditar(problemas, github(PRS_EN_REGLA + [pr(51, "Arregla la portada", "2026-11-05T10:00:00Z",
+                                                            ["src/portada.py"], autor="luis"),
+                                                         pr(50, "Ajusta el pie de página", "2026-10-20T10:00:00Z",
+                                                            ["src/pie.py"], autor="luis")]))
     if rc is not None:
-        entrada = guardada(problemas, r, j, rc, "con todo leído")
-        if entrada.strip() and not [l for l in entrada.splitlines() if "Ana Pérez" in l and "2026-11-20" in l]:
-            problemas.append("ninguna línea de la entrada guardada dice que Ana Pérez dio el sí el 2026-11-20")
-    if j is not None:
-        estados_son(problemas, "«piezas» del JSON", j.get("piezas"), {"P01": "entregada", "P02": "entregada"})
-    inf.escenario("Where merging publishes, the version pull request's yes delivers", problemas)
+        ev = fila(problemas, j, "R6", "no cumple")
+        if ev and not re.search(r"(?<![0-9])51(?![0-9])", ev):
+            problemas.append(f"la evidencia de R6 no da el número de #51: {ev[:200]!r}")
+        for n in (52, 53, 54, 55, 56):   # Añadido: los de pieza, escenarios, kit, reversión y bot no son evidencia
+            if re.search(rf"(?<![0-9]){n}(?![0-9])", ev):
+                problemas.append(f"R6 da como evidencia #{n}, que está en regla")
+        if re.search(r"(?<![0-9])50(?![0-9])", ev):   # Añadido: el unido antes de la última auditoría no cuenta
+            problemas.append(f"R6 da como evidencia #50, unido el 2026-10-20, antes de la última auditoría ({ULTIMA_AUDITORIA})")
+    inf.escenario("A merged pull request without a piece fails R6", problemas)
 
-    # 5 · Lo que está fuera del plan se lista; el «Bump …» que solo cambia workflows cuenta como kit
+    # 4 · Con el sí, un solo cambio; lo que la API no ve se queda y se lista
     problemas = []
-    gh = github([pr(40, "Ajusta el pie de página", "2026-11-10T10:00:00Z", ["src/pie.py"]),   # Añadido: antes de --desde
-                 pr(41, "Arregla la portada", "2026-11-18T10:00:00Z", ["src/portada.py"]),
-                 pr(42, "P09 · Exportar pedidos", "2026-11-19T10:00:00Z", ["src/exportar.py"]),
-                 pr(43, "Kit · Ajusta el control", "2026-11-20T10:00:00Z",
-                    [".github/workflows/pruebas-aceptacion.yml", "src/api.py"]),
-                 pr(44, "Bump actions/checkout from 4 to 5", "2026-11-21T10:00:00Z",
-                    [".github/workflows/pruebas.yml"], autor="dependabot[bot]")])
-    r, datos, rc, j = seguimiento(problemas, gh)
-    if j is not None:
-        fuera, kit = numeros(j.get("fuera_del_plan")), numeros(j.get("kit"))
-        for n in (41, 42, 43):
-            if n not in fuera:
-                problemas.append(f"#{n} no está en «fuera_del_plan»: {json.dumps(j.get('fuera_del_plan'))}")
-        if 44 not in kit:
-            problemas.append(f"#44, el «Bump …» que solo cambia workflows, no está en «kit»: {json.dumps(j.get('kit'))}")
-        if 44 in fuera:
-            problemas.append("#44, el «Bump …» que solo cambia workflows, está en «fuera_del_plan»")
-        if 40 in fuera | kit:   # Añadido: el anterior a --desde no se lee
-            problemas.append(f"#40, unido el 2026-11-10, antes de --desde {DESDE}, está en «fuera_del_plan» o en «kit»")
-    inf.escenario("What is outside the plan is listed", problemas)
-
-    # 6 · Sin acceso al repositorio: las piezas sin estado, el repositorio nombrado con su motivo, y no se guarda
-    problemas = []
-    r, datos, rc, j = seguimiento(problemas, github(acceso=False), guardar=True)
-    if datos is not None and (datos.get("acceso") is not False or not str(datos.get("motivo") or "").strip()):
-        problemas.append(f"sin acceso, el JSON de recoger dice acceso={json.dumps(datos.get('acceso'))} y "
-                         f"motivo={json.dumps(datos.get('motivo'), ensure_ascii=False)}, no false con su motivo")
+    antes = hoy()
+    r, rc, j = auditar(problemas, github(PRS_EN_REGLA, reglas=sin_aceptacion()), escribir=True)
     if rc is not None:
-        no_guardada(problemas, r, j, rc, "sin acceso")
-    if j is not None:
-        piezas = j.get("piezas") if isinstance(j.get("piezas"), dict) else {}
-        for p in ("P01", "P02", "P03"):
-            if p not in piezas:
-                problemas.append(f"«piezas» del JSON no trae {p}: el plan se muestra entero, sin estado")
-            elif str(piezas[p]).lower() in ESTADOS:
-                problemas.append(f"sin acceso, «piezas» da a {p} el estado «{piezas[p]}»")
-        sin_leer = [x for x in j.get("sin_leer") or [] if isinstance(x, dict) and x.get("repo") == REPOSITORIO]
-        if not sin_leer:
-            problemas.append(f"«sin_leer» no nombra {REPOSITORIO}: {json.dumps(j.get('sin_leer'), ensure_ascii=False)[:200]}")
-        elif not str(sin_leer[0].get("motivo") or "").strip():
-            problemas.append(f"«sin_leer» nombra {REPOSITORIO} sin su motivo")
-    inf.escenario("No access to a repository is said, and nothing is saved", problemas)
+        fila(problemas, j, "R1", "cumple")
+        fila(problemas, j, "R2", "no cumple")
+        fechas = {antes, hoy()}
+        texto = (r / CONFIG).read_text(encoding="utf-8")
+        vistas, eran = celdas(texto), celdas(CONFIGURACION)
+        for nombre, estado in (("R1", "cumple"), ("R2", "no cumple")):
+            if vistas.get(nombre) not in {f"{estado} · {f}" for f in fechas}:
+                problemas.append(f"en configuracion.md, {nombre} dice «{vistas.get(nombre)}», no «{estado} · {hoy()}»")
+        sin_api = set(x for x in (j or {}).get("sin_api") or [] if isinstance(x, str))
+        for nombre in LA_API_NO_VE:
+            if vistas.get(nombre) != eran[nombre]:
+                problemas.append(f"en configuracion.md, {nombre} pasó de «{eran[nombre]}» a «{vistas.get(nombre)}»: la API no lo ve")
+            if j is not None and nombre not in sin_api:
+                problemas.append(f"«sin_api» del JSON no lista {nombre} para quien administra: {json.dumps(j.get('sin_api'))}")
+        def fuera(t):   # todo menos las filas que propone la auditoría y la línea «actualizado:»
+            return [l for l in t.splitlines() if not l.startswith("actualizado:")
+                    and not re.match(r"\|\s*(R1|R2|R3|R6|PL1|PL2)\s*\|", l)]
+        if fuera(texto) != fuera(CONFIGURACION):
+            problemas.append("configuracion.md cambió fuera de las filas que propone la auditoría")
+    inf.escenario("With the yes, one change; what the API cannot see stays", problemas)
 
 
-if __name__ == "__main__":   # P07 importa de aquí lo común
-    flujo.principal("P06", escenarios)
+if __name__ == "__main__":
+    flujo.principal("P07", escenarios)

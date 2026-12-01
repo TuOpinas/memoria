@@ -191,7 +191,7 @@ def archivados_del_listado(ruta):
 
 
 
-KIT_RUTAS = ("configuracion de plataforma", "configuracion de repositorios", "diseno", "plan", "seguimiento")
+KIT_RUTAS = ("configuracion de plataforma", "configuracion de repositorios", "diseno", "plan", "seguimiento", "prototipos")
 
 
 def rutas_del_kit(texto_proyecto):
@@ -221,9 +221,12 @@ def rutas_del_kit(texto_proyecto):
             continue
         vistas.add(clave(mm.group(1)))
         r = re.sub(r"\[([^\]]*)\]\(([^)]*)\)", lambda x: x.group(2) or x.group(1), mm.group(2).strip())
-        r = r.replace("`", "").replace("**", "").strip().lstrip("/")
-        if r and clave(r) != "por crear" and ".." not in r.split("/") and not r.startswith("~"):
-            out.append(r)
+        r = r.replace("`", "").replace("**", "").strip()
+        for r in (re.split(r"\s+·\s+", r) if clave(mm.group(1)) == "prototipos" else [r]):   # varios, y enlaces (2.0.0)
+            r = r.strip().lstrip("/")
+            if r and clave(r) != "por crear" and ".." not in r.split("/") and not r.startswith("~") \
+                    and not re.match(r"^[a-z][a-z0-9+.-]*://", r, re.I):
+                out.append(r)
     return out
 
 
