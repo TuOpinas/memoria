@@ -18,7 +18,7 @@ hay hallazgo de la receta» es que ninguna línea de la salida contenga «Cómo 
 está en RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P49_direccion_vieja.py (0 pasa, 1 falla, 2 no se montó).
 """
-import pathlib, re, shutil, subprocess, sys
+import json, pathlib, re, shutil, subprocess, sys
 
 sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -28,7 +28,22 @@ RAIZ = pathlib.Path(__file__).resolve().parents[2]
 MUESTRA = RAIZ / "pruebas" / "tablero" / "raiz"
 VERIFICAR = RAIZ / "plugins" / "memoria" / "verificar.sh"
 CLASE = "Cómo conectarte"
-VIEJA, PLUGIN = "TuOpinas/memoria", "decisionbits/plugins"
+VIEJA = "TuOpinas/memoria"
+PLUGIN_JSON = RAIZ / "plugins" / "memoria" / ".claude-plugin" / "plugin.json"
+
+
+def repositorio():
+    """«dueño/repositorio» de "repository" de plugin.json: la dirección del plugin sale de ahí, no de esta prueba."""
+    if not PLUGIN_JSON.is_file():
+        raise flujo.Montaje(f"no está {PLUGIN_JSON.relative_to(RAIZ)}")
+    url = json.loads(PLUGIN_JSON.read_text(encoding="utf-8")).get("repository")
+    m = re.match(r"^https://github\.com/([^/\s]+/[^/\s]+?)/?$", url or "")
+    if not m:
+        raise flujo.Montaje(f"«repository» de plugin.json no es https://github.com/<dueño>/<repositorio>: {url!r}")
+    return m.group(1)
+
+
+PLUGIN = repositorio()
 
 
 def receta(paso3, marketplace):
@@ -37,10 +52,8 @@ def receta(paso3, marketplace):
             "1. Abre Claude Code en la carpeta de la organización.\n"
             "2. Añade el marketplace del plugin.\n"
             f"3. Escribe exactamente: `{paso3}`\n\n"
-            "```\n"
-            f"/plugin marketplace add {marketplace}\n"
-            "/plugin install memoria@memoria-marketplace\n"
-            "```\n")
+            f"    /plugin marketplace add {marketplace}\n"
+            "    /plugin install memoria@memoria-marketplace\n")
 
 
 SIN_DIRECCION = ("## Cómo conectarte\n\n"
@@ -57,6 +70,8 @@ def verificar(seccion):
     shutil.copytree(MUESTRA, copia)
     guia = copia / "guia.md"
     texto = guia.read_text(encoding="utf-8")
+    if re.search(r"^##\s+Cómo conectarte", texto, re.M):
+        raise flujo.Montaje("la guia.md de la muestra ya trae «## Cómo conectarte»: estas pruebas ponen la suya")
     if seccion is not None:
         m = re.search(r"^## Versión del método", texto, re.M)
         if m:
@@ -73,10 +88,20 @@ def de_la_receta(salida):
     return [l for l in salida.splitlines() if CLASE in l]
 
 
+def hallazgos_de_la_receta(salida):
+    """Las líneas de hallazgo («  <clase>  <ruta>  (<detalle>)») que nombran la receta, antes de la primera «Nota:»."""
+    antes = salida.split("\nNota:", 1)[0]
+    return [l for l in antes.splitlines() if l.startswith("  ") and CLASE in l]
+
+
 def sale_bien(problemas, que, rc, salida):
     if rc not in (0, 1):
         ultimas = " | ".join(l.strip() for l in salida.splitlines() if l.strip())[-300:]
         problemas.append(f"{que}: verificar.sh salió con {rc}, no con 0 o 1 ({ultimas})")
+        return False
+    if "Traceback" in salida or not ("hallazgos:" in salida or "cumple el contrato" in salida):
+        ultimas = " | ".join(l.strip() for l in salida.splitlines() if l.strip())[-300:]
+        problemas.append(f"{que}: verificar.sh no terminó su revisión ({ultimas})")
         return False
     return True
 
@@ -93,9 +118,7 @@ def con_hallazgo(problemas, que, seccion, vieja):
     rc, salida = verificar(seccion)
     if not sale_bien(problemas, que, rc, salida):
         return
-    if rc != 1:
-        problemas.append(f"{que}: verificar.sh salió con {rc}, sin hallazgos (con uno tiene que salir con 1)")
-    lineas = de_la_receta(salida)
+    lineas = hallazgos_de_la_receta(salida)
     if not lineas:
         problemas.append(f"{que}: ninguna línea de la salida de verificar.sh contiene «{CLASE}»")
         return
