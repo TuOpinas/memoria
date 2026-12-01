@@ -3,75 +3,13 @@
 # comprueba el contrato y el README, regenera metodo.md y dice qué queda por hacer a mano.
 # Comprueba todo antes de tocar nada, y si algo falla a mitad deja los archivos como estaban.
 #
-#   ./release.sh 1.8.0 --revisada taller/revisiones-de-calidad/revision-de-calidad-1-8-0.md [--formato-igual]
+#   ./release.sh 1.8.0 [--formato-igual]
 #
-# Ninguna versión se publica sin su revisión de calidad (skill `calidad`), con el informe guardado en `taller/revisiones-de-calidad/` del
-# proyecto que mantiene el plugin, con el panel que pide su tamaño (skill calidad, paso 1); si sus arreglos tienen ronda
-# (revision-de-calidad-<versión>-arreglos-<n>.md), la última no puede dejar sin arreglar lo que impide el objetivo (1.26.11).
+# The light path (tecnologia/metodologia-desarrollo#2026-12-01): the version's review goes in its pull request, on the
+# line «Review:» that the Revisión check asks for, with no report file, and merging is the yes.
 set -euo pipefail
 VERSION="${1:?Falta la versión, con el formato mayor.menor.parche}"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Versión mal formada: $VERSION" >&2; exit 1; }
-REVISADA=""
-if [ "${2:-}" = "--revisada" ]; then REVISADA="${3:-}"; fi
-VER_GUION="${VERSION//./-}"
-if [ -z "$REVISADA" ] || [ "$(basename "$REVISADA")" != "revision-de-calidad-$VER_GUION.md" ] || [ ! -s "$REVISADA" ]; then
-  [ -n "$REVISADA" ] && [ ! -s "$REVISADA" ] && echo "No encuentro el informe $REVISADA (o está vacío): pásalo con una ruta que se lea desde aquí." >&2
-  echo "Falta la revisión de calidad de la $VERSION. Pásala con la skill calidad (en una sesión: «revisión de calidad de la $VERSION») y" >&2
-  echo "guarda el informe como taller/revisiones-de-calidad/revision-de-calidad-$VER_GUION.md; luego: ./release.sh $VERSION --revisada <esa ruta, leída desde aquí>" >&2
-  echo "Con el panel que pide su tamaño (skill calidad, paso 1): una versión del plugin lleva siempre eficiencia." >&2
-  exit 1
-fi
-# el informe lleva su medición (skill calidad, paso 7; 1.25.8): sin ella no se puede medir qué rinde cada lente y cada
-# modelo. Se piden las líneas que se suman, con número donde va un número
-MEDICION="$(awk 'm && /^## /{exit} /^## Medición[[:space:]]*$/{m=1; next} m' "$REVISADA")"
-for LINEA in '^Fecha: [0-9]{4}-[0-9]{2}-[0-9]{2}' '^Tipo: .*Tamaño: [0-9]+ líneas' '^Modelo: .' '^Profundidad: .*Lentes: .' '^Hallazgos: [0-9]+ · impiden [0-9]+ · riesgo [0-9]+ · mejoran [0-9]+' '^Arreglados: [0-9]+'; do
-  if ! printf '%s\n' "$MEDICION" | grep -Eq "$LINEA"; then
-    echo "El informe de la revisión de la $VERSION no tiene su medición completa (skill calidad, paso 7): falta una línea como «${LINEA#^}» en su sección «## Medición», con los arreglados puestos al día." >&2
-    exit 1
-  fi
-done
-# cada hallazgo, también las mejoras, es una entrada «### n.» con su línea «Lens:», y la medición lleva razonamiento y tokens
-# (skill calidad, pasos 6 y 7; 1.26.2): lo que la lectura de la efectividad no puede contar deja sin crédito a su lente
-if ! INFORME="$(python3 "$(dirname "$0")/skills/calidad/comprobar_informe.py" "$REVISADA")"; then
-  printf '%s\n' "$INFORME" >&2
-  echo "El informe de la revisión de la $VERSION no se puede medir (skill calidad, pasos 6 y 7): arréglalo y repite." >&2
-  exit 1
-fi
-# lo que impide el objetivo, arreglado: en el informe de la versión y en cada ronda de sus arreglos (skill calidad, paso 7 y
-# anexo arreglos.md; 1.26.11). «Arreglados: n · impiden m» dice cuántos de los que impiden se arreglaron
-medicion_nueva() { awk 'm && /^## /{exit} /^## Medición[[:space:]]*$/{m=1; next} m' "$1"; }
-impiden_sin_arreglar() {  # $1 = informe; imprime cuántos de los que impiden quedan sin arreglar
-  local med imp arr
-  med="$(medicion_nueva "$1")"
-  imp="$(printf '%s\n' "$med" | sed -n 's/^Hallazgos: [0-9]* · impiden \([0-9]*\).*/\1/p' | head -1)"
-  arr="$(printf '%s\n' "$med" | grep -m1 '^Arreglados:' | sed -n 's/^Arreglados: [0-9]* · impiden \([0-9]*\).*/\1/p')"
-  echo $(( ${imp:-0} - ${arr:-0} ))
-}
-RONDAS=()
-for F in "${REVISADA%.md}"-*.md; do
-  [ -f "$F" ] || continue
-  RESTO="${F#"${REVISADA%.md}"-}"
-  if [[ "$RESTO" =~ ^arreglos-([0-9]+)\.md$ ]]; then
-    RONDAS+=("$F")
-  else
-    echo "Junto al informe de la versión hay $F, que no se llama como una ronda de arreglos («…-arreglos-<n>.md», anexo arreglos.md): renómbralo y repite." >&2; exit 1
-  fi
-done
-for INF in "$REVISADA" ${RONDAS[@]+"${RONDAS[@]}"}; do
-  if [ "$INF" != "$REVISADA" ]; then
-    MED_RONDA="$(medicion_nueva "$INF")"
-    for LINEA in '^Fecha: [0-9]{4}-[0-9]{2}-[0-9]{2}' '^Tipo: .*, arreglos [0-9]+ de .*Tamaño: ' '^Profundidad: .*Revisores: [0-9]+.*Lentes: .' '^Modelo: .' '^Hallazgos: [0-9]+ · impiden [0-9]+ · riesgo [0-9]+ · mejoran [0-9]+' '^Arreglados: [0-9]+'; do
-      printf '%s\n' "$MED_RONDA" | grep -Eq "$LINEA" || { echo "La ronda de arreglos $INF no tiene su medición completa: falta una línea como «${LINEA#^}» (anexo arreglos.md)." >&2; exit 1; }
-    done
-    if ! SALIDA_RONDA="$(python3 "$(dirname "$0")/skills/calidad/comprobar_informe.py" "$INF")"; then
-      printf '%s\n' "$SALIDA_RONDA" >&2; echo "La ronda de arreglos $INF no se puede medir: arréglala y repite." >&2; exit 1
-    fi
-  fi
-  FALTAN="$(impiden_sin_arreglar "$INF")"
-  if [ "$FALTAN" -gt 0 ]; then
-    echo "$INF deja $FALTAN hallazgos que impiden el objetivo sin arreglar: arréglalos (o registra la decisión de no hacerlo) y pon al día «Arreglados: n · impiden m»." >&2; exit 1
-  fi
-done
 # los scripts corren en la computadora de cada persona, con su Python (3.10 en la consola de la app, 3.9 en un Mac): sin
 # comprobarlo con uno viejo, la 1.23.0 salió con un cierre que no arrancaba (1.23.1)
 COMPILA="$(cd "$(dirname "$0")" && pwd)/../../pruebas/probar_compila.py"
@@ -157,10 +95,10 @@ fi
 # que quien publica decida si lo que sale para un proyecto o un área cambió; si cambió, que lo suba antes de publicar
 if [ -n "$PREV" ] && ! git -C "$REPO_DIR" diff --quiet "$PREV" -- plugins/memoria/skills/tablero/generar_vista.py \
    && ! git -C "$REPO_DIR" diff "$PREV" -- plugins/memoria/skills/tablero/generar_vista.py | grep -q '^[+-]FORMATO_DATOS = ' \
-   && [ "${4:-}" != "--formato-igual" ]; then
+   && [ "${2:-}" != "--formato-igual" ]; then
   echo "generar_vista.py cambió y FORMATO_DATOS no: los tableros reutilizarán sus proyectos sin releerlos." >&2
   echo "Si cambió lo que sale para un proyecto, un área o su taller, sube FORMATO_DATOS. Si no, confírmalo:" >&2
-  echo "  ./release.sh $VERSION --revisada $REVISADA --formato-igual" >&2
+  echo "  ./release.sh $VERSION --formato-igual" >&2
   exit 1
 fi
 

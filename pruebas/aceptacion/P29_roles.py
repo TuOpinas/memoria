@@ -243,10 +243,11 @@ def escenarios(inf):
             if f not in vin["Acepta"].lower():
                 problemas.append(f"la viñeta de Acepta no dice «{f}»: {vin['Acepta'][:200]}")
     cmd = plantilla("claude-md.md").lower()
-    if "pregunta a quien acepta" not in cmd:
-        problemas.append("claude-md.md no dice «pregunta a quien acepta»")
-    if "pregunta a quien audita" in cmd:
-        problemas.append("claude-md.md todavía dice «pregunta a quien audita»")
+    # 2.0.0: the template is rewritten in English (shared-memory/plugin-memoria#2026-12-01-8); the role is the same
+    if "ask whoever accepts" not in cmd:
+        problemas.append("claude-md.md no dice «ask whoever accepts»")
+    if "ask whoever audits" in cmd or "pregunta a quien audita" in cmd:
+        problemas.append("claude-md.md todavía dice «ask whoever audits»")
     inf.escenario("Las plantillas llevan los roles", problemas)
 
 
