@@ -3,7 +3,7 @@
 # pruebas/aceptacion/correr.py, que corre cada script de prueba y responde por el contrato de abajo. Los evals no entran
 # en este control: cuestan tokens y no siempre dan lo mismo, y corren con la etiqueta «evals» antes del sí
 # (shared-memory/plugin-memoria#2026-11-22-3). Decisiones tecnologia/metodologia-desarrollo#2026-11-19-7 y
-# shared-memory/plugin-memoria#2026-11-25-5. Plantilla: aac189093e9b
+# shared-memory/plugin-memoria#2026-11-25-5. Plantilla: a83c90a3b021
 #
 # - El corredor lo declara el proyecto en CORREDOR, y las reglas son las mismas con cualquiera:
 #   · pytest: los archivos de una pieza se llaman «<pieza>_<nombre>.py».
@@ -23,13 +23,16 @@
 #     como argumentos. El corredor escribe una línea por archivo, «PASA <ruta>», «FALLA <ruta>» o «NO_CORRIO <ruta>» (las
 #     demás líneas no cuentan), y sale con 0 si pudo correr, pasen o no; con otro código, las pruebas no se pudieron
 #     correr. «PASA» solo si todas las pruebas del archivo pasaron: un archivo con una saltada o por hacer es «NO_CORRIO»,
-#     aunque otra falle. El corredor es parte del kit: solo lo cambia un pull request «Kit · », sin código ni pruebas.
+#     aunque otra falle. The runner is part of the kit (below).
 #   Un archivo del que el corredor no da resultado cuenta como no corrido.
-# - Un pull request no cambia las pruebas de aceptación y código a la vez: los escenarios entran en su propio pull request.
-# - Las pruebas de una pieza cuentan desde que su identificador está en ACTIVAS, un archivo fuera de la carpeta. El pull
-#   request de una pieza que ya tiene pruebas en la carpeta tiene que añadirla, y ninguno puede quitar una pieza de la
-#   lista, salvo el de escenarios de esa misma pieza, que la saca mientras se cambian, o su reversión.
-#   Una pieza técnica, sin escenarios, no tiene pruebas y no entra en la lista.
+# - The light path (tecnologia/metodologia-desarrollo#2026-12-01): a piece's scenarios and tests go, as its first commit,
+#   in the piece's own pull request, with its code after them; a «Escenarios · P01» pull request apart is kept for when
+#   whoever accepts is not who builds. While the pull request is a draft, a piece of its title that has tests and is not
+#   in the list yet must fail as tests (red first); once it is ready for review, the piece has to be in the list.
+# - A piece's tests count from when its identifier is in ACTIVAS, a file outside the folder. A pull request ready for
+#   review whose piece has tests in the folder adds it. No pull request takes a piece off the list while its tests
+#   stay: it leaves with its tests (what is removed takes its tests with it), with its own scenarios pull request while
+#   they change, or with its revert. A technical piece, without scenarios, has no tests and is not on the list.
 # - Un pull request de escenarios («Escenarios · P01») de una pieza que no está en la lista se une en verde si sus pruebas
 #   fallan como pruebas: alguna falla, y todas corrieron (no valen un archivo que no se pudo cargar, el corredor sin
 #   instalar ni una prueba saltada, por hacer o esperada como fallo; con pytest, tampoco un ERROR al prepararse o al
@@ -37,13 +40,9 @@
 #   que pasar.
 # - Un identificador de pieza son letras, dígitos y, como mucho, una letra al final: P01, H22, H22a. H22, H22a y H22b
 #   son tres piezas distintas, en la lista, en los archivos (H22a_x.py es de H22a, no de H22) y en el título.
-# - El kit es el CLAUDE.md, el workflow, el corredor propio o la configuración del repositorio: el workflow es el de las
-#   pruebas de aceptación y los demás de .github/workflows/, y la configuración del repositorio, CODEOWNERS (en la raíz,
-#   .github/ o docs/) y .github/dependabot.yml (o .yaml). Un pull request que cambia el kit no lleva código: en un pull
-#   request corre la versión de este archivo que trae. Lleva el título «Kit · …» (o es su reversión) si cambia el
-#   CLAUDE.md, el corredor propio o la configuración del repositorio; si solo cambia workflows, cualquiera. Puede traer la
-#   carpeta, como al montar el kit con CONFIG, pero no con el corredor propio, que va solo, ni con la configuración del
-#   repositorio, que frente a las pruebas cuenta como código. Mientras la carpeta no exista, pasa.
+# - The kit (the CLAUDE.md, the workflows, a runner of its own, CODEOWNERS and .github/dependabot.yml) changes in the
+#   version's pull request, with the code, and needs no title of its own: in a pull request runs the version of this
+#   file that it brings, so whoever merges reads what it changes. While the folder does not exist, it passes.
 # - Las acciones van fijadas por commit, con su versión al lado. El pull request de Dependabot que sube una acción en este
 #   y en otro workflow pasa con su título («Bump …»): solo cambia workflows, y no se mira quién lo abrió.
 # - Las pruebas no leen configuración de fuera de la carpeta, que un pull request de código podría cambiar para ponerlas
@@ -65,12 +64,12 @@
 #   esperada como fallo. Unas pruebas que no corren no cuentan como verdes.
 # - Esto cierra la configuración, no el código: lo que importan las pruebas corre en su proceso y puede hacer trampa (salir
 #   con 0, tocar el corredor). Eso lo ven la verificación sobre Release y quien revisa.
-# Quien acepta une o aprueba por escrito cada pull request que toca las pruebas, la lista o el kit; si es otra persona, lo
-# exige un CODEOWNERS (configuración, R2).
+# Whoever accepts merges the pull requests that touch the tests, the list or the kit; if that is another person, a
+# CODEOWNERS enforces it (configuration, R2).
 name: pruebas de aceptación
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
 permissions:
   contents: read
 concurrency:                                   # si llega otra corrida, cancela la anterior; editar el título o la descripción la repite
@@ -92,11 +91,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Las pruebas de aceptación van en su propio pull request, y la lista de piezas activas no pierde ninguna
+      - name: The list of active pieces loses none, and a piece ready for review is on it
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           TITULO: ${{ github.event.pull_request.title }}
+          DRAFT: ${{ github.event.pull_request.draft }}
         run: |
           set -eo pipefail
           ident='^[A-Za-z]+[0-9]+[A-Za-z]?$'
@@ -172,31 +172,16 @@ jobs:
           fi
           # qué cambia
           git -c core.quotepath=off diff --name-only --no-renames -z "$COMUN" "$HEAD" > "$RUNNER_TEMP/cambios"
-          dentro=0; fuera=0; kit=0; workflow=0; wf=""; conf=0; titulado=0; lista_cambia=0; corredor_cambia=0
+          # with the light path, tests, code and kit travel together (header); what is counted is only said
+          dentro=0; fuera=0; kit=0; lista_cambia=0
           while IFS= read -r -d '' f; do
-            if [ -n "$corredor" ] && [ "$f" = "$corredor" ]; then kit=$((kit + 1)); titulado=1; corredor_cambia=1
+            if [ -n "$corredor" ] && [ "$f" = "$corredor" ]; then kit=$((kit + 1))
             elif [[ "$f" == "$carpeta"* ]]; then dentro=$((dentro + 1))
             elif [ "$f" = "$lista" ]; then lista_cambia=1
-            elif [ "$f" = "$este" ] || [ "$f" = "CLAUDE.md" ]; then kit=$((kit + 1)); [ "$f" = "$este" ] && workflow=1 && wf="$f"; [ "$f" = CLAUDE.md ] && titulado=1
-            elif [[ "$f" == .github/workflows/* ]]; then kit=$((kit + 1)); workflow=1; wf="${wf:-$f}"   # los demás workflows, igual que este
-            elif [ "$f" = CODEOWNERS ] || [ "$f" = .github/CODEOWNERS ] || [ "$f" = docs/CODEOWNERS ] || [ "$f" = .github/dependabot.yml ] || [ "$f" = .github/dependabot.yaml ]; then
-              kit=$((kit + 1)); conf=$((conf + 1)); titulado=1   # la configuración del repositorio: kit junto al workflow, fuera junto a las pruebas
+            elif [ "$f" = "$este" ] || [ "$f" = "CLAUDE.md" ] || [[ "$f" == .github/workflows/* ]] || [ "$f" = CODEOWNERS ] || [ "$f" = .github/CODEOWNERS ] || [ "$f" = docs/CODEOWNERS ] || [ "$f" = .github/dependabot.yml ] || [ "$f" = .github/dependabot.yaml ]; then kit=$((kit + 1))
             else fuera=$((fuera + 1)); fi
           done < "$RUNNER_TEMP/cambios"
-          echo "Cambian $dentro archivos de $carpeta, $kit del kit, la lista: $lista_cambia, y $fuera fuera."
-          if [ "$workflow" = 1 ] && [ "$fuera" -gt 0 ]; then
-            echo "::error::Este pull request cambia $wf junto con código: va en su propio pull request («Kit · »)."; exit 1
-          fi
-          if [ "$corredor_cambia" = 1 ] && { [[ "$t" != "Kit · "* ]] || [ "$fuera" -gt 0 ] || [ "$dentro" -gt 0 ]; }; then
-            echo "::error::Este pull request cambia $corredor, el corredor de las pruebas de aceptación, que es parte del kit: va solo, en un pull request «Kit · »."; exit 1
-          fi
-          if [ "$dentro" -gt 0 ] && [ $((fuera + conf)) -gt 0 ]; then
-            echo "::error::Este pull request cambia las pruebas de aceptación ($carpeta) y código fuera de ellas. Los escenarios van en su propio pull request; el de la pieza no los toca."; exit 1
-          fi
-          # el título «Kit · …» (o su reversión) lo pide el kit salvo los workflows: «Bump …» de Dependabot pasa con el suyo
-          if [ "$titulado" = 1 ] && { [[ "$t" != "Kit · "* ]] || [ "$fuera" -gt 0 ]; }; then
-            echo "::error::Este pull request cambia el CLAUDE.md, el corredor propio o la configuración del repositorio, que son del kit: va solo, en un pull request «Kit · »."; exit 1
-          fi
+          echo "Changed: $dentro files in $carpeta, $kit of the kit, the list: $lista_cambia, and $fuera outside."
           # en un pull request de escenarios, cada archivo de pruebas empieza por una pieza de su título y «_»
           if [ "$escenarios" = 1 ]; then
             formas=""; for p in $piezas; do formas="$formas${formas:+ o }«${p}_»"; done
@@ -212,7 +197,7 @@ jobs:
             done < "$RUNNER_TEMP/cambios"
             [ "$mal" = 0 ] || exit 1
           fi
-          # la lista no pierde ninguna pieza, salvo la que saca su propio pull request de escenarios
+          # the list loses no piece, except one whose tests leave with it, the one its own scenarios pull request takes off, or a revert
           es_archivo() { [ "$(git ls-tree "$1" -- "$lista" | awk '{print $1}')" = 100644 ]; }
           if es_archivo "$COMUN" && ! es_archivo "$HEAD" && git ls-tree "$HEAD" -- "$lista" | grep -q .; then
             echo "::error::$lista ya no es un archivo normal."; exit 1
@@ -221,19 +206,23 @@ jobs:
           antes="$(leer "$COMUN")"; ahora=" $(leer "$HEAD" | tr '\n' ' ')"
           for p in $antes; do
             [[ "$ahora" == *" $p "* ]] && continue
+            if ! tiene_pruebas "$p"; then
+              echo "$p leaves the list together with its tests."; continue
+            fi
             if [ "$escenarios" = 1 ] && [[ "$piezas" == *" $p "* ]] && [ "$fuera" = 0 ] && [ "$dentro" -gt 0 ]; then
               echo "$p sale de la lista mientras se cambian sus escenarios; su próximo pull request la vuelve a añadir."; continue
             fi
             if [ "$revert" = 1 ] && [[ "$piezas" == *" $p "* ]]; then
               echo "::warning::La reversión saca $p de la lista: sus pruebas dejan de contar hasta que otro pull request de $p la vuelva a añadir."; continue
             fi
-            echo "::error::Este pull request quita $p de $lista: sus pruebas dejarían de contar. Solo la saca el pull request de escenarios de $p («Escenarios · $p»), que no toca código, o su reversión."; exit 1
+            echo "::error::This pull request takes $p off $lista and keeps its tests: they would stop counting. A piece leaves the list with its tests, with its own scenarios pull request («Escenarios · $p»), which touches no code, or with its revert."; exit 1
           done
-          # el pull request de una pieza con pruebas en la carpeta la añade a la lista
-          if [ "$escenarios" = 0 ] && [ "$revert" = 0 ]; then
+          # a pull request ready for review adds to the list each piece of its title with tests in the folder; while it is a
+          # draft, the next step requires those tests to fail (red first)
+          if [ "$escenarios" = 0 ] && [ "$revert" = 0 ] && [ "$DRAFT" != true ]; then
             for p in $piezas; do
               if tiene_pruebas "$p" && [[ "$ahora" != *" $p "* ]]; then
-                echo "::error::$p tiene pruebas de aceptación en $carpeta y no está en $lista: su pull request la añade. Una pieza técnica, sin escenarios, no tiene pruebas."; exit 1
+                echo "::error::$p tiene pruebas de aceptación en $carpeta y no está en $lista: su pull request la añade antes de estar listo para revisión (en borrador, sus pruebas tienen que fallar). Una pieza técnica, sin escenarios, no tiene pruebas."; exit 1
               fi
             done
           fi
@@ -252,6 +241,7 @@ jobs:
       - name: Pasan las pruebas de las piezas activas, y fallan las de un pull request de escenarios
         env:
           TITULO: ${{ github.event.pull_request.title }}
+          DRAFT: ${{ github.event.pull_request.draft }}
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"   # un plugin que instala el código no entra solo en las pruebas
           PYTEST_ADDOPTS: ""                    # ni opciones o plugins que deje en el entorno lo que se instaló
           PYTEST_PLUGINS: ""
@@ -383,14 +373,25 @@ jobs:
               [ "$mal" = 0 ] || exit 1
             fi
           fi
+          # the pieces whose tests must fail as tests: those of a scenarios pull request, and, in a draft with the light
+          # path, those of the title that have tests and are not on the list yet (their first commit, red first)
+          rojas=0; resto=""
           if [[ "$TITULO" == "Escenarios · "* ]]; then
-            resto="${TITULO#Escenarios · }"; resto="${resto%% · *}"
+            rojas=1; resto="${TITULO#Escenarios · }"; resto="${resto%% · *}"
+          elif [ "$DRAFT" = true ] && [[ "$TITULO" != 'Revert "'* ]] && [[ "$TITULO" == *" · "* ]]; then
+            rojas=2; resto="${TITULO%% · *}"
+          fi
+          if [ "$rojas" != 0 ]; then
             IFS='+' read -r -a piezas <<< "$resto"
             for p in "${piezas[@]}"; do
               p="${p//[[:space:]]/}"
-              [[ "$p" =~ $ident ]] || { echo "::error::El título no dice qué pieza («Escenarios · P01»)."; exit 1; }
+              if ! [[ "$p" =~ $ident ]]; then
+                [ "$rojas" = 2 ] && continue
+                echo "::error::El título no dice qué pieza («Escenarios · P01»)."; exit 1
+              fi
               p="$(canon "$p")"
               [[ "$activas" == *" $p "* ]] && continue
+              [ "$rojas" = 2 ] && [ -z "$(archivos_de "$p")" ] && continue
               echo "== $p (escenarios): sus pruebas tienen que fallar, y solo porque la pieza aún no las cumple"
               mapfile -t suyos < <(archivos_de "$p")
               if [ "${#suyos[@]}" = 0 ]; then echo "::error::No hay pruebas de $p: sus archivos se llaman «${p}_<nombre>$sufijo»."; exit 1; fi

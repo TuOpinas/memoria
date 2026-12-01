@@ -25,7 +25,7 @@ def errores(o):
     return "\n".join(l for l in o.splitlines() if "::error::" in l)
 
 
-def script(paso="Las pruebas de aceptación van en su propio pull request"):
+def script(paso="The list of active pieces loses none"):
     """El bloque «run: |» de un paso, sin su sangría, y los valores de env del workflow."""
     texto = YML.read_text(encoding="utf-8")
     i = texto.index("- name: " + paso)
@@ -57,7 +57,7 @@ def repo(sin_carpeta=False):
 
 
 def pr(cambios, acept=None, sin_carpeta=False, titulo="P09 · algo", lista=None, main_despues=None, base_extra=0, env_wf=None,
-       base_textos=None, ejecutables=()):
+       base_textos=None, ejecutables=(), borrador=False):
     """Aplica los cambios en una rama y corre el primer paso; devuelve (código de salida, salida). lista: el texto de la
     lista de piezas activas en la base; main_despues: archivos que llegan a main después de abrir la rama; base_textos:
     {ruta: texto} en la base; ejecutables: rutas que quedan ejecutables en git. En los cambios, («texto», ruta, texto) escribe ese texto."""
@@ -106,84 +106,69 @@ def pr(cambios, acept=None, sin_carpeta=False, titulo="P09 · algo", lista=None,
     cuerpo, envw = script()
     env = dict(os.environ, BASE=base, HEAD=git(d, "rev-parse", "HEAD"), ACEPTACION=acept if acept is not None else envw["ACEPTACION"],
                RUNNER_TEMP=tempfile.mkdtemp(), ACTIVAS=envw["ACTIVAS"], TITULO=titulo, CORREDOR=envw["CORREDOR"],
-               CONFIG=envw["CONFIG"], SUFIJO=envw["SUFIJO"])
+               CONFIG=envw["CONFIG"], SUFIJO=envw["SUFIJO"], DRAFT="true" if borrador else "false")
     env.pop("GITHUB_WORKFLOW_REF", None)   # en el CI de este repositorio apunta a pruebas.yml, no al workflow que se prueba
     env.update(env_wf or {})
     p = subprocess.run(["bash", "-c", cuerpo], cwd=d, env=env, capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
 
 
-print("El workflow de las pruebas de aceptación")
-c, o = pr([("escribir", "tests/aceptacion/P01_caso.py", None), ("escribir", "tests/aceptacion/P02_caso.py", None)])
-ok(c == 0, "un pull request que solo toca las pruebas de aceptación pasa")
-c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/unit/test_x.py", None)])
-ok(c == 0, "el de una pieza que no las toca pasa")
-c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)])
-ok(c == 1 and "::error::" in o, "uno que cambia las dos cosas falla, con el error en claro")
-c, o = pr([("mover", "tests/aceptacion/P01_caso.py", "tests/unit/P01_caso.py")])
-ok(c == 1, "mover una prueba de aceptación fuera de su carpeta cuenta en los dos sitios y falla")
-c, o = pr([("escribir", "tests/aceptacion-viejas/P01_z.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)])
-ok(c == 1, "una carpeta que solo empieza igual cuenta como fuera")
-c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], acept="tests/aceptacion/")
-ok(c == 1, "con la barra final en ACEPTACION, igual")
+print("El workflow de las pruebas de aceptación: con el camino ligero, pruebas, código y kit van juntos (2.0.0)")
 
+
+def cuenta(o, dentro, fuera, kit=None):
+    """La línea que dice qué cambia: dentro de la carpeta, del kit y fuera."""
+    import re as _re
+    m = _re.search(r"Changed: (\d+) files in \S+, (\d+) of the kit, the list: \d, and (\d+) outside", o)
+    return bool(m) and int(m.group(1)) == dentro and int(m.group(3)) == fuera and (kit is None or int(m.group(2)) == kit)
+
+
+c, o = pr([("escribir", "tests/aceptacion/P01_caso.py", None), ("escribir", "tests/aceptacion/P02_caso.py", None)])
+ok(c == 0 and cuenta(o, 2, 0), "un pull request que solo toca las pruebas de aceptación pasa")
+c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/unit/test_x.py", None)])
+ok(c == 0 and cuenta(o, 0, 2), "el de una pieza que no las toca pasa")
+c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], lista="P01\n", titulo="P01 · alta")
+ok(c == 0 and cuenta(o, 1, 1), "uno que cambia las pruebas de su pieza y su código pasa: van juntos")
+c, o = pr([("mover", "tests/aceptacion/P01_caso.py", "tests/unit/P01_caso.py")])
+ok(c == 1 and "quita o mueve" in o, "mover la única prueba de aceptación fuera de su carpeta la vacía, y falla")
+c, o = pr([("escribir", "tests/aceptacion-viejas/P01_z.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)])
+ok(cuenta(o, 1, 1), "una carpeta que solo empieza igual cuenta como fuera")
+c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], acept="tests/aceptacion/")
+ok(cuenta(o, 1, 1), "con la barra final en ACEPTACION, igual")
 c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/aceptacion/P01_año.py", None)])
-ok(c == 1, "una prueba con acento en el nombre cuenta como dentro: con código, falla")
+ok(cuenta(o, 1, 1), "una prueba con acento en el nombre cuenta como dentro")
 c, o = pr([("escribir", "tests/aceptacion/P01_sesión.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)])
 ok(c == 0, "y un pull request de escenarios con acentos pasa")
 c, o = pr([("escribir", "app/main.py", None), ("escribir", "pruebas/aceptación/P01_caso.py", None)], acept="pruebas/aceptación")
-ok(c == 1, "una carpeta con acento, también")
+ok(cuenta(o, 1, 1), "una carpeta con acento, también")
 for buena in ("./tests/aceptacion", "././tests/aceptacion", "tests/aceptacion//"):
     c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], acept=buena)
-    ok(c == 1, f"con ACEPTACION «{buena}», la carpeta se reconoce")
+    ok(cuenta(o, 1, 1), f"con ACEPTACION «{buena}», la carpeta se reconoce")
 for mala in ("app/main.py", ""):
     c, o = pr([("escribir", "app/main.py", None)], acept=mala)
     ok(c == 1 and "no es una carpeta" in o, f"con ACEPTACION «{mala}», que no es una carpeta, falla y lo dice")
 c, o = pr([("borrar", "tests/aceptacion", None), ("escribir", "app/main.py", None)])
 ok(c == 1 and "quita o mueve" in o, "quitar la carpeta de las pruebas falla")
+
+print("El kit cambia en el pull request de versión, con el código y sin título propio")
 c, o = pr([("escribir", ".github/workflows/pruebas-aceptacion.yml", None), ("escribir", "app/main.py", None)])
-ok(c == 1 and "va en su propio pull request" in o, "cambiar el workflow junto con código falla")
-c, o = pr([("escribir", ".github/workflows/pruebas-aceptacion.yml", None), ("escribir", "CLAUDE.md", None)], titulo="Kit · el control")
-ok(c == 0, "cambiarlo con el CLAUDE.md en un «Kit · » pasa: es el kit")
-
-print("Lo que cambia el kit lleva el título «Kit · » (1.30.1)")
+ok(c == 0 and cuenta(o, 0, 1, kit=1), "cambiar el workflow junto con código pasa")
 c, o = pr([("escribir", "CLAUDE.md", None), ("escribir", "app/main.py", None)], titulo="P09 · algo")
-ok(c == 1 and "«Kit · »" in errores(o), "el CLAUDE.md con código y un título de pieza falla")
-c, o = pr([("escribir", "CLAUDE.md", None)], titulo="P09 · algo")
-ok(c == 1 and "«Kit · »" in errores(o), "el CLAUDE.md solo, con un título de pieza, falla")
+ok(c == 0 and cuenta(o, 0, 1, kit=1), "el CLAUDE.md con código y un título de pieza pasa")
 c, o = pr([("escribir", "CLAUDE.md", None)], titulo="Kit · reglas")
-ok(c == 0, "el CLAUDE.md solo, con «Kit · », pasa")
-c, o = pr([("escribir", "CLAUDE.md", None)], titulo='Revert "Kit · reglas"')
-ok(c == 0, "y la reversión de ese «Kit · », también")
-
-print("Los demás workflows cuentan como kit, igual que este (1.30.1)")
+ok(c == 0, "un «Kit · » de antes sigue pasando")
 WF_ANTES = "    steps:\n      - uses: actions/checkout@aaaa  # v6.0.0\n        with:\n          fetch-depth: 0\n"
 WF_DESPUES = WF_ANTES.replace("@aaaa  # v6.0.0", "@bbbb  # v7.0.1")
 FLUJOS = {".github/workflows/pruebas-aceptacion.yml": WF_ANTES, ".github/workflows/pruebas.yml": WF_ANTES}
 SUBE = [("texto", f, WF_DESPUES) for f in FLUJOS]
-c, o = pr(SUBE, titulo="Kit · sube actions/checkout a 7.0.1", base_textos=FLUJOS)
-ok(c == 0, "el workflow y otro workflow en un «Kit · » pasan (el pull request agrupado de Dependabot)")
-c, o = pr(SUBE + [("escribir", "app/main.py", None)], titulo="Kit · sube actions/checkout a 7.0.1", base_textos=FLUJOS)
-ok(c == 1 and "va en su propio pull request" in errores(o), "el workflow, otro workflow y código fallan")
 c, o = pr(SUBE, titulo="Bump actions/checkout from 6.0.0 to 7.0.1", base_textos=FLUJOS)
-ok(c == 0, "«Bump actions/checkout» que cambia el control y otro workflow pasa con su título (#2026-11-26-5)")
-c, o = pr([("texto", ".github/workflows/pruebas.yml", WF_DESPUES)], titulo="P09 · algo", base_textos=FLUJOS)
-ok(c == 0, "un pull request de pieza que solo cambia un workflow pasa")
-c, o = pr(SUBE + [("escribir", "CLAUDE.md", None)], titulo="Bump actions/checkout", base_textos=FLUJOS)
-ok(c == 1 and "«Kit · »" in errores(o), "con el CLAUDE.md, los workflows vuelven a pedir «Kit · »")
-
-print("La configuración del repositorio va como «Kit · » (1.30.1)")
+ok(c == 0 and cuenta(o, 0, 0, kit=2), "«Bump actions/checkout» que cambia el control y otro workflow pasa con su título (#2026-11-26-5)")
 for conf in ("CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS", ".github/dependabot.yml", ".github/dependabot.yaml"):
-    c, o = pr([("escribir", ".github/workflows/pruebas-aceptacion.yml", None), ("escribir", conf, None)], titulo="Kit · configuración")
-    ok(c == 0, f"el workflow con {conf} en un «Kit · » pasa")
-    c, o = pr([("escribir", "tests/aceptacion/P01_caso.py", None), ("escribir", conf, None)], titulo="Escenarios · P01")
-    ok(c == 1 and "y código fuera de ellas" in errores(o), f"las pruebas de aceptación con {conf} fallan: frente a ellas, cuenta como fuera")
-c, o = pr([("escribir", "scripts/corredor", None), ("escribir", ".github/CODEOWNERS", None)], titulo="Kit · corredor",
+    c, o = pr([("escribir", "app/main.py", None), ("escribir", conf, None)], titulo="P09 · algo")
+    ok(c == 0 and cuenta(o, 0, 1, kit=1), f"{conf} cuenta como kit y va con el código")
+c, o = pr([("escribir", "scripts/corredor", None), ("escribir", "app/main.py", None)], titulo="P09 · algo",
           env_wf={"CORREDOR": "./scripts/corredor", "SUFIJO": "_test.go"}, ejecutables=("scripts/corredor",))
-ok(c == 0, "el corredor propio con CODEOWNERS en un «Kit · » pasa")
-c, o = pr([("escribir", "scripts/corredor", None)], titulo='Revert "Kit · corredor"',
-          env_wf={"CORREDOR": "./scripts/corredor", "SUFIJO": "_test.go"}, ejecutables=("scripts/corredor",))
-ok(c == 0, "la reversión de un «Kit · » que cambió el corredor propio pasa")
+ok(c == 0 and cuenta(o, 0, 1, kit=1), "el corredor propio cuenta como kit y va con el código")
 
 print("Montar el kit en un repositorio que aún no tiene pruebas de aceptación")
 c, o = pr([("escribir", ".github/workflows/pruebas-aceptacion.yml", None), ("escribir", "CLAUDE.md", None)], sin_carpeta=True)
@@ -262,6 +247,21 @@ c, o = activas({"P01": "falla", "P02": "falla"}, None, "Escenarios · P01 + P02 
 ok(c == 0, "uno de varias piezas, también")
 c, o = activas({"P01": "falla"}, None, "P09 · otra cosa")
 ok(c == 0, "una pieza que aún no está en la lista no corre sus pruebas")
+BORRADOR = {"DRAFT": "true"}
+c, o = activas({"P01": "falla"}, None, "P01 + P02 · 2.0.0", entorno=BORRADOR)
+ok(c == 0 and "P01 (escenarios)" in o, "en borrador, las pruebas de una pieza del título que no está en la lista tienen que fallar, y fallan: verde")
+c, o = activas({"P01": "pasa"}, None, "P01 · alta", entorno=BORRADOR)
+ok(c == 1 and "ya pasan" in o, "en borrador, si ya pasan sin estar en la lista, falla y dice que la añada")
+c, o = activas({"P01": "saltada"}, None, "P01 · alta", entorno=BORRADOR)
+ok(c == 1, "en borrador, unas que se saltan no fallan como pruebas")
+c, o = activas({"P01": "pasa"}, "P01\n", "P01 · alta", entorno=BORRADOR)
+ok(c == 0, "en borrador, la pieza ya en la lista tiene que pasar, y pasa")
+c, o = activas({"P01": "falla"}, None, "P01 + Kit · x", entorno=BORRADOR)
+ok(c == 0 and "P01 (escenarios)" in o, "en borrador, lo que no es una pieza en el título se ignora")
+c, o = activas({"P01": "pasa"}, None, 'Revert "P01 · alta"', entorno=BORRADOR)
+ok(c == 0, "una reversión en borrador no corre las de su pieza")
+c, o = activas({"P01": "pasa"}, None, "P01 · alta")
+ok(c == 0 and "(escenarios)" not in o, "listo para revisión, el paso no las corre: el anterior exige que estén en la lista")
 c, o = activas({"P01": "pasa"}, "P01\n", "P01 · alta de clientes")
 ok(c == 0, "la pieza que se añade a la lista pasa si sus pruebas pasan")
 c, o = activas({"P01": "falla"}, "# piezas activas\nP01\n", "P01 · alta de clientes")
@@ -394,17 +394,23 @@ else:
 c, o = pr([("escribir", "tests/aceptacion/__init__.py", None)], titulo="Escenarios · P01")
 ok(c == 1 and "__init__.py" in o, "una carpeta de aceptación con __init__.py falla: pytest ejecutaría el de arriba")
 
-print("La lista de piezas activas no pierde ninguna pieza (#2026-11-19-7)")
-c, o = pr([("lista", "P02\n", None), ("escribir", "app/main.py", None)], lista="P01\nP02\n", titulo="P03 · x")
-ok(c == 1 and "quita P01" in o, "quitar una pieza de la lista con código falla")
+print("La lista de piezas activas no pierde ninguna pieza, salvo con sus pruebas (#2026-11-19-7; 2.0.0)")
+P02 = {"tests/aceptacion/P02_caso.py": "x = 1\n"}
+c, o = pr([("lista", "P02\n", None), ("escribir", "app/main.py", None)], lista="P01\nP02\n", titulo="P03 · x", base_textos=P02)
+ok(c == 1 and "takes P01 off" in o, "quitar una pieza de la lista con código, dejando sus pruebas, falla")
 c, o = pr([("borrar", ".github/piezas-activas.txt", None), ("escribir", "app/main.py", None)], lista="P01\n", titulo="P03 · x")
-ok(c == 1 and "quita P01" in o, "borrar la lista, también")
-c, o = pr([("lista", "P02\n", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], lista="P01\nP02\n", titulo="Escenarios · P01 · nuevo caso")
+ok(c == 1 and "takes P01 off" in o, "borrar la lista, también")
+c, o = pr([("lista", "P02\n", None), ("borrar", "tests/aceptacion/P01_caso.py", None), ("escribir", "app/main.py", None)],
+          lista="P01\nP02\n", titulo="P53 · lo que sale", base_textos=P02)
+ok(c == 0 and "P01 leaves the list together with its tests" in o, "una pieza sale de la lista con sus pruebas: lo que se quita se lleva sus pruebas")
+c, o = pr([("lista", "P02\n", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], lista="P01\nP02\n", titulo="Escenarios · P01 · nuevo caso", base_textos=P02)
 ok(c == 0 and "sale de la lista" in o, "el pull request de escenarios de P01 la saca mientras cambian sus escenarios")
-c, o = pr([("lista", "P01\n", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], lista="P01\nP02\n", titulo="Escenarios · P01 · x")
-ok(c == 1 and "quita P02" in o, "pero no otra pieza")
+c, o = pr([("lista", "P01\n", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], lista="P01\nP02\n", titulo="Escenarios · P01 · x", base_textos=P02)
+ok(c == 1 and "takes P02 off" in o, "pero no otra pieza")
 c, o = pr([("escribir", "app/main.py", None)], lista="P02\n", titulo="P01 · alta")
-ok(c == 1 and "no está en" in o, "el pull request de una pieza con pruebas en la carpeta que no la añade falla")
+ok(c == 1 and "no está en" in o, "listo para revisión, el pull request de una pieza con pruebas en la carpeta que no la añade falla")
+c, o = pr([("escribir", "app/main.py", None)], lista="P02\n", titulo="P01 · alta", borrador=True)
+ok(c == 0, "en borrador, aún no: el paso siguiente exige que sus pruebas fallen")
 c, o = pr([("escribir", "app/main.py", None), ("lista", "P02\nP01\n", None)], lista="P02\n", titulo="P01 · alta")
 ok(c == 0, "y pasa si la añade")
 c, o = pr([("escribir", "app/main.py", None)], lista="P02\n", titulo="P05 · migrar la base")
@@ -413,14 +419,14 @@ c, o = pr([("escribir", "app/main.py", None)], sin_carpeta=True, titulo="P01 · 
 ok(c == 0, "una rama abierta antes de los primeros escenarios no sale como «quita la carpeta»")
 
 print("Lo que abrió la protección de la lista (revisión de sus arreglos)")
-c, o = pr([("lista", "P02\n", None), ("escribir", "app/main.py", None)], lista="P01\nP02\n", titulo="Escenarios · P01 · arreglo")
-ok(c == 1 and "quita P01" in o, "un «Escenarios · P01» que cambia código no puede sacar P01 de la lista")
-c, o = pr([("lista", "P02\n", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], lista="P01\nP02\n", titulo="Escenarios · P01")
+c, o = pr([("lista", "P02\n", None), ("escribir", "app/main.py", None)], lista="P01\nP02\n", titulo="Escenarios · P01 · arreglo", base_textos=P02)
+ok(c == 1 and "takes P01 off" in o, "un «Escenarios · P01» que cambia código no puede sacar P01 de la lista")
+c, o = pr([("lista", "P02\n", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], lista="P01\nP02\n", titulo="Escenarios · P01", base_textos=P02)
 ok(c == 0, "con el título que pone el agente, «Escenarios · P01», sí la saca")
-c, o = pr([("lista", "P02\n", None), ("escribir", "app/main.py", None)], lista="P01\nP02\n", titulo='Revert "P01 · alta de clientes"')
+c, o = pr([("lista", "P02\n", None), ("escribir", "app/main.py", None)], lista="P01\nP02\n", titulo='Revert "P01 · alta de clientes"', base_textos=P02)
 ok(c == 0 and "reversión saca P01" in o, "la reversión de una pieza la saca de la lista, y lo avisa")
-c, o = pr([("lista", "P01\n", None), ("escribir", "app/main.py", None)], lista="P01\nP02\n", titulo='Revert "P01 · alta"')
-ok(c == 1 and "quita P02" in o, "pero no otra")
+c, o = pr([("lista", "P01\n", None), ("escribir", "app/main.py", None)], lista="P01\nP02\n", titulo='Revert "P01 · alta"', base_textos=P02)
+ok(c == 1 and "takes P02 off" in o, "pero no otra")
 c, o = pr([("escribir", "app/main.py", None)], lista="p01\n", titulo="P01 · ajuste")
 ok(c == 0, "la lista y el título se comparan sin mayúsculas")
 c, o = pr([("borrar", ".github/piezas-activas.txt", None), ("escribir", ".github/piezas-activas.txt/P01", None), ("escribir", "app/main.py", None)], lista="P01\n", titulo="P03 · x")

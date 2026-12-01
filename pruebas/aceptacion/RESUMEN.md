@@ -523,7 +523,7 @@ Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-25, en el plan (fase 
 | Una pieza ya construida entra pasando (la añade y su prueba falla: rojo) | Lo mismo, y su prueba falla | Queda en rojo | ya pasa |
 | Una pieza sin construir tiene que fallar (no la añade y su prueba falla: verde) | «Escenarios · P05» sin tocar la lista; su prueba falla | Queda en verde | ya pasa |
 | Una pieza sin construir tiene que fallar (no la añade y su prueba pasa: rojo) | Lo mismo, y su prueba pasa | Queda en rojo | ya pasa |
-| El corredor propio es parte del kit (un pull request que no es «Kit · » lo cambia: rojo) | «P09 · …» cambia el corredor propio, y todas las pruebas pasan | Queda en rojo y un error nombra la ruta del corredor | falla |
+| El corredor propio es parte del kit (cambia con el código en el pull request de la versión: verde) | «P09 · …» cambia el corredor propio y código, y todas las pruebas pasan | Queda en verde y lo cuenta como kit (2.0.0, camino ligero) | falla |
 | El corredor propio es parte del kit (un pull request «Kit · …» lo cambia: verde) | «Kit · …» cambia solo el corredor propio, y todas las pruebas pasan | Queda en verde | falla |
 
 ### P31 · El kit, montado o dicho

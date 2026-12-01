@@ -319,7 +319,7 @@ def _expresiones(v, contexto):
 
 
 def comprobar(base, cabeza, titulo, extra=None, cuerpo="", autor="persona", despues=None, omitir=("Prepara el entorno",),
-              env_wf=None, ejecutables=()):
+              env_wf=None, ejecutables=(), borrador=False):
     """Corre el workflow entero sobre un pull request y devuelve (código de salida, salida). Como en GitHub, se para en el
     primer paso que falla. extra: variables para las pruebas sembradas (p. ej. dónde escriben sus marcas); el «env:» de
     la plantilla las pisa. despues: lo que main recibe después de cortarse la rama (ver repositorio). omitir: pasos que no
@@ -327,7 +327,8 @@ def comprobar(base, cabeza, titulo, extra=None, cuerpo="", autor="persona", desp
     que está lo que pide el corredor). env_wf: cambios al «env:» de arriba de la plantilla, como los deja un proyecto que
     montó el kit ({"CORREDOR": "vitest", "CONFIG": None}: un valor lo pone, aunque sea "", y None quita la clave); van al
     entorno de los pasos, que es de donde el control lee «CORREDOR» y «CONFIG», como en GitHub. ejecutables:
-    rutas del repositorio temporal que quedan con permiso de ejecución, en la carpeta y en git (ver repositorio)."""
+    rutas del repositorio temporal que quedan con permiso de ejecución, en la carpeta y en git (ver repositorio). borrador:
+    the pull request is a draft (github.event.pull_request.draft)."""
     plantilla_env, pasos = plantilla()
     efectivo = dict(plantilla_env)
     for k, v in (env_wf or {}).items():
@@ -338,7 +339,8 @@ def comprobar(base, cabeza, titulo, extra=None, cuerpo="", autor="persona", desp
     d, sb, sh = repositorio(base, cabeza, despues, ejecutables)
     contexto = {"github.event.pull_request.base.sha": sb, "github.event.pull_request.head.sha": sh,
                 "github.event.pull_request.title": titulo, "github.event.pull_request.body": cuerpo,
-                "github.event.pull_request.user.login": autor, "github.event.pull_request.number": "1"}
+                "github.event.pull_request.user.login": autor, "github.event.pull_request.number": "1",
+                "github.event.pull_request.draft": "true" if borrador else "false"}
     env = _entorno(d, extra, efectivo.get("CORREDOR"))
     env.update({k: _expresiones(v, contexto) for k, v in efectivo.items()})
     salida = []

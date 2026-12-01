@@ -16,8 +16,9 @@
   the control runs, Entonces it is green only if those tests pass.
 - A piece not built still has to fail. Dado a scenarios pull request that does not add its piece to the list, Cuando
   the control runs, Entonces it is green only if those tests fail as tests.
-- A project's own runner is part of the kit. Dado a repository with a runner of its own, Cuando a pull request that is
-  not «Kit · » changes it, Entonces the control fails and names the runner; a «Kit · » pull request may change it.
+- A project's own runner is part of the kit. Dado a repository with a runner of its own, Cuando the version's pull
+  request changes it together with code, Entonces the control counts it as kit and stays green (the light path,
+  tecnologia/metodologia-desarrollo#2026-12-01, which retires the «Kit · » pull request apart).
 
 Contra la plantilla del workflow (pruebas-aceptacion.yml), con flujo.py, como P01 a P03: el workflow entero sobre un
 repositorio temporal con la base y la cabeza de un pull request. Contrato de la pieza: decisión
@@ -331,16 +332,16 @@ def con_otro_corredor(inf, acept, activas):
         rojo_y_dice(problemas, rc, salida, que, palabra)
         inf.escenario(f"Sin corredor no hay control ({que})", problemas, salida if problemas else "")
 
-    # 8 · El corredor propio es parte del kit: un pull request que no es «Kit · » y lo cambia falla y nombra el
-    #     corredor, aunque todas las pruebas pasen; uno «Kit · …» que lo cambia queda en verde
+    # 8 · El corredor propio es parte del kit y, con el camino ligero, cambia con el código en el pull request de la
+    #     versión: el control lo cuenta como kit y queda en verde
     todas = {"P05_alta": "PASA", "P06_baja": "PASA"}
     cambio = {CORREDOR_PROPIO: corredor_falso(todas) + "# cambio\n", **CODIGO}
     rc, salida, _ = con_propio(todas, cabeza=cambio)
-    problemas = [] if rc != 0 else ["el control pasó con un pull request «P09 · …» que cambia el corredor propio"]
-    if not any(CORREDOR_PROPIO in l for l in flujo.errores(salida)):
-        problemas.append(f"ningún error nombra el corredor ({CORREDOR_PROPIO})")
-    inf.escenario("El corredor propio es parte del kit (un pull request que no es «Kit · » lo cambia: rojo)", problemas,
-                  salida if problemas else "")
+    problemas = flujo.verde(rc, salida)
+    if "1 of the kit" not in salida:
+        problemas.append("el control no contó el corredor como kit («1 of the kit»)")
+    inf.escenario("El corredor propio es parte del kit (cambia con el código en el pull request de la versión: verde)",
+                  problemas, salida if problemas else "")
 
     rc, salida, _ = con_propio(todas, cabeza={CORREDOR_PROPIO: cambio[CORREDOR_PROPIO]},
                                titulo="Kit · el corredor de aceptación")
