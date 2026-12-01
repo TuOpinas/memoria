@@ -63,7 +63,7 @@ Cada organización tiene una raíz en una carpeta compartida (Drive, OneDrive, i
 
 El corte entre los dos archivos de la raíz es qué es propio y qué es igual en todas partes. `guia.md` es solo de la organización y cabe en una pantalla: qué áreas hay con su responsable y su cuenta, quién mantiene el contexto, quién administra la carpeta compartida, las reglas propias de la casa y la receta para conectarse. `metodo.md` lo genera el plugin y nadie lo edita: reúne el contrato, el estilo y el índice de skills, para que funcionen también con Gemini o con quien abra la carpeta sin el plugin.
 
-La raíz se lee por niveles y nunca entera. Al abrir solo entran cuatro cosas: la primera línea de `metodo.md`, `guia.md`, el bloque `Proyectos` del área y `base/premisas.md` si existe. Con eso ya se sabe qué existe, de quién es y dónde está; `base/` y todo lo demás entran a demanda, cada uno con su disparador.
+La raíz se lee por niveles y nunca entera. Al abrir solo entran tres cosas: la primera línea de `metodo.md`, `guia.md` y el bloque `Proyectos` del área. Con eso ya se sabe qué existe, de quién es y dónde está; `base/` y todo lo demás entran a demanda, cada uno con su disparador.
 
 El número de versión vive en el plugin y en la primera línea de `metodo.md`. Al abrir sesión o al poner al día un tablero se comparan, y si la raíz se quedó atrás, la primera cuenta con el plugin más nuevo copia el `metodo.md` del plugin sin preguntar.
 

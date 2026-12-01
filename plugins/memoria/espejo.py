@@ -14,7 +14,7 @@ lo que se declaró nuevo, y nunca un .md vacío, que pierde su cabecera o que en
 
   espejo.py rutas <copia> [<area>/<proyecto>] [--listado <device_list_dir de la carpeta del proyecto>]
       Qué traer para abrir sesión, por rondas: imprime una ruta por línea (relativa a la raíz) de lo que falta en la copia, o
-      COMPLETA. Primera ronda: guia.md, metodo.md, base/premisas.md y base/contexto.md; segunda: el area.md de cada área de la
+      COMPLETA. Primera ronda: guia.md, metodo.md y base/contexto.md; segunda: el area.md de cada área de la
       tabla de guia.md; tercera, solo con proyecto: el decisiones.md de cada proyecto del índice de su área (lo único que
       abrir.py lee de los demás) y proyecto.md, decisiones.md y sesiones.md del proyecto activo; cuarta, los archivados de
       este año y del anterior que nombra la línea «Archivado:» de esos registros y, con --listado, todos los archivados del
@@ -237,7 +237,7 @@ def rutas(copia, activo, listado=None):
     viejo = lambda r: r in frescos and (copia / r).is_file() and time.time() - (copia / r).stat().st_mtime > FRESCO
     ausente = lambda r: not (copia / r).is_file() and r not in faltan
     falta = lambda r: (ausente(r) or viejo(r)) and r not in faltan
-    ronda = [r for r in ("guia.md", "metodo.md", "base/premisas.md", "base/contexto.md") if ausente(r)]
+    ronda = [r for r in ("guia.md", "metodo.md", "base/contexto.md") if ausente(r)]
     if not ronda:
         guia = leer(copia / "guia.md")
         if guia is None:
@@ -248,7 +248,7 @@ def rutas(copia, activo, listado=None):
         if not ronda:
             ronda = sorted(r for r in frescos if viejo(r) and not r.endswith(("proyecto.md", "decisiones.md", "sesiones.md")))
             # sin proyecto, abrir.py solo lee hasta los area.md; con proyecto, de los demás solo lee decisiones.md (el barrido
-            # de «Afecta a», «Cuestiona a» y «Responde a»), y del activo sus tres archivos
+            # de «Afecta a»), y del activo sus tres archivos
             if activo:
                 for a in areas:
                     ronda += [f"{a}/{p}/decisiones.md" for p in proyectos_de(leer(copia / a / "area.md"))]
@@ -267,7 +267,7 @@ def rutas(copia, activo, listado=None):
                             ronda.append(r.rsplit("/", 1)[0] + "/" + n[0])
                 # con el listado de la carpeta del proyecto (device_list_dir), todos sus archivados, de cualquier año: también
                 # los hechos a mano o en otra computadora, que «Archivado:» no nombra, para que la rotación no elija un nombre
-                # que ya existe y para que sus «Responde a:» cierren cuestionamientos (revisión de la 1.23, segunda vuelta)
+                # que ya existe (revisión de la 1.23, segunda vuelta)
                 if listado:
                     ronda += [f"{activo}/{n}" for n in archivados_del_listado(listado)]
                 # en un proyecto de desarrollo (1.27), los archivos del kit que nombra su sección «Desarrollo», que pueden

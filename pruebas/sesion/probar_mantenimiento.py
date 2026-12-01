@@ -67,7 +67,7 @@ os.utime(tarde, (t_, t_))
 # un proyecto terminado con una sesión de esta semana: cuenta para la adopción
 DH = R / "archivo/historia"
 anadir(DH / "sesiones.md", "# Sesiones\n", "\n## 2026-11-14\nTema: cierre.\nSesión de: Dani Prueba · plugin 1.26.5\n")
-# cuestionamientos: uno respondido en un registro archivado, dos del mismo día con respuesta solo al segundo
+# an old root's challenges (2.0.0 no longer reads them): they must not break anything
 OS = R / "operacion/soporte"
 escribir(R / "ventas/cuentas/decisiones-2026.md", "---\nestado: vigente\n---\n# Decisiones archivadas\n\n## 2026-10-06 · Mantenemos el precio\nDecidió: x.\nResponde a: operacion/soporte#2026-10-03\n")
 anadir(OS / "decisiones.md", "# Decisiones\n", "\n## 2026-11-12 · Cuestionamiento: segundo\nPlanteó: Ana Prueba.\nCuestiona a: ventas/cuentas#2026-09-21\n"
@@ -97,10 +97,7 @@ es = sec(o, "ESPERA")
 ok("espera a Beto Prueba" in es and "Que Beto firme" in es, "un paso con el nombre de pila único se reconoce")
 ok("espera a Ana Prueba" not in es, "Ana lleva ventas/cuentas: un paso que la nombra no le espera «en proyectos de otros»")
 ok("te esperan a ti" not in es, "a la cuenta no le espera nada aquí")
-cq = sec(o, "CUESTIONAMIENTOS")
-ok("operacion/soporte#2026-10-03" not in cq, "un cuestionamiento respondido en un registro archivado no sale abierto")
-ok("operacion/soporte#2026-11-12 ·" in cq and "operacion/soporte#2026-11-12-2" not in cq, "responder al -2 no cierra el del mismo día sin sufijo")
-ok("responde Ana Prueba" in cq, "dice quién responde")
+ok("=== CUESTIONAMIENTOS" not in o and "Cuestiona a" not in o, "challenges left in 2.0.0: an old root's «Cuestiona a:» and «Responde a:» lines are read as plain text, with no block of their own")
 cf = sec(o, "CONFLICTOS")
 ok("nota (1).md" in cf and "resolucion-de-conflictos" not in cf and "contrato (2).pdf" not in cf, f"solo copias en conflicto con su original al lado ({cf.strip()})")
 ss = sec(o, "SIN_SESION")
@@ -114,7 +111,6 @@ r = corre("--cuenta", "carla@ejemplo.test")
 o = r.stdout
 ok(r.returncode == 0 and "no administra la carpeta" in sec(o, "CUENTA") and "ventas (colabora)" in sec(o, "CUENTA"), "la cuenta dice qué es suyo")
 ok("SECRETO-PRECIOS" not in o and "SECRETO-NOMINA" not in o and "nomina" not in o and "precios" not in o, "nada restringido que no lleve: ni pasos ni nombres")
-ok("operacion" not in sec(o, "CUESTIONAMIENTOS") or "(ninguno" in sec(o, "CUESTIONAMIENTOS"), "lo de áreas ajenas no se mira")
 ok("las áreas que no son de esta cuenta" in sec(o, "NO_REVISADO"), "dice que lo demás lo revisa quien administra")
 
 print("mantenimiento.py: argumentos y rutas")

@@ -18,13 +18,13 @@ Anexo de la skill `sesion` (1.26.6; el rastro de los arreglos, 1.26.8). Siete te
 |---|---|---|
 | 1. Adopción | Quién cerró sesión en la ventana y quién no; las firmas que no son de nadie del registro | Quien administra: diez minutos con quien no abrió (casi siempre le falta un primer proyecto propio, con final y fecha); una firma desconocida, un «también:» en su línea |
 | 2. Estatus al día | Proyectos con el Estatus más viejo que su última sesión; áreas, contra las sesiones de su responsable | El responsable de cada uno, al cerrar su siguiente sesión |
-| 3. Decisiones en espera | Pasos que nombran a alguien que no lleva el proyecto, primero los tuyos; cuestionamientos sin respuesta, con quién responde | Lo tuyo, tú; lo de otros, la persona nombrada o quien lleva el proyecto; un cuestionamiento, el responsable de lo cuestionado (de una premisa, el de contexto) |
+| 3. Decisiones en espera | Pasos que nombran a alguien que no lleva el proyecto, primero los tuyos | Lo tuyo, tú; lo de otros, la persona nombrada o quien lleva el proyecto |
 | 4. Sincronización | Copias en conflicto de Drive («nota (1).md» junto a «nota.md») | Quien abra sesión en ese proyecto: Claude junta las dos versiones (`cerrar.md`, «Copias en conflicto»). No se borra nada |
 | 5. Trabajo fuera de la memoria | Lo cambiado después del último cierre de su proyecto, y proyectos con archivos y ninguna sesión | El responsable del proyecto, en su siguiente sesión: se pregunta quién lo hizo y se registra |
 | 6. Versión y permisos | El plugin de cada uno en su última sesión | La persona actualiza el plugin. Los permisos de Drive no se miran aquí: la fila dice «no revisados» y se ofrece «revisa los permisos» (`permisos.md`) |
 | 7. Estructura | `verificar.sh` | «Arreglar», abajo |
 
-Los pasos no llevan fecha: de lo que espera se dice dónde está, no desde cuándo. Un cuestionamiento sí: «abierto desde».
+Los pasos no llevan fecha: de lo que espera se dice dónde está, no desde cuándo.
 
 ## Cómo
 

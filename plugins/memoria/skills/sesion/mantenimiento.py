@@ -10,7 +10,7 @@ Uso: mantenimiento.py <raiz> --cuenta CORREO [--dias N] [--plugin X.Y.Z] [--tope
   --dias     la ventana de «esta semana» o «este mes» (7 por defecto)
   --plugin   la versión del plugin de quien lo corre: dice quién trabaja con uno anterior y si la raíz está en solo lectura
   --tope     cuántas líneas por tema (10 por defecto); lo demás sale como «… y N más»
-  --tema     un tema entero, sin tope: ADOPCION, ESTATUS, ESPERA, CUESTIONAMIENTOS, CONFLICTOS o SIN_SESION
+  --tema     un tema entero, sin tope: ADOPCION, ESTATUS, ESPERA, CONFLICTOS o SIN_SESION
   --hoy      solo para las pruebas; por defecto, el día en la zona horaria de guia.md
 
 Imprime CUENTA, ESCRITURA y VENTANA, y después un bloque por tema:
@@ -20,7 +20,6 @@ Imprime CUENTA, ESCRITURA y VENTANA, y después un bloque por tema:
                     responsable, que es quien lo escribe (tema 2)
   ESPERA            los siguientes pasos que nombran a alguien que no lleva el proyecto: primero los que esperan a la
                     cuenta, después los que esperan a otros (tema 3)
-  CUESTIONAMIENTOS  los abiertos, con quién los responde (tema 3)
   CONFLICTOS        copias en conflicto de Drive con su original al lado (tema 4)
   SIN_SESION        decisiones.md y archivos de entregables/, taller/ y fuentes/ cambiados después del último cierre del
                     proyecto, y proyectos con archivos y ninguna sesión (tema 5). Lo que arregló el mantenimiento y dejó
@@ -1255,13 +1254,13 @@ _context_core()
 # --- end of context_core ---
 from context_core.compat import (CORREO, registro_personas, persona, nombres_de, fila_cuentas,  # noqa: E402
                                  cuentas_contexto, colaboran_en, area_restringida, con_archivados,
-                                 respuestas_viejas, clave_nombre, es_sesion, rastro_mantenimiento,
+                                 clave_nombre, es_sesion, rastro_mantenimiento,
                                  descontado, proyecto_terminado)
 
 FECHA = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 CONFLICTO = re.compile(r"^(?P<base>.+?)\s*(\(\d+\)|\[[^\]]*conflict[^\]]*\])\.md$", re.I)   # el de abrir.py
 RESP_LINEA = re.compile(r"^\s*[-*]?\s*\**\s*(?:responsable|due[ñn][oa])\s*\**\s*:\s*\**\s*(.+)$", re.I | re.M)
-TEMAS = ("ADOPCION", "ESTATUS", "ESPERA", "CUESTIONAMIENTOS", "CONFLICTOS", "SIN_SESION")
+TEMAS = ("ADOPCION", "ESTATUS", "ESPERA", "CONFLICTOS", "SIN_SESION")
 _LEIDOS = {}
 
 
@@ -1623,47 +1622,6 @@ def main(argv):
             except OSError:
                 pass
 
-    # cuestionamientos abiertos: el barrido de abrir.py, sobre los proyectos que se miran (también los terminados), con
-    # los archivados y las respuestas viejas; una premisa que reemplaza a la cuestionada después también la responde
-    respuestas, cuestiona = set(), []
-    for a_slug, slug, pc, rp, terminado in proyectos:
-        t, _ = con_archivados(pc, "decisiones", leer(pc / "decisiones.md"), hoy.year, leer)
-        for r_ in respuestas_viejas(pc, hoy.year, leer):
-            for m in re.finditer(r"([a-z0-9][\w.-]*/[a-z0-9][\w.-]*)#(20\d\d-\d\d-\d\d(?:-\d+)?)", r_):
-                respuestas.add((m.group(1), m.group(2)))
-        for e in con_ids(entradas(t)):
-            ra = re.search(r"^Responde a:\s*(.+)$", e["texto"], re.M | re.I)
-            if ra:
-                for m in re.finditer(r"([a-z0-9][\w.-]*/[a-z0-9][\w.-]*)#(20\d\d-\d\d-\d\d(?:-\d+)?)(?![\d-])", ra.group(1)):
-                    respuestas.add((m.group(1), m.group(2)))
-            ca = re.search(r"^Cuestiona a:\s*(.+)$", e["texto"], re.M | re.I)
-            if ca:
-                cuestiona.append(("%s/%s" % (a_slug, slug), e, ca.group(1).strip()))
-    reemplazo = {}
-    for l in (leer(raiz / "base" / "premisas.md") or "").split("\n"):
-        m = re.match(r"^\s*-\s*(P\d+)\s*·\s*(.+)$", l)
-        if m:
-            partes = [x.strip() for x in m.group(2).split("·")]
-            r = next((re.search(r"P\d+", x, re.I).group(0).upper() for x in partes[1:] if re.match(r"reemplaza\b", x, re.I) and re.search(r"P\d+", x, re.I)), None)
-            if r:
-                reemplazo[r] = next((x for x in partes[1:] if re.fullmatch(r"20\d\d-\d\d-\d\d", x)), "9999")
-    abiertos = []
-    for origen, e, objetivo in cuestiona:
-        if not e["id"] or (origen, e["id"]) in respuestas:
-            continue
-        mp = re.search(r"premisa\s+(P\d+)", objetivo, re.I)
-        mo = re.search(r"([a-z0-9][\w.-]*/[a-z0-9][\w.-]*)#", objetivo)
-        if mp and not mo:
-            if reemplazo.get(mp.group(1).upper(), "") >= e["fecha"].isoformat():
-                continue
-            responde = nombre_ctx or "el responsable de contexto"
-        else:
-            responde = resp_de.get(mo.group(1), "") if mo else ""
-            responde = responde or "su responsable"
-        titulo = re.sub(r"^20\d\d-\d\d-\d\d(?:-\d+)?\s*·\s*", "", e["cab"])
-        abiertos.append((e["fecha"], "%s#%s · «%s» · cuestiona a %s · responde %s · abierto desde el %s" % (origen, e["id"], titulo[:120], objetivo[:120], responde, e["fecha"])))
-    abiertos.sort(reverse=True)
-
     print("\n=== ADOPCION")
     filas = []
     for p in activos:
@@ -1688,8 +1646,6 @@ def main(argv):
     print("\n=== ESPERA")
     print("\n".join(["te esperan a ti:"] + acotado(espera_ti, "ESPERA", tope, solo) if espera_ti else ["(nada te espera a ti)"]))
     print("\n".join(["esperan a otros:"] + acotado(espera_otros, "ESPERA", tope, solo) if espera_otros else ["(nada espera a otros)"]))
-    print("\n=== CUESTIONAMIENTOS")
-    print("\n".join(acotado([x for _, x in abiertos], "CUESTIONAMIENTOS", tope, solo)) or "(ninguno abierto)")
     print("\n=== CONFLICTOS")
     print("\n".join(acotado(sorted(set(conflictos)), "CONFLICTOS", tope, solo)) or "(ninguna)")
     print("\n=== SIN_SESION")

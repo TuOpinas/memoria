@@ -1,6 +1,6 @@
 # Escribir en la carpeta
 
-Anexo del contrato (`convenciones`). Reúne lo que hace falta para escribir en un proyecto y en su área: la estructura de `area.md` y de `proyecto.md`, los formatos de los registros, la cabecera, la rotación y las prohibiciones. Se carga antes de cualquier escritura en la carpeta. Para cerrar sesión, registrar una decisión a mitad de sesión (1.26.4), registrar una premisa o escribir el `Estatus` de un área basta con este anexo; para crear un área o un proyecto, guardar o publicar un documento, mover material, migrar o montar una raíz se carga además el contrato entero (`SKILL.md`, junto a este archivo). Si la carpeta está conectada pero el shell de la computadora no la ve, se escribe además como dice el anexo `sin-consola.md`, junto a este archivo, y se lee antes de la primera escritura. Las secciones llevan el número que tienen en el contrato, y las que se citan sin estar aquí (1, 6, 7, 11, 12) son las del contrato.
+Anexo del contrato (`convenciones`). Reúne lo que hace falta para escribir en un proyecto y en su área: la estructura de `area.md` y de `proyecto.md`, los formatos de los registros, la cabecera, la rotación y las prohibiciones. Se carga antes de cualquier escritura en la carpeta. Para cerrar sesión, registrar una decisión a mitad de sesión (1.26.4) o escribir el `Estatus` de un área basta con este anexo; para crear un área o un proyecto, guardar o publicar un documento, mover material, migrar o montar una raíz se carga además el contrato entero (`SKILL.md`, junto a este archivo). Si la carpeta está conectada pero el shell de la computadora no la ve, se escribe además como dice el anexo `sin-consola.md`, junto a este archivo, y se lee antes de la primera escritura. Las secciones llevan el número que tienen en el contrato, y las que se citan sin estar aquí (1, 6, 7, 11, 12) son las del contrato.
 
 **Los nombres de antes de la 1.22** (`Dueño`, `Panorama`, `En corto`, `afirma`, `enlaces.md`…) los lista el contrato, sección 11, «Los nombres de antes de la 1.22»: se leen las dos formas y se escribe solo la nueva. El cierre que escribe el `Estatus` en un área o un proyecto sin migrar retira los bloques viejos de estatus y lleva a «Siguiente» las prioridades que falten; lo demás lo renombra la migración (skill `sesion`).
 
@@ -180,22 +180,11 @@ Reemplaza: area/proyecto#AAAA-MM-DD · su título
 Afecta a: entregables/x.md · otra-area/proyecto (qué le cambia, en media línea)
 ```
 
-Las líneas van en este orden y solo están las que tienen algo que decir: `Descartado`, `Reemplaza` (o `Responde a`) y `Afecta a` son opcionales. `Afecta a` va siempre la última, porque es la que avisa a otros proyectos.
+Las líneas van en este orden y solo están las que tienen algo que decir: `Descartado`, `Reemplaza` y `Afecta a` son opcionales. `Afecta a` va siempre la última, porque es la que avisa a otros proyectos.
 
-Una decisión que contesta a un cuestionamiento añade `Responde a: <identificador del cuestionamiento>`; una que sustituye a otra anterior añade `Reemplaza: <identificador de la sustituida> · <su título>` (la anterior no se edita: sigue en el registro); y una que se apoya en una premisa puede nombrarla en `Por qué` («premisa P2»).
+Una decisión que sustituye a otra anterior añade `Reemplaza: <identificador de la sustituida> · <su título>` (la anterior no se edita: sigue en el registro). To disagree with another project's decision, its responsible is told and, if they change it, they register a decision that replaces it. Entries of older roots with `Cuestiona a:`, `Responde a:` or `Planteó:` stay as they are and are read as plain text.
 
-**Identificador de una entrada.** Cada entrada de `decisiones.md`, decisión o cuestionamiento, se cita como `area/proyecto#AAAA-MM-DD`, la fecha de su encabezado. Si ese día hay más de una en el mismo `decisiones.md`, la más antigua es `#AAAA-MM-DD` y las siguientes `#AAAA-MM-DD-2`, `-3`, contando desde la de más abajo, que es la más antigua; los cuestionamientos cuentan en la misma serie. Se deduce del registro: no se escribe en el encabezado, y como las entradas no se editan ni se reordenan, no cambia nunca. Una entrada sin fecha válida en el encabezado no tiene identificador y no se puede citar. Dentro del mismo proyecto basta `#AAAA-MM-DD`.
-
-**Cuestionamientos.** Cualquiera puede cuestionar una decisión de otro proyecto o una premisa. El cuestionamiento se escribe en el `decisiones.md` de un proyecto propio, desde una sesión de quien cuestiona, porque nadie escribe en el área de otro:
-
-```markdown
-## AAAA-MM-DD · Cuestionamiento: el tope de 5.000 MXN deja fuera las compras recurrentes
-Planteó: Nombre Apellido
-Por qué: … (qué no cuadra, con su dato o su fuente)
-Cuestiona a: compras/automatizacion-ordenes#2026-08-29
-```
-
-`Cuestiona a` lleva un identificador de decisión o `premisa P<n>`. El cuestionamiento sigue abierto hasta que el responsable de lo cuestionado registra en su proyecto una decisión con `Responde a: <identificador del cuestionamiento>`, que mantiene lo decidido o lo reemplaza. Mantenerlo también es una decisión («lo mantengo, porque…»): se registra igual, con su por qué, y es lo que cierra el cuestionamiento. Una premisa la responde el responsable de contexto con una premisa nueva que lleve `Reemplaza P<n>`, que cierra los cuestionamientos abiertos a `P<n>`, o con una entrada con `Responde a:` en el `decisiones.md` de un proyecto suyo si la mantiene. Un cuestionamiento no es una decisión, aunque viva en el mismo registro y se cite igual: no se cuenta como tal.
+**Identificador de una entrada.** Cada entrada de `decisiones.md` se cita como `area/proyecto#AAAA-MM-DD`, la fecha de su encabezado. Si ese día hay más de una en el mismo `decisiones.md`, la más antigua es `#AAAA-MM-DD` y las siguientes `#AAAA-MM-DD-2`, `-3`, contando desde la de más abajo, que es la más antigua. Se deduce del registro: no se escribe en el encabezado, y como las entradas no se editan ni se reordenan, no cambia nunca. Una entrada sin fecha válida en el encabezado no tiene identificador y no se puede citar. Dentro del mismo proyecto basta `#AAAA-MM-DD`.
 
 Cuando decide alguien de fuera de la organización (un cliente, un proveedor, un socio), `Decidió: Nombre Apellido (Organización)` («Personas de fuera», sección 3): el tablero separa a quienes deciden de dentro y de fuera, y a los de fuera los agrupa por organización.
 
@@ -226,7 +215,7 @@ Las entradas escritas antes de adoptar este formato se dejan tal cual; el format
 
 ### Aviso entre áreas
 
-La carpeta no notifica a nadie. Por eso `Afecta a` puede nombrar proyectos de otras áreas: al abrir sesión se buscan, en los `decisiones.md` de la raíz, las líneas `Afecta a:` y `Cuestiona a:` que nombren el proyecto activo o su área entera (`area/`) (y, en la sesión del responsable de contexto, las que nombren una premisa), y las `Responde a:`, que dicen qué cuestionamiento ya está cerrado y avisan a quien lo planteó, en su proyecto, de que le respondieron. Es una búsqueda de un patrón de línea, no una lectura de archivos, y es la única operación que recorre la raíz entera al abrir. Al registrar una decisión que afecta a otra área, a mitad de sesión o al cerrar, se recuerda al usuario que avise a su responsable.
+La carpeta no notifica a nadie. Por eso `Afecta a` puede nombrar proyectos de otras áreas: al abrir sesión se buscan, en los `decisiones.md` de la raíz, las líneas `Afecta a:` que nombren el proyecto activo o su área entera (`area/`). Es una búsqueda de un patrón de línea, no una lectura de archivos, y es la única operación que recorre la raíz entera al abrir. Al registrar una decisión que afecta a otra área, a mitad de sesión o al cerrar, se recuerda al usuario que avise a su responsable.
 
 ## 5. Cabecera
 
@@ -249,7 +238,7 @@ Inmediatamente después va el título en `#`, para que quien abra el archivo sin
 |---|---|---|---|
 | `entregables/` y `taller/` | sí (en el taller, casi siempre `borrador`) | sí | sí, obligatorias las dos |
 | `proyecto.md`, `base/` | sí | sí | no |
-| `area.md`, `decisiones.md`, `sesiones.md`, `base/premisas.md`, los `inventario.md` | `vigente` siempre | sí | no |
+| `area.md`, `decisiones.md`, `sesiones.md`, los `inventario.md` | `vigente` siempre | sí | no |
 
 `area.md` y los registros llevan `vigente` desde que se crean y no lo cambian: son índice y registro, no algo que se publique. Lo que pasa de `borrador` a `vigente` es lo demás.
 
@@ -277,7 +266,7 @@ Las claves van sin acentos ni eñes.
 
 Cuando `sesiones.md` o `decisiones.md` pasa de unas 1.500 líneas o de 100 KB, o su entrada más nueva es de un año anterior, se archiva entero en la misma carpeta con el año de su entrada más nueva en el nombre (`decisiones-2026.md`; si en un mismo año hace falta otro, `decisiones-2026-2.md`) y se abre uno nuevo con su cabecera, su título y una línea «Archivado:» con los archivados que tiene, para quien lo abra sin el plugin. El tamaño cuenta porque las entradas largas llenan un registro mucho antes de llegar a las líneas (1.23), y un registro grande es lo que más cuesta leer al abrir y al poner al día el tablero. Es la única excepción a los nombres sin fechas: el año es lo que distingue el registro archivado del vivo. Lo hace `cerrar.py` antes de escribir la entrada de hoy, sin preguntar.
 
-Archivar no esconde nada: la apertura, el tablero y su barrido leen, junto al registro vivo, sus archivados de este año y del anterior, como si no se hubieran archivado. Una decisión archivada sigue avisando a quien nombra en `Afecta a`, un cuestionamiento sigue esperando respuesta y cada entrada conserva su identificador (`area/proyecto#AAAA-MM-DD-n`), que lleva el año y dice en qué archivado buscarla. Los de años anteriores no se leen enteros: lo que sostiene una decisión vieja ya está en `Alcance` o en el `Estatus`, y quien la cita la busca por su año. De ellos solo se buscan las líneas «Responde a:», que cierran cuestionamientos sin importar cuándo se respondieron. Un archivado no se edita, como el registro del que salió.
+Archivar no esconde nada: la apertura, el tablero y su barrido leen, junto al registro vivo, sus archivados de este año y del anterior, como si no se hubieran archivado. Una decisión archivada sigue avisando a quien nombra en `Afecta a` y cada entrada conserva su identificador (`area/proyecto#AAAA-MM-DD-n`), que lleva el año y dice en qué archivado buscarla. Los de años anteriores no se leen enteros: lo que sostiene una decisión vieja ya está en `Alcance` o en el `Estatus`, y quien la cita la busca por su año. Un archivado no se edita, como el registro del que salió.
 
 ## 10. Prohibiciones
 

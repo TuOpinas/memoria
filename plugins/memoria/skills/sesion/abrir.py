@@ -9,26 +9,25 @@ Google Drive imprime en CUENTA la línea PERMISOS, para ofrecer la revisión de 
 Con --minima (la apertura mínima, la primera respuesta de cualquier conversación con la carpeta conectada) imprime solo
 la primera línea de metodo.md con su veredicto, el nombre de la organización, la cuenta, una línea por proyecto de cada
 área legible (de un área restringida, solo si es de la cuenta) y los archivos sueltos en «Claude outputs», con su fecha:
-sin guia.md entero, sin premisas y sin proyecto activo aunque se pase uno. Lo suelto en «Claude outputs» sale en todos los
+sin guia.md entero y sin proyecto activo aunque se pase uno. Lo suelto en «Claude outputs» sale en todos los
 modos, al final, también al abrir un proyecto, porque la primera respuesta de la conversación lo dice siempre.
 
-Sin proyecto imprime el nivel 0 (primera línea de metodo.md, guia.md, premisas vigentes) y la lista de proyectos de
+Sin proyecto imprime el nivel 0 (primera línea de metodo.md y guia.md) y la lista de proyectos de
 cada área legible, para saber cuál se abre. Con proyecto añade el nivel 1 (el bloque Proyectos de su área, proyecto.md
 con sus diez primeros siguientes pasos y la cuenta del resto, las cinco decisiones y las tres sesiones más recientes, las
 cabeceras de entregables/), el INVENTARIO de lo que no imprimió (cuántas entradas tienen los registros y cuánto pesan con
 sus archivados, las notas de taller/ y los informes de revisión con su tamaño y las cinco notas más recientes por su
-cabecera, las filas de fuentes/inventario.md: 1.26.3) y los avisos de apertura: cuestionamientos abiertos, decisiones de
+cabecera, las filas de fuentes/inventario.md: 1.26.3) y los avisos de apertura: decisiones de
 otros proyectos que lo nombran en «Afecta a:», entregables desfasados o en borrador viejo, trabajo sin sesión, decisiones
 escritas después de la última entrada de la bitácora (1.26.4: una sesión que no se cerró), notas de
-taller que nada del proyecto cita (1.26.3) y la fecha de base/contexto.md. Con --cuenta dice qué áreas son de esa cuenta y,
-si es la del responsable de contexto, también los cuestionamientos a premisas. Con --plugin compara la versión y la
+taller que nada del proyecto cita (1.26.3) y la fecha de base/contexto.md. Con --cuenta dice qué áreas son de esa cuenta. Con --plugin compara la versión y la
 huella del metodo.md de la raíz con las del plugin, en numérico («1.14.10» es mayor que «1.14.9»), y dice el veredicto:
 RAIZ ATRASADA (se copia el del plugin), AL DIA, PLUGIN ATRASADO (no se copia nada y se avisa) o MISMA VERSION, HUELLA
 DISTINTA (no se toca). La comparación la hace el script, no quien lo lee.
 
-Nunca abre taller/, fuentes/, restringido/ ni base/ (salvo premisas.md y la cabecera de contexto.md; de taller/ del
+Nunca abre taller/, fuentes/, restringido/ ni base/ (salvo la cabecera de contexto.md; de taller/ del
 proyecto activo solo mira fechas, tamaños y cabeceras, y de fuentes/ fechas y las filas de su inventario), ni las sesiones de otros proyectos, ni los proyectos que no están en el índice de su
-área (salvo el activo). De las demás decisiones solo mira las líneas «Afecta a:», «Cuestiona a:» y «Responde a:»
+área (salvo el activo). De las demás decisiones solo mira la línea «Afecta a:»
 y la cabecera de su entrada. Lo restringido no sale salvo que el proyecto activo esté dentro, y lo que no se deja leer
 se cuenta, sin suponer qué hay.
 
@@ -1800,7 +1799,7 @@ _context_core()
 # --- end of context_core ---
 from context_core.compat import (CORREO, registro_personas, persona, nombres_de, fila_cuentas,  # noqa: E402
                                  nombre_contexto, cuentas_contexto, colaboran_en, sin_carpeta,
-                                 con_archivados, respuestas_viejas, area_restringida, personas_en_area,
+                                 con_archivados, area_restringida, personas_en_area,
                                  es_sesion, es_mantenimiento, arreglados, rastro_mantenimiento,
                                  descontado)
 from context_core.minimum import puerta_de_escritura, RECETA_ACTUALIZAR, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
@@ -1997,19 +1996,6 @@ if REG["hay"] and resp_contexto and not cuenta_resp:
 resp_contexto = re.sub(r"\s*\([^)]*\)", "", resp_contexto).strip()
 # el nombre de la celda sin lo que va entre paréntesis, como migrar_estructura.py: los dos tienen que reconocer a la misma persona
 es_resp = bool(CUENTA) and (CUENTA in cuenta_resp or (bool(resp_contexto) and not cuenta_resp and any(CUENTA in a["cuentas_dueno"] and re.sub(r"\s*\([^)]*\)", "", a["dueno"]).strip().lower() == resp_contexto.lower() for a in areas)))
-
-premisas = []
-for l in (leer(RAIZ / "base" / "premisas.md") or "").split("\n"):
-    m = re.match(r"^\s*-\s*(P\d+)\s*·\s*(.+)$", l)
-    if m:
-        partes = [x.strip() for x in m.group(2).split("·")]
-        r = next((re.search(r"P\d+", x, re.I).group(0).upper() for x in partes[1:] if re.match(r"reemplaza\b", x, re.I) and re.search(r"P\d+", x, re.I)), None)
-        f = next((x for x in partes[1:] if re.fullmatch(r"20\d\d-\d\d-\d\d", x)), "")
-        premisas.append((m.group(1).upper(), l.strip(), r, f))
-reemplazadas = {r for _, _, r, _ in premisas if r}
-if not MINIMA:
-    titulo("PREMISAS VIGENTES")
-    print("\n".join(l for pid, l, _, _ in premisas if pid not in reemplazadas) or "(no hay base/premisas.md o no tiene premisas)")
 
 def indice_proyectos(texto_area):
     """{slug: línea del índice} del bloque Proyectos, más las líneas de entregables debajo de cada uno."""
@@ -3041,7 +3027,7 @@ if notas and not cerrado:
         avisos.append(f"Notas de taller que nada cita: {len(sueltas)} de {len(notas)} (ni un basado_en del proyecto, ni proyecto.md, ni decisiones.md). "
                       "Las más recientes: " + ", ".join(rr + (f" ({cab_notas[rr]['actualizado']})" if cab_notas[rr].get("actualizado") else "") for rr in sueltas[:5]) + ".")
 
-# ---------- el barrido: Afecta a / Cuestiona a / Responde a en toda la raíz ----------
+# ---------- the sweep: «Afecta a» across the root ----------
 def proyectos_legibles():
     """(area, slug, carpeta) de cada proyecto cuyas decisiones se pueden mirar desde el proyecto activo."""
     for a in areas:
@@ -3061,96 +3047,38 @@ def proyectos_legibles():
             yield a["slug"], slug, carpeta / slug
 
 
-respuestas, cuestiona, afecta = set(), [], []
-mis_cuestionamientos, me_responden = {}, []
+afecta = []
 patron_proy = re.compile(r"(?<![\w/-])" + re.escape(ACTIVO) + r"(?![\w-])")
 # un área entera como destino: «operacion/» o «operacion/ (el área entera)», nunca «operacion/soporte»
 patron_area = re.compile(r"(?<![\w/-])" + re.escape(area_activa) + r"/(?![\w-])")
 for a_slug, slug, carpeta in proyectos_legibles():
-    # con los archivados de este año y del anterior: una decisión archivada sigue avisando y respondiendo (1.23)
+    origen = f"{a_slug}/{slug}"
+    if origen == ACTIVO:
+        continue
+    # with this year's and last year's archives: an archived decision still warns (1.23)
     t, _ = con_archivados(carpeta, "decisiones", leer(carpeta / "decisiones.md"), HOY.year, leer)
-    for r_ in respuestas_viejas(carpeta, HOY.year, leer):
-        for m in re.finditer(r"([a-z0-9][\w.-]*/[a-z0-9][\w.-]*)#(20\d\d-\d\d-\d\d(?:-\d+)?)", r_):
-            respuestas.add((m.group(1), m.group(2)))
-        for m in re.finditer(r"premisa\s+(P\d+)", r_, re.I):
-            respuestas.add(("premisa", m.group(1).upper()))
     if not t.strip():
         continue
-    origen = f"{a_slug}/{slug}"
-    # identificador de cada entrada: fecha y -2, -3… contando desde la más antigua del mismo día (de abajo arriba)
+    # each entry's identifier: date and -2, -3… counting from the oldest of the same day (bottom up)
     es = entradas(t)
     cuenta = {}
     for e in reversed(es):
         if not e["fecha"]:
-            e["id"] = ""                       # sin fecha válida no hay identificador (contrato, sección 4)
+            e["id"] = ""                       # without a valid date there is no identifier (contract, section 4)
             continue
         n = cuenta[e["fecha"]] = cuenta.get(e["fecha"], 0) + 1
         e["id"] = e["fecha"] + ("" if n == 1 else f"-{n}")
     for e in es:
-        campos = {k: (re.search(r"^" + k + r":\s*(.+)$", e["texto"], re.M | re.I) or [None, ""])[1] for k in ("Decidió", "Planteó", "Por qué", "Afecta a", "Cuestiona a", "Responde a")}
-        if campos["Responde a"]:
-            for m in re.finditer(r"([a-z0-9][\w.-]*/[a-z0-9][\w.-]*)#(20\d\d-\d\d-\d\d(?:-\d+)?)", campos["Responde a"]):
-                respuestas.add((m.group(1), m.group(2)))
-            for m in re.finditer(r"premisa\s+(P\d+)", campos["Responde a"], re.I):
-                respuestas.add(("premisa", m.group(1).upper()))
-        if origen == ACTIVO:
-            if campos["Cuestiona a"] and e["id"]:
-                mp_ = re.search(r"premisa\s+(P\d+)", campos["Cuestiona a"], re.I)
-                mis_cuestionamientos[e["id"]] = (e["cab"], e["fecha"], mp_.group(1).upper() if mp_ else None)
-            continue
-        if campos["Responde a"]:
-            for m in re.finditer(r"([a-z0-9][\w.-]*/[a-z0-9][\w.-]*)#(20\d\d-\d\d-\d\d(?:-\d+)?)", campos["Responde a"]):
-                if m.group(1) == ACTIVO:
-                    me_responden.append((origen, e, campos, m.group(2)))
-        if campos["Cuestiona a"]:
-            m = re.search(r"([a-z0-9][\w.-]*/[a-z0-9][\w.-]*)#", campos["Cuestiona a"])
-            mp = re.search(r"premisa\s+(P\d+)", campos["Cuestiona a"], re.I)
-            if (m and m.group(1) == ACTIVO) or (mp and es_resp):
-                cuestiona.append((origen, e, campos, ("premisa", mp.group(1).upper()) if mp and not m else None))
+        # «Cuestiona a:» and «Responde a:» lines that older roots still have are read as plain text (2.0.0)
+        campos = {k: (re.search(r"^" + k + r":\s*(.+)$", e["texto"], re.M | re.I) or [None, ""])[1] for k in ("Decidió", "Afecta a")}
         if campos["Afecta a"] and (patron_proy.search(campos["Afecta a"]) or patron_area.search(campos["Afecta a"])):
             afecta.append((origen, e, campos))
 
-# un cuestionamiento sigue abierto si nadie respondió a su identificador; una premisa nueva que reemplaza a la
-# cuestionada después del cuestionamiento también lo responde
-reemplazo_fecha = {r: (f or "9999") for _, _, r, f in premisas if r}   # sin fecha, como el tablero: la responde
-abiertos = []
-for origen, e, c, prem in cuestiona:
-    if not e["id"]:
-        avisos.insert(0, f"Un cuestionamiento sin fecha válida en {origen} («{e['cab']}») nombra este proyecto: no tiene identificador y no se puede responder hasta que su responsable lo registre con fecha.")
-        continue
-    if (origen, e["id"]) in respuestas:
-        continue
-    if prem and prem[1] in reemplazo_fecha and reemplazo_fecha[prem[1]] >= e["fecha"]:
-        continue
-    abiertos.append((origen, e, c, prem))
-# una línea por cuestionamiento, y el «Por qué» solo de los tres más recientes: con muchos, el aviso no crece sin tope
-abiertos.sort(key=lambda x: (x[1]["fecha"], int(x[1]["id"].rsplit("-", 1)[1]) if x[1]["id"].count("-") == 3 else 1), reverse=True)
-lineas_cq = []
-for i, (origen, e, c, prem) in enumerate(abiertos):
-    objetivo = f"la premisa {prem[1]}" if prem else c["Cuestiona a"]
-    linea = f"Cuestionamiento abierto ({origen}#{e['id']}): «{e['cab']}». Planteó: {c['Planteó'] or c['Decidió'] or 'no consta'}. Cuestiona a: {objetivo}."
-    if i < 3 and c["Por qué"]:
-        linea += f" Por qué: {c['Por qué'][:300]}"
-    lineas_cq.append(linea)
-avisos[0:0] = lineas_cq
 sin_fecha = [x for x in afecta if not x[1]["fecha"]]
 afecta = [x for x in afecta if x[1]["fecha"]]
 nuevos = [x for x in afecta if not ultima_real or x[1]["fecha"] >= ultima_real]
 for origen, e, c in sorted(nuevos, key=lambda x: x[1]["fecha"], reverse=True):
     avisos.append(f"Le afecta una decisión de {origen} ({origen}#{e['id']}): «{e['cab']}». Decidió: {c['Decidió'] or 'no consta'}. Afecta a: {c['Afecta a'][:300]}")
-# a quien cuestionó: la respuesta del responsable, si llegó después de su última sesión
-for origen, e, c, cid in me_responden:
-    if cid not in mis_cuestionamientos:
-        continue   # «Responde a» apunta a una entrada de este proyecto que no es un cuestionamiento
-    if not e["fecha"]:
-        avisos.append(f"Una entrada sin fecha válida de {origen} responde a tu cuestionamiento {ACTIVO}#{cid} («{e['cab']}»): conviene que su responsable la registre con fecha.")
-    elif not ultima_real or e["fecha"] >= ultima_real:
-        avisos.insert(0, f"Respondieron tu cuestionamiento {ACTIVO}#{cid} («{mis_cuestionamientos[cid][0]}»): {origen}#{e['id']}, «{e['cab']}». Decidió: {c['Decidió'] or 'no consta'}. Por qué: {c['Por qué'][:300]}")
-# una premisa cuestionada desde aquí y reemplazada después por otra: también es una respuesta
-for cid, (cab_, fecha_, prem_) in mis_cuestionamientos.items():
-    if prem_ and prem_ in reemplazo_fecha and reemplazo_fecha[prem_] != "9999" and reemplazo_fecha[prem_] >= fecha_ and (not ultima_real or reemplazo_fecha[prem_] >= ultima_real):
-        nueva = next((l for pid, l, r, f in premisas if r == prem_), "")
-        avisos.insert(0, f"Respondieron tu cuestionamiento {ACTIVO}#{cid} («{cab_}»): la premisa {prem_} se reemplazó el {reemplazo_fecha[prem_]}: {nueva}")
 for origen, e, c in sin_fecha:
     avisos.append(f"Una entrada sin fecha válida de {origen} nombra este proyecto en «Afecta a» («{e['cab']}»): no se puede citar ni saber si es nueva; conviene que su responsable la revise.")
 viejos = len(afecta) - len(nuevos)
