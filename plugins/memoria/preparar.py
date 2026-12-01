@@ -30,7 +30,7 @@ import os
 import shlex
 import sys
 
-REPO = "https://raw.githubusercontent.com/decisionbits/memoria"
+REPO = "https://raw.githubusercontent.com/decisionbits/plugins"
 
 
 def main(argv):

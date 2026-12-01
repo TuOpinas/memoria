@@ -219,7 +219,7 @@ Si tu organización ya te lo instaló, sáltate este paso.
 1. En el menú de la izquierda, pulsa **Customize** y luego **Plugins**.
 2. Pulsa la flechita junto al botón **Add** y elige **Add marketplace** ›
    **Add from a repository**.
-3. Escribe exactamente: `decisionbits/memoria`
+3. Escribe exactamente: `decisionbits/plugins`
 4. Deja encendido **Sync automatically** y pulsa **Sync**. Así las versiones nuevas te
    llegan solas.
 5. Ve a la pestaña **Discover**, busca **Memoria** y pulsa **Add**.
@@ -306,7 +306,7 @@ estar abierta en tu computadora.
 
 En lugar del paso 5, puedes escribirle a Claude estas dos líneas, una y luego la otra:
 
-    /plugin marketplace add decisionbits/memoria
+    /plugin marketplace add decisionbits/plugins
     /plugin install memoria@memoria-marketplace
 
 Después, en `/plugin`, pestaña Marketplaces, elige `memoria-marketplace` y activa la
