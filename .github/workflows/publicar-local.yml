@@ -7,7 +7,16 @@
 # suben juntas o no sube ninguna. Si la etiqueta ya existe allí, no hace nada: una versión publicada no se reescribe.
 # Tampoco publica una versión anterior a la que ya está allí (una corrida vieja que se repite), ni nada mientras el
 # plugin de main no se llame decisionbits-local: este workflow puede unirse antes que la versión que cambia el nombre, y
-# lanzado a mano entonces (Actions → Run workflow) solo comprueba que el token lee decisionbits/local.
+# lanzado a mano entonces (Actions → Run workflow) solo comprueba que el secreto existe y que el token es válido.
+# decisionbits/local es público y cualquier token válido lo lee: que este token escribe ahí se sabe en la primera
+# publicación.
+#
+# Lo que este workflow no hace, y se acepta:
+# - Una versión que se revierte no se retira de decisionbits/local, y el mismo número con otro contenido no se vuelve a
+#   publicar: como su etiqueta ya existe, la corrida sale en verde sin tocar nada. Se corrige con un número nuevo.
+# - Las versiones las une de una en una quien administra, esperando a que publique la anterior: GitHub guarda una sola
+#   corrida en espera por grupo y cancela la que esperaba cuando llega otra, y una versión que se quedó sin publicar ya
+#   no entra detrás de una posterior.
 #
 # Hace falta, una sola vez, en Settings → Secrets and variables → Actions de este repositorio:
 #   PUBLICAR_LOCAL   un token de acceso (fine-grained) solo con «Contents: Read and write» sobre decisionbits/local
