@@ -24,8 +24,7 @@ Tres trabajos distintos sobre el mismo material: revisar un entregable, detectar
 1. El entregable completo, con su cabecera
 2. `decisiones.md` con sus archivados de este año y del anterior (`decisiones-<año>.md`) completo del proyecto
 3. Cada archivo listado en `basado_en`, con su fecha `actualizado`
-4. La skill `estilo`
-5. Si el documento sigue el brief o el comparativo, esa plantilla, que está en `plantillas/` dentro de la skill `nuevo`
+4. Si el documento sigue el brief o el comparativo, esa plantilla, que está en `plantillas/` dentro de la skill `nuevo`
 
 ## Las cinco comprobaciones
 
@@ -37,7 +36,7 @@ Tres trabajos distintos sobre el mismo material: revisar un entregable, detectar
 
 **4. Huecos.** Los huecos declarados en el documento siguen abiertos, o ya hay material para cerrarlos.
 
-**5. Estilo.** Los siete patrones de la skill `estilo`. Se cuentan los guiones largos y se comparan con el umbral: más de uno cada 500 palabras es muletilla. Las cifras sin fecha ni fuente se buscan aquí, pero no son estilo: son bloqueantes, porque el contrato las prohíbe.
+**5. Style.** The first sentence states the fact without announcing it, and every word that can be deleted without losing information goes. Las cifras sin fecha ni fuente se buscan aquí, pero no son estilo: son bloqueantes, porque el contrato las prohíbe.
 
 ## Qué respondo
 

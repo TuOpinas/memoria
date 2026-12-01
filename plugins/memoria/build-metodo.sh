@@ -31,23 +31,21 @@ descripcion() {
   tr -d '\r' < "$1" | sed -n 's/^description: *//p' | head -n 1
 }
 
-# Orden del índice: contrato y estilo primero, después el ciclo de trabajo, al final la migración
-INDICE="convenciones estilo sesion nuevo entregable revisar donde-va consulta tablero desarrollo migrar director calidad"
+# Order of the index: the contract first, then the work cycle, the migration at the end
+INDICE="convenciones sesion nuevo entregable revisar donde-va consulta tablero desarrollo migrar calidad"
 
 # El cuerpo se genera aparte para sacarle una huella: la primera línea lleva versión y huella,
 # así que cualquier cambio de texto cambia esa línea aunque el número sea el mismo.
 CUERPO="$(mktemp)"
 trap 'rm -f "$CUERPO"' EXIT
 {
-  echo "Este archivo reúne el contrato del método, las normas de estilo y el índice de skills del plugin \`memoria\`. Sirve a quien trabaja con Gemini u otro modelo sin el plugin, y a quien abre la carpeta sin IA delante. Para ponerlo al día se vuelve a generar desde el plugin y se copia a la raíz."
+  echo "Este archivo reúne el contrato del método y el índice de skills del plugin \`memoria\`. Sirve a quien trabaja con Gemini u otro modelo sin el plugin, y a quien abre la carpeta sin IA delante. Para ponerlo al día se vuelve a generar desde el plugin y se copia a la raíz."
   echo
   echo "---"
   echo
-  for s in convenciones estilo; do
-    if [ "$(cuerpo "$SKILLS/$s/SKILL.md" | wc -l)" -lt 5 ]; then
-      echo "La skill $s sale vacía: revisa su cabecera" >&2; exit 1
-    fi
-  done
+  if [ "$(cuerpo "$SKILLS/convenciones/SKILL.md" | wc -l)" -lt 5 ]; then
+    echo "La skill convenciones sale vacía: revisa su cabecera" >&2; exit 1
+  fi
   cuerpo "$SKILLS/convenciones/SKILL.md"
   # los anexos del contrato, que el plugin lee a demanda, van enteros: metodo.md es para quien no tiene el plugin
   for anexo in escribir raices montaje; do
@@ -56,10 +54,6 @@ trap 'rm -f "$CUERPO"' EXIT
     # cada encabezado baja un nivel y el título pasa a «Anexo:», salvo dentro de un bloque de código, que son ejemplos
     tr -d '\r' < "$SKILLS/convenciones/$anexo.md" | awk '/^```/{c=!c} !c && /^# /{sub(/^# /, "## Anexo: "); print; next} !c && /^##+ /{sub(/^#/, "##")} {print}' | cat -s
   done
-  echo
-  echo "---"
-  echo
-  cuerpo "$SKILLS/estilo/SKILL.md"
   echo
   echo "---"
   echo

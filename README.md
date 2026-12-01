@@ -35,7 +35,6 @@ En una organización de Claude Team o Enterprise, el propietario puede distribui
 | Skill | Para qué |
 |---|---|
 | `convenciones` | Contrato base: estructura, cabeceras, estados, cómo se lee, qué es público, qué se restringe |
-| `estilo` | Normas de redacción, siempre activas |
 | `sesion` | Abrir y cerrar sesión de trabajo sobre un proyecto |
 | `nuevo` | Dar de alta lo que falte: la raíz de la organización, un área o un proyecto |
 | `entregable` | Crear o actualizar un entregable |
@@ -43,7 +42,6 @@ En una organización de Claude Team o Enterprise, el propietario puede distribui
 | `donde-va` | Colocar material que llega en el sitio correcto |
 | `consulta` | Responder qué sabe ya la organización, sin escribir nada |
 | `migrar` | Adoptar una carpeta que venía de otra estructura, sin borrar los originales |
-| `director` | Mirar un área entera: su estatus, lo que pide atención, lo que no cuadra y lo que otras áreas decidieron que le toca |
 | `calidad` | Revisión de calidad a fondo de un proyecto, un entregable, un desarrollo o la carpeta entera, contra su objetivo y con revisores independientes; incluye la auditoría de la carpeta |
 | `desarrollo` | El kit de un proyecto que construye software: el seguimiento desde GitHub, los escenarios de aceptación de cada pieza y la verificación sobre Release antes del sí, con sus plantillas |
 | `tablero` | Montar y mantener una página personal que muestra la carpeta entera, puesta al día cuando quien la montó lo pide, y con la ayuda dentro |
@@ -53,7 +51,7 @@ El plugin trae además las dos plantillas del método (brief y comparativo), den
 
 | Script | Para qué |
 |---|---|
-| `build-metodo.sh` | Genera `metodo.md` a partir del contrato, el estilo y el índice de skills |
+| `build-metodo.sh` | Genera `metodo.md` a partir del contrato y el índice de skills |
 | `release.sh <version> --revisada <informe>` | Publica una versión: exige el informe de su revisión de calidad, comprueba antes la versión, el contrato y el README, sube el número, regenera `metodo.md` y dice qué queda a mano; si algo falla, deja todo como estaba |
 | `verificar.sh <raiz>` | Comprueba una raíz entera contra el contrato sin escribir nada: estructura, nombres, cabeceras e índices |
 

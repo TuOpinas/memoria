@@ -1,8 +1,8 @@
 # Sin carpeta: solo lectura
 
-Anexo de la skill `sesion` (y de `consulta` y `director`). Se lee cuando la conversación no tiene ninguna carpeta conectada con `guia.md` y `metodo.md` después de buscarla, y piden algo del método.
+Anexo de la skill `sesion` (y de `consulta`). Se lee cuando la conversación no tiene ninguna carpeta conectada con `guia.md` y `metodo.md` después de buscarla, y piden algo del método.
 
-Cuando la sesión no tiene ninguna carpeta conectada (desde el teléfono, desde la web) y tiene el conector de Google Drive, se puede abrir sesión, consultar y preguntar al director leyendo la raíz en Drive. No se escribe nada en ella.
+Cuando la sesión no tiene ninguna carpeta conectada (desde el teléfono, desde la web) y tiene el conector de Google Drive, se puede abrir sesión y consultar leyendo la raíz en Drive. No se escribe nada en ella.
 
 **Sin el conector, o sin la raíz en Drive**, no se sigue con el método y la respuesta empieza así:
 - Sin el conector de Google Drive: «Memoria no conectada: esta conversación no tiene la carpeta de la organización, y desde aquí no tengo cómo buscarla en Google Drive. Abre Claude en la computadora donde está la carpeta, o añádela con «+».»

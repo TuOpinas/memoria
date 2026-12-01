@@ -409,7 +409,7 @@ Responsable y colaboradores: en la tabla de áreas de guia.md.
 
 En una raíz que todavía tiene la columna «Cuenta» en la tabla de áreas (sin migrar a «Quién es quién»), `Quién participa` lleva como antes `Responsable: Marta Ruiz`. Una raíz nueva se monta con «Quién es quién» y, al final de `guia.md`, la sección «Versión mínima del plugin» con la versión que pide su estructura (hoy la 1.26.8: el rastro del mantenimiento), como la escribe la migración.
 
-El `Estatus` nace con la fecha de hoy, una frase y las prioridades; lo reescribe la skill `director` al cerrar cada sesión en el área.
+El `Estatus` nace con la fecha de hoy, una frase y las prioridades; lo reescribe el cierre de cada sesión en el área.
 
 **3. La fila del área en la tabla de `guia.md`**, con su responsable, quienes colaboran, quién la lee y su acceso («Abierta» o «Restringida»); con «Quién es quién», por sus nombres, y quien no esté en él se añade con su cuenta en la misma sesión (`· sin confirmar`); sin él (una raíz de hasta la 1.24), la cuenta en la celda Cuenta. La escribe la sesión del responsable de contexto; desde la de otra persona se prepara la fila y se le pasa, y el área existe igual mientras tanto.
 
