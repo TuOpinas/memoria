@@ -1,6 +1,6 @@
 # Memoria
 
-Marketplace con el plugin `memoria`: la memoria de la organización. Un método de trabajo y documentación por proyecto que la IA lee y sobre el que los equipos construyen.
+Marketplace con el plugin `decisionbits-local` («Decisionbits Local», hasta la 1.32.5 `memoria`): la memoria de la organización. Un método de trabajo y documentación por proyecto que la IA lee y sobre el que los equipos construyen.
 
 Trece skills que escriben y mantienen una estructura de carpetas compartida (Drive, OneDrive, iCloud o cualquier otra), con sesiones, decisiones y entregables en Markdown, para que la carpeta sirva de memoria que la IA lee antes de ayudar a cualquiera.
 
@@ -12,20 +12,20 @@ Requiere la app de Claude de escritorio con Cowork (macOS 14 o posterior, o Wind
 
 En Windows, una carpeta de Google Drive para escritorio (la unidad G: o la carpeta donde se monte) se conecta igual, pero la consola de Claude no la monta: esas computadoras trabajan sin consola, sobre una copia, con todo el método disponible y algo más lento. Para mover archivos necesitan el conector de Google Drive activado en Claude.
 
-En la app, en Cowork: Customize › Plugins, flecha del botón Add › Add marketplace › Add from a repository. Escribe `decisionbits/plugins`, deja activado Sync automatically y pulsa Sync. Luego, en la pestaña Discover, busca Memoria y pulsa Add. En algunas versiones hace falta comprobar en Add › Manage marketplaces que `memoria` aparece como Synced. Con Sync automatically, las versiones nuevas llegan solas. La receta paso a paso para cada persona, con el tablero, es la sección «Cómo conectarte» que la skill `nuevo` escribe en cada `guia.md`.
+En la app, en Cowork: Customize › Plugins, flecha del botón Add › Add marketplace › Add from a repository. Escribe `decisionbits/plugins`, deja activado Sync automatically y pulsa Sync. Luego, en la pestaña Discover, busca Decisionbits Local y pulsa Add. En algunas versiones hace falta comprobar en Add › Manage marketplaces que `memoria` aparece como Synced. Con Sync automatically, las versiones nuevas llegan solas. La receta paso a paso para cada persona, con el tablero, es la sección «Cómo conectarte» que la skill `nuevo` escribe en cada `guia.md`.
 
 Para avanzados, por comando (en Claude Code o en la app):
 
 ```
 /plugin marketplace add decisionbits/plugins
-/plugin install memoria@memoria-marketplace
+/plugin install decisionbits-local@memoria-marketplace
 ```
 
 Para probar en local antes de publicar, desde la carpeta del repo:
 
 ```
 /plugin marketplace add .
-/plugin install memoria@memoria-marketplace
+/plugin install decisionbits-local@memoria-marketplace
 ```
 
 En una organización de Claude Team o Enterprise, el propietario puede distribuir el plugin a todos los usuarios sin que cada uno lo instale.

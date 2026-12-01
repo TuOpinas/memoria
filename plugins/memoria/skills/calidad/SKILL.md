@@ -13,7 +13,7 @@ Cada informe lleva además su medición (paso 7), y cada cierto tiempo esta skil
 
 ## Cuándo
 
-«Revisión de calidad de X», «revisa a fondo el plugin», «audita la carpeta», «¿qué no cuadra en este proyecto?», «revísalo todo contra el objetivo». También cuando un proyecto tiene en sus siguientes pasos una revisión periódica y le tocó, y siempre antes de publicar una versión de un desarrollo o un plugin o de abrir su pull request: si el trabajo va hacia publicar, esta skill se invoca sin que nadie la nombre, y cualquier revisión con revisores independientes pasa por ella, nunca por agentes montados a mano. En el plugin `memoria`, `release.sh` no publica sin el informe y su medición.
+«Revisión de calidad de X», «revisa a fondo el plugin», «audita la carpeta», «¿qué no cuadra en este proyecto?», «revísalo todo contra el objetivo». También cuando un proyecto tiene en sus siguientes pasos una revisión periódica y le tocó, y siempre antes de publicar una versión de un desarrollo o un plugin o de abrir su pull request: si el trabajo va hacia publicar, esta skill se invoca sin que nadie la nombre, y cualquier revisión con revisores independientes pasa por ella, nunca por agentes montados a mano. En el plugin `decisionbits-local`, `release.sh` no publica sin el informe y su medición.
 
 ## Paso 1 · Acordar el alcance
 

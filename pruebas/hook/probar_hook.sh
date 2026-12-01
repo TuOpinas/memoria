@@ -11,7 +11,7 @@ echo "El hook de arranque"
 salida="$(CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/arranque.sh")"
 printf '%s' "$salida" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["hookSpecificOutput"]["hookEventName"]=="SessionStart"' 2>/dev/null; ok $? "emite JSON válido de SessionStart"
 version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$PLUGIN/.claude-plugin/plugin.json" | head -n 1)"
-printf '%s' "$salida" | grep -q "Plugin memoria $version\."; ok $? "lleva la versión del plugin ($version)"
+printf '%s' "$salida" | grep -q "Plugin Decisionbits Local $version (decisionbits-local; hasta la 1.32.5, memoria: una skill pedida como memoria:<skill> es decisionbits-local:<skill>)\."; ok $? "lleva el nombre del plugin, su versión ($version) y el prefijo de antes"
 printf '%s' "$salida" | grep -q 'Este proyecto trabaja sobre una memoria' && printf '%s' "$salida" | grep -q 'Antes de guardar algo'; ok $? "lleva el bloque de instrucciones entero, de la primera a la última línea"
 printf '%s' "$salida" | grep -q 'sin-carpeta.md'; ok $? "nombra el anexo sin-carpeta.md, que existe"; [ -f "$PLUGIN/skills/sesion/sin-carpeta.md" ] || fallos=$((fallos+1))
 # 1.24.8: la apertura mínima viaja en el aviso, entera, desde su anexo (la conversación no carga la skill para ella)
