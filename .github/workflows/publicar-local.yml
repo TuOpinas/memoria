@@ -1,0 +1,91 @@
+# Publica cada versión del plugin en su repositorio, decisionbits/local, con el plugin en la raíz
+# (shared-memory/plugin-memoria#2026-12-01-5). Este repositorio sigue siendo la fuente y el marketplace; de
+# decisionbits/local lo toman la entrada del marketplace, el directorio de Claude y las sesiones, que descargan de ahí
+# sus scripts en la etiqueta v<versión> (preparar.py).
+# Al llegar una versión a main copia plugins/memoria/ tal cual a la raíz de decisionbits/local, con el LICENSE de este
+# repositorio si la carpeta no trae el suyo, lo commitea con la versión y lo etiqueta v<versión>; la rama y la etiqueta
+# suben juntas o no sube ninguna. Si la etiqueta ya existe allí, no hace nada: una versión publicada no se reescribe.
+# Tampoco publica una versión anterior a la que ya está allí (una corrida vieja que se repite), ni nada mientras el
+# plugin de main no se llame decisionbits-local: este workflow puede unirse antes que la versión que cambia el nombre, y
+# lanzado a mano entonces (Actions → Run workflow) solo comprueba que el secreto existe y que el token es válido.
+# decisionbits/local es público y cualquier token válido lo lee: que este token escribe ahí se sabe en la primera
+# publicación.
+#
+# Lo que este workflow no hace, y se acepta:
+# - Una versión que se revierte no se retira de decisionbits/local, y el mismo número con otro contenido no se vuelve a
+#   publicar: como su etiqueta ya existe, la corrida sale en verde sin tocar nada. Se corrige con un número nuevo.
+# - Las versiones las une de una en una quien administra, esperando a que publique la anterior: GitHub guarda una sola
+#   corrida en espera por grupo y cancela la que esperaba cuando llega otra, y una versión que se quedó sin publicar ya
+#   no entra detrás de una posterior.
+#
+# Hace falta, una sola vez, en Settings → Secrets and variables → Actions de este repositorio:
+#   PUBLICAR_LOCAL   un token de acceso (fine-grained) solo con «Contents: Read and write» sobre decisionbits/local
+# El token de GitHub de la corrida solo lee este repositorio.
+name: Publicar decisionbits-local
+on:
+  push:
+    branches: [main]
+    paths: [plugins/memoria/.claude-plugin/plugin.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:            # dos versiones seguidas se publican en orden, nunca a la vez
+  group: publicar-local
+  cancel-in-progress: false
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main' && github.repository == 'decisionbits/plugins'   # un fork no publica
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ORIGEN: plugins/memoria
+      NOMBRE: decisionbits-local
+      DESTINO: decisionbits/local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false   # el único empuje es a decisionbits/local, con su propio token
+      - name: Copiar el plugin a la raíz de decisionbits/local
+        env:
+          PUBLICAR_LOCAL: ${{ secrets.PUBLICAR_LOCAL }}
+        run: |
+          set -euo pipefail
+          leer() { python3 -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get(sys.argv[2], ""))' "$ORIGEN/.claude-plugin/plugin.json" "$1"; }
+          ES="$(leer name)"; VERSION="$(leer version)"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::No encuentro la versión en $ORIGEN/.claude-plugin/plugin.json («$VERSION»)."; exit 1; }
+          [ -n "$PUBLICAR_LOCAL" ] || { echo "::error::Falta el secreto PUBLICAR_LOCAL (ver la cabecera de este archivo)."; exit 1; }
+          # el token va en una cabecera que git lee del entorno: ni en la URL, ni en un argumento, ni en .git/config
+          BASICA="$(printf 'x-access-token:%s' "$PUBLICAR_LOCAL" | base64 -w0)"
+          echo "::add-mask::$BASICA"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $BASICA"
+          export GIT_TERMINAL_PROMPT=0
+          URL="https://github.com/$DESTINO.git"
+          # ls-remote sale con 2 si no hay esa referencia; con otro código, no se pudo leer (el token, la red)
+          hay() { local rc=0; git ls-remote --exit-code "$URL" "$1" >/dev/null || rc=$?; [ "$rc" -eq 0 ] && return 0; [ "$rc" -eq 2 ] && return 1; echo "::error::No pude leer $DESTINO (¿el token PUBLICAR_LOCAL?)."; exit 1; }
+          if hay "refs/tags/v$VERSION"; then
+            echo "v$VERSION ya está publicada en $DESTINO: no se reescribe."; exit 0
+          fi
+          if [ "$ES" != "$NOMBRE" ]; then
+            echo "El plugin de main se llama «$ES», no «$NOMBRE»: todavía no hay nada que publicar. El token lee $DESTINO."; exit 0
+          fi
+          COPIA="$RUNNER_TEMP/local"; rm -rf "$COPIA"
+          git init -q -b main "$COPIA"
+          git -C "$COPIA" remote add origin "$URL"
+          if hay "refs/heads/main"; then          # la primera vez el repositorio está vacío
+            git -C "$COPIA" fetch -q --depth 1 origin main
+            git -C "$COPIA" reset -q --soft FETCH_HEAD
+            ALLI="$(git -C "$COPIA" show FETCH_HEAD:.claude-plugin/plugin.json 2>/dev/null | python3 -c 'import json, sys; print(json.load(sys.stdin).get("version", ""))' 2>/dev/null || true)"
+            if [ -n "$ALLI" ] && [ "$(printf '%s\n%s\n' "$ALLI" "$VERSION" | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)" != "$VERSION" ]; then
+              echo "::error::$DESTINO ya va en la $ALLI, posterior a la $VERSION: una versión anterior no se publica encima (¿se repitió una corrida vieja?)."; exit 1
+            fi
+          fi
+          # solo lo que git tiene de la carpeta en este commit, sin restos de la versión anterior
+          git archive "$GITHUB_SHA:$ORIGEN" | tar -x -C "$COPIA"
+          [ -e "$COPIA/LICENSE" ] || cp LICENSE "$COPIA/LICENSE"
+          [ -f "$COPIA/.claude-plugin/plugin.json" ] || { echo "::error::La copia no tiene el plugin en su raíz."; exit 1; }
+          git -C "$COPIA" add -A
+          git -C "$COPIA" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "$NOMBRE $VERSION" -m "Copia de $ORIGEN de $GITHUB_REPOSITORY@$GITHUB_SHA."
+          git -C "$COPIA" tag "v$VERSION"
+          git -C "$COPIA" push -q --atomic origin main "v$VERSION"
+          echo "Publicada $NOMBRE $VERSION en $DESTINO ($(git -C "$COPIA" rev-parse HEAD)), con la etiqueta v$VERSION."
