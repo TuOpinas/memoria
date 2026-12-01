@@ -54,6 +54,7 @@ Solo con la respuesta de la persona en la conversación; nunca solo. Antes: si p
 | proyecto que no está en el bloque Proyectos | se pregunta antes si es restringido: si sí, «restringido: responsable Nombre.»; si no, una línea desde su `Objetivo`, que se enseña |
 | nombre que no está en «Quién es quién», persona de baja | si es la misma persona con otro nombre, «también: …» en su línea; si es otra, su línea con su cuenta, que se pregunta; en `guia.md`, con un reemplazo exacto. Del responsable de contexto |
 | área del mapa sin carpeta | crearla (skill `nuevo`) o quitar su fila; de una restringida, nada. Del responsable de contexto |
+| «Cómo conectarte» con otra dirección del plugin | la dirección que da el hallazgo por la del plugin, solo en esas líneas de `guia.md`, con un reemplazo exacto y nada más. Del responsable de contexto |
 | filas, columnas o secciones de `guia.md` mal escritas, zona horaria, «falta en la raíz», falta `guia.md` | lo que dice el hallazgo, con un reemplazo exacto o el archivo con su plantilla (skill `nuevo`). Del responsable de contexto |
 | copia en conflicto de Drive | es el tema 4: se junta en la sesión de ese proyecto |
 | nombre de carpeta o de archivo | antes, se busca qué lo cita; si lo cita un registro o algo de otra área, no se renombra y se dice; si no, `mv -n` y se ponen al día las citas propias. Dentro de un proyecto, con su rastro (abajo) |

@@ -1135,6 +1135,7 @@ sin_basado = []   # taller sin «basado_en»: se cuenta, no bloquea (obligatoria
 anterior = []     # lo que sigue con la estructura de la 1.21: se cuenta, no bloquea; lo migra la apertura de su responsable o la del responsable de contexto
 sin_charset = []  # .html sin <meta charset="utf-8">: abiertos desde la carpeta salen con los acentos rotos
 SUELTOS_OK = {"guia.md", "metodo.md", "desktop.ini", "Icon\r"}
+REPO_PLUGIN = "decisionbits/plugins"   # el repositorio del plugin, el de «repository» en plugin.json (P49 lo comprueba)
 ROTADO = re.compile(r"^(sesiones|decisiones)-\d{4}(-\d+)?\.md$")   # el registro que se rota por año
 
 def h(clase, ruta, detalle=""):
@@ -1330,6 +1331,16 @@ if guia_txt:
             pass
         except Exception:
             h("zona horaria no válida en guia.md", "guia.md", "«%s»: tiene que ser una zona como America/Mexico_City o Europe/Madrid" % _z.group(1))
+    # «Cómo conectarte» (1.32.5, P49): la receta instala desde el repositorio del plugin, no desde una dirección de antes
+    _cc = re.search(r"^##\s+Cómo conectarte\s*$(.*?)(?=^## |\Z)", guia_txt, re.S | re.M)
+    if _cc:
+        _viejas = {}
+        for _d in re.findall(r"Escribe exactamente:\s*`([\w.-]+/[\w.-]+)`", _cc.group(1)) + re.findall(r"/plugin marketplace add\s+([\w.-]+/[\w.-]+)", _cc.group(1)):
+            if _d.lower() != REPO_PLUGIN.lower():
+                _viejas.setdefault(_d.lower(), _d)
+        if _viejas:
+            h("«Cómo conectarte» con otra dirección del plugin", "guia.md", "instala desde %s y el repositorio del plugin es %s: se cambia en esas líneas" % (
+                ", ".join(_viejas[k] for k in sorted(_viejas)), REPO_PLUGIN))
 
 # --- copias en conflicto de Drive: «sesiones (1).md» o «proyecto [Conflict].md» junto a su original ---
 CONFLICTO = re.compile(r"^(?P<base>.+?)\s*(\(\d+\)|\[[^\]]*conflict[^\]]*\])\.md$", re.I)
