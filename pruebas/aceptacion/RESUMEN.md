@@ -908,3 +908,40 @@ Hoy fallan todas las filas, y deben: la pieza aún no existe (las cajas «base»
 
 - Ninguna necesita pytest ni node. Importan de P05 la muestra, el generador y `flujo`, sin cambiarlo; P34, P23 y P35 no se pueden importar (corren sus escenarios al cargarse), así que `P47_base_entregada.py` copia la tabla de la columna «Pieza» de P34 y `P47_pregunta_del_repositorio.py` los roles de P35. `P47_pregunta_del_repositorio.py` importa de `P47_titulos.py` cómo se abre y se lee la apertura.
 - Partes que ya pasan hoy: con la carpeta en lugar del título, la apertura abre el proyecto; las cajas que nombran una pieza del plan llevan el estado de su pieza (o null sin entrada); la línea del restringido sigue con su responsable y no dice «Ronda»; las cuentas que no construyen no reciben la pregunta. Cada fila falla igual por lo que falta de la pieza.
+
+## P49 · La receta de conexión con la dirección del plugin
+
+Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-30, en el plan: los cinco de P49, en tres archivos.
+
+**Cómo están planteadas.** De tres maneras:
+
+- **Lo que dice `verificar.sh` (`P49_direccion_vieja.py`, escenarios 1 a 3).** Se copia la raíz de muestra del tablero (`pruebas/tablero/raiz/`), se pone al final de su `guia.md` (no tiene «## Versión del método») una sección «## Cómo conectarte» con la forma de la receta que escribe la skill `nuevo`: un paso «3. Escribe exactamente: `<dueño>/<repositorio>`» y un bloque con `/plugin marketplace add <dueño>/<repositorio>` y `/plugin install memoria@memoria-marketplace`. Se corre `verificar.sh` sobre la copia y se leen sus hallazgos. La muestra trae otros hallazgos (proyectos incompletos, un área sin carpeta…): no cuentan.
+- **Una sola dirección (`P49_una_direccion.py`, escenario 4).** Se busca en `verificar.sh` la línea `REPO_PLUGIN = "<dueño>/<repositorio>"` y se compara con el repositorio de `plugin.json`.
+- **Lo que dice el mantenimiento (`P49_mantenimiento.py`, escenario 5).** Se lee la tabla «Uno a uno, con su pregunta» de `skills/sesion/mantenimiento.md`.
+
+Hoy fallan todas las filas, y deben: la pieza aún no existe (`verificar.sh` no dice nada de la receta, no tiene la línea `REPO_PLUGIN` y la tabla del mantenimiento no tiene la fila).
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| The old address is said | La receta da `TuOpinas/memoria` en el paso 3 y en `/plugin marketplace add` | `verificar.sh` sale con 1 y exactamente una línea de su salida contiene «Cómo conectarte»: es un hallazgo cuya clase lo contiene, sobre `guia.md`, y que dice `TuOpinas/memoria` y `decisionbits/plugins` | P49 |
+| The current address says nothing | La receta da `decisionbits/plugins`; y otra vez con `Decisionbits/Plugins` | Sale con 0 o 1 y ninguna línea contiene «Cómo conectarte». **Añadido:** con `TuOpinas/memoria`, el hallazgo de la primera fila sí sale (sin esto la fila pasaría hoy, que no hay hallazgo con ninguna dirección) | P49 |
+| Without a recipe, nothing new | `guia.md` sin «Cómo conectarte»; y con la sección y un texto sin ninguna dirección | Sale con 0 o 1 y ninguna línea contiene «Cómo conectarte». **Añadido:** el mismo control que en la fila anterior | P49 |
+| One address in one place | El repositorio de `plugin.json` (`https://github.com/decisionbits/plugins`) | `verificar.sh` tiene exactamente una línea `REPO_PLUGIN = "<dueño>/<repositorio>"`, y su valor es el final de esa dirección, sin distinguir mayúsculas | P49 |
+| The maintenance fixes it with the yes | La tabla que sigue a «**Uno a uno, con su pregunta**» en `mantenimiento.md` | Una fila tiene «Cómo conectarte» en su primera celda, y en la segunda «reemplazo exacto» y «Del responsable de contexto» | P49 |
+
+### Cómo se leyó lo que el escenario no precisa
+
+1. **«One finding on `guia.md`»** es una línea `  <clase>  <ruta>  (<detalle>)` (columnas separadas por dos espacios o más) cuya clase contiene «Cómo conectarte» y cuya ruta es `guia.md`; que sea **una** se mide por las líneas de la salida que contienen «Cómo conectarte». **«Says that it installs from … and that the repository is …»** es que esa línea contenga las dos direcciones, sin distinguir mayúsculas; la prueba no fija las palabras de alrededor.
+2. **«No finding about the recipe»** es que ninguna línea de la salida contenga «Cómo conectarte», en ninguna parte (también en las notas).
+3. **«Names no address»**: la sección dice «Pide a quien administra la carpeta que te dé acceso y que te diga cómo instalar el plugin.», sin nada entre comillas invertidas y sin `/plugin marketplace add`.
+4. **«Moving the repository again changes both or fails»** es la comparación de la fila 4: si alguien cambia `plugin.json` y no `verificar.sh` (o al revés), la prueba falla. La línea se busca tal cual (`REPO_PLUGIN = "…"`, con un espacio a cada lado del igual, con sangría o sin ella); otra forma de escribirla no cuenta. No se comprueba que `verificar.sh` use de verdad ese valor al comparar: eso lo cubre, en parte, la fila 1, que exige `decisionbits/plugins` en el hallazgo.
+5. **El mantenimiento** se juzga solo por el texto de su fila, distinguiendo mayúsculas («Del responsable de contexto», como las filas de al lado). «La dirección vieja se cambia por la del plugin en las líneas de "Cómo conectarte" y nada más de `guia.md`» no tiene fragmento propio: el contrato del encargo pide solo «reemplazo exacto».
+
+### Lo que queda para la verificación en pantalla
+
+- Que el mantenimiento, con la persona delante, enseñe el hallazgo en llano, pregunte y, con el sí, cambie solo esas líneas de `guia.md` (la dirección vieja por la del plugin, en el paso 3 y en el bloque), y que con otra cuenta lo diga como del responsable de contexto.
+
+### Lo que queda sabido
+
+- Ninguna necesita pytest ni node; la de `verificar.sh` necesita bash. Importan de `flujo.py` solo el informe y la carpeta temporal, sin cambiarlo.
+- Partes que ya pasan hoy: sin la receta o con la dirección actual no sale ningún hallazgo de la receta (por eso las filas 2 y 3 llevan el control añadido).
