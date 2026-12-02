@@ -45,9 +45,8 @@ se validan la forma y la autoría (no los reemplazos ni los permisos) y se devue
 completa antes de pedir el sí. Desde la 1.26.3 devuelve además, sin escribir nada: «parecidas», por cada decisión nueva
 que tiene alguna, hasta cinco decisiones del proyecto (con sus archivados de este año y del anterior) cuyo título comparte
 dos palabras con significado o más con el suyo, con su identificador, para que la sesión lea cada una y juzgue si la
-nueva la reemplaza (cerrar.md, paso 3; desde la 1.26.7 la lista no se enseña; no salen las que ya reemplazó otra); y «sin_citar», las notas de taller/ de «escribio» que nada del proyecto cita, ni contando
-lo que este cierre escribe, para preguntar para qué sirven y atarlas (cerrar.md, paso 7). Con --sin-fechas no hay
-«sin_citar»: la copia no trae el taller. Una «Escribió:» o «Publicó:» tecleada en «sesion» se rechaza, y con «escribio» o «publico»
+nueva la reemplaza (cerrar.md, paso 3; desde la 1.26.7 la lista no se enseña; no salen las que ya reemplazó otra). Desde
+2.0.0 (P55) no devuelve «sin_citar»: el cierre ya no pregunta por las notas sueltas del taller. Una «Escribió:» o «Publicó:» tecleada en «sesion» se rechaza, y con «escribio» o «publico»
 la entrada tiene que llevar «Sesión de: Nombre».
 
 Una decisión se escribe en cuanto se confirma (1.26.4): una llamada con «decisiones» y sin «sesion» las escribe a mitad de
@@ -63,6 +62,9 @@ Antes de escribir una entrada en sesiones.md o en decisiones.md, si el registro 
 entrada más nueva es de un año anterior, se archiva entero como «<registro>-<año>.md» (si ya existe, «-2», «-3»…) y el vivo
 queda con su cabecera, su título y la línea «Archivado:»; la entrada de hoy va en el nuevo. Vuelve en «rotados» (de, a,
 motivo, entradas). Una llamada sin «sesion» solo mira decisiones.md (1.26.4). --sin-rotar lo evita. abrir.py y el tablero leen los archivados de este año y del anterior junto al vivo.
+
+«Siguientes pasos» lleva diez tareas como mucho (2.0.0, P54): un cierre que escribe proyecto.md y lo dejaría con más
+no escribe nada, tampoco con --comprobar, y sale con 1 diciendo cuántas deja; una decisión a mitad de sesión no lo mira.
 
 Antes de escribir nada se comprueba todo: «sesion» empieza por «## AAAA-MM-DD» y cada decisión por «## AAAA-MM-DD · », y esa
 fecha es hoy o ayer en la zona horaria de guia.md (la línea HOY de abrir.py), nunca la del reloj de la consola o del
@@ -93,7 +95,7 @@ cierre escribía; nunca los que este mismo cierre escribió), «reintentos», «
 marca del tablero), «documento» (el id de esa marca) y «escrito_en» (la hora de esta escritura, para pasar como --abierto si
 se repite la llamada); y, si alguno de «publico» no quedó vigente tras los reemplazos de «otros», «no_publicado» con
 esas rutas y un «error»: no se escribe la entrada ni lo demás (solo «otros» y, si tocaba, la rotación de los registros), y la
-llamada se repite arreglada, sin los reemplazos de «otros» que ya salieron en «escritos» (1.24.2). Con --sin-fechas (sin consola: la copia lleva la fecha de cuándo se trajo) «ajenos» va vacío.
+llamada se repite arreglada, sin los reemplazos de «otros» que ya salieron en «escritos» (1.24.2). Con --sin-fechas (sobre la copia del contenedor, el camino de la sesión desde 2.0.0: la copia lleva la fecha de cuándo se trajo) «ajenos» va vacío.
 """
 import datetime
 import hashlib
@@ -286,6 +288,15 @@ class Cerrojo:
 
 
 # ---------- los cambios sobre el texto ----------
+MAX_TAREAS = 10   # «Siguientes pasos» lleva diez como mucho (P54, shared-memory/plugin-memoria#2026-12-01-4)
+
+
+def tareas(t):
+    """Las tareas de «Siguientes pasos»: cada línea de primer nivel que empieza por «- » o «* » en esa sección."""
+    m = re.search(r"^## Siguientes pasos[ \t]*\n(.*?)(?=^## |\Z)", t or "", re.M | re.S)
+    return len(re.findall(r"^[-*] \S", m.group(1), re.M)) if m else 0
+
+
 def con_reemplazos(t, reemplazos, sin_match, ruta):
     for r in reemplazos or []:
         de, a = r.get("de", ""), r.get("a", "")
@@ -638,77 +649,6 @@ def parecidas(activo, texto, nuevas):
     return out
 
 
-def cabeza_de(p):
-    """El principio de un .md, sin leer su cuerpo: los primeros 16 KB bastan para cualquier cabecera."""
-    try:
-        with open(p, "rb") as f:
-            return f.read(16384).decode("utf-8-sig", errors="replace").replace("\r\n", "\n")
-    except OSError:
-        return ""
-
-
-def notas_del_taller(pd):
-    """(notas .md, otros archivos, informes) de taller/ del proyecto, como rutas dentro de él: sin lo que empieza por punto
-    ni restringido/; los informes de taller/revisiones-de-calidad/ aparte, porque se atan por su nombre. La misma regla que
-    notas_del_taller() de abrir.py: si cambia aquí, cambia allí."""
-    notas_, otros_, informes_ = [], [], []
-    if not (pd / "taller").is_dir():
-        return notas_, otros_, informes_
-    for r_, ds, fs in os.walk(pd / "taller"):
-        ds[:] = sorted(x for x in ds if not x.startswith(".") and x != "restringido")
-        for f in sorted(fs):
-            if f.startswith("."):
-                continue
-            rr = pathlib.Path(r_, f).relative_to(pd).as_posix()
-            (informes_ if rr.startswith("taller/revisiones-de-calidad/") else notas_ if f.endswith(".md") else otros_).append(rr)
-    return notas_, otros_, informes_
-
-
-def basado_en_de(texto):
-    """Las líneas de basado_en de una cabecera como texto donde buscar citas: en lista (sangrada o no) o en una línea."""
-    m = re.match(r"^---\n(.*?)\n---", texto or "", re.S)
-    b = re.search(r"^basado_en\s*:(.*(?:\n[ \t]*-.*)*)", m.group(1), re.M) if m else None
-    return b.group(1) if b else ""
-
-
-def citada(rr, activo, textos):
-    """Si alguno de los textos nombra la ruta rr del proyecto: sola, con «./», «../» o la ruta del proyecto delante, y
-    entre comillas, negritas o ángulos; nombres comparados en NFC. La misma función que en abrir.py."""
-    import unicodedata
-    nfc = lambda s: unicodedata.normalize("NFC", s or "")
-    patron = re.compile(r"(?:^|(?<=[\s`'\"(\[,:·«*_<>]))(?:\./|(?:\.\./)+|" + re.escape(nfc(activo)) + r"/)?" + re.escape(nfc(rr)) + r"(?![\w/-])", re.M)
-    return any(patron.search(nfc(t)) for t in textos)
-
-
-def sin_citar(pd, activo, escribio, cambios, dec):
-    """Las notas de taller/ que la sesión escribió y que nada del proyecto cita, contando lo que este cierre va a escribir:
-    proyecto.md, decisiones.md con sus archivados recientes (dec), las decisiones nuevas, el Estatus nuevo, un reemplazo
-    cuyo texto viejo está en su archivo, y el basado_en de los entregables (con sus subcarpetas) y de las otras notas. Los
-    informes de revisión no cuentan, ni las notas reemplazadas. La misma regla que el aviso de abrir.py."""
-    notas, _, _ = notas_del_taller(pd)
-    mias = [r for r in escribio if r in notas and "estado: reemplazado" not in cabeza_de(pd / r).split("\n---", 1)[0]]
-    if not mias:
-        return []
-    def lista(x):
-        return [y for y in x if isinstance(y, dict)] if isinstance(x, list) else []
-    pr = cambios.get("proyecto") if isinstance(cambios.get("proyecto"), dict) else {}
-    tp = texto_de(pd / "proyecto.md")
-    textos = [tp, dec, str(pr.get("estatus") or "")] + [d for d in cambios.get("decisiones") or [] if isinstance(d, str)]
-    textos += [str(r.get("a", "")) for r in lista(pr.get("reemplazos")) if str(r.get("de", "")) and tp.count(str(r.get("de"))) == 1]
-    raiz = pd.parent.parent
-    for o in lista(cambios.get("otros")):
-        t_o = texto_de(raiz / str(o.get("ruta", "")).replace("\\", "/").strip("/")) if o.get("ruta") else ""
-        textos += [str(r.get("a", "")) for r in lista(o.get("reemplazos")) if str(r.get("de", "")) and t_o.count(str(r.get("de"))) == 1]
-    bases = {r: basado_en_de(cabeza_de(pd / r)) for r in notas}
-    if (pd / "entregables").is_dir():
-        for r_, ds, fs in os.walk(pd / "entregables"):
-            ds[:] = [x for x in ds if not x.startswith(".") and x != "restringido"]
-            for f in fs:
-                if f.endswith(".md") and not f.startswith("."):
-                    bases[pathlib.Path(r_, f).relative_to(pd).as_posix()] = basado_en_de(cabeza_de(pathlib.Path(r_, f)))
-    return [r for r in mias if not citada(r, activo, textos + [t for k, t in bases.items() if k != r])]
-
-
 def nombres_en(carpeta):
     """Los nombres de los archivos de una carpeta, para las funciones de rotación del paquete, que no leen el disco."""
     try:
@@ -999,6 +939,17 @@ def main(argv):
             s["rechazados"].append({"ruta": r, "motivo": "fuera del área del proyecto; solo con --fuera-del-area cuando una regla del área lo pide"})
         else:
             otros.append((r, o))
+    # «Siguientes pasos» lleva diez como mucho (P54): un cierre que escribe proyecto.md y lo deja con más no se escribe,
+    # tampoco con --comprobar; una decisión a mitad de sesión no toca proyecto.md y no lo mira
+    _pr = cambios.get("proyecto") or {}
+    if not malos and (_pr.get("estatus") or _pr.get("reemplazos")):
+        _rs = [r for r in _pr.get("reemplazos") or [] if isinstance(r, dict)] if isinstance(_pr.get("reemplazos"), list) else []
+        _tp = con_reemplazos(texto_de(pd / "proyecto.md"), _rs, [], "")
+        _n = tareas(_tp)
+        if _n > MAX_TAREAS:
+            malos.append(f"«Siguientes pasos» lleva diez tareas como mucho y este cierre lo deja con {_n}: quita las hechas, junta las que "
+                         f"son una, y lo que no es de las próximas sesiones va a un documento del taller que una tarea nombra; después repite. "
+                         f"No se escribió nada")
     if malos:
         print(json.dumps({"error": "; ".join(malos), **s}, ensure_ascii=False)); return 1
     if ya_estaban:
@@ -1015,8 +966,6 @@ def main(argv):
         if ses:
             # lo ya registrado hoy o ayer, y lo de esta sesión de cualquier fecha: el cierre no lo vuelve a mandar (1.26.4)
             out["registradas_hoy"] = de_hoy(activo, dec_entradas, {_hoy.isoformat(), (_hoy - datetime.timedelta(days=1)).isoformat()}, propias)
-            if not sin_fechas:   # sin consola la copia no trae el taller: no se puede saber qué lo cita (cerrar.md, paso 7)
-                out["sin_citar"] = sin_citar(pd, activo, escribio, cambios, dec_)
             if abierto and not sin_fechas:
                 out["sin_nombrar"] = sin_nombrar(pd, abierto, set(escribio) | set(publico))
         print(json.dumps(out, ensure_ascii=False)); return 0
@@ -1358,7 +1307,7 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas):
     if not cierre:
         if sin_fechas and s.get("escritos"):
             # sin consola lo escrito está solo en la copia: hasta devolverlo no está registrado (revisión de la 1.26.4)
-            pasos.append("Primero devuelve los archivos a la computadora, como dice sin-consola-sesion.md: `espejo.py devolver` y device_commit_files (con la rotación, si hubo «rotados»). Hasta que todos salgan en «written» no está escrito: no se dice que quedó registrado.")
+            pasos.append("Primero devuelve los archivos a la computadora, como dice «Back to the folder» de cerrar.md: `espejo.py devolver` y device_commit_files (con la rotación, si hubo «rotados»). Hasta que todos salgan en «written» no está escrito: no se dice que quedó registrado.")
         if s.get("escritos"):
             pasos.append("Esta llamada no cierra la sesión (no escribió la entrada de la bitácora): di en una línea qué quedó escrito, con el enlace computer:// de cada archivo de «escritos», y la sesión sigue abierta. Sin marca del tablero y sin recuadro de cierre.")
         else:
@@ -1374,7 +1323,7 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas):
         return pasos
     n = 1
     if sin_fechas:
-        pasos.append(f"{n}. Primero devuelve los archivos a la computadora, como dice sin-consola-sesion.md: `espejo.py devolver` y device_commit_files; si uno vuelve por mtime-drift, se trae, se registra y se repite cerrar.py con el mismo cambios.json (una entrada que ya está no se repite). Solo con todos en «written» sigue lo de abajo."); n += 1
+        pasos.append(f"{n}. Primero devuelve los archivos a la computadora, como dice «Back to the folder» de cerrar.md: `espejo.py devolver` y device_commit_files; si uno vuelve por mtime-drift, se trae, se registra y se repite cerrar.py con el mismo cambios.json (una entrada que ya está no se repite). Solo con todos en «written» sigue lo de abajo."); n += 1
     for k, txt in pendientes:
         pasos.append(f"{n}. Hay «{k}» ({txt}): se resuelve como dice cerrar.md, repitiendo la llamada solo con eso y con --abierto escrito_en. Esa llamada no vuelve a pedir la marca (no lleva la entrada): la marca de abajo se escribe una vez, después de resolverlo."); n += 1
     nombre = titulo(pd / "proyecto.md", slug)
@@ -1391,7 +1340,7 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas):
         "«Tablero: sin el conector de artifacts en esta conversación: sincronízalo desde su botón», o «Tablero: esta cuenta no tiene» (list_artifacts no lo trae)."); n += 1
     if llano:
         pasos.append(f"{n}. Debajo del recuadro, en texto normal y en una línea cada uno: " + " · ".join(f"«{x}»" for x in llano) + "."); n += 1
-    pasos.append(f"{n}. Debajo también, solo si hay algo, lo que dice «Qué respondo al terminar» de cerrar.md: qué queda para la próxima en una línea, a quién avisar de otra área por un «Afecta a:» y lo que quedó en fuentes/ pendiente de decidir si es confidencial. Nada más: el resumen largo ya está en los archivos.")
+    pasos.append(f"{n}. Debajo también, solo si hay algo, lo que dice «What I answer at the end» de cerrar.md: qué queda para la próxima en una línea, a quién avisar de otra área por un «Afecta a:» y lo que quedó en fuentes/ pendiente de decidir si es confidencial. Nada más: el resumen largo ya está en los archivos.")
     return pasos
 
 

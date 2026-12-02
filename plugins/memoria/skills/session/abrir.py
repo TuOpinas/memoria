@@ -3,8 +3,8 @@
 
 Uso: abrir.py <raiz> [<area>/<proyecto> o su título] [--cuenta <correo>] [--plugin "<primera línea del metodo.md del plugin>"] [--sin-fechas [--listado <archivo>] [--outputs <archivo>]] [--minima] [--origen "<ruta de la raíz en la computadora>"]
 
-Con --origen (la ruta de la raíz que da get_device_info) y la cuenta del administrador principal, si la raíz vive en
-Google Drive imprime en CUENTA la línea PERMISOS, para ofrecer la revisión de permisos al abrir (1.24.2).
+Con --origen (la ruta de la raíz que da get_device_info) da las rutas de la computadora con su separador. Desde 2.0.0 (P55)
+la apertura ya no ofrece revisar los permisos: la comprobación corre en el mantenimiento o cuando se pide.
 
 Con --minima (la apertura mínima, la primera respuesta de cualquier conversación con la carpeta conectada) imprime solo
 la primera línea de metodo.md con su veredicto, el nombre de la organización, la cuenta, una línea por proyecto de cada
@@ -31,7 +31,8 @@ proyecto activo solo mira fechas, tamaños y cabeceras, y de fuentes/ fechas y l
 y la cabecera de su entrada. Lo restringido no sale salvo que el proyecto activo esté dentro, y lo que no se deja leer
 se cuenta, sin suponer qué hay.
 
-Con --sin-fechas corre sobre una copia en el contenedor (sesión sin consola: la copia la arma espejo.py y sus fechas de
+Con --sin-fechas corre sobre una copia en el contenedor (desde 2.0.0, toda apertura completa, con consola o sin ella,
+shared-memory/plugin-memoria#2026-12-01-14: la copia la arma espejo.py y sus fechas de
 archivo son las de la copia, no las de la computadora). No usa ninguna fecha de archivo: no da el aviso de trabajo sin sesión
 por fechas, sino el instante desde el que hay que mirarlo en el listado de la computadora (device_list_dir, mtimeMs), y en
 REGISTROS solo da el tamaño. Con --listado <archivo> (el resultado de device_list_dir recursivo de la carpeta del
@@ -104,8 +105,8 @@ if RAIZ is not None and not (RAIZ / "guia.md").is_file() and len(sys.argv) > 1 a
     if _monta or RAIZ.is_dir():
         print(f"NO ES RAIZ: {RAIZ.name} no tiene guia.md y metodo.md en su primer nivel. No es una memoria: no se dice nada de esto.")
     else:
-        print(f"SIN CONSOLA: esta consola no ve {RAIZ.name}. Si la carpeta es una memoria, se trabaja como dice el anexo sin-consola-sesion.md de la skill session; "
-              "se sabe trayendo guia.md y metodo.md con device_stage_files.")
+        print(f"SIN CONSOLA: esta consola no ve {RAIZ.name}. La sesión se abre en el contenedor sobre una copia, como dice «Open the session» de la skill session; "
+              "si la carpeta es una memoria se sabe trayendo guia.md y metodo.md con device_stage_files.")
     sys.exit(0)
 if RAIZ is None or not (RAIZ / "guia.md").is_file():
     sys.exit("Uso: abrir.py <raiz> [<area>/<proyecto> o su título] [--cuenta <correo>] [--plugin \"<primera línea del metodo.md del plugin>\"] [--sin-fechas [--listado <archivo>]] [--minima] [--origen \"<ruta de la raíz en la computadora>\"]  (la raíz es la carpeta con guia.md y metodo.md: en esta consola, la de $HOME/mnt/ que se llama como el último tramo de la ruta que da get_device_info, o «<padre>--<tramo>»)")
@@ -135,20 +136,8 @@ if "--listado" in args:
 ACTIVO = " ".join(args).strip().strip("/") if args and not MINIMA else None   # un título de varias palabras, también sin comillas (1.32.3)
 ZONA_AVISO = None
 VEREDICTO, VERSION_RAIZ, VERSION_PLUGIN = None, None, None
-PERMISOS = False
 DECIR = []          # «aviso para decirlo» de CUENTA: una fila del recuadro cada uno (1.24.8)
 _LEIDOS = {}
-
-
-def en_drive(origen):
-    """Si la ruta de la raíz en la computadora (la de get_device_info) es de Google Drive para escritorio: en Mac, bajo
-    Library/CloudStorage/GoogleDrive-… o /Volumes/GoogleDrive; en Mac y Windows, con una carpeta «Google Drive», «My Drive»
-    o su nombre en otro idioma, o la de las unidades compartidas («G:/Mi unidad/…» entra por ahí). Una letra de unidad sola
-    no lo dice (D: puede ser un disco o un USB), ni una carpeta de iCloud, Dropbox, OneDrive o Box sin esos nombres."""
-    o = (origen or "").replace("\\", "/")
-    return bool(re.search(r"/Library/CloudStorage/GoogleDrive-|^/Volumes/GoogleDrive(/|$)|/Google Drive(/|$)|"
-                          r"/(My Drive|Mi unidad|Meu Drive|Mon Drive|Meine Ablage|Il mio Drive|Mijn Drive|"
-                          r"Shared drives|Unidades compartidas|Drives partilhados|Drives partagés|Geteilte Ablagen|Drive condivisi)(/|$)", o, re.I))
 
 
 def zona_horaria(raiz, defecto="America/Mexico_City"):
@@ -658,12 +647,6 @@ if CUENTA:
         if (not _p1 or _p1.startswith(("#", ">", "*", "```", "|")) or re.match(r"^\d+[.)]\s", _p1) or re.match(r"^Esta carpeta es la memoria de trabajo de\b", _p1)
                 or re.search(r"\[(?:[^\]\n]*\s[^\]\n]*|[Oo]rganizaci[oó]n)\](?![(\[])", _p1) or not " ".join(_frases).strip()):
             DECIR.append("El primer párrafo de guia.md no dice qué es la organización, y el tablero no enseña nada arriba de Inicio. Se escribe en una o dos frases, a qué se dedica y para quién, sin hablar de la carpeta (lo de la carpeta pasa al segundo párrafo); lo escribes tú, con tu sí al texto.")
-    # la revisión de permisos se ofrece al abrir (1.24.2, decidido el 2026-10-30): solo al administrador principal y solo si
-    # la raíz vive en Google Drive (la ruta de --origen, con consola o sin ella). La fecha
-    # de la última revisión vive en el tablero (meta/permisos), no en la carpeta: la mira la sesión, no este script
-    if es_resp and en_drive(ORIGEN):
-        PERMISOS = True
-        print("PERMISOS: la raíz vive en Google Drive y esta cuenta la administra (qué se hace con esto: la sección RESPUESTA, o «Permisos de Drive» en la skill)")
     # la cuenta está en la celda de un área pero la celda no se deja leer (dos correos sin «colabora:», por ejemplo):
     # se dice cuál y cómo se escribe, para que no parezca un fallo y lo corrija quien lleva guia.md
     for a in areas:
@@ -831,8 +814,6 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
         filas.append(f"**Claude outputs:** {'más de ' if OUTPUTS_CORTADO[0] else ''}{len(sueltos)} archivo{'s' if len(sueltos) != 1 else ''} suelto{'s' if len(sueltos) != 1 else ''}{f_}"
                      + (f"; {'uno parece confidencial' if conf == 1 else f'{conf} parecen confidenciales'}" if conf else "") + ".")
     cab = "La respuesta empieza con este recuadro, tal cual"
-    if PERMISOS and PUEDE_ESCRIBIR:
-        cab += " (la fila de permisos, si toca, la añade su paso)"
     if completa:
         cab += "; si en esta conversación ya salió, no se repite: solo sus filas nuevas, como filas de «Memoria · avisos», y una pregunta ya hecha no se repite"
     print(cab + ":")
@@ -871,16 +852,6 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
                      f"(si no imprime nada, no se pone al día y no se dice); ToolSearch de mcp__remote-devices__device_commit_files y device_commit_files con stagedPath esa ruta y devicePath «{ruta_en_la_computadora('metodo.md')}»; "
                      "después, en el Bash que siga o en uno propio, `rm -rf` de la carpeta de esa copia. Si no sale en «written», no se dice nada y el recuadro lleva "
                      f"v{VERSION_RAIZ or '?'}, la versión que tiene la raíz.")
-    if PERMISOS and PUEDE_ESCRIBIR:
-        if completa:
-            pasos.append("Permisos de Drive: como en la apertura mínima; si ya se ofreció en esta conversación, nada.")
-        else:
-            pasos.append("Permisos de Drive, solo si la sesión tiene el conector de Google Drive y el de artifacts (herramientas mcp__claude-artifacts__…; si no, nada, y no se dice): "
-                         "ToolSearch de mcp__claude-artifacts__list_artifacts y mcp__claude-artifacts__db_get; con el slug del artifact «Tablero "
-                         + (ORGANIZACION or "<organización>") + "» de esta cuenta, db_get de meta/permisos. Se ofrece si no existe, si su «revisado» es de hace más de 30 días, "
-                         "o si su lista «cambios» no está vacía y es de hace más de 7 días: una fila «**Permisos de Drive:** sin revisar desde el <fecha>» (o «nunca se revisaron», "
-                         "o «quedan <n> cambios de la revisión del <fecha>») y, al final, la pregunta «¿Reviso ahora los permisos de Drive?» con «Revisar ahora» y «Después». "
-                         "Sin tablero o si una llamada falla, nada. Con «Revisar ahora», el anexo permisos.md de la skill session; con «Después», no se vuelve a ofrecer en esta conversación.")
     if completa and not sin_proyecto and PUEDE_ESCRIBIR:
         pasos.append("Antes de responder, la cola del tablero: ToolSearch de mcp__claude-artifacts__list_artifacts, db_query y read_file (o Artifact y ArtifactData si la sesión tiene las de antes); "
                      f"si list_artifacts trae un «Tablero {ORGANIZACION or '<organización>'}» de esta cuenta, se lee y se enseña como dice el anexo cola.md de la skill session. Sin el conector o sin tablero, nada, y no se dice.")
@@ -926,11 +897,11 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
                  f"Di en una línea que «{ACTIVO}» no se encuentra (no existe, es restringido o no está descargado) y pregunta cuál se abre, con "
                  + ("la lista de proyectos de arriba" if "/" not in (ACTIVO or "") else "los proyectos de su área del bloque Proyectos de arriba")
                  + "; no lo crees sin que lo pidan (la skill new)." if sin_proyecto else
-                 "Responde con la sesión: dónde quedó todo, los recuadros de la memoria, los avisos y la propuesta de trabajo, como dice «Qué respondo» de la skill session."
+                 "Responde con la sesión: dónde quedó todo, los recuadros de la memoria y los avisos, como dice «What I answer» de la skill session; la apertura no propone por dónde empezar."
                  if completa else "Responde a lo que se pidió.")
     if sueltos and PUEDE_ESCRIBIR:
         pasos.append("La última acción de la respuesta: «¿Coloco ahora lo que hay en Claude outputs?», con AskUserQuestion si está (opciones «Colocar ahora» y «Después», "
-                     "en la misma llamada que la de los permisos si la hay; sin la herramienta, esa misma pregunta en texto, una sola vez). Con «Colocar ahora», «Ordenar Claude outputs» "
+                     "sin la herramienta, esa misma pregunta en texto, una sola vez). Con «Colocar ahora», «Ordenar Claude outputs» "
                      "de la skill donde-va; con «Después», no se vuelve a preguntar en esta conversación, ni al abrir después un proyecto.")
     for i, p_ in enumerate(pasos, 1):
         print(f"{i}. {p_}")

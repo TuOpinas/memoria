@@ -886,7 +886,7 @@ Al escribirse pasan «Una regla para las preguntas complejas» y «El cierre vue
 
 | Título que imprime | Situación | Tiene que pasar | La pone en verde |
 |---|---|---|---|
-| El cierre tiene siete pasos | «Close the session» de `cerrar.md` | Siete pasos numerados: bitácora, decisiones, estatus y siguientes pasos, la línea de `area.md`, cabeceras, lo que solo está en la conversación, rotación; ninguno es la cola del tablero, las notas sueltas, los traspasos ni el `Estatus` del área, que se reescribe solo cuando su responsable lo pide | P55 |
+| El cierre tiene siete pasos | «Close the session» de `cerrar.md` | Siete pasos numerados: lo que solo está en la conversación, bitácora, decisiones, estatus y siguientes pasos, la línea de `area.md`, cabeceras, rotación; ninguno es la cola del tablero, las notas sueltas, los traspasos ni el `Estatus` del área, que se reescribe solo cuando su responsable lo pide | P55 |
 | Sin pregunta por las notas sueltas | `--comprobar` con una nota del taller que nada cita | No devuelve «sin_citar» | P55 |
 | Una regla para las preguntas complejas | `session/SKILL.md` | Dice que en una pregunta compleja se miran otras áreas y proyectos y se dice qué no se leyó | — (ya pasa) |
 | Un solo camino, en el contenedor | El plugin | `sin-consola-sesion.md` no existe ni se nombra; `SKILL.md` abre con `device_stage_files` y `cerrar.md` devuelve con `espejo.py devolver` y `device_commit_files`; ninguna de las dos manda descargar ni correr nada en la computadora | P55 |

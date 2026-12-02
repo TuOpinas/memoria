@@ -2,9 +2,9 @@
 """P55 · The close in seven steps, run in the container (escenarios de la pieza, fila S7 de la revisión de
 simplificación, decisiones shared-memory/plugin-memoria#2026-12-01-4 y #2026-12-01-14, del encargo de P54 y P55).
 
-- The close has seven steps. Dado `session/cerrar.md`, Entonces «Close the session» numbers seven steps: the log entry,
-  the decisions, the project's status and next steps, the project's line in area.md, the headers, what exists only in
-  the conversation, and rotation; none of them is the board's queue, the loose notes, transfers between roots or the
+- The close has seven steps. Dado `session/cerrar.md`, Entonces «Close the session» numbers seven steps: what exists
+  only in the conversation, the log entry, the decisions, the project's status and next steps, the project's line in
+  area.md, the headers, and rotation; none of them is the board's queue, the loose notes, transfers between roots or the
   area's status, which is rewritten only when its responsible asks.
 - No question about loose notes. Dado a close whose «escribio» names a taller note nothing cites, Cuando it is checked
   with --comprobar, Entonces the output has no «sin_citar».
@@ -97,7 +97,7 @@ def cierre(t):
     return m.group(0) if m else ""
 
 
-SIETE = [r"log|sesiones\.md", r"decision", r"status|Estatus", r"area\.md", r"header|cabecera", r"conversation|conversación", r"rotat"]
+SIETE = [r"conversation|conversación", r"log|sesiones\.md", r"decision", r"status|Estatus", r"area\.md", r"header|cabecera", r"rotat"]
 FUERA = [r"queue|cola", r"loose|sueltas|sin_citar", r"transfer|traspaso", r"area's status|Estatus.{0,5}del área"]
 
 

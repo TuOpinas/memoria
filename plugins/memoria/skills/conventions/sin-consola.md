@@ -2,6 +2,8 @@
 
 Anexo del contrato (`conventions`, sección 1). Dice cómo se lee y se escribe la raíz cuando está conectada pero el shell de la computadora no la ve. Le pasa a una unidad de Google Drive para escritorio en Windows, con letra (G:) o colgada de una carpeta: la app no la monta en su shell aunque la carpeta esté conectada y con acceso. Las herramientas que listan, traen y escriben archivos sí llegan a ella, y con ellas se trabaja igual que con consola: abrir y cerrar sesión, guardar, crear áreas y proyectos, mover material, el tablero. Es más lento y cuesta más tokens, nada más. Lo lee cualquier skill en cuanto sabe que no hay consola, antes de leer o escribir en la carpeta.
 
+**Opening and closing a session always go this way**, with a console or without it (shared-memory/plugin-memoria#2026-12-01-14, skill `session`): «La copia» and «Escribir», below, are how they stage, register and return files. What follows about knowing whether there is a console is for the other skills.
+
 ## Cómo se sabe
 
 Una vez por conversación, la primera vez que hace falta la carpeta, con las herramientas de la computadora ya cargadas (`ToolSearch`, si están diferidas): `device_bash` con `ls "$HOME/mnt/"`, buscando la carpeta de la raíz (la que tiene `guia.md` y `metodo.md`; su nombre es el último tramo de su ruta en la computadora, a veces con el de la carpeta de encima delante). Si está, hay consola y nada de este anexo aplica. No hay consola si no está aunque `get_device_info` la da como conectada (la herramienta suele añadir que no se pudo montar), o si después de buscarla la conversación no tiene `device_bash` pero sí `device_stage_files`.
@@ -47,7 +49,3 @@ Las herramientas de la computadora no mueven, no borran y no crean carpetas vac�
 ## Lo que el tablero no tiene sin consola
 
 Sin fechas de archivo, el tablero de una persona sin consola no inventaría el `taller/` en «Qué hay» (la copia nunca lo trae), no avisa del trabajo sin sesión (lo da la sesión al abrir el proyecto), no da fecha a un entregable que no la lleva en su cabecera (los que no son .md salen sin fecha) y no cuenta lo que hay en «Claude outputs». Lo demás es igual.
-
-## La marca en la bitácora
-
-Cada entrada nueva de `sesiones.md` que escribe una sesión sin consola termina su última línea con « · sin consola»: `Sesión de: Nombre Apellido · plugin 1.17.0 · sin consola`. Es la manera de saber qué raíces trabajan así y, cuando dejen de aparecer, que la consola ya monta su carpeta.

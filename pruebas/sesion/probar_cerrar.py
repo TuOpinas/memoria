@@ -379,16 +379,9 @@ ok(c == 0 and ids_de(s) == ["ventas/cuentas#2026-10-30"], f"en un registro grand
 (RC / "ventas/cuentas/taller/nota-de-base.md").write_text("---\nestado: borrador\nactualizado: 2026-11-01\n---\n# Nota\n", encoding="utf-8")
 base_ = {"sesion": SESION, "escribio": ["taller/nota-nueva.md", "taller/nota-de-base.md"]}
 c, s = corre(RC, base_, "--comprobar")
-ok(c == 0 and sorted(s.get("sin_citar", [])) == ["taller/nota-de-base.md", "taller/nota-nueva.md"], f"las notas que la sesión escribió y nada cita ({s.get('sin_citar') if c == 0 else s})")
-c, s = corre(RC, base_, "--comprobar", "--sin-fechas")
-ok(c == 0 and "sin_citar" not in s, "sin consola no hay «sin_citar»: la copia no trae el taller")
+ok(c == 0 and "sin_citar" not in s, "--comprobar ya no pregunta por las notas sueltas: sin «sin_citar» (2.0.0, P55)")
 c, s = corre(RC, dict(base_, proyecto={"reemplazos": "x"}), "--comprobar")
-ok(c == 0 and isinstance(s, dict) and "sin_citar" in s, f"unos «reemplazos» que no son lista no tumban --comprobar ({str(s)[:120]})")
-c, s = corre(RC, dict(base_, proyecto={"reemplazos": [{"de": "- Sostener la llamada semanal con cada cliente.", "a": "- Sostener la llamada semanal («taller/nota-nueva.md»)."}]},
-                       otros=[{"ruta": "ventas/cuentas/entregables/kit-cuentas.md", "reemplazos": [{"de": "basado_en:", "a": "basado_en:\n  - ventas/cuentas/taller/nota-de-base.md"}]}]), "--comprobar")
-ok(c == 0 and s.get("sin_citar") == [], f"cuenta lo que este cierre va a escribir: un paso nuevo con «» y un basado_en en «otros» ({s.get('sin_citar') if c == 0 else s})")
-c, s = corre(RC, dict(base_, proyecto={"reemplazos": [{"de": "- ESTE TEXTO NO EXISTE.", "a": "- Con `taller/nota-nueva.md`."}]}), "--comprobar")
-ok(c == 0 and "taller/nota-nueva.md" in s.get("sin_citar", []), "un reemplazo que no cuadra no cuenta como cita")
+ok(c == 0 and isinstance(s, dict) and s.get("comprobado"), f"unos «reemplazos» que no son lista no tumban --comprobar ({str(s)[:120]})")
 # atar con el cierre y abrir después: la apertura ya no la avisa (las dos usan la misma regla)
 c, s = corre(RC, dict(base_, otros=[{"ruta": "ventas/cuentas/entregables/kit-cuentas.md", "reemplazos": [{"de": "basado_en:", "a": "basado_en:\n  - ventas/cuentas/taller/nota-de-base.md\n  - taller/nota-nueva.md"}]}]),
              "--cuenta", "ana@ejemplo.test")

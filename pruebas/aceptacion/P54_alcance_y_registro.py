@@ -163,10 +163,10 @@ def sin_focos(p):
     if r.returncode != 0:
         p.append(f"abrir.py salió con {r.returncode}: {r.stdout.strip()[-200:]}")
     resp = r.stdout.split("RESPUESTA", 1)[-1]
-    if re.search(r"propuesta de trabajo|focos|focus|por cuál empezamos", resp, re.I):
+    if re.search(r"propuesta de trabajo|focos|por cuál empezamos", resp, re.I):
         p.append("la RESPUESTA de la apertura completa todavía pide proponer focos")
     skill = texto("session/SKILL.md")
-    if re.search(r"Propuesta de trabajo|focos|focus|por cuál empezamos", skill, re.I):
+    if re.search(r"Propuesta de trabajo|focos|por cuál empezamos", skill, re.I):
         p.append("session/SKILL.md todavía propone focos al abrir")
     if not re.search(r"proposes no focus|no propone (ningún )?foco", skill, re.I):
         p.append("session/SKILL.md no dice que la apertura no propone foco")
