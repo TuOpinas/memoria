@@ -8,7 +8,8 @@ from __future__ import annotations
 import re
 from typing import Callable
 
-from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD)
+from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD,
+                          ARCHITECTURE)
 
 __all__ = ["read_design", "read_plan", "read_follow_up", "design_detail_path", "development_view", "vista_desarrollo",
            "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending",
@@ -631,6 +632,11 @@ def development_view(section: DevSection, read: Callable[[str], object]) -> dict
         return path, text
 
     path, text = source(DESIGN, "diseno")
+    arch = read(section.paths[ARCHITECTURE]) if text is not None and section.paths.get(ARCHITECTURE) else None
+    if arch is not None:
+        # 2.0.0 (P52): the design keeps what it is for and the architecture, generated from it, the technical tables;
+        # the drawings read both as one, until they become pages of their own (P61)
+        text = text + "\n\n" + re.sub(r"^---\n.*?\n---\n", "", _nfc(arch), count=1, flags=re.S)
     if text is not None:
         dp = design_detail_path(text)
         view["diseno"], w = read_design(text, read(dp) if dp else None, dp)

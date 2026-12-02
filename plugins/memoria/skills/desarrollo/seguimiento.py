@@ -38,7 +38,7 @@ def _context_core():
     import sys as _s, types as _t
     _fp = {
     'development': '6a06534f9b05735ab719639247a7afe44d335335f3c3e4bf96242fd4a4fdd30c',
-    'dev_view': '4f15f094c9411bf5b61f5eed7d7203c4fb88c41698115b84f0d14046d3852eea',
+    'dev_view': '52d923029a9d4460cbde8f3467e76a52981181e97ab58c6d476bbdfb453e2cd5',
     }
     _pkg, _todo = _s.modules.get("context_core"), list(_fp)
     if _pkg is not None:
@@ -347,7 +347,8 @@ def _context_core():
         'import re\n'
         'from typing import Callable\n'
         '\n'
-        'from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD)\n'
+        'from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD,\n'
+        '                          ARCHITECTURE)\n'
         '\n'
         '__all__ = ["read_design", "read_plan", "read_follow_up", "design_detail_path", "development_view", "vista_desarrollo",\n'
         '           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending",\n'
@@ -970,6 +971,11 @@ def _context_core():
         '        return path, text\n'
         '\n'
         '    path, text = source(DESIGN, "diseno")\n'
+        '    arch = read(section.paths[ARCHITECTURE]) if text is not None and section.paths.get(ARCHITECTURE) else None\n'
+        '    if arch is not None:\n'
+        '        # 2.0.0 (P52): the design keeps what it is for and the architecture, generated from it, the technical tables;\n'
+        '        # the drawings read both as one, until they become pages of their own (P61)\n'
+        '        text = text + "\\n\\n" + re.sub(r"^---\\n.*?\\n---\\n", "", _nfc(arch), count=1, flags=re.S)\n'
         '    if text is not None:\n'
         '        dp = design_detail_path(text)\n'
         '        view["diseno"], w = read_design(text, read(dp) if dp else None, dp)\n'

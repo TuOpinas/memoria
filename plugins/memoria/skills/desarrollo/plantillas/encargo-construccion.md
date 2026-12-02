@@ -1,36 +1,35 @@
-# Encargo de construcción
+# Build brief
 
-Lo escribe la sesión principal, la que planea, cuando los escenarios de una fase están aprobados y la persona acepta construirla en sesiones aparte: un encargo por sesión. Va como nota del proyecto (`taller/encargo-construccion-<fase>-<parte>.md`, o `-<fase>.md` si es una sola), en borrador. La sesión principal se queda con el plan, las decisiones y el sí; la que construye no cambia ninguno de los tres. Ningún campo se deja vacío: lo que no aplica dice «no aplica» y por qué.
+Written by the main session, the one that plans, when a phase is planned and the person accepts building it in separate sessions: one brief per session. It goes as a note of the project (`taller/encargo-construccion-<phase>-<part>.md`), as a draft. The main session keeps the plan, the decisions and the merge; the one that builds changes none of them. No field is left empty: what does not apply says «does not apply» and why.
 
-# Encargo de construcción · [fase] · [parte]
+# Build brief · [phase] · [part]
 
-Para una sesión nueva en **[modelo que construye]** con [la carpeta conectada]. [Si puede ir a la vez que otra: con cuál, y que tocan archivos distintos.] Decisión: [identificador de la decisión que planeó la fase].
+For a new session in **[building model]** with [the folder connected]. [If it can run at the same time as another: which one, and that they touch different files.] Decision: [identifier of the decision that planned the phase].
 
-## Qué leer primero
-- [Del plan: el bloque «en llano» de la fase y los escenarios de sus piezas, con su «Aprobó:». Nada más del plan si no hace falta.]
-- El `CLAUDE.md` del repositorio ([organización/repositorio], conectado con escritura al abrir).
-- [Notas del taller que la fase cierra, y solo la parte que toca.]
+## What to read first
+- [From the plan: the phase's «en llano» block and its pieces.]
+- The repository's `CLAUDE.md` ([organisation/repository], connected with write access at opening).
+- [Notes of the workshop the phase closes, only the part it touches.]
 
-## Orden
-1. **Escenarios.** [Las piezas con escenarios: lanzar el subagente `escenarios` con el encargo de campos fijos (`plantillas/encargo-escenarios.md`) y abrir «Escenarios · P..» a la rama principal; quien acepta lo une.] [O: «no aplica», si son piezas técnicas.]
-2. **Rama `[rama]`** desde [la rama principal o la de versión].
-3. **[Pieza]**: [lo que hace, en una o dos frases]. [Una pieza por paso, en el orden en que se construyen; la que rehace lo que otra mueve, después.]
-4. [Juntar ramas: qué sesión une la rama de cuál, y antes de qué.]
-5. [Revisión de calidad, pull request de versión con «Construyó: [modelo]», verificación sobre la candidata por [modelo que verifica]; o, si lo hace otra sesión: «subir la rama y avisar a [persona]».]
+## Order
+1. **Branch `[branch]`** from [the main branch or the version's], with a draft pull request so the checks run.
+2. **[Piece]**: [its scenarios and tests as its first commit, written by the `escenarios` subagent; then its code, which adds it to the list of active pieces]. [One piece per step, in the order they are built.] [Or: «technical piece, without scenarios».]
+3. [Joining branches: which session joins which, and before what.]
+4. [The review, the verification on the candidate by the verifying model with its result in the pull request, and who merges.]
 
-## Archivos de esta sesión
-[Los archivos y carpetas que esta sesión toca, y los que no toca porque son de otra. Dos sesiones a la vez nunca comparten un archivo.]
+## Files of this session
+[The files and folders this session touches, and those it does not because they are another's. Two sessions at once never share a file.]
 
-## Modelos
-Construye: [modelo de `construye`]. Revisa: [de `revisa`, `contraste` y `arreglos`]. Verifica: [de `verifica`, nunca el que construye, con el subagente `verificador`]. Consulta: [de `consulta`, o `nadie`]. Todos de la línea «Modelos:» de la sección, o por defecto (`plantillas/seccion-desarrollo.md`).
+## Models
+Builds: [the model chosen in the selector]. Reviews: Opus 5.5. Verifies: a model that did not build (Sonnet 5.5 if Opus built, Opus 5.5 otherwise), with the `verificador` subagent. Scenarios: Opus 5.5. Consults: Fable 5.2. The kit pins them (`plantillas/seccion-desarrollo.md`).
 
-## Dónde parar y preguntar a [quien acepta]
-- [Lo que se sale del diseño o del plan, o necesita escribir en la computadora de la persona.]
-- [Un enfoque que falla dos veces: proponer pasar la pieza al modelo de `consulta`.]
-- [Un tope de tamaño o de llamadas, si lo hay.]
+## Where to stop and ask [whoever accepts]
+- [What goes outside the design or the plan.]
+- [An approach that fails twice: propose moving the piece to the consultation model.]
+- [A ceiling of size or calls, if there is one.]
 
-## Horas
-[Horas de sesión con IA por pieza y en total, más escenarios, revisión y verificación.] Espera a [persona]: [lo que espera a una persona, aparte: unir, mirar la candidata, el sí].
+## Hours
+[Hours of session with AI per piece and in total.] Waits on [person]: [what waits on a person, apart].
 
-## Para arrancar
-[La frase que se pega en la sesión nueva, por ejemplo: «Retomamos [proyecto]. Construye [fase] siguiendo taller/encargo-construccion-[fase]-[parte].md».]
+## To start
+[The sentence pasted in the new session, for example: «Retomamos [project]. Construye [phase] siguiendo taller/encargo-construccion-[phase]-[part].md».]

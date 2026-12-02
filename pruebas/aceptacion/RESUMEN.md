@@ -485,6 +485,8 @@ Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-25, en el plan (fase 
 
 ### P29 · Roles que sirven a cualquier proyecto
 
+Desde la 2.0.0 (P52), «Administra» sale de la sección y «Audita» es opcional: la fila «Los otros tres siguen contando» pasa a «Los otros dos siguen contando» (Acepta y Construye), con dos filas más que comprueban que «Audita» y «Administra» vacías no avisan; la plantilla de la sección, en inglés, explica los cuatro roles bajo «What each role does».
+
 | Título que imprime | Situación | Tiene que pasar | Hoy |
 |---|---|---|---|
 | «Audita: nadie» no es algo que falte («Audita: nadie») | La sección del portal dice «Audita: nadie» | El lector no lee a nadie en Audita (lista vacía) y no la da como pieza que falta; ningún aviso «Desarrollo:» de la apertura nombra «Audita» | falla (por el lector; la apertura ya no avisa) |

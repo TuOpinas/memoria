@@ -83,45 +83,31 @@ Quién consume un proyecto lo dicen las líneas `Afecta a:` y `basado_en` que lo
 
 ### Un proyecto de desarrollo (1.27)
 
-Un proyecto que construye software lleva al final de `proyecto.md`, después de `Quién participa`, la sección opcional `## Desarrollo`. Su presencia es la marca: con ella, la apertura avisa de las piezas del kit de desarrollo que le faltan (skill `desarrollo`), y un proyecto sin ella no ve nada nuevo. Dice dónde está cada pieza y quién hace qué, una línea por clave, en este orden, separada de la siguiente por una línea en blanco para que cada una se vea aparte:
+A project that builds software carries at the end of `proyecto.md`, after `Quién participa`, the optional section `## Desarrollo` (2.0.0, tecnologia/metodologia-desarrollo#2026-12-01-2). Its presence is the mark: with it, the opening says what the development kit is missing (skill `desarrollo`), and a project without it sees nothing new. One line per key, in this order, each separated from the next by a blank line:
 
 ```markdown
 ## Desarrollo
 Repositorios: organización/repositorio · organización/otro
 
-Configuración de plataforma: ruta
+Diseño: area/proyecto/entregables/diseno.md
 
-Configuración de repositorios: ruta
-
-Diseño: ruta
-
-Plan: ruta
-
-Seguimiento: ruta
-
-Paso a Prod: release de GitHub
+Prototipos: area/proyecto/entregables/prototipo.html · https://enlace
 
 Acepta: Nombre Apellido (correo, @usuario)
 
-Audita: Nombre Apellido (correo, @usuario)
-
 Construye: Nombre Apellido (correo, @usuario) · Otra Persona (correo, @usuario)
 
-Administra: Nombre Apellido (correo, @usuario)
+Audita: Nombre Apellido (correo, @usuario)
 
 Recibe: Nombre Apellido (correo)
-
-Modelos: por defecto
 ```
 
-- **Las claves** se escriben tal cual, en español, aunque el proyecto esté en otro idioma, y se comparan sin acentos ni mayúsculas. Varios valores van separados por ` · `.
-- **Las rutas** son desde la raíz y pueden salir del proyecto: la plataforma y los repositorios van en una sola configuración, y las dos claves pueden apuntar al mismo archivo, como dos proyectos que comparten plataforma (lo mantiene el proyecto donde vive). Lo que aún no existe dice `por crear`. Falta una pieza cuando falta su línea, dice `por crear` o su archivo no existe; `Seguimiento: por crear` no cuenta, porque lo crea el primer seguimiento en `entregables/seguimiento.md` del proyecto, que nace `vigente`.
-- **Cada persona** va como `Nombre Apellido (correo, @usuario)`; el usuario de GitHub se omite si no tiene cuenta; quien acepta sin cuenta aprueba en el plan, y quien une un pull request que toca las pruebas cita esa aprobación en él. Puede ser alguien de fuera, que no está en «Quién es quién»: estas líneas no dan permiso de escribir, que siguen dando `guia.md` y `Quién participa`. Una o dos personas pueden llevar todos los roles: el segundo par de ojos lo dan las pruebas de aceptación escritas aparte, la verificación sobre Release y el seguimiento antes del sí (tecnologia/metodologia-desarrollo#2026-11-19-5).
-- **Los roles**: quien acepta aprueba lo funcional del diseño y los escenarios de cada pieza (o que una pieza técnica no los tiene), une o aprueba los pull requests que tocan las pruebas de aceptación, aprueba el diseño técnico y el plan, decide en los puntos de control, revisa lo delicado (dependencias nuevas, permisos, accesos, pagos, datos personales, cambios de base de datos), comprueba la configuración al montar el proyecto y cuando cambia, lee el reporte de la verificación y da el sí; quien audita mira después lo que ya se hizo, en cualquier momento, y no detiene nada: «Audita: nadie» vale (shared-memory/plugin-memoria#2026-11-25-4); quien construye construye con Claude, por bloques de una o varias piezas en un pull request a la rama principal, y lo une con las pruebas en verde y la revisión de calidad hecha (tecnologia/metodologia-desarrollo#2026-11-18-12); quien administra mantiene la configuración y es el único que pasa a Prod, y solo lo que tiene el sí; donde unir publica (un plugin), une el pull request de versión (tecnologia/metodologia-desarrollo#2026-11-19-9). Una línea opcional, «Recibe:», nombra a quien se entrega cada fase al cerrarla.
-- **Modelos** dice qué modelo y con qué esfuerzo hace cada tarea (`por defecto`, o las tareas que se apartan); su forma y sus valores por defecto están en la plantilla de la sección (skill `desarrollo`), y la lee Claude, no los scripts.
-- **Paso a Prod** dice dónde queda escrito ese sí (lo recomendado, `release de GitHub`: un release publicado con la línea «Aprobó: Nombre Apellido, AAAA-MM-DD · seguimiento AAAA-MM-DD»).
+- **The keys** are written as they are, in Spanish, whatever the project's language, and compared without accents or case; several values are separated by ` · `. Five are required («Repositorios», «Diseño», «Prototipos», «Acepta», «Construye»); «Audita» (which may say `nadie`) and «Recibe» are optional. Something is missing when its line is missing, says `por crear` or its file does not exist; a prototype may be a link. Any other key is ignored without error.
+- **What lives at a fixed path** has no line: the plan, the architecture and the follow-up are `entregables/plan.md`, `entregables/arquitectura.md` and `entregables/seguimiento.md` of the project, and the configuration the audit reads, `entregables/configuracion.md`. A section from before 2.0.0 that still says «Plan:» or «Seguimiento:» keeps that path.
+- **Each person** is `Nombre Apellido (correo, @usuario)`, without the GitHub user if they have no account. They may be someone outside «Quién es quién»: these lines give no permission to write, which `guia.md` and `Quién participa` still give.
+- **The roles**: whoever accepts approves the design, the prototypes, the plan and each piece's scenarios, decides at the checkpoints, reviews what is delicate and merges, and merging is the yes; whoever builds builds with Claude, by blocks of pieces in a pull request; whoever audits looks afterwards and stops nothing; whoever receives is who each phase is delivered to. One or two people may hold every role (tecnologia/metodologia-desarrollo#2026-11-19-5).
 
-La sección la escriben la persona, la skill `nuevo` al crear el proyecto o la skill `desarrollo` con un sí, en un proyecto que ya existe; nunca el cierre. La única línea que cambia sola es `Seguimiento: por crear`, que el primer seguimiento pasa a su ruta con un reemplazo de `cerrar.py`. En un proyecto de desarrollo las tareas del código son las **piezas** del plan, con su identificador: no se copian a `Siguientes pasos`, que se queda para lo que no es código. Las plantillas del kit están en `skills/desarrollo/plantillas/` del plugin.
+The section is written by the person, by the `nuevo` skill when creating the project, or by the `desarrollo` skill with a yes; never by the close. In a development project the code's tasks are the plan's **pieces**: they are not copied to `Siguientes pasos`, which stays for what is not code. The kit's templates are in `skills/desarrollo/plantillas/` of the plugin.
 
 ### Un proyecto cerrado
 

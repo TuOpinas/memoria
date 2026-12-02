@@ -204,6 +204,17 @@ class FollowUpView(unittest.TestCase):
         self.assertIn({"parte": "seguimiento", "texto": "aún no hay seguimiento: las piezas salen sin estado"}, v["avisos"])
         self.assertFalse(any(a["parte"] == "seguimiento" and "no se pudo leer" in a["texto"] for a in v["avisos"]))
 
+    def test_the_architecture_carries_the_tables(self):
+        # 2.0.0: the design keeps what it is for, and its architecture the tables the drawings read
+        s = dev.development_section(PROYECTO, "shared-memory/product-design")
+        design = "# Diseño\n\n## Objetivo\nUno.\n"
+        arch = ("---\nestado: vigente\n---\n\n# Arquitectura\n\n## Componentes\n| Componente | Qué hace | Dónde vive | Conecta con |\n"
+                "|---|---|---|---|\n| API | sirve | a/b | |\n")
+        files = {s.paths[dev.DESIGN]: design, s.paths[dev.ARCHITECTURE]: arch}
+        v = dev_view.development_view(s, files.get)
+        self.assertEqual([c["nombre"] for c in v["diseno"]["componentes"]], ["API"])
+        self.assertEqual(v["diseno"]["objetivo"], "Uno.")
+
 
 class PieceIdentifier(unittest.TestCase):
     """A piece whose identifier ends in a letter (review of 1.30.0, finding 3): read as its own piece."""

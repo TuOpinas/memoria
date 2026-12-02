@@ -464,7 +464,7 @@ Sesión de: Ana Pérez · plugin <la versión del plugin>
 
 **7. La línea del proyecto en el bloque `Proyectos` de `area.md`**: `` `nombre-del-proyecto/` — qué es ``, sin entregables debajo porque todavía no hay ninguno vigente. Es lo único que se toca de `area.md`.
 
-**8. Si construye software**, la sección `## Desarrollo` al final de `proyecto.md`, después de `Quién participa`, con la forma de `escribir.md` (sección 3, «Un proyecto de desarrollo»): cada ruta con `por crear`, `Paso a Prod: release de GitHub`, y en `Repositorios` y los roles lo que ya se sepa (las personas como `Nombre Apellido (correo, @usuario)`) o `por crear`. Después se ofrece, en una línea, crear el diseño y el plan desde las plantillas del plugin (`skills/desarrollo/plantillas/diseno.md` y `plan.md`) en `entregables/` del proyecto, como borradores con su `aportacion`, y poner sus rutas en la sección. La configuración y el `CLAUDE.md` no se crean aquí: los crea quien administra, desde sus plantillas.
+**8. Si construye software**, la sección `## Desarrollo` al final de `proyecto.md`, después de `Quién participa`, con la forma de `escribir.md` (sección 3, «Un proyecto de desarrollo»): sus cinco claves («Repositorios», «Diseño», «Prototipos», «Acepta», «Construye») con lo que ya se sepa (las personas como `Nombre Apellido (correo, @usuario)`) o `por crear`. Después se ofrece, en una línea, crear el diseño desde la plantilla del plugin (`skills/desarrollo/plantillas/diseno.md`) en `entregables/diseno.md`, como borrador con su `aportacion`, y poner su ruta en la sección; la arquitectura y el plan se generan del diseño y sus prototipos cuando estén aprobados (skill `desarrollo`). El `CLAUDE.md` y la configuración no se crean aquí.
 
 ## Qué respondo al terminar
 
