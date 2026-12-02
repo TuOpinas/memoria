@@ -9,7 +9,7 @@ sobre la versión que está en el disco. Lo que otra persona escribió desde que
 
 Uso:
   cerrar.py <raiz> <area>/<proyecto> <cambios.json> [--cuenta <correo>] [--abierto <hora ISO de la línea «ahora» de abrir.py>]
-            [--sin-fechas] [--forzar <ruta>]... [--fuera-del-area <ruta>]... [--cualquier-fecha] [--sin-rotar] [--comprobar]
+            [--sin-fechas [--listado <device_list_dir recursivo de la carpeta del proyecto>]] [--forzar <ruta>]... [--fuera-del-area <ruta>]... [--cualquier-fecha] [--sin-rotar] [--comprobar]
 
 cambios.json, todo opcional:
   {"sesion": "## AAAA-MM-DD\\nTema: …\\nAvances: …\\nSesión de: Nombre · plugin X.Y.Z",
@@ -95,7 +95,13 @@ cierre escribía; nunca los que este mismo cierre escribió), «reintentos», «
 marca del tablero), «documento» (el id de esa marca) y «escrito_en» (la hora de esta escritura, para pasar como --abierto si
 se repite la llamada); y, si alguno de «publico» no quedó vigente tras los reemplazos de «otros», «no_publicado» con
 esas rutas y un «error»: no se escribe la entrada ni lo demás (solo «otros» y, si tocaba, la rotación de los registros), y la
-llamada se repite arreglada, sin los reemplazos de «otros» que ya salieron en «escritos» (1.24.2). Con --sin-fechas (sobre la copia del contenedor, el camino de la sesión desde 2.0.0: la copia lleva la fecha de cuándo se trajo) «ajenos» va vacío.
+llamada se repite arreglada, sin los reemplazos de «otros» que ya salieron en «escritos» (1.24.2). Con --sin-fechas (sobre la copia del contenedor, el camino de la sesión desde 2.0.0: la copia lleva la fecha de cuándo se trajo) «ajenos» va vacío,
+salvo con --listado (2.0.0, P66): el device_list_dir recursivo de la carpeta del proyecto tomado justo antes de esta llamada,
+guardado tal cual en un archivo. Con él y --abierto, lo que cambió en la computadora desde que se abrió va en «ajenos» si
+esta sesión no lo devolvió, y en «sin_nombrar» (solo de entregables/ y taller/, solo al cerrar) si lo devolvió y la entrada
+no lo nombra. Lo devuelto lo dice lo que la sesión escribió, no la hora: «espejo.py hecho» apunta cuándo y con qué tamaño
+devolvió cada archivo, y un archivo es de esta sesión si el listado le da ese tamaño y una hora no más de dos minutos
+posterior a esa devolución. Un listado que no se lee, viene truncado o no es el de la carpeta del proyecto no cuenta.
 """
 import datetime
 import hashlib
@@ -510,6 +516,65 @@ def sin_nombrar(pd, abierto, nombrados):
     return out
 
 
+MARGEN_DEVUELTO = 120   # segundos: el reloj de la computadora y el del contenedor pueden no coincidir del todo
+
+
+def del_listado(ruta):
+    """[(ruta dentro del proyecto, segundos, bytes)] de los archivos del device_list_dir recursivo de la carpeta del
+    proyecto, o None si no sirve: no se lee, viene truncado o no es el de la carpeta del proyecto (sin proyecto.md ni
+    sesiones.md en su primer nivel), con la misma regla que abrir.py."""
+    try:
+        d = json.loads(pathlib.Path(ruta).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if isinstance(d, dict) and (d.get("truncated") or d.get("skeleton")):
+        return None
+    ents = [e for e in ((d.get("entries") if isinstance(d, dict) else d) or []) if isinstance(e, dict)]
+    nombre = lambda e: str(e.get("name") or "").replace("\\", "/").strip("/")
+    if not any(nombre(e) in ("proyecto.md", "sesiones.md") for e in ents):
+        return None
+    out = []
+    for e in ents:
+        n, ms = nombre(e), e.get("mtimeMs")
+        if not n or e.get("type") == "dir" or not isinstance(ms, (int, float)) or any(x.startswith(".") for x in n.split("/")):
+            continue
+        out.append((n, ms / 1000, e.get("size") if isinstance(e.get("size"), int) else None))
+    return out
+
+
+def devueltos_en(raiz):
+    """{ruta desde la raíz: {cuando, bytes}} de lo que esta sesión devolvió a la carpeta (espejo.py hecho); {} fuera de una copia."""
+    es = _espejo()
+    if es is None or not es.es_copia(raiz):
+        return {}
+    try:
+        return dict(es.estado(raiz).get("devueltos_en") or {})
+    except Exception:
+        return {}
+
+
+def cambios_del_listado(raiz, activo, listado, abierto, tz):
+    """(ajenos, propios) desde el listado: lo cambiado en la computadora después de --abierto. Es de esta sesión si lo
+    devolvió ella y el listado le da el tamaño que devolvió y una hora que no pasa en más de MARGEN_DEVUELTO a la de la
+    devolución; lo demás es de otra persona, con su hora."""
+    devueltos, ajenos, propios = devueltos_en(raiz), [], set()
+    for n, seg, tam in listado:
+        if seg <= abierto:
+            continue
+        rel = f"{activo}/{n}"
+        d = devueltos.get(rel)
+        if isinstance(d, dict) and (tam is None or tam == d.get("bytes")) and seg <= (d.get("cuando") or 0) + MARGEN_DEVUELTO:
+            propios.add(n)
+        else:
+            ajenos.append({"ruta": rel, "hora": datetime.datetime.fromtimestamp(seg, tz).isoformat(timespec="minutes")})
+    return sorted(ajenos, key=lambda a: a["ruta"]), propios
+
+
+def sin_nombrar_del_listado(propios, nombrados):
+    """Lo de entregables/ y taller/ que esta sesión devolvió y la entrada no nombra."""
+    return sorted(r for r in propios if r.split("/")[0] in ("entregables", "taller") and r not in nombrados)
+
+
 # ---------- lo que --comprobar enseña además (1.26.3): decisiones parecidas y notas del taller sin atar ----------
 # Solo lee: la sesión lo juzga (las parecidas) o lo enseña (las notas) y la persona decide. Nada de esto cambia lo que se escribe.
 VACIAS = set("""
@@ -828,7 +893,7 @@ def main(argv):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     raiz, activo = pathlib.Path(argv[1]), argv[2].strip("/")
-    opciones, args = {"--cuenta": None, "--abierto": None}, argv[4:]
+    opciones, args = {"--cuenta": None, "--abierto": None, "--listado": None}, argv[4:]
     sin_fechas, forzar, fuera = "--sin-fechas" in args, set(), set()
     cualquier_fecha = "--cualquier-fecha" in args
     sin_rotar = "--sin-rotar" in args
@@ -867,6 +932,9 @@ def main(argv):
     pd, pa = raiz / activo, raiz / area / "area.md"
     c = Cierre(raiz, tz, abierto, sin_fechas, forzar)
     s = c.salida
+    # sobre una copia, lo que cambió en la carpeta lo dice su listado (P66); sin él, o si no sirve, nada se adivina
+    listado = del_listado(opciones["--listado"]) if opciones["--listado"] and sin_fechas else None
+    ajenos_l, propios_l = cambios_del_listado(raiz, activo, listado, abierto, tz) if listado is not None and abierto else ([], set())
 
     # --- todo se comprueba antes de escribir nada ---
     # la versión mínima del plugin de la raíz (1.26): con un plugin anterior no se escribe nada, ni con --comprobar se da por bueno
@@ -995,6 +1063,10 @@ def main(argv):
             out["registradas_hoy"] = de_hoy(activo, dec_entradas, {_hoy.isoformat(), (_hoy - datetime.timedelta(days=1)).isoformat()}, propias)
             if abierto and not sin_fechas:
                 out["sin_nombrar"] = sin_nombrar(pd, abierto, set(escribio) | set(publico))
+            elif listado is not None and abierto:
+                out["sin_nombrar"] = sin_nombrar_del_listado(propios_l, set(escribio) | set(publico))
+        if ajenos_l:
+            out["ajenos"] = ajenos_l
         print(json.dumps(out, ensure_ascii=False)); return 0
     cuenta = (opciones["--cuenta"] or "").strip().lower()
     duenos, colaboran = celda_cuenta(raiz, area) if cuenta else (set(), set())
@@ -1121,13 +1193,18 @@ def main(argv):
     if abierto and not sin_fechas and ses:   # a mitad de sesión no: lo que la sesión escribió solo se nombra al cerrar (1.26.4)
         propios = {e[len(activo) + 1:] for e in s["escritos"] if e.startswith(activo + "/")}
         s["sin_nombrar"] = sin_nombrar(pd, abierto, set(escribio) | set(publico) | propios)
+    elif listado is not None and abierto and ses:
+        s["sin_nombrar"] = sin_nombrar_del_listado(propios_l, set(escribio) | set(publico))
+    for a in ajenos_l:
+        if not any(x["ruta"] == a["ruta"] for x in s["ajenos"]):
+            s["ajenos"].append(a)
     ahora = datetime.datetime.now(datetime.timezone.utc)
     s["hora"] = ahora.strftime("%Y-%m-%dT%H:%MZ")
     s["documento"] = f"{area}--{slug}--{ahora.strftime('%Y%m%d%H%M')}"
     s["escrito_en"] = datetime.datetime.now(tz).isoformat(timespec="seconds")
     # «respuesta» va primero (1.25.1): lo que la conversación hace con esta salida, en el momento en que la lee, con la marca
     # del tablero ya armada; hasta la 1.25.0 ese paso vivía al final de cerrar.md y un cierre lo dejó sin hacer
-    print(json.dumps({"respuesta": respuesta(s, raiz, pd, area, slug, cuenta, bool(ses), sin_fechas), **s}, ensure_ascii=False))
+    print(json.dumps({"respuesta": respuesta(s, raiz, pd, area, slug, cuenta, bool(ses), sin_fechas, listado is not None), **s}, ensure_ascii=False))
     return 0
 
 
@@ -1305,7 +1382,7 @@ def rastro(raiz, activo, cambios, c, tz, guia, minima, cuenta, comprobar, sin_fe
     return 1
 
 
-def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas):
+def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=False):
     """Qué hace la conversación con esta salida, en orden. Es un cierre solo si esta llamada escribió la entrada de la
     bitácora: entonces van la devolución (sin consola), lo pendiente (sin_match, rechazados, fallidos), la marca del tablero
     y el recuadro de cierre con su fila del tablero. Una llamada a mitad de sesión (solo reemplazos) no es un cierre: no deja
@@ -1323,9 +1400,11 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas):
     llano = []
     for a in s.get("ajenos") or []:
         h = (a.get("hora") or "")[11:16]
-        llano.append(f"alguien más escribió {a['ruta']} {'mientras cerrábamos' if a.get('durante') else 'a las ' + h}; sumé lo de hoy encima")
+        llano.append(f"alguien más escribió {a['ruta']} {'mientras cerrábamos' if a.get('durante') else 'a las ' + h}; sumé lo de hoy encima"
+                     if a.get("durante") or not con_listado else f"alguien más escribió {a['ruta']} a las {h}, mientras trabajábamos")
     for r in s.get("sin_nombrar") or []:
-        llano.append(f"{r} cambió desde que abrimos y no lo escribió esta sesión")
+        llano.append(f"{r} lo devolvió esta sesión y la entrada no lo nombra en «Escribió:»" if con_listado
+                     else f"{r} cambió desde que abrimos y no lo escribió esta sesión")
     for d in s.get("ya_estaban") or []:
         if not d.get("esta_sesion"):   # lo que escribió esta misma sesión es lo normal: no se dice
             llano.append(f"la decisión «{d['titulo']}» ya estaba registrada ({d['id']}); no la escribí otra vez")
