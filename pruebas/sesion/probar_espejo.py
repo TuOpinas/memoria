@@ -289,7 +289,7 @@ ok(_em.rutas_del_kit(_pk) == ["otra/area/entregables/diseno.md", "ventas/x/entre
    "trae las rutas de la sección, sin «por crear», sin salir de la raíz, sin la clave repetida y sin lo de otra sección")
 # la misma lectura que context_core/development.py, que usa abrir.py: lo que una ve y la otra no, sin consola, saldría
 # como un archivo que no existe
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "packages" / "context-core"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "plugins" / "memoria" / "lib"))
 from context_core import development as _dev
 for _nom, _txt in (
         ("la forma normal", _pk),

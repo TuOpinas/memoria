@@ -4,7 +4,8 @@ without bodies, an area declared twice read closed, no symbolic links, the chall
 import os, pathlib, sys, tempfile, textwrap, unicodedata, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(CORE))
+LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+sys.path.insert(0, str(LIB))
 
 from context_core import parse, views  # noqa: E402
 from context_core.load import PUBLIC, REGISTERS, load_public, load_root  # noqa: E402

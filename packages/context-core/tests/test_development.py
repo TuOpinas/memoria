@@ -3,7 +3,8 @@
 import pathlib, re, sys, unicodedata, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(CORE)]
+LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+sys.path[:0] = [str(LIB)]
 
 from context_core import development as dev, dev_view, parse  # noqa: E402
 

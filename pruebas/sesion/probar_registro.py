@@ -17,7 +17,7 @@ print("El registro de personas")
 # abrir.py lo toma de context_core (paso 0 de la versión alojada): estos casos prueban el paquete, que es lo que corre, tal
 # como va metido en el script
 t = (PL / "skills/session/abrir.py").read_text(encoding="utf-8")
-exec(t[t.index("# --- quién escribe"):t.index("# --- fin de quién escribe ---")], {"re": re})
+exec(t[t.index("# --- quién escribe"):t.index("# --- fin de quién escribe ---")], {"re": re, "__file__": str(PL / "skills/session/abrir.py")})
 ns = vars(sys.modules["context_core.compat"])
 R_ = ns["registro_personas"]; F = ns["fila_cuentas"]; C = ns["colaboran_en"]
 G = """## Quién es quién

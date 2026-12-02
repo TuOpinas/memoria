@@ -3,6 +3,11 @@
 The Memoria method as records: one Python package that the plugin scripts, the hosted server and the board share
 (step 0 of `shared-memory/product-design/entregables/hosted-path.md`). Python 3.9 or later, no dependencies.
 
+Since P58 (shared-memory/plugin-memoria#2026-12-01-12) the package lives once, as ordinary source, inside the plugin, in
+`plugins/memoria/lib/context_core/`, with its `pyproject.toml` beside it in `plugins/memoria/lib/`: the scripts import it
+from there, and the server installs it from that subdirectory at a release tag. This folder keeps its tests, its schema
+and `inline.py`.
+
 | Module | What it holds |
 |---|---|
 | `context_core/records.py` | The record model: root, people, area rows, areas, projects, Estatus, decisions, sessions, steps, deliverables, workshop files, premises |
@@ -17,7 +22,7 @@ The Memoria method as records: one Python package that the plugin scripts, the h
 | `context_core/development.py` | The development kit (1.27; five keys and fixed paths since 2.0.0): the «Desarrollo» section of a proyecto.md and the pieces of the kit it is missing. Pure functions; the design, the plan and the follow-up are read by `dev_view`, and each piece's status is computed by `seguimiento.py` |
 | `context_core/compat.py` | The scripts' Spanish names and dict shapes over the package, while they move; retires with the language packs |
 | `schema/records.sql` | The record model as PostgreSQL tables with row-level security per organization; unused until step 2 |
-| `inline.py` | Puts what each script imports, and what that imports, inside the plugin scripts that use the package (language, records, rules and compat in the session and board scripts; `write` only in `cerrar.py`; `development` and `dev_view` alone in the follow-up's `seguimiento.py`), so each runs when downloaded alone, with a fingerprint per module: a script stops if another version of the package is already loaded in its process; `--check` in CI and `release.sh` |
+| `inline.py` | Writes at the top of each plugin script that uses the package the few lines that find it: the plugin's `lib/` when the script runs from the plugin, or `context_core/` beside it when `preparar.py` downloaded it with the script, put first on `sys.path` so an installed `context_core` never shadows it; `--check` in CI and `release.sh` |
 
 The method's files keep their Spanish names and keys; the code names them in English.
 
@@ -32,8 +37,8 @@ compares the parsers with `generar_vista.py`'s; `test_compat.py` compares `compa
 `tests/reference/`, and `test_access.py` the area access rule with abrir.py's 1.25.1 reading and its frozen cases;
 `test_language.py` reads a root with renamed reserved names, and one whose area table and restricted words are in
 another (made-up) language, through test packs; `test_rotation.py` checks the rotation against cerrar.py 1.25.8's and `test_minimum.py` the minimum plugin version, mistyped headings included; `test_write.py` checks the text changes against cerrar.py 1.25.4's, frozen in `tests/reference/`, and that the
-entries composed from fields read back the same and refuse forged lines; `test_inline.py` checks what goes into the scripts and that a script
-refuses another version of the package; `test_schema.py` checks every record field has a column and every table
+entries composed from fields read back the same and refuse forged lines; `test_inline.py` checks that every script finds the package from the plugin, downloaded alone and from `verificar.sh`, and
+that an installed `context_core` never wins; `test_schema.py` checks every record field has a column and every table
 row-level security; `test_development.py` reads the «Desarrollo» section and its missing pieces; `test_old_python.py` checks the package parses as Python 3.9. CI runs them on 3.9, 3.10 and the
 current Python.
 

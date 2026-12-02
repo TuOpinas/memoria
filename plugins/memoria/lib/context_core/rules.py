@@ -1,7 +1,7 @@
 """The rules the plugin scripts share: who writes (the people registry, the area table's accounts, «Colabora:»), what is
 restricted, guia.md's first paragraph and the archived registers. Pure functions: no I/O, no globals, no clock.
 
-This is what `compat` reaches, and so what `inline.py` puts inside the scripts; the parsers of the other method files are
+This is what `compat` reaches, and so what the scripts import; the parsers of the other method files are
 in `parse`, which imports these and re-exports them. The words that decide restricted come from the language pack
 (review of 1.25.2, finding 9). `tests/test_compat.py` and `tests/test_access.py` compare these with the 1.25.1 rules
 frozen in `tests/reference/`.

@@ -5,7 +5,7 @@ Uso: paridad.py <raíz del plugin>. Sale con 1 si algo difiere o no da lo espera
 import json, pathlib, re, subprocess, sys
 P = pathlib.Path(sys.argv[1])
 # desde el paso 0 de la versión alojada, la regla de lo restringido, el primer párrafo y los archivados viven en context_core
-sys.path.insert(0, str(P.resolve().parent.parent / "packages" / "context-core"))
+sys.path.insert(0, str(P.resolve().parent.parent / "plugins" / "memoria" / "lib"))
 from context_core import compat as _cc  # noqa: E402
 def funciones(ruta, nombres):
     src = (P / ruta).read_text(encoding="utf-8"); ns = {"re": re}

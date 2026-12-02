@@ -218,6 +218,8 @@ ok(_pid not in _i["inventario"]["huellas"] and _pid not in _i2["inventario"].get
 # deja las mismas huellas de proyecto y de taller; la de la raíz sí cambia, para regenerar
 _gen2 = TRAB / "gen-otra-version" / "generar_vista.py"; _gen2.parent.mkdir(parents=True, exist_ok=True)
 _gen2.write_text(pathlib.Path(GEN).read_text(encoding="utf-8") + "\n# otra versión\n", encoding="utf-8")
+if not (_gen2.parent / "context_core").exists():   # P58: el paquete va junto al script copiado, como lo deja preparar.py
+    shutil.copytree(pathlib.Path(GEN).resolve().parents[2] / "lib" / "context_core", _gen2.parent / "context_core")
 _inv = lambda g: json.loads(subprocess.run([sys.executable, str(g), RAIZ, "--inventario"], capture_output=True, text=True).stdout)["inventario"]
 _i1, _i2 = _inv(GEN), _inv(_gen2)
 ok(_i1["huellas"] == _i2["huellas"] and _i1.get("huellas_taller") == _i2.get("huellas_taller") and _i1["huella_raiz"] != _i2["huella_raiz"],

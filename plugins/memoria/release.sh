@@ -23,7 +23,7 @@ fi
 # el paquete, y el paquete pasar sus pruebas (también la de que corre con un Python viejo)
 CORE="$(cd "$(dirname "$0")" && pwd)/../../packages/context-core"
 if [ -d "$CORE" ]; then
-  python3 "$CORE/inline.py" --check >/dev/null || { echo "context_core no está al día dentro de los scripts: corre packages/context-core/inline.py." >&2; exit 1; }
+  python3 "$CORE/inline.py" --check >/dev/null || { echo "Las líneas que encuentran context_core no están al día en los scripts: corre packages/context-core/inline.py." >&2; exit 1; }
   SALIDA="$(cd "$CORE/../.." && python3 -m unittest discover -s packages/context-core/tests 2>&1)" || { printf '%s\n' "$SALIDA" | tail -40 >&2; echo "Las pruebas de context-core fallan: python3 -m unittest discover -s packages/context-core/tests" >&2; exit 1; }
 fi
 CONTRATO_VER="${VERSION%.*}"
@@ -42,7 +42,7 @@ REL_MONTAJE="plugins/memoria/skills/conventions/montaje.md"
 CON_VERSION=("$PLUGIN_DIR/skills/session/abrir.py" "$PLUGIN_DIR/skills/session/cerrar.py" "$PLUGIN_DIR/skills/board/aplicar_cambios.py" "$PLUGIN_DIR/skills/board/generar_vista.py")
 # la versión que pide la estructura actual (la que escribe la migración): un plugin anterior a ella se dejaría a sí mismo en
 # solo lectura en cada raíz que migre (revisión de la 1.26)
-MINIMA_ESTRUCTURA="$(sed -n 's/^STRUCTURE_MINIMUM = "\([0-9.]*\)".*/\1/p' "$PLUGIN_DIR/../../packages/context-core/context_core/minimum.py" 2>/dev/null || true)"
+MINIMA_ESTRUCTURA="$(sed -n 's/^STRUCTURE_MINIMUM = "\([0-9.]*\)".*/\1/p' "$PLUGIN_DIR/lib/context_core/minimum.py" 2>/dev/null || true)"
 
 for f in "$PLUGIN_JSON" "$MARKETPLACE" "$CONTRATO" "$VISTA" "$README" "${CON_VERSION[@]}"; do
   [ -f "$f" ] || { echo "No encuentro $f" >&2; exit 1; }

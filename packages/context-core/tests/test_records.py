@@ -4,8 +4,9 @@ Run: python3 -m unittest discover -s packages/context-core/tests (from the repos
 import pathlib, sys, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
+LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
-sys.path[:0] = [str(CORE), str(REPO / "pruebas")]
+sys.path[:0] = [str(LIB), str(REPO / "pruebas")]
 
 from context_core.load import load_root  # noqa: E402
 import comun  # noqa: E402

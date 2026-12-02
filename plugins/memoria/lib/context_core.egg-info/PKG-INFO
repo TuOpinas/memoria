@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: context-core
+Version: 0.0.1
+Summary: The Memoria method as records: one package shared by the plugin scripts, the server and the board.
+Requires-Python: >=3.9

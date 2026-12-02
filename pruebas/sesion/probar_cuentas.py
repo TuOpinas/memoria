@@ -21,7 +21,7 @@ bs = [bloque(p) for p in sitios]
 # copia metida sea la misma en los ocho y la del paquete lo comprueba inline.py --check (CI y release.sh)
 ok(all("from context_core.compat import (" in b and "def registro_personas" not in b.split("# --- end of context_core ---")[1] for b in bs), "los ocho scripts toman quién escribe de context_core, sin copia propia")
 # el bloque de abrir.py carga context_core; los casos prueban el paquete, que es lo que corre
-exec(bs[0], {"re": re}); cuentas, colaboran_en = sys.modules["context_core.compat"].cuentas, sys.modules["context_core.compat"].colaboran_en
+exec(bs[0], {"re": re, "__file__": str(sitios[0])}); cuentas, colaboran_en = sys.modules["context_core.compat"].cuentas, sys.modules["context_core.compat"].colaboran_en
 ok(cuentas("ana@x.com")[:2] == ({"ana@x.com"}, set()) and cuentas("ana@x.com")[2] is None, "una sola cuenta sigue siendo la del dueño, sin aviso")
 ok(cuentas("Ana@X.com · colabora: b@x.com, c+1@sub.x.com")[:2] == ({"ana@x.com"}, {"b@x.com", "c+1@sub.x.com"}), "dueño y colaboradores, sin mayúsculas, con «+» y subdominios")
 for v in ("colaboradora:", "colaborador:", "colabora", "colaboran:", "Colaboración:", "co-labora:"):

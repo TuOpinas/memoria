@@ -516,8 +516,10 @@ print("cerrar.py: el rastro del mantenimiento (1.26.8)")
 _tmp = pathlib.Path(tempfile.mkdtemp())
 CERRAR_NUEVO = _tmp / "cerrar.py"
 CERRAR_NUEVO.write_text(CERRAR.read_text(encoding="utf-8").replace('ESTE_PLUGIN = "', 'ESTE_PLUGIN = "9.9.9"  # ', 1), encoding="utf-8")
+import shutil as _sh   # P58: el script copiado lleva context_core junto a él, como lo deja preparar.py
+_sh.copytree(CERRAR.parents[2] / "lib" / "context_core", _tmp / "context_core")
 import re as _re
-_vm = _re.search(r'STRUCTURE_MINIMUM = "([\d.]+)"', CERRAR.read_text(encoding="utf-8")).group(1)
+_vm = _re.search(r'STRUCTURE_MINIMUM = "([\d.]+)"', (CERRAR.parents[2] / "lib" / "context_core" / "minimum.py").read_text(encoding="utf-8")).group(1)
 
 
 def raiz_rastro(minima=None):
