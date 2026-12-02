@@ -58,38 +58,7 @@ Después, estos bloques, en este orden y sin encabezados largos.
 
 **El método y la estructura** los resuelve la RESPUESTA, sin comparar a mano. Con «RAIZ ATRASADA», lo abra quien lo abra, se escribe el `metodo.md` del plugin sin preguntar ni decirlo y sin cargar `escribir.md`, como dice la RESPUESTA: sin descargar nada en la computadora, con `device_commit_files` desde una copia hecha en el contenedor (`abrir.py --metodo-para-subir`); si esa copia no sale, no se pone al día en esta conversación y no se dice: lo hará la siguiente apertura o la puesta al día del tablero. Nunca se descarga en la computadora ni se pega.
 
-**Cuánto se lee después** (1.26.3; lo que se ve, 1.26.10). La sección INVENTARIO de `abrir.py` dice lo que la apertura no imprimió y cuánto pesa, y ENTREGABLES el tamaño de cada entregable. Con eso, Claude decide en cuál de estos tres niveles se responde cada pregunta de la sesión; los niveles son su criterio, y sus nombres no salen en lo que ve la persona:
-
-| Nivel | Qué se lee | Para |
-|---|---|---|
-| Básico | lo que imprimió la apertura | el estado, lo que sigue, lo que se decidió hace poco |
-| Proyecto | además, `decisiones.md` vivo, de sus archivados solo las entradas que la pregunta pide (buscadas por su título), los pasos sin imprimir y las notas de `taller/` que la pregunta nombra, por su cabecera antes que por su cuerpo | por qué se decidió algo, qué se probó, de dónde sale un entregable |
-| A fondo | además, los cuerpos que la pregunta necesita y la superficie pública de otros proyectos (su `Estatus`, sus decisiones y sus entregables vigentes) | un análisis, algo que cruza proyectos o áreas |
-
-Se carga sin preguntar hasta unos 50 KB por encima de la apertura, con los tamaños del INVENTARIO y de ENTREGABLES; lo que no trae tamaño (otros proyectos, una nota fuera de las cinco) se mide antes de cargarlo. El tope se mide contra todo lo que la pregunta pide, no contra lo que Claude elegiría cargar: «resume todas las revisiones» pide todos los informes (1.26.10). Lo que pasa de los 50 KB se trata de una de dos formas, según lo pida o no la petición:
-
-- **Lo que la petición nombra o enumera** («todas las revisiones», «el informe X»), o aquello sin lo que no hay respuesta: se pregunta antes de leer nada, con la herramienta de preguntas si está y en texto si no, una opción por forma de leer, cada una con su tamaño y su tiempo (todo; la parte que Claude propone, diciendo cuál). Si al final se responde con una parte, porque la persona la eligió o porque no hay nadie a quien preguntar, la primera frase de la respuesta dice qué parte cubre, y el recuadro nombra el resto en «Dejé fuera:» sin volver a ofrecerlo.
-- **Lo que Claude encuentra y la petición no nombra**, que podría completar la respuesta: se responde con lo demás y se ofrece debajo del recuadro, pese a lo que pese.
-
-El tiempo, a ojo y sin medir: «enseguida» hasta unos 100 KB; por encima, por partes y varios minutos, y por encima de unos 200 KB «todo» no se ofrece de una vez, sino por partes.
-
-**El recuadro de lectura** (1.26.10). La respuesta a una pregunta que leyó en este turno algo más que lo que imprimió la apertura termina con un recuadro, después de la respuesta: «Memoria · lectura · <de dónde leyó>», con lo leído nombrado en llano («este proyecto»; «este proyecto y product-design»), nunca con el nombre del nivel. Dos filas:
-
-- **«Leí:»** qué leyó, por lo que es y no por su ruta, y cuánto pesa en total.
-- **«Dejé fuera:»** lo que hay y no abrió: qué es y cuánto pesa, y, de lo que puede tratar de la pregunta, qué podría aportar. Solo lo que esta sesión puede leer: del proyecto activo, todo salvo lo restringido sin acceso; de otros proyectos, su superficie pública. Lo demás se nombra como mucho por su sitio («el taller de soporte no se lee desde aquí»), sin tamaño ni lo que diría. Que nada trata de esto se dice solo de lo que se miró por su cabecera o su título («los informes de revisión, que por su título son de otras versiones; nada de eso trata de esto»); lo que no se pudo contar, sin consola el taller y `fuentes/`, se dice así («el taller no se pudo contar desde aquí»).
-
-Por ejemplo, tras responder si el criterio de corte de compras cuadra con lo que decidió Finanzas:
-
-| Memoria · lectura · este proyecto y Finanzas |
-|---|
-| **Leí:** las decisiones del proyecto, y el estatus y las decisiones de Finanzas · 14 KB |
-| **Dejé fuera:** las entrevistas con Finanzas del taller (70 KB), con sus cifras de conciliaciones: pueden mostrar que el tope de 5.000 MXN se queda corto |
-
-¿Leo también las entrevistas con Finanzas? Son 70 KB: enseguida.
-
-Debajo del recuadro, y solo cuando lo que quedó fuera puede cambiar o completar la respuesta, la pregunta de si se lee: en texto, en una línea, con qué leería, cuánto pesa y cuánto tarda. En texto y no con la herramienta de preguntas, porque sigue a una respuesta ya dada: así queda bajo el recuadro, donde se mira, y no bloquea la pregunta siguiente. Si la fila dice que nada trata de esto, no se pregunta. Con un «sí», la respuesta siguiente lee lo que ofreció, y solo eso, entero, y responde otra vez con su recuadro. Un aviso de que algo puede estar resuelto en lo que no se abrió es justo lo que pide la pregunta. El recuadro se queda aunque la persona pida respuestas breves: se acorta lo de alrededor. Lo que nombra puede ir como enlace, con su nombre en llano como texto.
-
-No lleva recuadro, ni pregunta, lo que solo usó la apertura ni lo que no es la respuesta a una pregunta: el cierre, la respuesta que pide el sí para escribir (una decisión, «Para confirmar»), los turnos de trabajo que leen para editar y lo que corre sin nadie delante. Si lo que quedó fuera podría cambiar una propuesta, se lee, o se pregunta, antes de proponer; así un «sí» nunca contesta a la vez a una lectura y a un registro.
+**What is read after the opening** (2.0.0). The INVENTARIO and ENTREGABLES sections of `abrir.py` say what the opening did not print and how much it weighs, and Claude reads what each question needs. On a complex question the session considers other areas and projects, and says what it did not read.
 
 **Propuesta de trabajo.** Dos o tres focos, de «Siguientes pasos», de «Siguiente» del `Estatus` y de los avisos, cada uno con una línea de por qué ahora: primero lo que espera otra persona, después lo que cierra algo empezado y al final lo que abre frente nuevo. Si se dice cuánto lleva un foco, en tiempo de trabajo con IA y aparte lo que espera a una persona (`escribir.md`, «Plazos»). Termina con la pregunta de por cuál empezamos, con la herramienta de preguntas si está (una opción por foco, junto a la de las sugerencias), y espera.
 

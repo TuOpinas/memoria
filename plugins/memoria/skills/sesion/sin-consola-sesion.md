@@ -13,7 +13,7 @@ En la misma conversación la copia se reutiliza: abrir otro proyecto, o el mismo
 
 **«Claude outputs».** La copia no lo trae: lo da el listado que recibe `abrir.py` con `--outputs`, y su RESPUESTA lleva la fila y la pregunta como con consola.
 
-**Cuánto se lee después** (1.26.10). Sin consola el INVENTARIO no cuenta `taller/` ni `fuentes/`. Para saber qué dejar fuera y cuánto pesa, `device_list_dir` del taller del proyecto antes de responder da los nombres y los tamaños; si no se miró, la fila «Dejé fuera:» del recuadro de lectura dice que el taller no se pudo contar desde aquí, nunca que nada trata de esto.
+**What is read after the opening.** Without a console the INVENTARIO does not count `taller/` or `fuentes/`: `device_list_dir` of the project's taller gives their names and sizes; if it was not looked at, the answer says the taller could not be counted from here, never that nothing in it bears on the question.
 
 ## Cerrar
 
