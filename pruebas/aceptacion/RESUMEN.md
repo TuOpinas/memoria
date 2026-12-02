@@ -907,3 +907,15 @@ Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-01, en la sesión de 
 | The follow-up asks to read | El párrafo «On request only» del seguimiento | Dice «to read», «never with write» y, con el rechazo, lo que «could not read» | P65 |
 
 Hoy fallan las tres, y deben: el paso pide escritura para todo y el párrafo no habla de escritura ni del rechazo.
+
+## P67 · El kit al día con metodologia-desarrollo
+
+Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-02, en la sesión de coordinación de plugin-memoria: el kit se pone al día con las decisiones tecnologia/metodologia-desarrollo#2026-12-01-4, -5 y -6, que ninguna pieza de F12 tenía. El lector de la sección se prueba por `context_core.development` (`plugins/memoria/lib`); las plantillas, las skills y los subagentes se leen como texto.
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| «Administra» is an optional role again | Una sección con «Administra: Luis Gómez (luis@muestra.mx, @luis)», otra sin la línea y otra con la línea vacía | La primera lee a Luis en el rol «Administra»; las otras dos no dicen que falte; la plantilla trae la línea y explica el rol con «configuration», «Prod» y «whoever accepts» | P67 |
+| The models go by family | `development/SKILL.md`, `review/SKILL.md` y las plantillas de la sección, del `CLAUDE.md` y del encargo; los dos subagentes | Ningún texto nombra un modelo con su número de versión (salvo los ejemplos de lo que dice un pull request: «Built with:», «Review:» y las citas); `escenarios` fija `opus` y `verificador`, `sonnet` | P67 |
+| The control's two gaps are named | La plantilla del `CLAUDE.md` y la del control | Las dos dicen que «red first» se comprueba solo mientras el pull request es borrador y que la línea «Review:» se comprueba solo por estar | P67 |
+
+Hoy fallan las tres, y deben: la sección ignora «Administra», los textos nombran Opus 5.5, Sonnet 5.5 y Fable 5.2 y los subagentes fijan sus versiones, y las plantillas no nombran los dos huecos.
