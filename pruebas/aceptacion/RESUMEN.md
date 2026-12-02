@@ -908,6 +908,24 @@ Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-01, en la sesión de 
 
 Hoy fallan las tres, y deben: el paso pide escritura para todo y el párrafo no habla de escritura ni del rechazo.
 
+## P69 · El seguimiento conecta con escritura
+
+Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-02 (decisión decisionbits-product/plugin#2026-12-02-3, que cambia P65): `seguimiento.py` y `recoger_github.py` leen solo por la API REST de GitHub (`gh api`), y una sesión en la nube llega a esa API solo con el repositorio conectado con credenciales; conectado para leer, `gh api` contesta «GitHub access to this repository is not enabled for this session». Así que el seguimiento y la auditoría conectan con escritura, diciendo en una línea que solo leen. Se prueban en `P69_seguimiento_con_escritura.py`: el primero y el tercero, como P65, por el paso de la «RESPUESTA» de la apertura que nombra `muestra/portal` en la raíz de muestra de P47 (construye Ana); el segundo corriendo `seguimiento.py <raíz> ventas/portal --asked-by "Ana Pérez" --save` sobre la raíz de muestra de `pruebas/sesion/probar_seguimiento.py` (copiada), con un `gh` falso delante en el PATH que a cada llamada escribe «gh: GitHub access to this repository is not enabled for this session (HTTP 403)» y sale con 1.
+
+**Cómo se lee lo que el escenario deja abierto.** «Dice que solo lee en una línea» es que el paso dice «solo lee». «La pregunta de estado y la consulta siguen para leer» es que el paso dice «solo para leer», «pregunta de estado» y «consulta», y que ninguna cláusula con «solo para leer» nombra «seguimiento»; una cláusula es lo que va entre «;», un punto que cierra oración o un salto de línea (las comas y los dos puntos no cortan: un texto que ponga el seguimiento y «solo para leer» en la misma frase separados solo por comas falla). «No guarda nada» es que, sin seguimiento anterior, no se crea `entregables/seguimiento.md`, y que uno anterior queda igual byte a byte. «Su mensaje dice que se conecte con escritura» es que stdout o stderr dicen «con escritura».
+
+**Añadido, más allá de los escenarios** (marcado «(añadido)» en lo que imprime): en el primero, que el párrafo del seguimiento de `development/SKILL.md` («On request only» … `seguimiento.py`) dice «with write» y «only reads» y ya no dice «never with write» (lo de P65, que también contiene «with write»), y que el párrafo de «## The audit» dice «with write»; en el segundo, que `recoger_github.py muestra/portal --desde 2026-12-01 --auditoria` con el mismo `gh` sale con 0 y su «motivo» dice «con escritura».
+
+**Queda para la verificación en pantalla**: que la conversación conecte de verdad con escritura, diga la línea de que solo lee y, si el control de permisos rechaza, pregunte «¿Conecto el repositorio?», como en P47 y P65.
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| A follow-up or an audit connects with write; a status question stays on read (esencial) | Ana abre el portal; (añadido) `development/SKILL.md` | El paso que nombra `muestra/portal` dice «seguimiento», «auditoría», «con escritura» y «solo lee», y «solo para leer» con «pregunta de estado» y «consulta», sin «seguimiento» en la cláusula de «solo para leer»; (añadido) el párrafo del seguimiento dice «with write» y «only reads», no «never with write», y el de «## The audit», «with write» | P69 |
+| A refused API saves nothing and asks to connect with write | `seguimiento.py --save` con el `gh` que rechaza, sin y con seguimiento anterior; (añadido) `recoger_github.py --auditoria` | Sale con 3, no crea ni cambia `entregables/seguimiento.md`, y su salida dice «con escritura»; (añadido) recoger sale con 0 y su «motivo» dice «con escritura» | P69 |
+| A refusal and a no leave the answer honest | Ana abre el portal | El paso dice «no pudo leer» y «estado actual» (de P65) | ya hoy |
+
+Hoy fallan las dos primeras, y deben: el paso conecta el seguimiento «solo para leer» y no nombra la auditoría, la skill dice «never with write», el párrafo de la auditoría no habla de escritura, y ni `seguimiento.py` ni `recoger_github.py` dicen que se conecte con escritura (sale con 3 y no guarda, eso ya lo hacen). La tercera pasa ya: es lo que P65 dejó y P69 conserva.
+
 ## P64 · Menos skills
 
 Escenarios de la pieza, del encargo de P64 (2026-12-02) y de la fila S6 de la revisión de simplificación: `migrar` pasa a ser un anexo de `new` («adoptar una carpeta que ya existe»), y `entregable`, `revisar` y `donde-va` se funden en el contrato (`conventions`) como anexos que se leen cuando tocan; las frases que hoy arrancan cada una siguen arrancando sus instrucciones; lo que dos skills decían dos veces se escribe una.
