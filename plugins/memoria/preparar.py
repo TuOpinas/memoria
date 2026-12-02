@@ -12,7 +12,9 @@ sesion al abrir un proyecto, no el aviso de arranque, que ya no las lleva):
 
 De DESCARGA y REINTENTO se usa lo que va detrás de la etiqueta y su espacio.
 
-Un archivo que ya está en el destino con la huella del plugin no se vuelve a traer. El comando
+Un archivo que ya está en el destino con la huella del plugin no se vuelve a traer. Si un script importa context_core
+(desde P58 vive una sola vez en lib/context_core del plugin), la descarga trae también el paquete a context_core/ junto
+a él, cada archivo comprobado por su huella como el script. El comando
 termina en `sha256sum -c`, así que detrás se le añade ` && <lo que se corre>` y eso solo corre
 si todos los archivos cuadran.
 
@@ -27,10 +29,12 @@ plan_subida.py saca la duración. Corre antes que nada, también sin consola.
 import hashlib
 import json
 import os
+import re
 import shlex
 import sys
 
 REPO = "https://raw.githubusercontent.com/decisionbits/plugins"
+USA_PAQUETE = re.compile(rb"^\s*(?:from|import)\s+context_core\b", re.M)
 
 
 def main(argv):
@@ -74,13 +78,23 @@ def main(argv):
     with open(os.path.join(plugin, "metodo.md"), encoding="utf-8") as f:
         metodo = f.readline().rstrip("\n")
     huellas = []
+    paquete = False
     for r in rutas:
         p = os.path.join(plugin, r)
         if os.path.isabs(r) or ".." in r.split("/") or not os.path.isfile(p):
             print(f"No está en el plugin: {r}", file=sys.stderr)
             return 1
         with open(p, "rb") as f:
-            huellas.append((os.path.basename(r), r, hashlib.sha256(f.read()).hexdigest()))
+            datos = f.read()
+        huellas.append((os.path.basename(r), r, hashlib.sha256(datos).hexdigest()))
+        paquete = paquete or USA_PAQUETE.search(datos) is not None
+    if paquete:
+        # P58: el script importa context_core, que vive una sola vez en lib/ del plugin; se trae entero a context_core/
+        # junto al script, cada archivo con su huella, y el script lo encuentra ahí (packages/context-core/inline.py)
+        for n in sorted(os.listdir(os.path.join(plugin, "lib", "context_core"))):
+            if n.endswith(".py"):
+                with open(os.path.join(plugin, "lib", "context_core", n), "rb") as f:
+                    huellas.append((f"context_core/{n}", f"lib/context_core/{n}", hashlib.sha256(f.read()).hexdigest()))
     nombres = [n for n, _, _ in huellas]
     if len(set(nombres)) != len(nombres):
         print("Dos rutas con el mismo nombre de archivo se pisarían en el destino", file=sys.stderr)
@@ -91,7 +105,7 @@ def main(argv):
         return 1
 
     def comando(ref):
-        partes = [f'mkdir -p "{destino}"', f'cd "{destino}"']
+        partes = [f'mkdir -p "{destino}"', f'cd "{destino}"'] + (["mkdir -p context_core"] if paquete else [])
         for nombre, ruta, h in huellas:
             n = shlex.quote(nombre)
             url = shlex.quote(f"{REPO}/{ref}/plugins/memoria/{ruta}")

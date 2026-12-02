@@ -30,7 +30,7 @@ from P05_lectores import MUESTRA, PROYECTO_MD, PLAN, SEGUIMIENTO, REPO  # noqa: 
 
 SCRIPTS = REPO / "plugins" / "memoria" / "skills" / "development"
 RECOGER, AUDITAR = SCRIPTS / "recoger_github.py", SCRIPTS / "auditoria.py"
-LECTOR = REPO / "packages" / "context-core"   # context_core.dev_view.read_follow_up: lo que lee el tablero
+LECTOR = REPO / "plugins" / "memoria" / "lib"   # context_core.dev_view.read_follow_up: lo que lee el tablero
 REPOSITORIO, PROYECTO = "muestra/portal", "ventas/portal"
 DESDE = "2026-11-16"
 CONFIG = "ventas/portal/entregables/configuracion.md"

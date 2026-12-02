@@ -38,6 +38,7 @@ c, o, _ = prep(str(d), "skills/session/abrir.py")
 cmd = o.split("DESCARGA ", 1)[1].split("\n")[0]
 d.mkdir()
 shutil.copy(PLUGIN / "skills/session/abrir.py", d / "abrir.py")
+shutil.copytree(PLUGIN / "lib" / "context_core", d / "context_core", ignore=shutil.ignore_patterns("__pycache__"))
 # sin red: curl apunta a un sitio que no responde; si el archivo ya cuadra, no se llama
 env = dict(os.environ, PATH=str(tmp / "bin") + os.pathsep + os.environ["PATH"])
 (tmp / "bin").mkdir()

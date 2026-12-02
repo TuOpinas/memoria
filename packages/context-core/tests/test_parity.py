@@ -6,8 +6,9 @@ paragraph, the archives) is compared with its 1.25.1 copy in test_compat.py and 
 import pathlib, re, sys, unittest, unicodedata, datetime, os
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
+LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
-sys.path[:0] = [str(CORE), str(REPO / "pruebas")]
+sys.path[:0] = [str(LIB), str(REPO / "pruebas")]
 
 from context_core import parse  # noqa: E402
 import comun  # noqa: E402

@@ -20,14 +20,14 @@ Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P29_roles.py 
 """
 import atexit, json, pathlib, re, shutil, subprocess, sys, tempfile
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta ni en packages/context-core
+sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta ni en lib/ del plugin
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 from P05_lectores import MUESTRA, flujo  # noqa: E402  (la raíz de muestra; flujo: Informe, principal y Montaje)
 
 REPO = AQUI.parents[1]
 ABRIR = REPO / "plugins" / "memoria" / "skills" / "session" / "abrir.py"
-CONTEXT_CORE = REPO / "packages" / "context-core"
+CONTEXT_CORE = REPO / "plugins" / "memoria" / "lib"   # P58: el paquete vive en el plugin
 PLANTILLAS = REPO / "plugins" / "memoria" / "skills" / "development" / "plantillas"
 CUENTA = "ana@muestra.mx"
 PORTAL = "ventas/portal"

@@ -3,8 +3,9 @@ and on the cases of pruebas/sesion/probar_cuentas.py. The copy is the frozen 1.2
 import pathlib, re, sys, unicodedata, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
+LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
-sys.path[:0] = [str(CORE), str(REPO / "pruebas")]
+sys.path[:0] = [str(LIB), str(REPO / "pruebas")]
 
 from context_core import compat, parse  # noqa: E402
 import comun  # noqa: E402

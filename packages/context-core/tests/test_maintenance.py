@@ -3,7 +3,7 @@ import pathlib
 import sys
 import unittest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "plugins" / "memoria" / "lib"))
 from context_core import rules  # noqa: E402
 
 FIX = ("2026-11-17 (mantenimiento)",
