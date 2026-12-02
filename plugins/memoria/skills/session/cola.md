@@ -1,6 +1,6 @@
 # La cola del tablero
 
-Anexo de la skill `session`. Se lee al abrir un proyecto cuando la cuenta tiene tablero, y otra vez al cerrar si la cola trajo algo. La cola es la colección `cambios` del tablero: lo que alguien marcó desde la página y la carpeta todavía no refleja. Sin el conector `claude-artifacts`, las mismas operaciones se hacen con `Artifact` y `ArtifactData`, como dice «DÓNDE ESTÁ CADA COSA» de la skill `board-task`.
+Anexo de la skill `session`. Se lee al abrir un proyecto cuando la cuenta tiene tablero, y otra vez en cuanto la sesión resuelve algo de la cola: el cierre ya no la mira (2.0.0, P55). La cola es la colección `cambios` del tablero: lo que alguien marcó desde la página y la carpeta todavía no refleja. Sin el conector `claude-artifacts`, las mismas operaciones se hacen con `Artifact` y `ArtifactData`, como dice «DÓNDE ESTÁ CADA COSA» de la skill `board-task`.
 
 ## Al abrir: qué se lee
 
@@ -57,11 +57,11 @@ El documento se nombra por su `titulo`, nunca por la ruta. Por ejemplo:
 
 Las frases de resumen que ya llegan aceptadas desde el tablero (`estado: aceptada`) no van en el recuadro: se dicen en una línea («Aceptaste desde el tablero 12 frases de resumen: las escribo al cerrar»). Una aceptada de otra clase va en el recuadro y espera el sí.
 
-La decisión se pide en la misma llamada de la herramienta de preguntas que los focos: «¿Qué sugerencias acepto?», de selección múltiple. Con tres o menos, una opción por propuesta (unas palabras llanas, como «Añadir la frase a Versión 1.6 del método»); con más, una opción por clase con su número («Las 5 frases de resumen»), hasta tres clases, en este orden: decisión sin registrar, contradicción, documento nuevo, estatus viejo, paso hecho, frases de resumen. La última opción es siempre «Descartar las que aquí no elijo», que descarta solo lo que la pregunta enseñó; una decisión sin registrar o una contradicción no se descartan así sin confirmarlo en texto, porque no vuelven. Lo que no se elige ni se descarta vuelve en la siguiente apertura, y las clases que no cupieron se dicen en una línea. Lo aceptado se hace en esta sesión, y nada se escribe sin el sí.
+La decisión se pide con la herramienta de preguntas, en su propia llamada (la apertura no propone focos): «¿Qué sugerencias acepto?», de selección múltiple. Con tres o menos, una opción por propuesta (unas palabras llanas, como «Añadir la frase a Versión 1.6 del método»); con más, una opción por clase con su número («Las 5 frases de resumen»), hasta tres clases, en este orden: decisión sin registrar, contradicción, documento nuevo, estatus viejo, paso hecho, frases de resumen. La última opción es siempre «Descartar las que aquí no elijo», que descarta solo lo que la pregunta enseñó; una decisión sin registrar o una contradicción no se descartan así sin confirmarlo en texto, porque no vuelven. Lo que no se elige ni se descarta vuelve en la siguiente apertura, y las clases que no cupieron se dicen en una línea. Lo aceptado se hace en esta sesión, y nada se escribe sin el sí.
 
-## Al cerrar: cómo se resuelve
+## Cómo se resuelve, en cuanto se resuelve
 
-Lo que la sesión resolvió se borra de la cola con `db_write` (un `delete` con la versión leída); lo que no, se queda y el tablero lo sigue mostrando:
+Each item leaves the queue as soon as the session resolves it, not at closing (2.0.0, P55): what was resolved is deleted from the queue with `db_write` (a `delete` with the version read) in the same answer that resolves it, or, if it needs something written in the folder, right after that write is in «written». What is not resolved stays, and the board keeps showing it:
 
 - **Un hecho** ya quitado de «Siguientes pasos» y contado en la bitácora. Uno con la nota «Ya no aplica» se cuenta como retirado, no como hecho.
 - **Una nota** ya registrada donde le tocaba. Una de «Esperas a» (`espera`): si trae `decision`, se registra como decisión con `Decidió:` a nombre de esa persona, enseñada y con el sí; si trae `paso`, esa tarea sale de «Siguientes pasos» y se cuenta en la bitácora.

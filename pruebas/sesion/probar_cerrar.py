@@ -166,7 +166,7 @@ _r = s11.get("respuesta") or []
 ok(list(s11)[0] == "respuesta" and len(_r) >= 3 and _r[0].startswith("1. La marca del tablero") and "«Tablero Organización de prueba»" in _r[0] and "completo" in _r[0], "la respuesta va primero y empieza por la marca del tablero, con el nombre del tablero y el de antes de la 1.18")
 _op = json.loads(_r[0].split("con ops: ", 1)[1].split(" (un documento nuevo", 1)[0])
 ok(_op == [{"op": "set", "path": f"cierres/{s11['documento']}", "data": {"proyecto": "ventas--cuentas", "nombre": "Cuentas", "hora": s11["hora"], "cuenta": "ana@ejemplo.test"}}], f"la marca lleva el documento, el proyecto, su título, la hora y la cuenta ({_op})")
-ok("sesión cerrada · 4 archivos" in _r[1] and "Tablero: avisado" in _r[1] and "no se pudo avisar" in _r[1] and "sin el conector" in _r[1] and "esta cuenta no tiene" in _r[1], "el recuadro lleva una fila para el tablero, con sus cuatro formas")
+ok("sesión cerrada · 4 archivos" in _r[1] and "Tablero:" not in _r[1] and "ninguna para el tablero" in _r[1], "el recuadro no lleva fila para el tablero: su marca es interna (2.0.0, P55)")
 ok(any("alguien más escribió ventas/cuentas/proyecto.md a las " in x and "sumé lo de hoy encima" in x for x in _r), "el archivo ajeno sale en llano, con su hora")
 ok(s.get("respuesta") and not any("alguien más escribió" in x for x in s["respuesta"]) and s["respuesta"][-1].endswith("Nada más: el resumen largo ya está en los archivos."), "sin ajenos no hay línea de ajenos, y la respuesta termina con lo de cerrar.md y «Nada más»")
 # con un sin_match, la marca se pide después de resolverlo, y la llamada que repite no la vuelve a pedir
@@ -379,16 +379,9 @@ ok(c == 0 and ids_de(s) == ["ventas/cuentas#2026-10-30"], f"en un registro grand
 (RC / "ventas/cuentas/taller/nota-de-base.md").write_text("---\nestado: borrador\nactualizado: 2026-11-01\n---\n# Nota\n", encoding="utf-8")
 base_ = {"sesion": SESION, "escribio": ["taller/nota-nueva.md", "taller/nota-de-base.md"]}
 c, s = corre(RC, base_, "--comprobar")
-ok(c == 0 and sorted(s.get("sin_citar", [])) == ["taller/nota-de-base.md", "taller/nota-nueva.md"], f"las notas que la sesión escribió y nada cita ({s.get('sin_citar') if c == 0 else s})")
-c, s = corre(RC, base_, "--comprobar", "--sin-fechas")
-ok(c == 0 and "sin_citar" not in s, "sin consola no hay «sin_citar»: la copia no trae el taller")
+ok(c == 0 and "sin_citar" not in s, "--comprobar ya no pregunta por las notas sueltas: sin «sin_citar» (2.0.0, P55)")
 c, s = corre(RC, dict(base_, proyecto={"reemplazos": "x"}), "--comprobar")
-ok(c == 0 and isinstance(s, dict) and "sin_citar" in s, f"unos «reemplazos» que no son lista no tumban --comprobar ({str(s)[:120]})")
-c, s = corre(RC, dict(base_, proyecto={"reemplazos": [{"de": "- Sostener la llamada semanal con cada cliente.", "a": "- Sostener la llamada semanal («taller/nota-nueva.md»)."}]},
-                       otros=[{"ruta": "ventas/cuentas/entregables/kit-cuentas.md", "reemplazos": [{"de": "basado_en:", "a": "basado_en:\n  - ventas/cuentas/taller/nota-de-base.md"}]}]), "--comprobar")
-ok(c == 0 and s.get("sin_citar") == [], f"cuenta lo que este cierre va a escribir: un paso nuevo con «» y un basado_en en «otros» ({s.get('sin_citar') if c == 0 else s})")
-c, s = corre(RC, dict(base_, proyecto={"reemplazos": [{"de": "- ESTE TEXTO NO EXISTE.", "a": "- Con `taller/nota-nueva.md`."}]}), "--comprobar")
-ok(c == 0 and "taller/nota-nueva.md" in s.get("sin_citar", []), "un reemplazo que no cuadra no cuenta como cita")
+ok(c == 0 and isinstance(s, dict) and s.get("comprobado"), f"unos «reemplazos» que no son lista no tumban --comprobar ({str(s)[:120]})")
 # atar con el cierre y abrir después: la apertura ya no la avisa (las dos usan la misma regla)
 c, s = corre(RC, dict(base_, otros=[{"ruta": "ventas/cuentas/entregables/kit-cuentas.md", "reemplazos": [{"de": "basado_en:", "a": "basado_en:\n  - ventas/cuentas/taller/nota-de-base.md\n  - taller/nota-nueva.md"}]}]),
              "--cuenta", "ana@ejemplo.test")

@@ -90,6 +90,29 @@ def en_raiz(raiz, rel):
     return raiz / rel
 
 
+def _espejo():
+    """espejo.py del plugin (dos carpetas arriba de la de la skill); None si no está, como cuando el script se descargó suelto."""
+    try:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+        import espejo
+        return espejo
+    except Exception:
+        return None
+    finally:
+        sys.path.pop(0)
+
+
+def en_la_copia(raiz, rel):
+    """Sobre una copia de espejo.py (2.0.0, P55), que una ruta exista lo dice la computadora (lo registrado, lo nuevo, lo
+    devuelto y el listado de su carpeta), nunca lo que se copió. Lo que existe allí y no está en la copia para el
+    seguimiento: leerlo como ausente daría otro «desde» o escribiría encima de lo que hay. Fuera de una copia, nada."""
+    es = _espejo()
+    if es is None or not es.es_copia(raiz):
+        return
+    if es.existe(raiz, rel) and not (raiz / rel).is_file():
+        raise Fallo(f"«{rel}» existe en la carpeta pero no está en la copia: tráelo con device_stage_files y repite")
+
+
 def hoy(raiz):
     """Today in the organisation's time zone («Zona horaria:» of guia.md; Mexico City if there is none)."""
     g = leer(raiz / "guia.md") or ""
@@ -129,6 +152,8 @@ def ruta(sec, k):
 def leer_plan(raiz, sec):
     """The plan with context_core.read_plan, and each phase with its «Estado» (context_core.phase_notes)."""
     rel = ruta(sec, PLAN)
+    if rel:
+        en_la_copia(raiz, rel)
     texto = leer(en_raiz(raiz, rel)) if rel else None
     if texto is None:
         raise Fallo(f"no se puede leer el plan ({rel or 'la sección no lo nombra'})")
@@ -308,6 +333,8 @@ def run(raiz, proyecto, asked_by="", limit=10):
     plan, _ = leer_plan(raiz, sec)
     plan_ids = [p["id"] for p in plan["piezas"]]
     path = ruta(sec, FOLLOW_UP)
+    if path:
+        en_la_copia(raiz, path)
     old = leer(en_raiz(raiz, path)) if path else None
     since = read_follow_up(old)[0] if old else ""
     accepts = {p.user.lower() for p in sec.roles.get("Acepta") or [] if p.user}
@@ -340,6 +367,7 @@ def save(raiz, r, proyecto=""):
     p.parent.mkdir(parents=True, exist_ok=True)
     old = leer(p)
     if old and len(re.findall(r"^## ", old, re.M)) > 1 and proyecto:
+        en_la_copia(raiz, f"{proyecto}/taller/seguimiento-anterior.md")
         nota = en_raiz(raiz, f"{proyecto}/taller/seguimiento-anterior.md")
         body = re.sub(r"\A---\n.*?\n---\n", "", old, count=1, flags=re.S)
         if nota.exists():   # never overwritten: what comes later goes on top of what was kept

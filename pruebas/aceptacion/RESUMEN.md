@@ -856,6 +856,46 @@ Al escribirse, las tres primeras filas y la última pasan (es lo de hoy, y no se
 | La comprobación de una cuenta de fuera se rechaza | Esa cuenta llama con `--comprobar` | Sale con 1 y el mismo error, para no preparar el cierre en balde | P57 |
 | Una cuenta de fuera sigue pudiendo leer | Esa cuenta abre la sesión | `abrir.py` corre e imprime el proyecto | — (ya pasa) |
 
+## P54 · Un alcance corto y fijo, y qué se registra
+
+Escenarios de la pieza, del encargo de P54 y P55 (2026-12-01) y de la decisión shared-memory/plugin-memoria#2026-12-01-4: «Alcance» es corto y fijo y solo cambia por una decisión que diga que lo amplía; una decisión se registra solo cuando cambia el alcance, es difícil de revertir, afecta a otro proyecto o persona, o reemplaza a otra, y lo demás va en «Avances»; una revisión entrega solo lo que bloquea; la apertura no propone focos; «Siguientes pasos» lleva diez como mucho y `cerrar.py` rechaza más.
+
+**Cómo están planteadas.** `P54_alcance_y_registro.py` escribe una raíz pequeña con el proyecto `ventas/campana` y tantas tareas como pide cada fila, corre `cerrar.py` con la cuenta de su responsable y mira el código de salida, el «error» y si algo cambió. Las cuatro últimas filas leen el texto de las skills, porque lo que cambian es lo que Claude hace al leerlas. El límite cuenta solo cuando el cierre escribe `proyecto.md`: una decisión a mitad de sesión no lo toca.
+
+Al escribirse pasan la primera, la quinta y la última (lo de hoy, o lo que ya trajo P53) y fallan las demás, y deben.
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| Diez tareas se escriben | Un cierre deja diez tareas | Se escriben la entrada y `proyecto.md` | — (ya pasa) |
+| Once tareas se rechazan | Un cierre deja once | Sale con 1, no escribe nada y el error dice que el límite es diez y que deja once | P54 |
+| La comprobación también las rechaza | Lo mismo con `--comprobar` | Sale con 1 y el mismo error | P54 |
+| Un proyecto con doce tiene que recortarlas | Un proyecto con doce; un cierre que solo reescribe el `Estatus`, y otro que quita dos | El primero se rechaza; el segundo se escribe | P54 |
+| Una decisión a mitad de sesión no la frena el límite | El proyecto con doce registra una decisión sola | Se escribe | — (ya pasa) |
+| La apertura no propone focos | La apertura completa y `session/SKILL.md` | Ni la RESPUESTA ni la skill piden focos ni «¿por cuál empezamos?»; la skill dice que no se propone ninguno | P54 |
+| Qué se registra como decisión | `escribir.md` sección 4 y `cerrar.md` | Dicen los cuatro casos y que lo demás va en «Avances» | P54 |
+| El alcance es corto y fijo | `escribir.md` sección 3 | «Alcance» cambia solo por una decisión que diga que lo amplía; «Siguientes pasos», diez como mucho | P54 |
+| Una revisión entrega solo lo que bloquea | `review/SKILL.md` | Lo dice | — (ya pasa, P53) |
+
+## P55 · El cierre en siete pasos, en el contenedor
+
+Escenarios de la pieza, del mismo encargo, de la fila S7 de la revisión de simplificación y de la decisión shared-memory/plugin-memoria#2026-12-01-14: el cierre pasa de catorce pasos a siete; la apertura completa y el cierre corren en el contenedor sobre una copia y lo escrito vuelve con `device_commit_files`; `sin-consola-sesion.md` se funde en ese camino; la apertura deja de ofrecer la revisión de permisos (lo que quedó de P57).
+
+**Cómo están planteadas.** `P55_cierre_en_siete_pasos.py` lee `cerrar.md` y `SKILL.md` de la skill `session`, y corre `abrir.py`, `cerrar.py` y `espejo.py` sobre una raíz pequeña y una copia suya, como en el contenedor.
+
+Al escribirse pasan «Una regla para las preguntas complejas» y «El cierre vuelve con device_commit_files» (ya existían) y fallan las demás, y deben.
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| El cierre tiene siete pasos | «Close the session» de `cerrar.md` | Siete pasos numerados: lo que solo está en la conversación, bitácora, decisiones, estatus y siguientes pasos, la línea de `area.md`, cabeceras, rotación; ninguno es la cola del tablero, las notas sueltas, los traspasos ni el `Estatus` del área, que se reescribe solo cuando su responsable lo pide | P55 |
+| Sin pregunta por las notas sueltas | `--comprobar` con una nota del taller que nada cita | No devuelve «sin_citar» | P55 |
+| Una regla para las preguntas complejas | `session/SKILL.md` | Dice que en una pregunta compleja se miran otras áreas y proyectos y se dice qué no se leyó | — (ya pasa) |
+| Un solo camino, en el contenedor | El plugin | `sin-consola-sesion.md` no existe ni se nombra; `SKILL.md` abre con `device_stage_files` y `cerrar.md` devuelve con `espejo.py devolver` y `device_commit_files`; ninguna de las dos manda descargar ni correr nada en la computadora | P55 |
+| abrir.py no manda trabajo a la computadora | Una raíz que la consola no ve, y una apertura completa sobre una copia con la raíz atrasada | No nombra el anexo que se fue; pone al día el método con `device_commit_files` y nada en la computadora | P55 |
+| La apertura no ofrece revisar los permisos | El administrador de una raíz en Google Drive abre | Ni la línea PERMISOS ni la pregunta | P55 |
+| El cierre vuelve con device_commit_files | `cerrar.py` sobre una copia registrada | Su «respuesta» pone primero la devolución, y `espejo.py devolver` lista lo escrito con su `expectedMtimeMs` | — (ya pasa) |
+| **Añadido:** La marca del tablero es interna | Un cierre | La «respuesta» sigue pidiendo la marca en «cierres», y el recuadro no lleva fila del tablero (Juanjo, 2026-12-02) | P55 |
+| **Añadido:** Sobre una copia, existe lo que dice el listado | Un proyecto de desarrollo cuyo prototipo no se copió; un documento solo en la copia; el seguimiento con su archivo en la carpeta y no en la copia | Sin listado, la apertura dice que no pudo comprobarlo; con el listado que lo trae, nada; con uno sin él, que no existe. El cierre rechaza el documento que solo está en la copia y acepta el declarado nuevo. El seguimiento para y pide traerlo (Juanjo, 2026-12-02) | P55 |
+
 ## P65 · Lo que solo lee conecta para leer
 
 Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-01, en la sesión de coordinación de plugin-memoria: el seguimiento se paró dos veces porque la sesión pidió conectar `decisionbits/plugins` con escritura y el control de permisos lo rechazó. Se prueban, como P47, por el paso de la «RESPUESTA» que conecta el repositorio en el portal de mentira (construye Ana), y por el párrafo del seguimiento de `skills/development/SKILL.md`. Lo que la conversación hace con esa instrucción queda para la verificación.
