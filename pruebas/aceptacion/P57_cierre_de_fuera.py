@@ -33,6 +33,7 @@ PROYECTO = "ventas/campana"
 
 ANA, ROSA, MARTA, PEDRO, OTRA = ("ana@muestra.mx", "rosa@muestra.mx", "marta@muestra.mx", "pedro@muestra.mx",
                                  "otra@muestra.mx")
+LUIS, FERIA = "luis@muestra.mx", "ventas/feria"
 CABECERA = "---\nestado: vigente\nactualizado: 2026-11-20\n---\n"
 RAIZ = {
     "guia.md": CABECERA + "# Muestra\n\n## Qué es\nUna organización de muestra.\n\n## Áreas\n"
@@ -40,7 +41,7 @@ RAIZ = {
                "| ventas | Las ventas | Ana Pérez | Rosa Díaz | todos |\n"
                "| compras | Las compras | Pedro Gil | — | todos |\n\n"
                "## Quién es quién\n- Ana Pérez · ana@muestra.mx\n- Rosa Díaz · rosa@muestra.mx\n"
-               "- Marta Ruiz · marta@muestra.mx\n- Pedro Gil · pedro@muestra.mx\n",
+               "- Marta Ruiz · marta@muestra.mx\n- Pedro Gil · pedro@muestra.mx\n- Luis Romero · luis@muestra.mx\n",
     "metodo.md": "# Método de trabajo · versión 1.0.0\n",
     "ventas/area.md": CABECERA + "# Ventas\n\n## Proyectos\n- `campana/` — la campaña de fin de año\n",
     "compras/area.md": CABECERA + "# Compras\n\n## Proyectos\n",
@@ -48,6 +49,12 @@ RAIZ = {
                                   "## Objetivo\nLanzar la campaña de fin de año.\n\n## Siguientes pasos\n- Escribir el plan.\n\n"
                                   "## Quién participa\nResponsable: Ana Pérez\nColabora: Marta Ruiz\n",
     "ventas/campana/sesiones.md": CABECERA + "# Sesiones\n",
+    # el responsable de un proyecto que no está en la fila de su área (revisión de F12, #2026-12-02)
+    "ventas/feria/proyecto.md": CABECERA + "# Feria\n\n## Estatus\n2026-11-20 · **Empezada.**\n\n"
+                                "## Objetivo\nIr a la feria.\n\n## Siguientes pasos\n- Reservar.\n\n"
+                                "## Quién participa\nResponsable: Luis Romero (ventas)\n",
+    "ventas/feria/sesiones.md": CABECERA + "# Sesiones\n",
+    "ventas/feria/decisiones.md": CABECERA + "# Decisiones\n",
     "ventas/campana/decisiones.md": CABECERA + "# Decisiones\n",
 }
 SESION_HOY = {"sesion": "## 2026-12-01\nTema: el plan de la campaña.\nAvances: escrito el plan.\nSesión de: Prueba · plugin 2.0.0"}
@@ -70,12 +77,12 @@ def raiz_nueva():
     return raiz
 
 
-def cerrar(cuenta, cambios, *extra):
+def cerrar(cuenta, cambios, *extra, proyecto=PROYECTO):
     """Corre cerrar.py con esa cuenta en una raíz nueva. Devuelve (código, JSON o None, salida, raíz)."""
     raiz = raiz_nueva()
     f = raiz.parent / "cambios.json"
     f.write_text(json.dumps(cambios, ensure_ascii=False), encoding="utf-8")
-    r = subprocess.run([sys.executable, "-I", str(CERRAR), str(raiz), PROYECTO, str(f), "--cuenta", cuenta,
+    r = subprocess.run([sys.executable, "-I", str(CERRAR), str(raiz), proyecto, str(f), "--cuenta", cuenta,
                         "--cualquier-fecha", "--sin-rotar", *extra], cwd=str(REPO), stdin=subprocess.DEVNULL,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     try:
@@ -85,9 +92,9 @@ def cerrar(cuenta, cambios, *extra):
     return r.returncode, j, r.stdout, raiz
 
 
-def escribe(cuenta, quien, problemas):
-    rc, j, out, raiz = cerrar(cuenta, SESION_HOY)
-    texto = (raiz / PROYECTO / "sesiones.md").read_text(encoding="utf-8")
+def escribe(cuenta, quien, problemas, proyecto=PROYECTO):
+    rc, j, out, raiz = cerrar(cuenta, SESION_HOY, proyecto=proyecto)
+    texto = (raiz / proyecto / "sesiones.md").read_text(encoding="utf-8")
     if rc != 0 or "## 2026-12-01" not in texto:
         problemas.append(f"{quien} ({cuenta}) no pudo cerrar: código {rc}, salida {out.strip()[-300:]}")
 
@@ -112,6 +119,16 @@ def rechazado(cuenta, quien, cambios, archivo, problemas, *extra):
         problemas.append(f"{quien} ({cuenta}): el error no nombra la cuenta rechazada: «{error}»")
 
 
+def apertura_coincide(cuenta, proyecto, problemas):
+    """La apertura dice lo mismo que el cierre: el responsable del proyecto escribe aquí (revisión de F12)."""
+    raiz = raiz_nueva()
+    r = subprocess.run([sys.executable, "-I", str(ABRIR), str(raiz), proyecto, "--cuenta", cuenta], cwd=str(REPO),
+                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    cuenta_sec = r.stdout.split("=== CUENTA EN EL PROYECTO", 1)[-1].split("===", 1)[0] if "=== CUENTA EN EL PROYECTO" in r.stdout else ""
+    if r.returncode != 0 or "no escribe aquí" in cuenta_sec or not cuenta_sec.strip():
+        problemas.append(f"la apertura no dice que {cuenta} escribe en {proyecto}: código {r.returncode}, «{cuenta_sec.strip()[:200]}»")
+
+
 def lee(cuenta, problemas):
     raiz = raiz_nueva()
     r = subprocess.run([sys.executable, "-I", str(ABRIR), str(raiz), PROYECTO, "--cuenta", cuenta], cwd=str(REPO),
@@ -125,6 +142,10 @@ CASOS = [
     ("La responsable del área cierra", lambda p: escribe(ANA, "La responsable", p)),
     ("Quien colabora en el área cierra", lambda p: escribe(ROSA, "Quien colabora en el área", p)),
     ("Quien colabora en el proyecto cierra", lambda p: escribe(MARTA, "Quien colabora en el proyecto", p)),
+    ("El responsable del proyecto cierra aunque no esté en la fila del área",
+     lambda p: escribe(LUIS, "El responsable del proyecto", p, FERIA)),
+    ("La apertura le dice al responsable del proyecto que escribe",
+     lambda p: apertura_coincide(LUIS, FERIA, p)),
     ("El responsable de otra área no cierra aquí",
      lambda p: rechazado(PEDRO, "El de otra área", SESION_HOY, "sesiones.md", p)),
     ("Una cuenta que no está en la raíz no cierra",

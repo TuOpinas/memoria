@@ -867,9 +867,9 @@ Al escribirse pasan la primera, la quinta y la última (lo de hoy, o lo que ya t
 | Título que imprime | Situación | Tiene que pasar | La pone en verde |
 |---|---|---|---|
 | Diez tareas se escriben | Un cierre deja diez tareas | Se escriben la entrada y `proyecto.md` | — (ya pasa) |
-| Once tareas se rechazan | Un cierre deja once | Sale con 1, no escribe nada y el error dice que el límite es diez y que deja once | P54 |
-| La comprobación también las rechaza | Lo mismo con `--comprobar` | Sale con 1 y el mismo error | P54 |
-| Un proyecto con doce tiene que recortarlas | Un proyecto con doce; un cierre que solo reescribe el `Estatus`, y otro que quita dos | El primero se rechaza; el segundo se escribe | P54 |
+| Once tareas se escriben y se preguntan | Un cierre deja once, con una decisión | Sale con 0, escribe la entrada, la decisión y `proyecto.md`, devuelve `pasos_de_mas` 11 y la respuesta dice el límite de diez y cuántas deja (#2026-12-02) | P54 |
+| La comprobación las cuenta sin escribir | Lo mismo con `--comprobar` | Sale con 0, no escribe nada y devuelve `pasos_de_mas` 11 | P54 |
+| Un proyecto con doce tiene que recortarlas | Un proyecto con doce; un cierre que solo reescribe el `Estatus`, otro que quita dos, y uno con diez que añade un paso numerado | El primero se escribe y devuelve `pasos_de_mas` 12; el segundo se escribe; el tercero cuenta 11, como la apertura | P54 |
 | Una decisión a mitad de sesión no la frena el límite | El proyecto con doce registra una decisión sola | Se escribe | — (ya pasa) |
 | La apertura no propone focos | La apertura completa y `session/SKILL.md` | Ni la RESPUESTA ni la skill piden focos ni «¿por cuál empezamos?»; la skill dice que no se propone ninguno | P54 |
 | Qué se registra como decisión | `escribir.md` sección 4 y `cerrar.md` | Dicen los cuatro casos y que lo demás va en «Avances» | P54 |

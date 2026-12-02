@@ -219,6 +219,9 @@ def devuelve(p):
     primero = resp[0] if isinstance(resp, list) and resp else str(resp)
     if "devolver" not in str(primero) or "device_commit_files" not in str(primero):
         p.append(f"la «respuesta» de cerrar.py no pone primero la devolución con device_commit_files: «{str(primero)[:200]}»")
+    # revisión de F12: un reintento por mtime-drift nunca repite el Estatus de antes sobre un archivo vivo
+    if "nunca con el estatus de antes" not in str(primero):
+        p.append(f"la devolución no dice que un reintento por mtime-drift nunca repite el Estatus de antes: «{str(primero)[:300]}»")
     rc, out = corre(ESPEJO, "devolver", copia, DRIVE, "--salidas", salidas)
     try:
         d = json.loads(out)

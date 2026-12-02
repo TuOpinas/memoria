@@ -68,7 +68,7 @@ Lee `guia.md`, el `area.md` del área y el `proyecto.md` del proyecto: su `Estat
 
 ## Decidir
 
-En cuanto quien decide lo confirma, se escribe arriba de `decisiones.md`:
+Se registra como decisión solo lo que cambia el `Alcance` del proyecto, es difícil de revertir, afecta a otro proyecto o persona, o reemplaza una anterior; lo demás va en `Avances` de la sesión. En cuanto quien decide lo confirma, se escribe arriba de `decisiones.md`:
 
 ```
 ## AAAA-MM-DD · La decisión en una frase
@@ -91,7 +91,7 @@ Una decisión se cita como `area/proyecto#AAAA-MM-DD`; si hay más de una ese d�
    Escribió: entregables/x.md, taller/y.md
    Sesión de: Nombre Apellido · sin plugin
    ```
-2. En `proyecto.md`, el `Estatus` se reescribe: una línea `AAAA-MM-DD · **lo último que se completó y lo que sigue**` y debajo `Se completó`, `Siguiente`, `Falta decidir` y `Preocupa`. Se ponen al día los `Siguientes pasos` y la `actualizado` de la cabecera.
+2. En `proyecto.md`, el `Estatus` se reescribe: una línea `AAAA-MM-DD · **lo último que se completó y lo que sigue**` y debajo `Se completó`, `Siguiente`, `Falta decidir` y `Preocupa`. Se ponen al día los `Siguientes pasos`, diez como mucho (lo hecho sale, y lo que no es de las próximas sesiones va a una nota de `taller/` que un paso nombra), y la `actualizado` de la cabecera.
 3. Relee cada archivo justo antes de escribirlo: otra persona puede haberlo cambiado.
 PAGINA
 [ "$(wc -l < "$CUERPO")" -gt 20 ] || { echo "La página salió vacía" >&2; exit 1; }

@@ -333,7 +333,7 @@ if "context_core" not in _cc_sys.modules:
 del _cc_os, _cc_sys
 # --- end of context_core ---
 from context_core.compat import (CORREO, registro_personas, persona, nombres_de, fila_cuentas,  # noqa: E402
-                                 nombre_contexto, cuentas_contexto, colaboran_en, sin_carpeta,
+                                 nombre_contexto, cuentas_contexto, colaboran_en, escriben_en, sin_carpeta,
                                  con_archivados, area_restringida,
                                  es_sesion, es_mantenimiento, arreglados, rastro_mantenimiento,
                                  descontado)
@@ -599,7 +599,7 @@ if CUENTA:
     proy_co = []
     if ACTIVO and "/" in ACTIVO and ACTIVO.split("/")[0] not in mias + colab:
         tp_ = leer(RAIZ / ACTIVO / "proyecto.md")
-        if tp_ and CUENTA in colaboran_en(seccion(cabecera(tp_)[1], "Quién participa"), REG if REG["hay"] else None):
+        if tp_ and CUENTA in escriben_en(seccion(cabecera(tp_)[1], "Quién participa"), REG if REG["hay"] else None):
             proy_co = [ACTIVO]
     donde_ = ", ".join([f"{s} (responsable)" for s in mias] + [f"{s} (colabora)" for s in colab] + [f"{s} (colabora en el proyecto)" for s in proy_co])
     if not donde_ and PUEDE_ESCRIBIR:
@@ -999,7 +999,7 @@ if CUENTA:
         rol = "responsable del área"
     elif a_act and CUENTA in a_act["colaboran"]:
         rol = "colabora en el área"
-    elif CUENTA in colaboran_en(seccion(cabecera(tp)[1], "Quién participa"), REG if REG["hay"] else None):
+    elif CUENTA in escriben_en(seccion(cabecera(tp)[1], "Quién participa"), REG if REG["hay"] else None):
         rol = "colabora en este proyecto"
     else:
         rol = "no escribe aquí (preguntar antes de escribir)"
@@ -1251,6 +1251,12 @@ if not cerrado:
         _dec_sin_sesion = aviso_decisiones_sin_sesion(segundos_del_listado(LISTADO, "decisiones.md"), REF_BITACORA)
 if _dec_sin_sesion:
     avisos.append(_dec_sin_sesion)
+# «Siguientes pasos» lleva diez como mucho (P54) y el límite no bloquea el cierre (#2026-12-02): la apertura lo avisa
+# para que la sesión lo recorte con la persona, no al final del cierre
+_m_pasos = re.search(r"^## Siguientes pasos[ \t]*\n(.*?)(?=^## |\Z)", tp or "", re.M | re.S)
+_n_pasos = len(re.findall(r"^(?:[-*+]|\d+[.)])\s", _m_pasos.group(1), re.M)) if _m_pasos else 0
+if _n_pasos > 10:
+    avisos.append(f"«Siguientes pasos» tiene {_n_pasos} pasos y lleva diez como mucho: conviene recortarlo en esta sesión (lo hecho sale, y lo que no es de las próximas sesiones va a una nota del taller que un paso nombra); el cierre no se bloquea, pero lo preguntará.")
 
 if SIN_FECHAS and ultima_ses and not cerrado:
     # sin consola las fechas de verdad solo están en el listado de la computadora (device_list_dir, en milisegundos):

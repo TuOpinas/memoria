@@ -13,7 +13,7 @@ from typing import Optional
 from . import rules
 from .records import PeopleRegistry, Person
 
-__all__ = ["SOBRE_LA_CARPETA", "sin_carpeta", "ARCHIVADO", "archivados_de", "con_archivados", "respuestas_viejas",
+__all__ = ["SOBRE_LA_CARPETA", "escriben_en", "sin_carpeta", "ARCHIVADO", "archivados_de", "con_archivados", "respuestas_viejas",
            "restringida_celda", "area_restringida", "acceso_de", "CORREO", "PALABRA_COLABORA", "LINEA_COLABORA", "cuentas",
            "clave_nombre", "registro_personas",
            "persona", "nombres_de", "cuentas_de_nombres", "altas_provisionales", "columnas_personas", "fila_cuentas",
@@ -105,6 +105,11 @@ def nombre_de(cuenta: str, reg) -> str:
 
 def colaboran_en(quien: str, reg=None) -> set:
     return rules.collaborator_accounts(quien, _reg(reg) if reg else None)
+
+
+def escriben_en(quien: str, reg=None) -> set:
+    """Who writes in a project: «Colabora:» and its «Responsable:» line (F12's review)."""
+    return rules.project_writer_accounts(quien, _reg(reg) if reg else None)
 
 
 # ── el primer párrafo de guia.md, los registros con sus archivados y la regla de lo restringido ──────────────────────
