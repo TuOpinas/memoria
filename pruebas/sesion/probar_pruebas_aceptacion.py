@@ -123,8 +123,8 @@ def cuenta(o, dentro, fuera, kit=None):
     return bool(m) and int(m.group(1)) == dentro and int(m.group(3)) == fuera and (kit is None or int(m.group(2)) == kit)
 
 
-c, o = pr([("escribir", "tests/aceptacion/P01_caso.py", None), ("escribir", "tests/aceptacion/P02_caso.py", None)])
-ok(c == 0 and cuenta(o, 2, 0), "un pull request que solo toca las pruebas de aceptación pasa")
+c, o = pr([("escribir", "tests/aceptacion/P01_caso.py", None), ("escribir", "tests/aceptacion/P02_caso.py", None)], titulo="P01 + P02 · alta", borrador=True)
+ok(c == 0 and cuenta(o, 2, 0), "un pull request en borrador que solo toca las pruebas de las piezas de su título pasa")
 c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/unit/test_x.py", None)])
 ok(c == 0 and cuenta(o, 0, 2), "el de una pieza que no las toca pasa")
 c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], lista="P01\n", titulo="P01 · alta")
@@ -137,8 +137,20 @@ c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/aceptacion/P01
 ok(cuenta(o, 1, 1), "con la barra final en ACEPTACION, igual")
 c, o = pr([("escribir", "app/main.py", None), ("escribir", "tests/aceptacion/P01_año.py", None)])
 ok(cuenta(o, 1, 1), "una prueba con acento en el nombre cuenta como dentro")
-c, o = pr([("escribir", "tests/aceptacion/P01_sesión.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)])
+c, o = pr([("escribir", "tests/aceptacion/P01_sesión.py", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], titulo="Escenarios · P01")
 ok(c == 0, "y un pull request de escenarios con acentos pasa")
+
+print("Cada archivo de prueba que cambia un pull request es de una pieza de su título o de la lista (revisión de F11)")
+c, o = pr([("escribir", "tests/aceptacion/P02_b.py", None), ("escribir", "app/main.py", None)], titulo="P03 · otra")
+ok(c == 1 and "P02_b.py is not a test of a piece in the title" in errores(o), "una prueba de P02 en «P03 · …», con P02 fuera de la lista, falla y lo dice")
+c, o = pr([("escribir", "tests/aceptacion/P02_b.py", None)], titulo="Versión 2.0.0")
+ok(c == 1 and "P02_b.py" in errores(o), "y en un título sin piezas, también")
+c, o = pr([("escribir", "tests/aceptacion/P02_b.py", None), ("escribir", "app/main.py", None)], titulo="P03 · otra", lista="P02\n")
+ok(c == 0, "una prueba de una pieza que ya está en la lista pasa: corre igual")
+c, o = pr([("escribir", "tests/aceptacion/P02_b.py", None)], titulo="Escenarios · P03", lista="P02\n")
+ok(c == 1 and "no es de ninguna pieza del título" in errores(o), "en un pull request de escenarios, solo las piezas del título")
+c, o = pr([("borrar", "tests/aceptacion/P01_caso.py", None), ("escribir", "tests/aceptacion/P01_otro.py", None)], titulo="P01 · x", lista="P01\n")
+ok(c == 0 and "::warning::tests/aceptacion/P01_caso.py, a test of P01" in o, "quitar un archivo de una pieza que sigue en la lista se avisa")
 c, o = pr([("escribir", "app/main.py", None), ("escribir", "pruebas/aceptación/P01_caso.py", None)], acept="pruebas/aceptación")
 ok(cuenta(o, 1, 1), "una carpeta con acento, también")
 for buena in ("./tests/aceptacion", "././tests/aceptacion", "tests/aceptacion//"):
@@ -402,7 +414,7 @@ c, o = pr([("borrar", ".github/piezas-activas.txt", None), ("escribir", "app/mai
 ok(c == 1 and "takes P01 off" in o, "borrar la lista, también")
 c, o = pr([("lista", "P02\n", None), ("borrar", "tests/aceptacion/P01_caso.py", None), ("escribir", "app/main.py", None)],
           lista="P01\nP02\n", titulo="P53 · lo que sale", base_textos=P02)
-ok(c == 0 and "P01 leaves the list together with its tests" in o, "una pieza sale de la lista con sus pruebas: lo que se quita se lleva sus pruebas")
+ok(c == 0 and "::warning::P01 leaves the list together with its tests" in o, "una pieza sale de la lista con sus pruebas: lo que se quita se lleva sus pruebas")
 c, o = pr([("lista", "P02\n", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], lista="P01\nP02\n", titulo="Escenarios · P01 · nuevo caso", base_textos=P02)
 ok(c == 0 and "sale de la lista" in o, "el pull request de escenarios de P01 la saca mientras cambian sus escenarios")
 c, o = pr([("lista", "P01\n", None), ("escribir", "tests/aceptacion/P01_caso.py", None)], lista="P01\nP02\n", titulo="Escenarios · P01 · x", base_textos=P02)

@@ -52,8 +52,8 @@ def _context_core():
     'rules': '11b5a591b02632ccf7f2fd2df551f16305ee58245e86f15e847f357e241ade45',
     'compat': '2d7b357ba25bef9e78c5ab08b995b5bbe0f86c6a504bbb84bf1739e16c4a8dab',
     'minimum': '6f201e7a41557d8fa840f17df7d3d239dbd1c9b926b179488ac6cce399246630',
-    'development': '6a06534f9b05735ab719639247a7afe44d335335f3c3e4bf96242fd4a4fdd30c',
-    'dev_view': '52d923029a9d4460cbde8f3467e76a52981181e97ab58c6d476bbdfb453e2cd5',
+    'development': '0a51016335466eea39e5830d879d40df4c640437eb47ce2cc646c6c39d924b98',
+    'dev_view': 'ef25782cc6e52c92deb81f9857f49000e4263ab2e05130d93c2a7358ad98e102',
     }
     _pkg, _todo = _s.modules.get("context_core"), list(_fp)
     if _pkg is not None:
@@ -1280,13 +1280,14 @@ def _context_core():
         '__all__ = [\n'
         '    "SECTION", "REPOSITORIES", "DESIGN", "PROTOTYPES", "PLAN", "ARCHITECTURE", "FOLLOW_UP", "PLATFORM",\n'
         '    "REPOSITORY_CONFIG", "PATH_KEYS", "LEGACY_KEYS", "ROLE_KEYS", "OPTIONAL_KEYS", "REQUIRED_KEYS", "ALL_KEYS",\n'
-        '    "FIXED_PATHS", "TO_BUILD", "NOBODY", "DevPerson", "DevSection", "Missing",\n'
+        '    "FIXED_PATHS", "TO_BUILD", "NOBODY", "NOT_APPLICABLE", "DevPerson", "DevSection", "Missing",\n'
         '    "key", "development_section", "missing_pieces", "seccion_desarrollo", "piezas_faltantes",\n'
         ']\n'
         '\n'
         'SECTION = "Desarrollo"\n'
         'TO_BUILD = "por crear"\n'
         'NOBODY = "nadie"                                # what \xabAudita\xbb says when the project has no audit\n'
+        'NOT_APPLICABLE = "no aplica"                    # what \xabPrototipos\xbb says in a project with no screens (an API, a CLI)\n'
         '\n'
         "# the section's keys, as written in the template (seccion-desarrollo.md), in their order\n"
         'REPOSITORIES = "Repositorios"\n'
@@ -1462,6 +1463,9 @@ def _context_core():
         '        elif k == REPOSITORIES:\n'
         '            for r in (x.strip() for x in SEPARATOR.split(value) if x.strip()):\n'
         '                _repository(r, out)\n'
+        '        elif k == PROTOTYPES and key(value) == NOT_APPLICABLE:\n'
+        '            out.nobody.append(k)\n'
+        '            out.prototypes = []\n'
         '        elif k == PROTOTYPES:\n'
         '            out.prototypes = [x.strip() if URL.match(x.strip()) else x.strip().lstrip("/")\n'
         '                              for x in SEPARATOR.split(value) if x.strip()]\n'
@@ -1514,6 +1518,8 @@ def _context_core():
         '                out.append(Missing(k, "vac\xeda"))\n'
         '            elif not exists(v):\n'
         '                out.append(Missing(k, "no existe", v))\n'
+        '        elif k == PROTOTYPES and k in section.nobody:\n'
+        '            continue\n'
         '        elif k == PROTOTYPES:\n'
         '            if not section.prototypes:\n'
         '                out.append(Missing(k, "vac\xeda"))\n'
@@ -1719,9 +1725,14 @@ def _context_core():
         '    return out\n'
         '\n'
         '\n'
-        'def read_design(text: str, detail_text=None, detail_path: str = "") -> tuple:\n'
+        '_TECHNICAL = {key(x) for x in ("Datos", "Conceptos", "Componentes", "Infraestructura")}   # the architecture\'s, 2.0.0\n'
+        '\n'
+        '\n'
+        'def read_design(text: str, detail_text=None, detail_path: str = "", technical: bool = True) -> tuple:\n'
         '    """The design as the tab draws it, and its warnings as [(part, text)]. A missing section or column is named and the\n'
-        '    rest is returned; a \xabConecta con\xbb or a relation to something its table lacks is named and left out of the lines."""\n'
+        '    rest is returned; a \xabConecta con\xbb or a relation to something its table lacks is named and left out of the lines.\n'
+        "    Without `technical` (a design from 2.0.0 with no architecture generated yet), the architecture's sections are not asked\n"
+        '    for: \xabDatos\xbb, \xabConceptos\xbb, \xabComponentes\xbb and \xabInfraestructura\xbb."""\n'
         '    warnings = []\n'
         '    warn = lambda part: (lambda t: warnings.append((part, t)))\n'
         '    secs = _sections(text)\n'
@@ -1730,7 +1741,8 @@ def _context_core():
         '        for k in (key(name),) + tuple(aliases):\n'
         '            if k in secs:\n'
         '                return secs[k][1]\n'
-        '        warn(part)(f"al dise\xf1o le falta la secci\xf3n \xab{name}\xbb")\n'
+        '        if technical or key(name) not in _TECHNICAL:\n'
+        '            warn(part)(f"al dise\xf1o le falta la secci\xf3n \xab{name}\xbb")\n'
         '        return None\n'
         '\n'
         '    out = {"objetivo": "", "como_funciona": [], "reglas": [], "entidades": [], "conceptos": [], "componentes": [],\n'
@@ -2157,7 +2169,9 @@ def _context_core():
         '            say(part, f"\xab{k}\xbb est\xe1 por crear" if k in section.to_build else f"la secci\xf3n no dice \xab{k}\xbb")\n'
         '            return "", None\n'
         '        text = read(path)\n'
-        '        if text is None:\n'
+        '        if text is None and (k in section.to_build or k in section.defaults):\n'
+        '            say(part, f"\xab{k}\xbb est\xe1 por crear" if k in section.to_build else f"a\xfan no hay {k.lower()}: se genera del dise\xf1o")\n'
+        '        elif text is None:\n'
         '            say(part, f"\xab{k}\xbb ({path}) no se pudo leer")\n'
         '        return path, text\n'
         '\n'
@@ -2169,7 +2183,7 @@ def _context_core():
         '        text = text + "\\n\\n" + re.sub(r"^---\\n.*?\\n---\\n", "", _nfc(arch), count=1, flags=re.S)\n'
         '    if text is not None:\n'
         '        dp = design_detail_path(text)\n'
-        '        view["diseno"], w = read_design(text, read(dp) if dp else None, dp)\n'
+        '        view["diseno"], w = read_design(text, read(dp) if dp else None, dp, technical=arch is not None or not section.prototypes)\n'
         '        view["avisos"] += [{"parte": p, "texto": t} for p, t in w]\n'
         '        view["fuentes"]["diseno"] = {"ruta": path, "actualizado": _header(text).get("actualizado")}\n'
         '    path, text = source(PLAN, "plan")\n'

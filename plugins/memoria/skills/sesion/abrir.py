@@ -335,7 +335,7 @@ def _context_core():
     'rules': '11b5a591b02632ccf7f2fd2df551f16305ee58245e86f15e847f357e241ade45',
     'compat': '2d7b357ba25bef9e78c5ab08b995b5bbe0f86c6a504bbb84bf1739e16c4a8dab',
     'minimum': '6f201e7a41557d8fa840f17df7d3d239dbd1c9b926b179488ac6cce399246630',
-    'development': '6a06534f9b05735ab719639247a7afe44d335335f3c3e4bf96242fd4a4fdd30c',
+    'development': '0a51016335466eea39e5830d879d40df4c640437eb47ce2cc646c6c39d924b98',
     }
     _pkg, _todo = _s.modules.get("context_core"), list(_fp)
     if _pkg is not None:
@@ -1562,13 +1562,14 @@ def _context_core():
         '__all__ = [\n'
         '    "SECTION", "REPOSITORIES", "DESIGN", "PROTOTYPES", "PLAN", "ARCHITECTURE", "FOLLOW_UP", "PLATFORM",\n'
         '    "REPOSITORY_CONFIG", "PATH_KEYS", "LEGACY_KEYS", "ROLE_KEYS", "OPTIONAL_KEYS", "REQUIRED_KEYS", "ALL_KEYS",\n'
-        '    "FIXED_PATHS", "TO_BUILD", "NOBODY", "DevPerson", "DevSection", "Missing",\n'
+        '    "FIXED_PATHS", "TO_BUILD", "NOBODY", "NOT_APPLICABLE", "DevPerson", "DevSection", "Missing",\n'
         '    "key", "development_section", "missing_pieces", "seccion_desarrollo", "piezas_faltantes",\n'
         ']\n'
         '\n'
         'SECTION = "Desarrollo"\n'
         'TO_BUILD = "por crear"\n'
         'NOBODY = "nadie"                                # what \xabAudita\xbb says when the project has no audit\n'
+        'NOT_APPLICABLE = "no aplica"                    # what \xabPrototipos\xbb says in a project with no screens (an API, a CLI)\n'
         '\n'
         "# the section's keys, as written in the template (seccion-desarrollo.md), in their order\n"
         'REPOSITORIES = "Repositorios"\n'
@@ -1744,6 +1745,9 @@ def _context_core():
         '        elif k == REPOSITORIES:\n'
         '            for r in (x.strip() for x in SEPARATOR.split(value) if x.strip()):\n'
         '                _repository(r, out)\n'
+        '        elif k == PROTOTYPES and key(value) == NOT_APPLICABLE:\n'
+        '            out.nobody.append(k)\n'
+        '            out.prototypes = []\n'
         '        elif k == PROTOTYPES:\n'
         '            out.prototypes = [x.strip() if URL.match(x.strip()) else x.strip().lstrip("/")\n'
         '                              for x in SEPARATOR.split(value) if x.strip()]\n'
@@ -1796,6 +1800,8 @@ def _context_core():
         '                out.append(Missing(k, "vac\xeda"))\n'
         '            elif not exists(v):\n'
         '                out.append(Missing(k, "no existe", v))\n'
+        '        elif k == PROTOTYPES and k in section.nobody:\n'
+        '            continue\n'
         '        elif k == PROTOTYPES:\n'
         '            if not section.prototypes:\n'
         '                out.append(Missing(k, "vac\xeda"))\n'
@@ -2393,8 +2399,9 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
                      "que tiene el kit: el CLAUDE.md con las reglas del kit, el control de pruebas de aceptación (.github/workflows/pruebas-aceptacion.yml) "
                      "y su corredor (el que dice CORREDOR: con vitest, el archivo de CONFIG; con uno propio, su archivo, ejecutable). Si algo falta, dilo en "
                      "una línea por repositorio («<repositorio>: falta …») y propón montarlo con las plantillas de la skill desarrollo; no lo montes sin un sí. "
-                     "Un CLAUDE.md con «Audita» en su tabla o un control con PRUEBA (los de la 1.29.1) siguen valiendo y no faltan: "
-                     "di en una línea que hay kit nuevo (los puntos de control pasan a quien acepta y el control declara CORREDOR) y propón ponerlo al día.")
+                     "Un control sin «ready_for_review» en sus disparadores, o un CLAUDE.md que pide pull requests «Kit · » aparte, es de antes del "
+                     "camino ligero (2.0.0): no falta, pero di en una línea que hay kit nuevo, que mientras no se ponga al día las pruebas de una pieza "
+                     "van en su propio pull request «Escenarios · », y propón ponerlo al día en el siguiente pull request.")
     # con un proyecto que no se pudo leer, la apertura sale igual, con el recuadro, y la respuesta pregunta cuál era (1.24.9)
     pasos.append(f"Di en una línea que «{ACTIVO}» es el título de " + " y de ".join(f"{c}/" for c in repetido) + " y pregunta cuál de ellos se abre; "
                  "no abras ninguno sin que lo elijan." if sin_proyecto and repetido else

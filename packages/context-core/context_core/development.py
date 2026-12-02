@@ -23,13 +23,14 @@ from typing import Callable
 __all__ = [
     "SECTION", "REPOSITORIES", "DESIGN", "PROTOTYPES", "PLAN", "ARCHITECTURE", "FOLLOW_UP", "PLATFORM",
     "REPOSITORY_CONFIG", "PATH_KEYS", "LEGACY_KEYS", "ROLE_KEYS", "OPTIONAL_KEYS", "REQUIRED_KEYS", "ALL_KEYS",
-    "FIXED_PATHS", "TO_BUILD", "NOBODY", "DevPerson", "DevSection", "Missing",
+    "FIXED_PATHS", "TO_BUILD", "NOBODY", "NOT_APPLICABLE", "DevPerson", "DevSection", "Missing",
     "key", "development_section", "missing_pieces", "seccion_desarrollo", "piezas_faltantes",
 ]
 
 SECTION = "Desarrollo"
 TO_BUILD = "por crear"
 NOBODY = "nadie"                                # what «Audita» says when the project has no audit
+NOT_APPLICABLE = "no aplica"                    # what «Prototipos» says in a project with no screens (an API, a CLI)
 
 # the section's keys, as written in the template (seccion-desarrollo.md), in their order
 REPOSITORIES = "Repositorios"
@@ -205,6 +206,9 @@ def development_section(project_text: str, project: str = "") -> DevSection:
         elif k == REPOSITORIES:
             for r in (x.strip() for x in SEPARATOR.split(value) if x.strip()):
                 _repository(r, out)
+        elif k == PROTOTYPES and key(value) == NOT_APPLICABLE:
+            out.nobody.append(k)
+            out.prototypes = []
         elif k == PROTOTYPES:
             out.prototypes = [x.strip() if URL.match(x.strip()) else x.strip().lstrip("/")
                               for x in SEPARATOR.split(value) if x.strip()]
@@ -257,6 +261,8 @@ def missing_pieces(section: DevSection, exists: Callable[[str], bool]) -> list:
                 out.append(Missing(k, "vacía"))
             elif not exists(v):
                 out.append(Missing(k, "no existe", v))
+        elif k == PROTOTYPES and k in section.nobody:
+            continue
         elif k == PROTOTYPES:
             if not section.prototypes:
                 out.append(Missing(k, "vacía"))

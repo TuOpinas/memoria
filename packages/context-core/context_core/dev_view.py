@@ -189,9 +189,14 @@ def _known(flow, names: list, what: str, warn) -> list:
     return out
 
 
-def read_design(text: str, detail_text=None, detail_path: str = "") -> tuple:
+_TECHNICAL = {key(x) for x in ("Datos", "Conceptos", "Componentes", "Infraestructura")}   # the architecture's, 2.0.0
+
+
+def read_design(text: str, detail_text=None, detail_path: str = "", technical: bool = True) -> tuple:
     """The design as the tab draws it, and its warnings as [(part, text)]. A missing section or column is named and the
-    rest is returned; a «Conecta con» or a relation to something its table lacks is named and left out of the lines."""
+    rest is returned; a «Conecta con» or a relation to something its table lacks is named and left out of the lines.
+    Without `technical` (a design from 2.0.0 with no architecture generated yet), the architecture's sections are not asked
+    for: «Datos», «Conceptos», «Componentes» and «Infraestructura»."""
     warnings = []
     warn = lambda part: (lambda t: warnings.append((part, t)))
     secs = _sections(text)
@@ -200,7 +205,8 @@ def read_design(text: str, detail_text=None, detail_path: str = "") -> tuple:
         for k in (key(name),) + tuple(aliases):
             if k in secs:
                 return secs[k][1]
-        warn(part)(f"al diseño le falta la sección «{name}»")
+        if technical or key(name) not in _TECHNICAL:
+            warn(part)(f"al diseño le falta la sección «{name}»")
         return None
 
     out = {"objetivo": "", "como_funciona": [], "reglas": [], "entidades": [], "conceptos": [], "componentes": [],
@@ -627,7 +633,9 @@ def development_view(section: DevSection, read: Callable[[str], object]) -> dict
             say(part, f"«{k}» está por crear" if k in section.to_build else f"la sección no dice «{k}»")
             return "", None
         text = read(path)
-        if text is None:
+        if text is None and (k in section.to_build or k in section.defaults):
+            say(part, f"«{k}» está por crear" if k in section.to_build else f"aún no hay {k.lower()}: se genera del diseño")
+        elif text is None:
             say(part, f"«{k}» ({path}) no se pudo leer")
         return path, text
 
@@ -639,7 +647,7 @@ def development_view(section: DevSection, read: Callable[[str], object]) -> dict
         text = text + "\n\n" + re.sub(r"^---\n.*?\n---\n", "", _nfc(arch), count=1, flags=re.S)
     if text is not None:
         dp = design_detail_path(text)
-        view["diseno"], w = read_design(text, read(dp) if dp else None, dp)
+        view["diseno"], w = read_design(text, read(dp) if dp else None, dp, technical=arch is not None or not section.prototypes)
         view["avisos"] += [{"parte": p, "texto": t} for p, t in w]
         view["fuentes"]["diseno"] = {"ruta": path, "actualizado": _header(text).get("actualizado")}
     path, text = source(PLAN, "plan")

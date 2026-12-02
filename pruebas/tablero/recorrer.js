@@ -190,7 +190,7 @@ const path = require('path');
       const pr = byId["ventas--cuentas"], f = x=>x===pr, pad = nPonerAlDia(f);
       return { acc: n("pasos"), qh: n("quehay"), esperaAcc: nAcciones(f), pad, padEnQh: pad ? /Por poner al día/.test(document.getElementById('main').textContent) : true }; });
     if(!(nums.acc === nums.esperaAcc && nums.qh === nums.pad && nums.padEnQh)) errores.push(`${etiqueta}: el número de Acciones o el de Qué hay del proyecto no van como en la 1.24.2 (${JSON.stringify(nums)})`);
-    // los flujos de la fila de la 1.24, enteros: Aceptar → Deshacer → Cuestionar (con el porqué en dos líneas) y «Ya llegó»
+    // los flujos de la fila: Aceptar → Deshacer, sin «Cuestionar» desde la 2.0.0, y «Ya llegó»
     if(etiqueta === 'completo-claro'){
       await abre(p, url, '', '[data-ini="acciones"]');
       const prep = await p.evaluate(async () => {
@@ -211,9 +211,8 @@ const path = require('path');
         const c1 = await cola(); fl.acepta = c1.length === 1 && c1[0].valor === "aceptada" && c1[0].decision === prep.ref && c1[0].proyecto === prep.pid; fl.toast = /Aceptada/.test(await fila() || "") && /Deshacer/.test(await fila() || "");
         await p.click('#te-afectan .due-item.resp [data-undo]'); await p.waitForTimeout(250);
         fl.deshace = (await cola()).length === 0 && !/Aceptada/.test(await fila() || "");
-        await p.click(`#te-afectan [data-resp-q="${prep.ref}"]`); await p.waitForTimeout(200);
-        await p.fill('#resp-why', 'uno\ndos'); await p.click('#te-afectan form [type="submit"]'); await p.waitForTimeout(250);
-        const c2 = await cola(); fl.cuestiona = c2.length === 1 && c2[0].valor === "cuestionada" && c2[0].porque === "uno dos";
+        // 2.0.0: challenges left the plugin (P53): the row offers no «Cuestionar»
+        fl.cuestiona = await p.evaluate(ref => !document.querySelector(`#te-afectan [data-resp-q="${ref}"]`), prep.ref);
       }
       // «Ya llegó» en una espera: llega a la cola y la fila se queda con «Deshacer»
       await abre(p, url, '', '[data-ini="estatus"]');

@@ -1857,7 +1857,7 @@ function esperadoEn(p, t, soloConocido){
   return null;
 }
 // un cuestionamiento te toca si cuestiona una decisión de un proyecto tuyo, o una premisa y respondes por el contexto (revisión 1.22.4)
-const cuestMio = c => c.abierto && (c.a_proyecto==="premisa" ? (META && META.soy_contexto !== undefined ? META.soy_contexto === true : !!VIEWER() && persona(META && META.contexto_comun)===persona(VIEWER())) : !!(byId[c.a_proyecto] && esMio(byId[c.a_proyecto])));
+const cuestMio = c => false && c.abierto && (c.a_proyecto==="premisa" ? (META && META.soy_contexto !== undefined ? META.soy_contexto === true : !!VIEWER() && persona(META && META.contexto_comun)===persona(VIEWER())) : !!(byId[c.a_proyecto] && esMio(byId[c.a_proyecto])));
 // pasos de espera sin nadie que el tablero reconozca: se cuentan para decir cómo escribirlos
 // un paso citado en una línea: sin la fecha de delante, sin su punto final ni sus comillas, cortado a 70 caracteres
 const citaPaso = t => { const c = corta(t).replace(/[«»]/g,"").replace(/[.\s]+$/,""); return `«${c.length>70 ? c.slice(0,69).replace(/\s+\S*$/,"")+"…" : c}»`; };
@@ -2269,22 +2269,17 @@ function seccionCriticas(filtro, conArea, nota){
   return ptGrupoSec("tareas-criticas", "Tareas críticas", "Con fecha cerca, y en el Estatus, en una prioridad o con un cliente", xs.map(x=>filaCritica(x, conArea)), 5, nota);
 }
 let RESP_FORM = null;
-// el formulario de «Cuestionar», en «Decisiones que te afectan» y en el registro del proyecto: el porqué y el proyecto
-// desde el que se registra (sel, el que sale elegido)
-function formCuestionar(ref, mios, sel){
-  return `<form class="hecho-form q-form" data-resp-form="${esc(ref)}"><label for="resp-why">¿Qué no cuadra? Una línea basta: tu sesión te lo enseña escrito para que lo completes con su dato o su fuente.</label><textarea id="resp-why" class="search" rows="2" maxlength="400"></textarea><span class="ln"><label for="resp-from">Lo registras desde</label><select id="resp-from">${mios.map(p=>`<option value="${esc(p.id)}"${p===sel?" selected":""}>${esc(p.nombre)}</option>`).join("")}</select><button type="submit" class="btn">Dejar para mi próxima sesión</button><button type="button" class="chip ghost" data-resp-cancel>Cancelar</button></span></form>`;
-}
 function filaAfecta(x){
   // lo que toca a un área entera sin proyecto tuyo en ella (x.ar, 1.24.8) se registra desde cualquier proyecto tuyo; sin
   // ninguno, se revisa en una sesión del área
   const mios = PROJ.filter(p=>activo(p) && esMio(p)), desde = x.a.length ? x.a : mios, ar = x.ar||[];
   const p0 = desde[0], ref = refDec(x.q, x.d), r = respuestaDe(ref), quien = persona(x.d.decidio||"") || "otra persona", org = ORG_DE[quien];
   const acts = !p0 ? `<button type="button" class="chip" data-copy="${esc(`revisa lo de otras áreas que afecta al área ${ar[0].slug}, empezando por la decisión de ${quien} «${x.d.titulo}»`)}">Revisar con Claude</button>`
-    : !puedeMarcar() ? `<button type="button" class="chip" data-copy="${esc(`abre sesión en ${p0.nombre}: quiero cuestionar la decisión de ${quien} «${x.d.titulo}»`)}">Cuestionar con Claude</button>`
+    : !puedeMarcar() ? `<button type="button" class="chip" data-copy="${esc(`abre sesión en ${p0.nombre}: revisa la decisión de ${quien} «${x.d.titulo}»`)}">Revisar con Claude</button>`
     : r ? `<span class="toast-i">${r.valor==="aceptada"?"Aceptada":"Cuestionada"} · la registra tu próxima sesión de ${esc((byId[r.proyecto]||p0).nombre)}</span><button type="button" class="chip ghost" data-undo="${esc(r.id)}">Deshacer</button>`
-    : `<button type="button" class="chip" ${desde.length>1 || !x.a.length ? `data-resp-q="${esc("ok|"+ref)}" aria-expanded="${RESP_FORM==="ok|"+ref}"` : `data-resp-ok="${esc(ref)}"`}>Aceptar</button><button type="button" class="chip" data-resp-q="${esc(ref)}" aria-expanded="${RESP_FORM===ref}">Cuestionar</button>`;
+    : `<button type="button" class="chip" ${desde.length>1 || !x.a.length ? `data-resp-q="${esc("ok|"+ref)}" aria-expanded="${RESP_FORM==="ok|"+ref}"` : `data-resp-ok="${esc(ref)}"`}>Aceptar</button>`;
   const formOk = RESP_FORM==="ok|"+ref ? `<form class="q-form" data-resp-form="${esc("ok|"+ref)}"><span class="ln"><label for="resp-from">Lo registras desde</label><select id="resp-from">${desde.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join("")}</select><button type="submit" class="btn">Aceptar</button><button type="button" class="chip ghost" data-resp-cancel>Cancelar</button></span></form>` : "";
-  const form = RESP_FORM===ref ? formCuestionar(ref, mios, p0) : "";
+  const form = "";
   return `<div class="due-item static acc-i${r?" resp":""}"><span class="pill none">${fmtD(x.d.fecha)}</span><span class="t">${inline(x.d.titulo)}<span class="w">decidió ${esc(quien)}${org?` (${esc(org)})`:""} · ${x.a.length===1 && !ar.length && x.a[0]===x.q ? `en ${esc(x.q.nombre)}` : `${esc(x.q.nombre)} · toca a ${[...x.a.map(p=>irProy(p, "estatus", {sel:"dl.facts dt", texto:"Le afectan", af:true, pid:p.id})), ...ar.map(a=>`<button type="button" class="lnk" data-go-area="${esc(a.slug)}">el área ${esc(a.nombre)}</button>`)].join(", ")}`}${r && r.porque?` · «${esc(r.porque)}»`:""}</span></span><span class="acc-b">${acts}</span>${form}${formOk}</div>`;
 }
 function seccionAfectan(filtro){
@@ -2597,8 +2592,8 @@ function estatusAreaCompleto(a){
   const ps = (a.proyectos||[]).map(i=>byId[i]).filter(Boolean), prios = (a.prioridades||[]).length ? a.prioridades : sig;
   const lis = items.filter(i=>!/^`[^`]+\/`/.test(i)).map(i=>/^\*\*Siguiente/.test(i) && prios.length ? `<li>${inline(i)}<ol class="prio-l">${prios.map((x,k)=>prioItem(a, ps, x, k)).join("")}</ol></li>` : `<li>${inline(i)}</li>`).join("");
   if(!m && !a.en_corto && a.panorama && a.panorama.texto) return `<section class="card pan"><p class="corto-t">${panTxt(a)}</p><p class="more">Es el resumen del área en su forma de antes: el próximo cierre del área lo reescribe.</p></section>`;
-  if(!m) return `<section class="card pan"><p class="empty">Sin Estatus todavía: lo escribe el director del área al cerrar una sesión en ella.</p>${lis?`<p class="more">Mientras tanto, lo escrito en su sección:</p><ul class="corto-l">${lis}</ul>`:""}</section>`;
-  if(!tit && !lis) return `<section class="card pan"><p class="empty">Sin Estatus todavía: lo escribe el director del área al cerrar una sesión en ella.</p></section>`;
+  if(!m) return `<section class="card pan"><p class="empty">Sin Estatus todavía: lo escribe la sesión que cierra en el área.</p>${lis?`<p class="more">Mientras tanto, lo escrito en su sección:</p><ul class="corto-l">${lis}</ul>`:""}</section>`;
+  if(!tit && !lis) return `<section class="card pan"><p class="empty">Sin Estatus todavía: lo escribe la sesión que cierra en el área.</p></section>`;
   return `<section class="card pan corto">${tit?`<p class="corto-t">${inline(tit)}</p>`:""}<ul class="corto-l">${lis}</ul>${m?`<p class="more">Firmado al cerrar la sesión del ${fmtD(m[1])}.</p>`:""}</section>`;
 }
 function renderArea(a){
@@ -2718,7 +2713,7 @@ function lineaHoy(){
   if(!partes.length) return "";
   return `<p class="hoy-linea">${partes.join('<span class="sep">·</span>')}</p>`;
 }
-function tabEstatus(){ return {n: 0, html: `${lineaHoy()}${lineaSemana(null, `<button type="button" class="lnk" data-ini="actividad">Ver actividad ›</button>`)}${seccionAvances(null)}${rumboAreas()}${seccionEsperas(null)}${premisasCard()}`}; }
+function tabEstatus(){ return {n: 0, html: `${lineaHoy()}${lineaSemana(null, `<button type="button" class="lnk" data-ini="actividad">Ver actividad ›</button>`)}${seccionAvances(null)}${rumboAreas()}${seccionEsperas(null)}`}; }
 // Mantenimiento: sin el título repetido dentro del desplegable
 // actividad del área: solo quien escribe en la carpeta
 
@@ -3266,13 +3261,8 @@ function desarrolloTab(p){
 const SIN_DETALLE = `<p class="more">No se pudo traer el detalle de este proyecto: sincroniza el tablero.</p>`;
 const sinDetalle = p => !!(TEXTOS[p.id] && TEXTOS[p.id].falta);
 // las sesiones de la bitácora: la última viene con el proyecto y las demás, del detalle
-// «Cuestionar» en el registro: la decisión de otra persona, con el porqué a la cola (1.24)
 function cuestDec(d, p){
-  if(d.tipo==="cuestionamiento" || !d.id || !puedeMarcar() || !VIEWER() || persona(d.decidio||"")===persona(VIEWER())) return "";
-  const ref = refDec(p, d), r = respuestaDe(ref), mios = PROJ.filter(x=>activo(x) && esMio(x)); if(!mios.length) return "";
-  if(r) return `<p class="acc-b izq"><span class="toast-i">${r.valor==="aceptada"?"Aceptada":"Cuestionada"} · la registra tu próxima sesión de ${esc((byId[r.proyecto]||{}).nombre||"")}</span><button type="button" class="chip ghost" data-undo="${esc(r.id)}">Deshacer</button></p>`;
-  if(RESP_FORM!==ref) return `<p class="acc-b izq"><button type="button" class="chip" data-resp-q="${esc(ref)}">Cuestionar</button></p>`;
-  return formCuestionar(ref, mios);
+  return "";   // 2.0.0: challenges left the plugin (P53)
 }
 function decItem(d, p, conProy){
   const k = decKey(p, d), open = DEC_OPEN.has(k);
@@ -3423,7 +3413,7 @@ function ayudaArts(){
     </table></div>
     <p class="hc-nota">Funciona en la medida en que todos la usan: una sesión que no se cierra, o un acuerdo que se quedó en un chat, es un hueco que la siguiente conversación no puede llenar.</p>
     <dl class="hc-def">
-      <dt>Y este tablero</dt><dd>La memoria se lee desde Claude; el tablero la enseña entera sin abrirla. <button type="button" class="lnk" data-help="tablero">Tu tablero</button> · <button type="button" class="lnk" data-help="director">El director de cada área</button></dd>
+      <dt>Y este tablero</dt><dd>La memoria se lee desde Claude; el tablero la enseña entera sin abrirla. <button type="button" class="lnk" data-help="tablero">Tu tablero</button> · <button type="button" class="lnk" data-help="estado-proyecto">El director de cada área</button></dd>
     </dl>`},
   {g:"Para empezar", id:"conectarte", t:"Conéctate una vez", h:`
     <p>Se hace una sola vez y lleva unos 15 minutos. La receta completa, con lo que hay que pulsar en cada pantalla, está en la sección «Cómo conectarte» de <code>guia.md</code>, en la carpeta. Aquí va el resumen.</p>
@@ -3501,11 +3491,7 @@ function ayudaArts(){
         <tr><td>${F("añade a [nombre] con [correo] como colaborador de este proyecto")}</td><td>Esa persona escribe en ese proyecto y en ningún otro.</td></tr>
         <tr><td>${F("arranca un proyecto para…")}</td><td>Crea la carpeta del proyecto con todas sus piezas.</td></tr>
         <tr><td>${F("cierra el proyecto")}</td><td>Comprueba que está terminado y lo deja cerrado. No borra nada.</td></tr>
-        <tr><td>${F("¿cómo va el área X?")}<br>${F("cuestiona el área")}</td><td>El director del área: su estatus, lo que pide atención y lo que no cuadra.</td></tr>
         <tr><td>${F("revisión de calidad de X")}<br>${F("audita la carpeta")}</td><td>Revisa a fondo un proyecto, un documento, un desarrollo o la carpeta entera contra su objetivo, y entrega lo que no cuadra, comprobado.</td></tr>
-        <tr><td>${F("quiero cuestionar…")}</td><td>Deja escrito qué no cuadra de una decisión o una premisa, para que su responsable responda.</td></tr>
-        <tr><td>${F("lo mantengo, porque…")}<br>${F("lo cambio: …")}</td><td>Responde a un cuestionamiento abierto a tu proyecto. Queda como decisión en ese momento, con tu sí, y el cuestionamiento se cierra.</td></tr>
-        <tr><td>${F("registra como premisa que…")}<br>${F("la premisa P2 cambia a…")}</td><td>Escribe la premisa que la dirección confirmó, o la que reemplaza a otra.</td></tr>
         <tr><td>${F("sincroniza el tablero")}</td><td>Pone el tablero al día ahora, con lo que otras personas hayan escrito.</td></tr>
         <tr><td>${F("ordena Claude outputs")}</td><td>Lleva a su proyecto lo que la app dejó en la carpeta «Claude outputs».</td></tr>
       </tbody>
@@ -3540,81 +3526,15 @@ function ayudaArts(){
       <dt>Una carpeta no se deja leer.</dt><dd>Está restringida para tu cuenta. Claude te lo dice y sigue con el resto. Si la necesitas, pide acceso a su responsable.</dd>
       <dt>Lo que hice hoy no aparece en el tablero.</dt><dd>Aparece cuando lo pones al día, con «Sincronizar ahora» o ${F("sincroniza el tablero")}: <button type="button" class="lnk" data-help="ponerse-al-dia">Cómo se pone al día</button>.</dd>
     </dl>`},
-  {g:"Proyectos de desarrollo de software", id:"desarrollo-proceso", t:"El proceso, de principio a fin", h:`
-    <p>Un proyecto que construye software sigue estos pasos, en este orden. Del 5 al 11 se repiten en cada fase.</p>
-    <ol class="hc-pasos">
-      <li><b>Definir qué se construye</b><span>Con Claude: para quién es, qué reglas de negocio tiene y qué significa cada término. Lo aprueba quien acepta.</span></li>
-      <li><b>Definir cómo se construye</b><span>Los datos, las partes del sistema y dónde va a correr. También lo aprueba quien acepta.</span></li>
-      <li><b>Repartir los roles</b><span>Quién acepta, quién construye, quién administra, si hay auditor y quién recibe cada fase.</span></li>
-      <li><b>Preparar la plataforma y el repositorio</b><span>Lo hace quien administra: las reglas de GitHub, los secretos, los entornos, las reglas para Claude en el repositorio y el control de pruebas, ya obligatorio. Nada se construye antes de esto.</span></li>
-      <li><b>Planear por fases</b><span>Cada fase dice qué podrá hacer quién al terminar. Solo la fase en curso se parte en piezas, con sus horas y sus decisiones pendientes.</span></li>
-      <li><b>Aprobar los escenarios de la fase</b><span>Claude los propone en lenguaje de negocio; quien acepta los aprueba juntos antes de arrancar.</span></li>
-      <li><b>Construir</b><span>Desde una sesión principal que planea y coordina se lanzan sesiones que construyen, cada una con su encargo. Por cada pieza: un subagente escribe sus pruebas antes del código, Claude construye hasta que pasan, se hace la revisión de calidad y quien construye la une.</span></li>
-      <li><b>Parar en los puntos de control</b><span>Si algo es difícil de revertir, toca lo delicado (permisos, pagos, datos personales, una dependencia nueva), se sale del diseño o falla dos veces, Claude se detiene y decide quien acepta.</span></li>
-      <li><b>Verificar con el producto funcionando</b><span>Otra sesión, en otro modelo, recorre el entorno de pruebas contra los escenarios y deja un reporte.</span></li>
-      <li><b>Dar el sí y pasar a producción</b><span>Quien acepta pide el seguimiento y da el sí por escrito; solo quien administra despliega.</span></li>
-      <li><b>Cerrar la fase</b><span>Revisión de la fase entera, conformidad de quien la recibe y plan de la siguiente.</span></li>
-    </ol>
-    <p class="hc-nota">La auditoría no es un paso: pasa en cualquier momento, cuando el auditor quiere, sobre lo que ya se hizo, y no detiene nada (<button type="button" class="lnk" data-help="desarrollo-roles">Quién hace qué</button>).</p>`},
   {g:"Proyectos de desarrollo de software", id:"desarrollo", t:"Cómo se construye software con Claude", h:`
-    <p>Claude construye el software; las personas deciden qué se construye y aprueban lo que llega a producción. Nadie del equipo necesita programar ni leer código.</p>
-    <ul class="hc-l">
-      <li><b>Lo que se aprueba son escenarios, no código.</b> Cada pieza del plan termina cuando cumple unos escenarios escritos en lenguaje de negocio («Dado un cliente con saldo pendiente, cuando intenta pagar, entonces…»), que aprueba quien acepta antes de que se construya.</li>
-      <li><b>La calidad se comprueba con el producto funcionando.</b> Antes del sí, una sesión aparte, en otro modelo, recorre la aplicación en el entorno de pruebas (Release) contra esos escenarios y deja un reporte con evidencia.</li>
-      <li><b>Lo que no está en el diseño no entra sin una decisión.</b> El diseño y el plan son la referencia; el seguimiento avisa si lo construido se sale de ellos.</li>
-      <li><b>Nada llega a producción sin un sí escrito</b>, y solo quien administra despliega.</li>
-    </ul>
-    <p class="hc-nota">Estas reglas existen porque un agente que construye y se revisa a sí mismo comparte sus propios supuestos: las pruebas que escribe mirando su código confirman lo que el código hace, no lo que debía hacer.</p>`},
-  {g:"Proyectos de desarrollo de software", id:"desarrollo-roles", t:"Quién hace qué", h:`
-    <div class="hc-tbl"><table>
-      <thead><tr><th>Rol</th><th>Hace</th></tr></thead>
-      <tbody>
-        <tr><td><b>Acepta</b></td><td>Valida el diseño y el plan, aprueba los escenarios de cada pieza, decide en los puntos de control, une o aprueba lo que toca sus pruebas, revisa lo delicado antes de unir (dependencias nuevas, permisos, accesos, pagos, datos personales, cambios de base de datos), lee el reporte de verificación y da el sí</td></tr>
-        <tr><td><b>Construye</b></td><td>Construye con Claude, por bloques de una o varias piezas en un pull request, y los une con las pruebas en verde y la revisión hecha</td></tr>
-        <tr><td><b>Administra</b></td><td>Mantiene la configuración y es el único que despliega a producción, solo lo que tiene el sí</td></tr>
-        <tr><td><b>Audita</b></td><td>Revisa después, en cualquier momento y sin detener nada, lo construido. Puede no haber nadie: «Audita: nadie»</td></tr>
-        <tr><td><b>Recibe</b></td><td>A quien se entrega cada fase, si el proyecto lo nombra; no necesita entrar a GitHub</td></tr>
-      </tbody>
-    </table></div>
-    <p>Una o dos personas pueden llevar los roles. El segundo par de ojos lo da el proceso: las pruebas de aceptación las escribe aparte un subagente, antes de que exista el código de la pieza, la verificación la hace otra sesión en otro modelo, y el seguimiento se lee antes del sí. Si quien construye también da el sí, el seguimiento lo dice tal cual.</p>`},
-  {g:"Proyectos de desarrollo de software", id:"desarrollo-pieza", t:"El camino de una pieza", h:`
+    <p>Un proyecto que construye software lleva la sección «Desarrollo» en su ficha: sus repositorios, su diseño, sus prototipos, quién acepta y quién construye. Del diseño y los prototipos salen la arquitectura y el plan, en fases y piezas.</p>
     <ol class="hc-pasos">
-      <li><b>Escenarios</b><span>Claude propone los escenarios de la pieza, con sus casos de error; quien acepta los aprueba o los corrige. ${F("escribe los escenarios de P03")}</span></li>
-      <li><b>Pruebas aparte</b><span>Antes de que exista el código de la pieza, Claude encarga a un subagente, que solo lee lo que le nombra su encargo (los escenarios, las reglas del repositorio y su carpeta de pruebas), convertirlos en pruebas, en su propio pull request. No hace falta abrir otra conversación. GitHub comprueba que fallan, porque la pieza aún no existe, y quien acepta lo une o lo aprueba.</span></li>
-      <li><b>Construir</b><span>Claude construye la pieza de punta a punta hasta que pasan sus pruebas y las demás siguen en verde; desde ese pull request, las pruebas de la pieza son obligatorias. Se para solo si algo es difícil de revertir, toca lo delicado, se sale del diseño, falla dos veces o el diseño no lo cubre.</span></li>
-      <li><b>Unir</b><span>Con todo en verde y la revisión de calidad hecha, quien construye la une y queda en Release.</span></li>
-      <li><b>Verificar</b><span>Antes del sí, una sesión aparte, en el modelo que no la construyó, recorre Release contra los escenarios y deja el reporte; sin Release, la aplicación levantada desde lo unido, con datos de prueba. ${F("verifica P03 en Release")}</span></li>
-      <li><b>Seguimiento y sí</b><span>Quien da el sí pide el seguimiento, que compara lo unido con el diseño y el plan, y lo da sobre ese seguimiento y el reporte. ${F("haz el seguimiento")}</span></li>
-      <li><b>Producción</b><span>Quien administra despliega el commit que recibió el sí.</span></li>
+      <li><b>Una pieza, un pull request</b><span>Se abre en borrador desde el primer commit: primero sus pruebas, que tienen que fallar, y después su código, que las hace pasar.</span></li>
+      <li><b>Un revisor</b><span>Revisa la fase buscando errores; lo delicado o difícil de revertir lleva tres. El resultado va en el pull request.</span></li>
+      <li><b>Una verificación</b><span>Un modelo que no construyó recorre los escenarios sobre lo construido, con evidencia de cada uno.</span></li>
+      <li><b>El sí es unir</b><span>Quien acepta lo une, o publica el release: ese es el sí.</span></li>
     </ol>
-    <p class="hc-nota">Una pieza puramente técnica no tiene escenarios ni verificación, y eso también lo aprueba quien acepta.</p>`},
-  {g:"Proyectos de desarrollo de software", id:"desarrollo-montar", t:"Montar un proyecto de desarrollo", h:`
-    <p>Al crear el proyecto, Claude pregunta si construye software. Si sí, escribe en su <code>proyecto.md</code> la sección «Desarrollo» con las rutas de cada pieza del kit y las personas de cada rol, y ofrece crear las demás desde las plantillas. En un proyecto que ya existe, la ofrece con ${F("este proyecto construye software")}.</p>
-    <div class="hc-tbl"><table>
-      <thead><tr><th>Pieza</th><th>Para qué</th></tr></thead>
-      <tbody>
-        <tr><td><b>Diseño</b></td><td>Reglas de negocio, componentes, datos, conceptos (con lo que no son) e infraestructura: la referencia con la que se compara lo construido</td></tr>
-        <tr><td><b>Plan</b></td><td>Fases, cada una con lo que permite hacer a quién, y piezas con sus escenarios en «Hecha cuando»</td></tr>
-        <tr><td><b>Configuración</b></td><td>Lo imprescindible de la plataforma y de cada repositorio, comprobado al montar el proyecto</td></tr>
-        <tr><td><b><code>CLAUDE.md</code></b></td><td>En cada repositorio: para qué es, sus trampas y las reglas que Claude cumple</td></tr>
-        <tr><td><b>Control de pruebas</b></td><td>En cada repositorio: el control de GitHub que corre las pruebas de aceptación con su corredor (pytest, Vitest o uno propio), obligatorio antes de construir</td></tr>
-        <tr><td><b>Seguimiento</b></td><td>Lo escribe Claude cuando alguien lo pide</td></tr>
-      </tbody>
-    </table></div>
-    <p>Mientras falte una pieza, la apertura de sesión lo avisa. El código se construye en una sesión en la nube que recibe el repositorio por GitHub, nunca la carpeta de un clon en tu computadora.</p>`},
-  {g:"Proyectos de desarrollo de software", id:"desarrollo-criticos", t:"Lo que no se negocia", h:`
-    <ul class="hc-l">
-      <li>Cada pieza tiene escenarios aprobados por quien acepta antes de construirse.</li>
-      <li>El pull request de una pieza no cambia sus pruebas de aceptación: si las toca, el control de GitHub lo bloquea. Lo que sí las cambia lo une o lo aprueba quien acepta.</li>
-      <li>Nada llega a la rama principal sin pull request, y nadie se salta la regla.</li>
-      <li>La base de datos cambia solo con migraciones nuevas; una ya unida no se edita.</li>
-      <li>Ningún secreto en el código.</li>
-      <li>Nada pasa a producción sin el sí escrito, y solo quien administra despliega.</li>
-      <li>Claude se para y pregunta en lo difícil de revertir, en lo delicado, cuando se sale del diseño, cuando algo falla dos veces o cuando el diseño no lo cubre.</li>
-    </ul>`},
-  {g:"Proyectos de desarrollo de software", id:"desarrollo-modelos", t:"Qué modelo hace qué", h:`
-    <p>Cada proyecto dice qué modelo hace cada paso en la línea <b>«Modelos:»</b> de su sección «Desarrollo», y lo que no dice va por defecto: tu sesión en <b>Opus</b>; los revisores de calidad en Opus en esfuerzo medio, con errores y riesgos otra vez en Sonnet en esfuerzo alto; las pruebas de aceptación en Opus; la verificación en Release en un modelo que no construyó la pieza, para que no comparta sus supuestos (Sonnet si la construyó Opus); el seguimiento en Sonnet; y Fable solo para consultar en los puntos de control. Antes de lanzar un paso, Claude dice con qué modelo va. Si un enfoque falla dos veces, propone pasar la pieza al modelo de consulta. Si el modelo de un paso no está disponible, Claude lo dice y no lo hace con otro: tú decides si se espera, se usa otro o, en una consulta, se sigue sin ella.</p>
-    <p class="hc-nota">Si una respuesta sale floja, primero sube el esfuerzo en el mismo modelo (junto al nombre del modelo, abajo); cambia de modelo solo si en esfuerzo alto, con el contexto completo, sigue fallando (<button type="button" class="lnk" data-help="modelos">Qué modelo usar</button>).</p>`},
+    <p class="hc-nota">Claude se para y pregunta en lo difícil de revertir, en lo delicado, cuando algo se sale del alcance o del diseño y cuando un enfoque falla dos veces. El seguimiento se pide: ${F("haz el seguimiento de …")}.</p>`},
   {g:"El tablero", id:"tablero", t:"Tu tablero", h:`
     <p>Una página que resume la carpeta entera: áreas, proyectos, en qué va cada uno, qué se decidió y qué falta. Es personal: cada persona monta el suyo con ${F("monta el tablero")} (<button type="button" class="lnk" data-help="que-ve-cada-quien">Qué ve cada quien</button>).</p>
     <dl class="hc-def">
@@ -3665,14 +3585,13 @@ function ayudaArts(){
         <tr><td>Marcar una prioridad del área como cumplida o retirada (en el Estatus del área)</td><td>el responsable del área</td><td>Una sesión suya la quita de las prioridades.</td></tr>
         <tr><td>«Ya llegó» o «Ya no aplica» en Esperas a</td><td>la puesta al día o la siguiente sesión</td><td>Como una tarea hecha o retirada; si lo que esperabas era una decisión, la sesión registra lo que se decidió.</td></tr>
         <tr><td>«Aceptar» una decisión que te afecta</td><td>tu siguiente sesión en el proyecto que elegiste</td><td>Una línea en la bitácora de esa sesión con la decisión aceptada, y una tarea si pide algo en tu proyecto.</td></tr>
-        <tr><td>«Cuestionar» una decisión</td><td>tu siguiente sesión en el proyecto que elegiste</td><td>Un cuestionamiento en sus decisiones, escrito con tu sí. Le llega a quien decidió.</td></tr>
       </tbody>
     </table></div>
     <p class="hc-nota">Lo que aún no está escrito se ve en Mantenimiento de Inicio, en «Marcado aquí, por registrar» (<button type="button" class="lnk" data-help="ponerse-al-dia">Cómo se pone al día</button>). Al abrir sesión en un proyecto, lo primero que Claude enseña es lo que llegó del tablero para ese proyecto.</p>`},
   {g:"El tablero", id:"estado-proyecto", t:"Cómo lee cada proyecto", h:`
     <p>De cada proyecto, el tablero enseña tres cosas: cómo va, en qué estado está y qué tareas tiene. Solo la primera la escribe una persona con Claude; las otras dos las calcula el tablero con lo que hay escrito.</p>
     <h3 class="hc-h">Cómo va</h3>
-    <p>La pestaña Estatus de cada proyecto abre con su Estatus, el reporte del director: una frase con lo último que se completó y lo que sigue, y debajo lo que se completó, lo siguiente con quién y cuándo, lo que falta decidir y lo que preocupa. Si solo vas a leer una cosa, es esta.</p>
+    <p>La pestaña Estatus de cada proyecto abre con su Estatus, el reporte del proyecto: una frase con lo último que se completó y lo que sigue, y debajo lo que se completó, lo siguiente con quién y cuándo, lo que falta decidir y lo que preocupa. Si solo vas a leer una cosa, es esta.</p>
     <p>Lo escribe Claude al cerrar cada sesión del proyecto; el tablero solo lo muestra, y no inventa ni opina. Si la ficha cambió después, la tarjeta avisa de que puede no estar al día. Un proyecto que aún no tiene Estatus lo dice: lo escribe el cierre de su siguiente sesión.</p>
     <h3 class="hc-h">El estado</h3>
     <p>Sale de lo que dice su ficha y de cuándo fue su última sesión. Si no te parece bien, tócalo para corregirlo: queda pendiente para la siguiente sesión.</p>
@@ -3764,32 +3683,6 @@ function ayudaArts(){
       <li><b>Lo que no pasa por una sesión no existe para los demás.</b> Un plan en un documento suelto o un archivo guardado sin sesión se registra en la siguiente sesión de su proyecto.</li>
     </ul>
     <p class="hc-nota"><b>Tres hábitos para todo el equipo</b>, que evitan casi todos los problemas de sincronización: Google Drive abierto y al día antes de abrir sesión; una sola persona cierra un proyecto a la vez; y la computadora encendida unos minutos después de cerrar, para que suba lo escrito.</p>`},
-  {g:"Anclar y cuestionar", id:"premisas", t:"Premisas y cuestionamientos", h:`
-    <h3 class="hc-h">Las premisas</h3>
-    <p>Una premisa es algo que la dirección confirmó y sobre lo que todos construyen: «este año vendemos solo en México», «el producto se construye en inglés». Salen en el Estatus de Inicio, después de las áreas, y Claude las tiene presentes en cada sesión.</p>
-    <dl class="hc-def">
-      <dt>Dónde viven</dt><dd>En <code>base/premisas.md</code>, cada una con su identificador (P1, P2…).</dd>
-      <dt>Quién las escribe</dt><dd>El responsable del contexto, en su sesión, cuando la dirección confirma una. Dile ${F("registra como premisa que…")}.</dd>
-      <dt>Cuando cambian</dt><dd>No se corrigen: ${F("la premisa P1 cambia a…")} añade otra que dice «Reemplaza P1», y la anterior queda como historia.</dd>
-      <dt>Si no estás de acuerdo</dt><dd>Se cuestiona como cualquier decisión: lo explica la parte de abajo.</dd>
-    </dl>
-    <h3 class="hc-h">Cuestionar algo</h3>
-    <p>Cualquiera puede cuestionar una decisión de otro proyecto o una premisa. No es una queja: es dejar escrito qué no cuadra, con su dato, para que quien decidió lo confirme o lo cambie.</p>
-    <ol class="hc-pasos">
-      <li><b>Lo planteas en una sesión tuya</b><span>Abre sesión en un proyecto de tu área y dile ${F("quiero cuestionar la decisión de … porque …")}. Con tu sí, queda escrito en el registro de decisiones de tu proyecto. Desde el tablero, «Cuestionar» en la decisión lo deja para tu próxima sesión.</span></li>
-      <li><b>Le llega a quien decidió</b><span>La próxima vez que el responsable abra sesión en su proyecto, Claude se lo enseña primero. Aquí sale en «Cuestionamientos abiertos», en Acciones de Inicio y arriba del Estatus del proyecto cuestionado.</span></li>
-      <li><b>Lo responde con una decisión</b><span>El responsable, en una sesión de ese proyecto, dice ${F("lo mantengo, porque…")} o ${F("lo cambio: …")}, y queda como una decisión que responde al cuestionamiento. Con eso se cierra. Una premisa la responde el responsable del contexto.</span></li>
-    </ol>
-    <p class="hc-nota">Una decisión cuestionada sigue valiendo hasta que su responsable responde, pero quien vaya a construir encima lo ve.</p>`},
-  {g:"Anclar y cuestionar", id:"director", t:"El director de cada área", h:`
-    <p>Cada área tiene un director: Claude mirando el área entera como la miraría quien la dirige.</p>
-    <dl class="hc-def">
-      <dt>El estatus del área</dt><dd>Con la misma forma que el de un proyecto, con las prioridades del área en «Siguiente» y una línea por proyecto. Se escribe al cerrar una sesión en el área, o cuando su responsable dice ${F("actualiza el estatus del área")}. Su frase sale en la ficha del área, en Inicio, y entero en el Estatus del área. Un área que aún no lo tiene enseña su «Panorama» de antes de la 1.22, si lo hay.</dd>
-      <dt>Pregúntale</dt><dd>${F("¿cómo va el área X?")} te da el resumen, cada proyecto en una frase y hasta cuatro cosas que piden atención.</dd>
-      <dt>Que cuestione</dt><dd>${F("cuestiona el área")} busca lo que no cuadra en ella.</dd>
-      <dt>Lo de otras áreas</dt><dd>${F("¿qué de otras áreas me afecta?")} reúne lo que otras áreas decidieron o publicaron que te toca, y te ayuda a cuestionarlo si hace falta.</dd>
-    </dl>
-    <p class="hc-nota">El director solo escribe el estatus del área. Decisiones, tareas y estados siguen siendo cosa de la sesión de cada proyecto.</p>`},
   {g:"Cómo funciona", id:"piezas", t:"Las piezas y cómo se conectan", h:`
     <p>La memoria es la carpeta. Todo lo demás pasa dentro de Claude: las sesiones en las que trabajas y el tablero, que es una página de tu cuenta. Tu computadora es el puente entre las dos.</p>
     <figure class="hc-piezas" aria-label="La carpeta, tu computadora como puente, y dentro de Claude las sesiones con el plugin y el tablero">
@@ -3866,7 +3759,7 @@ function ayudaToc(arts, cur){
   return grupos.map(g => `<div class="hc-g"><span class="eyebrow">${esc(g)}</span>${vis.filter(a=>a.g===g).map(a=>`<button type="button" class="hc-i" data-help="${a.id}"${a.id===cur?' aria-current="page"':""}>${esc(a.t)}</button>`).join("")}</div>`).join("");
 }
 // artículos fundidos en 1.14.11: sus enlaces viejos siguen llevando a donde está ahora su texto
-const AYUDA_ALIAS = {necesitas:"conectarte", "que-hay":"tablero", "por-persona":"tablero", "en-corto":"estado-proyecto", pasos:"estado-proyecto", "memoria-al-dia":"por-donde-empezar", cuestionar:"premisas", "como-lee":"quien-escribe"};
+const AYUDA_ALIAS = {necesitas:"conectarte", "que-hay":"tablero", "por-persona":"tablero", "en-corto":"estado-proyecto", pasos:"estado-proyecto", "memoria-al-dia":"por-donde-empezar", premisas:"estado-proyecto", cuestionar:"estado-proyecto", director:"estado-proyecto", "desarrollo-proceso":"desarrollo", "desarrollo-roles":"desarrollo", "desarrollo-pieza":"desarrollo", "desarrollo-montar":"desarrollo", "desarrollo-criticos":"desarrollo", "desarrollo-modelos":"desarrollo", "como-lee":"quien-escribe"};
 // La ayuda es un solo documento (1.19): todos los artículos seguidos, con el índice al lado para saltar a cada uno y la
 // sección actual marcada mientras se baja; cada sección se sigue enlazando sola (#ayuda-<id>) desde los «?» del tablero.
 let HC_CUR = null;
@@ -4020,18 +3913,8 @@ function projLinea(p, sinEstado){
   return partes.join(" ");
 }
 // actividad: sesiones por semana, las últimas ocho, como barras pequeñas (a lo Reflect: ver dónde hubo movimiento sin leer nada)
-function premisasCard(){
-  const ps = (META && META.premisas) || [], vig = ps.filter(x=>x.vigente);
-  if(!vig.length) return "";
-  const cuest = ((META && META.cuestionamientos) || []).filter(c=>c.a_proyecto==="premisa" && c.abierto);
-  const nRe = ps.length - vig.length;
-  return `<section class="due prem"><div class="top"><h2>Premisas${hq("premisas","Premisas")}</h2><span class="c">${vig.length}</span><span class="c" style="margin-left:auto">Lo que la dirección confirmó y sobre lo que se construye todo</span></div>
-    ${(()=>{ const li = x => { const cq = cuest.filter(c=>c.a_id===x.id); return `<li><span class="pid">${esc(x.id)}</span><span class="pt">${inline(x.texto)}</span><span class="pm">Confirmó ${esc(x.confirmo||"—")}${x.fecha?` · ${fmtD(x.fecha)}`:""}${x.reemplaza?` · reemplaza a ${esc(x.reemplaza)}`:""}${cq.length?` · <span class="pill soon">${cq.length} cuestionamiento${cq.length===1?"":"s"} abierto${cq.length===1?"":"s"}</span>`:""}</span></li>`; };
-      const conQ = vig.filter(x=>cuest.some(c=>c.a_id===x.id)), resto = vig.filter(x=>!conQ.includes(x)), ver = conQ.concat(resto).slice(0, Math.max(3, conQ.length)), mas = vig.filter(x=>!ver.includes(x));
-      return `<ul class="prem-l">${ver.map(li).join("")}</ul>${mas.length?`<details class="mas"><summary>Y ${mas.length} más</summary><ul class="prem-l">${mas.map(li).join("")}</ul></details>`:""}`; })()}
-    ${nRe?`<p class="more">${nRe} premisa${nRe===1?" reemplazada queda":"s reemplazadas quedan"} como historia en la carpeta.</p>`:""}</section>`;
-}
 function cuestAbiertos(filtro){
+  return "";   // 2.0.0: challenges left the plugin (P53); old lines stay as history in the record
   const cs = ((META && META.cuestionamientos) || []).filter(c=>c.abierto && (!filtro || filtro(c)));
   if(!cs.length) return "";
   return `<section class="due"><div class="top"><h2>Cuestionamientos abiertos${hq("cuestionar","Cuestionamientos")}</h2><span class="c">${cs.length}</span><span class="c" style="margin-left:auto">Esperan respuesta de quien decidió</span></div>

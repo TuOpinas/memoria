@@ -21,7 +21,7 @@ For a new session in **[building model]** with [the folder connected]. [If it ca
 [The files and folders this session touches, and those it does not because they are another's. Two sessions at once never share a file.]
 
 ## Models
-Builds: [the model chosen in the selector]. Reviews: Opus 5.5. Verifies: a model that did not build (Sonnet 5.5 if Opus built, Opus 5.5 otherwise), with the `verificador` subagent. Scenarios: Opus 5.5. Consults: Fable 5.2. The kit pins them (`plantillas/seccion-desarrollo.md`).
+Builds: [the model chosen in the selector]. Reviews: Opus 5.5. Verifies: a model that did not build (Sonnet 5.5 if Opus built, Opus 5.5 otherwise), with the `verificador` subagent. Scenarios: Opus 5.5. Consults: Fable 5.2 (Opus 5.5 if Fable built). The kit pins them (`plantillas/seccion-desarrollo.md`).
 
 ## Where to stop and ask [whoever accepts]
 - [What goes outside the design or the plan.]

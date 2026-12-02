@@ -111,6 +111,14 @@ class Section(unittest.TestCase):
         self.assertEqual(s.paths, {})
         self.assertEqual(dev.missing_pieces(s, lambda p: False), [])
 
+    def test_prototypes_no_aplica(self):
+        # F11's review: a project with no screens (an API, a CLI) says «no aplica», and nothing is missing
+        import re as _re
+        texto = _re.sub(r"^Prototipos:.*$", "Prototipos: no aplica", PROYECTO, flags=_re.M)
+        s = dev.development_section(texto)
+        self.assertEqual(s.prototypes, [])
+        self.assertNotIn(dev.PROTOTYPES, [m.key for m in dev.missing_pieces(s, lambda p: True)])
+
     def test_duplicates(self):
         s = dev.development_section(PROYECTO + "Diseño: otra/ruta.md\n")
         self.assertEqual(s.paths[dev.DESIGN], "shared-memory/product-design/entregables/diseno.md")

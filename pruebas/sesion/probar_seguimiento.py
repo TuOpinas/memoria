@@ -177,6 +177,28 @@ ok(j["desde"] == "2026-11-19" and t2.count("\n## 20") == 1 and "## 2026-11-19" n
    f"read since 2026-11-19, and the file keeps one entry: desde={j['desde']}")
 ok(not any("#1 " in x for x in j["publicado"]), "what was merged before the previous entry is not said again")
 
+print("A follow-up file from before 2.0.0 is moved whole to a workshop note, never deleted (F11's review)")
+r = root()
+f = r / "ventas/portal/entregables/seguimiento.md"
+f.write_text("---\nestado: vigente\n---\n\n# Seguimiento\n\n## 2026-11-10\nHISTORIA-1\n\n## 2026-11-01\nHISTORIA-2 nota a mano\n", encoding="utf-8")
+c, o, e = run(r, github(PULLS, merged_by=WHO), "--save")
+nota = r / "ventas/portal/taller/seguimiento-anterior.md"
+n = nota.read_text(encoding="utf-8") if nota.exists() else ""
+ok(c == 0 and "HISTORIA-1" in n and "HISTORIA-2 nota a mano" in n and n.startswith("---\nestado: borrador"),
+   "the old entries are in taller/seguimiento-anterior.md, as a draft note")
+ok("HISTORIA" not in f.read_text(encoding="utf-8") and "seguimiento-anterior.md" in o, "the follow-up keeps one entry, and says where the rest went")
+
+print("A first follow-up asks who merged only the last 30 days of merges")
+old = [pr(20 + i, f"Cosa {i}", f"2025-0{1 + i}-10T10:00:00Z") for i in range(3)]
+c, o, e = run(root(), github(PULLS + old, merged_by=WHO), "--json")
+j = json.loads(o)
+ok(c == 0 and not any("#2" + str(i) + " " in x for x in j["publicado"] for i in range(3)), f"old merges are not looked up: {j['publicado']}")
+
+print("100 releases or more are read page by page, not taken as incomplete")
+many = [{"tag_name": f"v1.{i}.0", "published_at": "2026-11-18T12:00:00Z", "author": {"login": "ana"}} for i in range(100)]
+c, o, e = run(root(), github([pr(1, "P01 · Lista", "2026-11-18T10:00:00Z")], many), "--json")
+ok(c == 0 and json.loads(o)["completa"], f"complete with 100 releases: {c}, {o[:200]}")
+
 print("A repository that cannot be read: exit 3, nothing saved")
 r = root()
 c, o, e = run(r, {"fail": True}, "--save", "--json")

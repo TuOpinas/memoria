@@ -433,10 +433,7 @@ En «Componentes», una columna «Corre en» al final: Tienda web y API corren e
 
 ### P33 · El proceso en la ayuda
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
-|---|---|---|---|
-| El proceso, de principio a fin | La página del tablero | El primer artículo de «Proyectos de desarrollo de software» es `desarrollo-proceso`. Su texto trae una lista ordenada de exactamente once pasos y, fuera de ella, «en cualquier momento», «no detiene» y la palabra entera «auditor» (no vale «auditoría») | P33 |
-| Los roles son los de hoy | La misma | «Quién hace qué» (`desarrollo-roles`) dice Acepta, Construye, Administra, Audita, «nadie» y Recibe, y la fila de Audita (la de la tabla cuya primera celda es Audita, hasta su `</tr>`) no dice «decide» | P33 |
+Retirada en la 2.0.0 (F11): la ayuda del kit de antes se cambió por un artículo del camino ligero, y la ayuda entera se va a decisionbits.com en F13.
 
 ### Cómo se leyó lo que el escenario no precisa
 

@@ -2,7 +2,7 @@
 
 Marketplace con el plugin `decisionbits-local` («Decisionbits Local», hasta la 1.32.5 `memoria`): la memoria de la organización. Un método de trabajo y documentación por proyecto que la IA lee y sobre el que los equipos construyen.
 
-Trece skills que escriben y mantienen una estructura de carpetas compartida (Drive, OneDrive, iCloud o cualquier otra), con sesiones, decisiones y entregables en Markdown, para que la carpeta sirva de memoria que la IA lee antes de ayudar a cualquiera.
+Las skills escriben y mantienen una estructura de carpetas compartida (Drive, OneDrive, iCloud o cualquier otra), con sesiones, decisiones y entregables en Markdown, para que la carpeta sirva de memoria que la IA lee antes de ayudar a cualquiera.
 
 Lo mantiene [Decisionbits](https://github.com/decisionbits), una marca de TuOpinas, que lo usa en su propia memoria de trabajo y en la de las organizaciones con las que trabaja.
 
@@ -43,7 +43,7 @@ En una organización de Claude Team o Enterprise, el propietario puede distribui
 | `consulta` | Responder qué sabe ya la organización, sin escribir nada |
 | `migrar` | Adoptar una carpeta que venía de otra estructura, sin borrar los originales |
 | `calidad` | Revisión de calidad a fondo de un proyecto, un entregable, un desarrollo o la carpeta entera, contra su objetivo y con revisores independientes; incluye la auditoría de la carpeta |
-| `desarrollo` | El kit de un proyecto que construye software: el seguimiento desde GitHub, los escenarios de aceptación de cada pieza y la verificación sobre Release antes del sí, con sus plantillas |
+| `desarrollo` | El kit de un proyecto que construye software: el seguimiento desde GitHub, los escenarios de aceptación de cada pieza y la verificación por un modelo que no construyó antes del sí, con sus plantillas |
 | `tablero` | Montar y mantener una página personal que muestra la carpeta entera, puesta al día cuando quien la montó lo pide, y con la ayuda dentro |
 | `tarea-tablero` | Los pasos de la puesta al día del tablero, que carga su tarea programada; no se usa en una conversación |
 
@@ -52,7 +52,7 @@ El plugin trae además las dos plantillas del método (brief y comparativo), den
 | Script | Para qué |
 |---|---|
 | `build-metodo.sh` | Genera `metodo.md` a partir del contrato y el índice de skills |
-| `release.sh <version> --revisada <informe>` | Publica una versión: exige el informe de su revisión de calidad, comprueba antes la versión, el contrato y el README, sube el número, regenera `metodo.md` y dice qué queda a mano; si algo falla, deja todo como estaba |
+| `release.sh <version>` | Prepara una versión: comprueba antes la versión, el contrato y el README, sube el número, regenera `metodo.md` y dice qué queda a mano; si algo falla, deja todo como estaba |
 | `verificar.sh <raiz>` | Comprueba una raíz entera contra el contrato sin escribir nada: estructura, nombres, cabeceras e índices |
 
 Fuera del plugin, y por tanto fuera de lo que se instala, `pruebas/tablero/probar.sh` prueba el plugin contra una organización inventada: el tablero (que no se filtre lo restringido, que los plazos y los entregables se lean bien, la cola y, si hay Node con Playwright, que la página no dé errores en claro, oscuro y móvil), la apertura de sesión en una llamada y el cierre con `cerrar.py` (`pruebas/sesion/`) y los hooks (`pruebas/hook/`). Se pasa antes de publicar cualquier versión. Aparte, `pruebas/evals/` corre conversaciones guionadas con el plugin cargado y una computadora de mentira, y comprueba lo que Claude hace con las skills (abrir, cerrar, confirmar una decisión, dos personas sobre el mismo proyecto, una copia en conflicto); cuesta tokens, así que corre antes de publicar y cuando se pide (su README dice cómo).
