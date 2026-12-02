@@ -25,7 +25,7 @@ Before reading anything, in one question (with `AskUserQuestion` if it is there)
 | What is delicate or hard to reverse: a schema, a public contract (such as the kit's templates), permissions, access, personal data, a dependency, a migration; or when the person asks for it («a fondo») | errors, risks and objective, one reviewer each, and efficiency when what changes is what every conversation loads or the topic is cost |
 | The fixes of an earlier review | none, unless a fix changes the mechanism: then one, with the errors lens |
 
-Say in one line, before launching, the reviewers' model: Opus 5.5, which the kit pins (`desarrollo/plantillas/seccion-desarrollo.md`); if the person asks for another, that one. If a model is not available, say so and ask; never switch in silence.
+Say in one line, before launching, the reviewers' model: the latest Opus, which the kit pins (`desarrollo/plantillas/seccion-desarrollo.md`); if the person asks for another, that one. If a model is not available, say so and ask; never switch in silence.
 
 ## Step 2 · Start from the objective
 

@@ -24,7 +24,7 @@ The light path: a piece or a version travels by one pull request, one reviewer a
 2. Before marking the pull request ready for review, the review, as «How it is reviewed» says, with its result on the line «Review:». The pull request says which model built it («Built with: Opus 5.5»).
 3. The database changes only with a new migration; one already merged is not edited.
 4. No secret in the code.
-5. Nothing goes to Prod by you: whoever accepts does it, and merging (or publishing the release) is the yes, after the verification by a model that did not build it, with its result in the pull request.
+5. Nothing goes to Prod by you: merging (or publishing the release) is the yes and belongs to whoever accepts; where deploying is a step apart from merging, whoever administers deploys, or whoever accepts if the project names nobody in «Administra»; after the verification by a model that did not build it, with its result in the pull request.
 6. Stop and ask whoever accepts before going on, and write the question and its answer in the pull request, when:
    - something is hard to reverse (a schema, a public contract, permissions, a provider, customers' data);
    - the change touches what is delicate, which whoever accepts reviews before merging (a new dependency, permissions, access, payments, personal data, a database change);
@@ -33,9 +33,11 @@ The light path: a piece or a version travels by one pull request, one reviewer a
    - the design does not cover what the task needs, or you cannot read it;
    - you are going to build something that gives no value to whoever uses the product (a harness, a generator, an imitation of another system) and it goes over about 200 lines: say first how much it weighs and what cheaper alternative there is.
 
-   If something is hard to reverse or goes outside the design, first consult once the consultation model the kit pins (Fable 5.2; Opus 5.5 if Fable built; never the one that builds) and bring its answer to the question; if it is not available, say so, and whoever accepts decides whether to wait, consult another or go on without a consultation, with the note «Consultation not available: <reason>; decided <Name Surname>» in the pull request. If an approach failed twice, propose moving the piece to that model.
+   If something is hard to reverse or goes outside the design, first consult once the consultation model the kit pins (the latest Fable; the latest Opus if Fable built; never the one that builds) and bring its answer to the question; if it is not available, say so, and whoever accepts decides whether to wait, consult another or go on without a consultation, with the note «Consultation not available: <reason>; decided <Name Surname>» in the pull request. If an approach failed twice, propose moving the piece to that model.
 
 **Done** means: the piece's acceptance tests pass and the suite of «How it is tested» stays green. A piece with tests is on the list of active pieces before its pull request is ready for review; from then on CI requires its tests to pass. A technical piece, without scenarios, has no tests and is not on the list. **Stop** also if a test fails for a reason you cannot explain or fix without changing it, or if the scenarios contradict the design.
+
+**What the check does not close** (accepted, tecnologia/metodologia-desarrollo#2026-12-01-4): «red first» is checked only while the pull request is a draft (one opened ready, or a push that brings tests and code at once, shows only green); the «Review:» line is checked only for being there, not for what it says; the code the tests import runs in their process and could cheat. The review, whoever merges and the verification see the rest.
 
 **Every claim of progress** («done», «passes», «fixed») comes with a tool's evidence: the tests' output, the commit, the link.
 
