@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prueba el aviso del kit de desarrollo en abrir.py (1.27): solo en un proyecto con la sección «## Desarrollo», una línea
+"""Prueba el aviso del kit de desarrollo en abrir.py (1.27; la sección de cinco claves, 2.0.0): solo en un proyecto con la sección «## Desarrollo», una línea
 por motivo con las piezas que le faltan, y una raíz sin ella no ve nada nuevo (tecnologia/metodologia-desarrollo#2026-11-18-4
 y #2026-11-19-2).
 
@@ -37,10 +37,9 @@ def avisos(o):
 
 
 def kit(r, **lineas):
-    base = {"Repositorios": "acme/app", "Configuración de plataforma": "por crear", "Configuración de repositorios": "por crear",
-            "Diseño": "por crear", "Plan": "por crear", "Seguimiento": "por crear", "Paso a Prod": "release de GitHub",
+    base = {"Repositorios": "acme/app", "Diseño": "por crear", "Prototipos": "por crear",
             "Acepta": "Ana Prueba (ana@ejemplo.test)", "Audita": "Beto Prueba (beto@ejemplo.test, @beto)",
-            "Construye": "Ana Prueba (ana@ejemplo.test, @ana)", "Administra": "Beto Prueba (beto@ejemplo.test, @beto)"}
+            "Construye": "Ana Prueba (ana@ejemplo.test, @ana)"}
     base.update(lineas)
     p = r / "ventas/cuentas/proyecto.md"
     p.write_text(p.read_text(encoding="utf-8").rstrip() + "\n\n## Desarrollo\n"
@@ -64,16 +63,16 @@ kit(r)
 c, o = abrir(r)
 a = del_kit(o)
 ok(c == 0, "abre sin error")
-ok(len(a) == 1 and "Configuración de plataforma, Configuración de repositorios, Diseño, Plan están por crear" in a[0],
-   "las piezas por crear van en una sola línea, sin contar el seguimiento")
+ok(len(a) == 1 and "Diseño, Prototipos están por crear" in a[0], "las piezas por crear van en una sola línea")
 ok("skills/desarrollo/plantillas/" in a[0], "y dice dónde están las plantillas")
 
-print("Con el kit montado, una sola configuración para las dos claves")
+print("Con el kit montado; las claves de antes de la 2.0.0 no avisan de nada")
 r = raiz()
 E = "ventas/cuentas/entregables/"
-kit(r, **{"Configuración de plataforma": "operacion/plataforma.md", "Configuración de repositorios": "operacion/plataforma.md",
-          "Diseño": E + "diseno.md", "Plan": E + "plan.md", "Seguimiento": E + "seguimiento.md"})
-for ruta in ("operacion/plataforma.md", E + "diseno.md", E + "plan.md", E + "seguimiento.md"):
+kit(r, **{"Diseño": E + "diseno.md", "Prototipos": E + "prototipo.html · https://ejemplo.test/proto",
+          "Paso a Prod": "release de GitHub", "Administra": "Beto Prueba (beto@ejemplo.test, @beto)", "Modelos": "por defecto",
+          "Plan": "por crear", "Seguimiento": "por crear"})
+for ruta in (E + "diseno.md", E + "prototipo.html"):
     (r / ruta).write_text("---\nestado: borrador\nactualizado: 2026-11-01\n---\n\n# X\n", encoding="utf-8")
 c, o = abrir(r)
 ok(c == 0 and not del_kit(o), "nada falta: ningún aviso del kit")
@@ -81,15 +80,15 @@ ok("GitHub" not in "\n".join(avisos(o)), "la apertura no habla de GitHub")
 
 print("Una línea que falta, un archivo que no existe y lo que no se puede mirar")
 r = raiz()
-kit(r, **{"Diseño": "ventas/cuentas/entregables/no-esta.md", "Plan": "personas/nomina/plan.md", "Acepta": None,
-          "Seguimiento": "ventas/cuentas/entregables/seguimiento.md"})
+kit(r, **{"Diseño": "ventas/cuentas/entregables/no-esta.md",
+          "Prototipos": "personas/nomina/proto.html · ventas/cuentas/entregables/proto.html", "Acepta": None})
 c, o = abrir(r)
 a = del_kit(o)
-ok(any("Diseño (ventas/cuentas/entregables/no-esta.md), Seguimiento (ventas/cuentas/entregables/seguimiento.md) apuntan a un archivo que no existe" in x for x in a),
+ok(any("Diseño (ventas/cuentas/entregables/no-esta.md), Prototipos (ventas/cuentas/entregables/proto.html) apuntan a un archivo que no existe" in x for x in a),
    "los archivos que no existen, juntos en una línea")
 ok(any("Acepta no tiene su línea en la sección" in x for x in a), "una línea que falta")
-ok(any("no se pudo comprobar" in x and "personas/nomina/plan.md" in x for x in a), "un área restringida ajena no se abre ni se da por que falta")
-ok(not any("Plan" in x and "no existe" in x for x in a), "y no sale como que no existe")
+ok(any("no se pudo comprobar" in x and "personas/nomina/proto.html" in x for x in a), "un área restringida ajena no se abre ni se da por que falta")
+ok(not any("personas/nomina/proto.html" in x and "no existe" in x for x in a), "y no sale como que no existe")
 
 print("Lo que la sección dice y no se entiende")
 r = raiz()
@@ -108,8 +107,7 @@ a = del_kit(abrir(r)[1])
 ok(not any("Repositorios" in x and "vacía" in x for x in a) and any("acme/app, acme/web" in x for x in a),
    "un valor que no se entiende se dice una vez, sin darlo por vacío")
 r = raiz()
-kit(r, **{"Acepta": "por crear", "Configuración de plataforma": "x/y.md", "Configuración de repositorios": "x/y.md",
-          "Diseño": "x/y.md", "Plan": "x/y.md"})
+kit(r, **{"Acepta": "por crear", "Diseño": "x/y.md", "Prototipos": "x/y.md"})
 (r / "x").mkdir(); (r / "x/y.md").write_text("---\nestado: borrador\nactualizado: 2026-11-01\n---\n", encoding="utf-8")
 c, o = abrir(r)
 a = del_kit(o)

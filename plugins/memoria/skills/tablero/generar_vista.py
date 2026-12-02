@@ -52,8 +52,8 @@ def _context_core():
     'rules': '11b5a591b02632ccf7f2fd2df551f16305ee58245e86f15e847f357e241ade45',
     'compat': '2d7b357ba25bef9e78c5ab08b995b5bbe0f86c6a504bbb84bf1739e16c4a8dab',
     'minimum': '6f201e7a41557d8fa840f17df7d3d239dbd1c9b926b179488ac6cce399246630',
-    'development': '265930df497bb675e84757d2ee1298c66f805820270f60276edc44985867f1d6',
-    'dev_view': '1b794b04e1141b542b5cae2ea7dddf34ee3f5f746f7076b174c1220b4dd63802',
+    'development': '6a06534f9b05735ab719639247a7afe44d335335f3c3e4bf96242fd4a4fdd30c',
+    'dev_view': '52d923029a9d4460cbde8f3467e76a52981181e97ab58c6d476bbdfb453e2cd5',
     }
     _pkg, _todo = _s.modules.get("context_core"), list(_fp)
     if _pkg is not None:
@@ -1255,16 +1255,17 @@ def _context_core():
         '                        f"hasta que lo actualices: {RECETA_ACTUALIZAR}.")\n'
     ),
     'development': (
-        '"""The development kit (1.27): how the plugin recognises a project that builds software. Pure functions: text in, data\n'
-        'out; no I/O, no network, no clock.\n'
+        '"""The development kit: how the plugin recognises a project that builds software. Pure functions: text in, data out; no\n'
+        'I/O, no network, no clock.\n'
         '\n'
         'A project is a development project when its proyecto.md has a \xab## Desarrollo\xbb section\n'
-        '(tecnologia/metodologia-desarrollo#2026-11-18-4). The section points to each piece of the kit (the configuration, the\n'
-        'design, the plan and the follow-up) and names the people of each role. This module reads the section and says which\n'
-        'pieces are missing; it reads nothing else. \xabAudita\xbb may say \xabnadie\xbb and \xabRecibe\xbb is an optional line (1.30.0,\n'
-        'shared-memory/plugin-memoria#2026-11-25-4). The design, the plan and the follow-up are read by `dev_view` (1.28.0), for\n'
-        "the board and for `seguimiento.py`, which since 1.32.0 applies the plan's rule to each piece's pull requests\n"
-        '(tecnologia/metodologia-desarrollo#2026-11-19-2).\n'
+        '(tecnologia/metodologia-desarrollo#2026-11-18-4). Since 2.0.0 (P52, tecnologia/metodologia-desarrollo#2026-12-01-2) the\n'
+        'section has five keys, \xabRepositorios\xbb, \xabDise\xf1o\xbb, \xabPrototipos\xbb, \xabAcepta\xbb and \xabConstruye\xbb, and two optional ones, \xabAudita\xbb\n'
+        '(which may say \xabnadie\xbb) and \xabRecibe\xbb. The plan, the architecture and the follow-up live at fixed paths inside the project\n'
+        '(`entregables/plan.md`, `entregables/arquitectura.md`, `entregables/seguimiento.md`); a section that still has its old\n'
+        "line \xabPlan:\xbb or \xabSeguimiento:\xbb keeps that path, and so do the old \xabConfiguraci\xf3n de \u2026\xbb lines for the audit's\n"
+        'configuration (default `entregables/configuracion.md`). Every other key (\xabPaso a Prod\xbb, \xabAdministra\xbb, \xabModelos\xbb\u2026) is\n'
+        'ignored without error: whoever accepts merges, and the kit pins the models.\n'
         '\n'
         "The keys of the method's files are Spanish and are compared as the decisions say: NFC, without accents or case. The code\n"
         'names things in English; `seccion_desarrollo` and `piezas_faltantes` are aliases of the same functions, at the end.\n'
@@ -1277,8 +1278,9 @@ def _context_core():
         'from typing import Callable\n'
         '\n'
         '__all__ = [\n'
-        '    "SECTION", "PATH_KEYS", "ROLE_KEYS", "OPTIONAL_KEYS", "ALL_KEYS", "TO_BUILD", "NOBODY", "DevPerson", "DevSection",\n'
-        '    "Missing",\n'
+        '    "SECTION", "REPOSITORIES", "DESIGN", "PROTOTYPES", "PLAN", "ARCHITECTURE", "FOLLOW_UP", "PLATFORM",\n'
+        '    "REPOSITORY_CONFIG", "PATH_KEYS", "LEGACY_KEYS", "ROLE_KEYS", "OPTIONAL_KEYS", "REQUIRED_KEYS", "ALL_KEYS",\n'
+        '    "FIXED_PATHS", "TO_BUILD", "NOBODY", "DevPerson", "DevSection", "Missing",\n'
         '    "key", "development_section", "missing_pieces", "seccion_desarrollo", "piezas_faltantes",\n'
         ']\n'
         '\n'
@@ -1286,26 +1288,34 @@ def _context_core():
         'TO_BUILD = "por crear"\n'
         'NOBODY = "nadie"                                # what \xabAudita\xbb says when the project has no audit\n'
         '\n'
-        "# the section's keys, as written in the template (plantilla-seccion-desarrollo.md), in their order\n"
+        "# the section's keys, as written in the template (seccion-desarrollo.md), in their order\n"
         'REPOSITORIES = "Repositorios"\n'
+        'DESIGN = "Dise\xf1o"\n'
+        'PROTOTYPES = "Prototipos"\n'
+        'ACCEPTS, BUILDS, AUDIT, RECEIVES = "Acepta", "Construye", "Audita", "Recibe"\n'
+        'PATH_KEYS = (DESIGN, PROTOTYPES)                # what has a template in the plugin when it is missing\n'
+        'ROLE_KEYS = (ACCEPTS, BUILDS, AUDIT, RECEIVES)\n'
+        'OPTIONAL_KEYS = (AUDIT, RECEIVES)               # without their line, or empty, nothing is missing\n'
+        'MAY_BE_NOBODY = (AUDIT,)                        # \xabnadie\xbb is a value, not a person\n'
+        'REQUIRED_KEYS = (REPOSITORIES, DESIGN, PROTOTYPES, ACCEPTS, BUILDS)\n'
+        'ALL_KEYS = (REPOSITORIES, DESIGN, PROTOTYPES, ACCEPTS, BUILDS, AUDIT, RECEIVES)\n'
+        '\n'
+        '# what lives at a fixed path inside the project; an old line keeps its own path (Juanjo on pull request #130)\n'
+        'PLAN = "Plan"\n'
+        'ARCHITECTURE = "Arquitectura"\n'
+        'FOLLOW_UP = "Seguimiento"\n'
         'PLATFORM = "Configuraci\xf3n de plataforma"\n'
         'REPOSITORY_CONFIG = "Configuraci\xf3n de repositorios"\n'
-        'DESIGN = "Dise\xf1o"\n'
-        'PLAN = "Plan"\n'
-        'FOLLOW_UP = "Seguimiento"\n'
-        'STEP_TO_PROD = "Paso a Prod"\n'
-        'PATH_KEYS = (PLATFORM, REPOSITORY_CONFIG, DESIGN, PLAN, FOLLOW_UP)\n'
-        'AUDIT = "Audita"\n'
-        'RECEIVES = "Recibe"\n'
-        'ROLE_KEYS = ("Acepta", AUDIT, "Construye", "Administra", RECEIVES)\n'
-        'OPTIONAL_KEYS = (RECEIVES,)                     # without its line, or with it empty, nothing is missing\n'
-        'MAY_BE_NOBODY = (AUDIT,)                        # \xabnadie\xbb is a value, not a person\n'
-        'ALL_KEYS = (REPOSITORIES,) + PATH_KEYS + (STEP_TO_PROD,) + ROLE_KEYS\n'
+        'FIXED_PATHS = {PLAN: "entregables/plan.md", ARCHITECTURE: "entregables/arquitectura.md",\n'
+        '               FOLLOW_UP: "entregables/seguimiento.md", PLATFORM: "entregables/configuracion.md",\n'
+        '               REPOSITORY_CONFIG: "entregables/configuracion.md"}\n'
+        'LEGACY_KEYS = (PLAN, FOLLOW_UP, PLATFORM, REPOSITORY_CONFIG)   # read if present, never missing\n'
         '\n'
         'SEPARATOR = re.compile(r"\\s+\xb7\\s+")          # \xab \xb7 \xbb between values; a bare \xab\xb7\xbb inside a name is not a separator\n'
         'REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")\n'
         'EMAIL = re.compile(r"^[\\w.+\'-]+@[\\w-]+(?:\\.[\\w-]+)+$")\n'
         'GITHUB_USER = re.compile(r"^@?([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))$")\n'
+        'URL = re.compile(r"^[a-z][a-z0-9+.-]*://", re.I)\n'
         '\n'
         '\n'
         '# \u2500\u2500 comparing \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n'
@@ -1313,12 +1323,12 @@ def _context_core():
         'def key(text: str) -> str:\n'
         '    """How a key, a heading or a column title compares: NFC or NFD alike, without accents, case, markup or punctuation."""\n'
         '    t = unicodedata.normalize("NFD", text or "")\n'
-        '    t = "".join(c for c in t if unicodedata.category(c) != "Mn").replace("\xa0", " ").lower()\n'
+        '    t = "".join(c for c in t if unicodedata.category(c) != "Mn").replace("\\u00a0", " ").lower()\n'
         '    return re.sub(r"\\s+", " ", re.sub(r"[^a-z0-9 ]", " ", t)).strip()\n'
         '\n'
         '\n'
         'def _nfc(text: str) -> str:\n'
-        '    return unicodedata.normalize("NFC", (text or "").replace("\\r\\n", "\\n").replace("\\r", "\\n")).replace("\xa0", " ")\n'
+        '    return unicodedata.normalize("NFC", (text or "").replace("\\r\\n", "\\n").replace("\\r", "\\n")).replace("\\u00a0", " ")\n'
         '\n'
         '\n'
         'def _clean(value: str) -> str:\n'
@@ -1365,23 +1375,25 @@ def _context_core():
         '\n'
         '@dataclass\n'
         'class DevSection:\n'
-        '    """The \xab## Desarrollo\xbb section of a proyecto.md. `found` False means the project is not a development project."""\n'
+        '    """The \xab## Desarrollo\xbb section of a proyecto.md. `found` False means the project is not a development project.\n'
+        '    `paths` has \xabDise\xf1o\xbb as written and, when the project\'s folder is known, the fixed paths (or an old line\'s)."""\n'
         '    found: bool = False\n'
         '    repositories: list = field(default_factory=list)       # \xaborganizaci\xf3n/repositorio\xbb\n'
-        '    paths: dict = field(default_factory=dict)              # PATH_KEYS -> path from the root, or TO_BUILD\n'
-        '    step_to_prod: str = ""                                 # \xabPaso a Prod\xbb, as written\n'
+        '    prototypes: list = field(default_factory=list)         # paths from the root, or links\n'
+        '    paths: dict = field(default_factory=dict)              # DESIGN and the FIXED_PATHS keys -> path from the root\n'
+        '    defaults: list = field(default_factory=list)           # the keys of `paths` that took the fixed path\n'
         '    roles: dict = field(default_factory=dict)              # ROLE_KEYS -> [DevPerson]\n'
         '    present: list = field(default_factory=list)            # the keys that have a line, in ALL_KEYS spelling\n'
         '    to_build: list = field(default_factory=list)           # the keys whose value is \xabpor crear\xbb\n'
         '    nobody: list = field(default_factory=list)             # the roles that say \xabnadie\xbb (only MAY_BE_NOBODY)\n'
-        '    unknown: list = field(default_factory=list)            # lines of the section it does not recognise\n'
+        '    unknown: list = field(default_factory=list)            # lines it does not read; ignored, never a warning\n'
         '    warnings: list = field(default_factory=list)\n'
         '\n'
         '\n'
-        '_BY_KEY = {key(k): k for k in ALL_KEYS}\n'
+        '_BY_KEY = {key(k): k for k in ALL_KEYS + LEGACY_KEYS}\n'
         '\n'
         '\n'
-        'def _person(text: str) -> tuple[DevPerson, list]:\n'
+        'def _person(text: str) -> tuple:\n'
         '    t = text.strip()\n'
         '    warnings = []\n'
         '    m = re.match(r"^(.*?)\\s*\\(([^()]*)\\)\\s*$", t)\n'
@@ -1404,10 +1416,22 @@ def _context_core():
         '    return p, warnings\n'
         '\n'
         '\n'
-        'def development_section(project_text: str) -> DevSection:\n'
-        '    """The \xab## Desarrollo\xbb section of a proyecto.md, split in repositories, paths, \xabPaso a Prod\xbb and the roles with\n'
-        "    their people. Keys compared without accents or case (NFC or NFD alike); people separated by \xab \xb7 \xbb and each one's\n"
-        '    data by commas. What it does not recognise comes back in `unknown`."""\n'
+        'def _repository(r: str, out: DevSection) -> None:\n'
+        '    r = r.strip("<>")\n'
+        '    g = re.match(r"^(?:https?://(?:www\\.)?|git@)?github\\.com[/:]([^/\\s]+)/([^/\\s#?]+)", r, re.I)\n'
+        '    if g:   # pasted as a GitHub link: keep organisation/repository\n'
+        '        r = g.group(1) + "/" + (g.group(2)[:-4] if g.group(2).lower().endswith(".git") else g.group(2))\n'
+        '    if not REPO.match(r):\n'
+        '        out.warnings.append(f"\xab{r}\xbb en Repositorios no es organizaci\xf3n/repositorio")\n'
+        '    elif r.lower() not in (x.lower() for x in out.repositories):\n'
+        '        out.repositories.append(r)\n'
+        '\n'
+        '\n'
+        'def development_section(project_text: str, project: str = "") -> DevSection:\n'
+        '    """The \xab## Desarrollo\xbb section of a proyecto.md: repositories, design, prototypes and the roles with their people.\n'
+        "    Keys compared without accents or case (NFC or NFD alike); values separated by \xab \xb7 \xbb and each person's data by commas.\n"
+        '    With `project` (\xabarea/proyecto\xbb, from the root), `paths` also gets the plan, the architecture, the follow-up and the\n'
+        '    configuration: the old line\'s path if the section has one, the fixed path inside the project otherwise."""\n'
         '    sec = _sections(project_text).get(key(SECTION))\n'
         '    out = DevSection()\n'
         '    if sec is None:\n'
@@ -1429,31 +1453,21 @@ def _context_core():
         '        value = _clean(m.group(2))\n'
         '        if _is_to_build(value):\n'
         '            out.to_build.append(k)\n'
-        '            if k in PATH_KEYS:\n'
-        '                out.paths[k] = TO_BUILD\n'
-        '            elif k in ROLE_KEYS:\n'
+        '            if k in ROLE_KEYS:\n'
         '                out.roles[k] = []\n'
         '            continue\n'
         '        if k in MAY_BE_NOBODY and key(value) == NOBODY:\n'
         '            out.nobody.append(k)\n'
         '            out.roles[k] = []\n'
-        '            continue\n'
-        '        if k == REPOSITORIES:\n'
+        '        elif k == REPOSITORIES:\n'
         '            for r in (x.strip() for x in SEPARATOR.split(value) if x.strip()):\n'
-        '                # pegado como enlace de GitHub: se queda con organizaci\xf3n/repositorio\n'
-        '                r = r.strip("<>")\n'
-        '                g = re.match(r"^(?:https?://(?:www\\.)?|git@)?github\\.com[/:]([^/\\s]+)/([^/\\s#?]+)", r, re.I)\n'
-        '                if g:\n'
-        '                    r = g.group(1) + "/" + (g.group(2)[:-4] if g.group(2).lower().endswith(".git") else g.group(2))\n'
-        '                if REPO.match(r):\n'
-        '                    if r.lower() not in (x.lower() for x in out.repositories):\n'
-        '                        out.repositories.append(r)\n'
-        '                else:\n'
-        '                    out.warnings.append(f"\xab{r}\xbb en Repositorios no es organizaci\xf3n/repositorio")\n'
-        '        elif k in PATH_KEYS:\n'
-        '            out.paths[k] = value.strip().lstrip("/")\n'
-        '        elif k == STEP_TO_PROD:\n'
-        '            out.step_to_prod = value\n'
+        '                _repository(r, out)\n'
+        '        elif k == PROTOTYPES:\n'
+        '            out.prototypes = [x.strip() if URL.match(x.strip()) else x.strip().lstrip("/")\n'
+        '                              for x in SEPARATOR.split(value) if x.strip()]\n'
+        '        elif k == DESIGN or k in LEGACY_KEYS:\n'
+        '            if value:\n'
+        '                out.paths[k] = value.strip().lstrip("/")\n'
         '        else:\n'
         '            people = []\n'
         '            for t in (x for x in SEPARATOR.split(value) if x.strip()):\n'
@@ -1461,6 +1475,12 @@ def _context_core():
         '                people.append(p)\n'
         '                out.warnings += w\n'
         '            out.roles[k] = people\n'
+        '    project = (project or "").strip().strip("/")\n'
+        '    if project:\n'
+        '        for k, rel in FIXED_PATHS.items():\n'
+        '            if not out.paths.get(k):\n'
+        '                out.paths[k] = f"{project}/{rel}"\n'
+        '                out.defaults.append(k)\n'
         '    return out\n'
         '\n'
         '\n'
@@ -1473,33 +1493,33 @@ def _context_core():
         '\n'
         '\n'
         'def missing_pieces(section: DevSection, exists: Callable[[str], bool]) -> list:\n'
-        '    """The lines of the section that are missing or point to a file that is not there, with `exists(path)` saying\n'
-        '    whether a path from the root exists. \xabSeguimiento: por crear\xbb does not count: the plugin creates it at the first\n'
-        '    follow-up; neither does an optional line that is not there, nor \xabAudita: nadie\xbb. Empty for a project without the\n'
-        '    section."""\n'
+        '    """The required lines of the section that are missing or point to a file that is not there, with `exists(path)`\n'
+        '    saying whether a path from the root exists. A section from before 2.0.0 has all of them but \xabPrototipos\xbb, so that\n'
+        '    is the only one it is told about; the optional roles and the old lines never count. Empty without the section."""\n'
         '    if not section.found:\n'
         '        return []\n'
         '    out = []\n'
-        '    for k in ALL_KEYS:\n'
-        '        if k in section.nobody or k in OPTIONAL_KEYS:\n'
-        '            continue\n'
+        '    for k in REQUIRED_KEYS:\n'
         '        if k not in section.present:\n'
         '            out.append(Missing(k, "sin l\xednea"))\n'
         '        elif k in section.to_build:\n'
-        '            if k != FOLLOW_UP:\n'
-        '                out.append(Missing(k, "por crear"))\n'
+        '            out.append(Missing(k, "por crear"))\n'
         '        elif k == REPOSITORIES and not section.repositories:\n'
         '            out.append(Missing(k, "vac\xeda"))\n'
         '        elif k in ROLE_KEYS and not section.roles.get(k):\n'
         '            out.append(Missing(k, "vac\xeda"))\n'
-        '        elif k == STEP_TO_PROD and not section.step_to_prod:\n'
-        '            out.append(Missing(k, "vac\xeda"))\n'
-        '        elif k in PATH_KEYS:\n'
+        '        elif k == DESIGN:\n'
         '            v = section.paths.get(k, "")\n'
         '            if not v:\n'
         '                out.append(Missing(k, "vac\xeda"))\n'
         '            elif not exists(v):\n'
         '                out.append(Missing(k, "no existe", v))\n'
+        '        elif k == PROTOTYPES:\n'
+        '            if not section.prototypes:\n'
+        '                out.append(Missing(k, "vac\xeda"))\n'
+        '            for v in section.prototypes:\n'
+        '                if not URL.match(v) and not exists(v):\n'
+        '                    out.append(Missing(k, "no existe", v))\n'
         '    return out\n'
         '\n'
         '\n'
@@ -1518,7 +1538,8 @@ def _context_core():
         'import re\n'
         'from typing import Callable\n'
         '\n'
-        'from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD)\n'
+        'from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD,\n'
+        '                          ARCHITECTURE)\n'
         '\n'
         '__all__ = ["read_design", "read_plan", "read_follow_up", "design_detail_path", "development_view", "vista_desarrollo",\n'
         '           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending",\n'
@@ -2133,7 +2154,7 @@ def _context_core():
         '    def source(k, part):\n'
         '        path = section.paths.get(k, "")\n'
         '        if not path or path == TO_BUILD:\n'
-        '            say(part, f"\xab{k}\xbb est\xe1 por crear" if path == TO_BUILD else f"la secci\xf3n no dice \xab{k}\xbb")\n'
+        '            say(part, f"\xab{k}\xbb est\xe1 por crear" if k in section.to_build else f"la secci\xf3n no dice \xab{k}\xbb")\n'
         '            return "", None\n'
         '        text = read(path)\n'
         '        if text is None:\n'
@@ -2141,6 +2162,11 @@ def _context_core():
         '        return path, text\n'
         '\n'
         '    path, text = source(DESIGN, "diseno")\n'
+        '    arch = read(section.paths[ARCHITECTURE]) if text is not None and section.paths.get(ARCHITECTURE) else None\n'
+        '    if arch is not None:\n'
+        '        # 2.0.0 (P52): the design keeps what it is for and the architecture, generated from it, the technical tables;\n'
+        '        # the drawings read both as one, until they become pages of their own (P61)\n'
+        '        text = text + "\\n\\n" + re.sub(r"^---\\n.*?\\n---\\n", "", _nfc(arch), count=1, flags=re.S)\n'
         '    if text is not None:\n'
         '        dp = design_detail_path(text)\n'
         '        view["diseno"], w = read_design(text, read(dp) if dp else None, dp)\n'
@@ -2153,10 +2179,11 @@ def _context_core():
         '        view["fuentes"]["plan"] = {"ruta": path, "actualizado": _header(text).get("actualizado")}\n'
         '    path = section.paths.get(FOLLOW_UP, "")\n'
         '    states, outside, pending = {}, [], False\n'
-        '    if not path or path == TO_BUILD:\n'
+        '    text = read(path) if path and path != TO_BUILD else None\n'
+        '    if text is None and (not path or path == TO_BUILD or FOLLOW_UP in section.defaults):\n'
+        '        # no follow-up yet: the line is missing or \xabpor crear\xbb, or the fixed path has nothing (2.0.0, P52)\n'
         '        say("seguimiento", "a\xfan no hay seguimiento: las piezas salen sin estado")\n'
         '    else:\n'
-        '        text = read(path)\n'
         '        date, states = read_follow_up(text) if text is not None else ("", {})\n'
         '        if text is None:\n'
         '            say("seguimiento", f"el seguimiento ({path}) no se pudo leer")\n'
@@ -2217,7 +2244,7 @@ from context_core.compat import (CORREO, PALABRA_COLABORA, LINEA_COLABORA, regis
                                  es_sesion, es_mantenimiento, arreglados, rastro_mantenimiento,
                                  descontado)
 from context_core.minimum import puerta_de_escritura  # noqa: E402
-from context_core.development import seccion_desarrollo, DESIGN, PLAN, FOLLOW_UP  # noqa: E402
+from context_core.development import seccion_desarrollo, DESIGN, PLAN, FOLLOW_UP, ARCHITECTURE  # noqa: E402
 from context_core.dev_view import design_detail_path, vista_desarrollo  # noqa: E402
 # --- fin de quién escribe ---
 RAIZ = pathlib.Path(sys.argv[1])
@@ -3224,11 +3251,11 @@ def motivo_de(p):
         return INV.get("motivos", {}).get(rel(p), "sin-leer")
     return por_que_no(p) or "sin-leer"
 
-def rutas_desarrollo(texto_proyecto):
+def rutas_desarrollo(texto_proyecto, proyecto=""):
     """Lo que lee la pestaña Desarrollo de un proyecto con la sección (1.28.0): el diseño, el plan, el seguimiento y el
     detalle de los datos que nombra el diseño, como rutas desde la raíz. Solo rutas dentro de la raíz y fuera de
     fuentes/, taller/ y restringido/, que el tablero no abre."""
-    sec = seccion_desarrollo(texto_proyecto)
+    sec = seccion_desarrollo(texto_proyecto, proyecto)   # with the project, the fixed paths of 2.0.0 (P52)
     if not sec.found:
         return None, []
     def buena(r):
@@ -3236,7 +3263,7 @@ def rutas_desarrollo(texto_proyecto):
         return bool(r) and r != "por crear" and not r.startswith("/") and ".." not in partes \
             and not {"fuentes", "taller", "restringido"} & {x.lower() for x in partes} \
             and partes[0].lower() != "base" and not any(x.startswith(".") for x in partes)
-    rutas = [r for r in (sec.paths.get(k, "") for k in (DESIGN, PLAN, FOLLOW_UP)) if buena(r)]
+    rutas = [r for r in (sec.paths.get(k, "") for k in (DESIGN, PLAN, FOLLOW_UP, ARCHITECTURE)) if buena(r)]
     d = sec.paths.get(DESIGN, "")
     t = _lee_una_vez(d) if buena(d) else None
     det = design_detail_path(t) if t else ""
@@ -3579,7 +3606,7 @@ if INVENTARIO:
                         _si_legible(d / n, suyos)
             except OSError:
                 pass
-            for r_ in rutas_desarrollo(tp)[1]:
+            for r_ in rutas_desarrollo(tp, rel(pc))[1]:
                 if rel(RAIZ / r_) not in suyos:
                     _si_legible(RAIZ / r_, suyos)
             fe = fechas_de_entregables(pc)
@@ -3840,7 +3867,7 @@ for a in areas_guia:
             _l0 = pdoc["en_corto"].strip().split("\n")[0]
             pdoc["estado_resumen"] = re.sub(r"\*\*(.+?)\*\*", r"\1", re.sub(r"^20\d\d-\d\d-\d\d\s*[·:—-]\s*", "", _l0).strip())
         pdoc["cerrado"] = es_cerrado(cuerpo)
-        sec_, rutas_ = rutas_desarrollo(tp)
+        sec_, rutas_ = rutas_desarrollo(tp, rel(pc))
         if sec_ is not None:
             # un proyecto de desarrollo lleva la marca y su pestaña; lo que pinta va al detalle, que se trae al entrar (1.28.0)
             RUTAS_DEV.update(rutas_)

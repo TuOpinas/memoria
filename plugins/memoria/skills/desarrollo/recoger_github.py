@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Lee de GitHub lo que el seguimiento y la auditoría necesitan de un repositorio, y lo escribe en stdout como JSON.
+"""Lee de GitHub lo que la auditoría necesita de un repositorio, y lo escribe en stdout como JSON.
+
+Desde la 2.0.0 (P52) solo lo usa la auditoría, a pedido (`--auditoria`): el seguimiento corto lee GitHub por su cuenta
+(`seguimiento.py`). Las opciones del seguimiento de antes (--unidas, --historial, los releases) siguen sin uso.
 
 No escribe nada en GitHub ni en la carpeta. Lee con la API REST de `gh` (`gh api <ruta>`, solo GET, cada página con
 `page=`): los comandos de `gh` que van por GraphQL (`gh pr list`, `gh repo view`) no funcionan en una sesión de Claude en

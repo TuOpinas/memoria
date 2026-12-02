@@ -9,13 +9,13 @@ from context_core import development as dev, dev_view, parse  # noqa: E402
 
 PROYECTO = """---
 estado: vigente
-actualizado: 2026-11-18
+actualizado: 2026-12-01
 ---
 
 # Servidor
 
 ## Estatus
-2026-11-18 · **En curso.**
+2026-12-01 · **En curso.**
 
 ## Quién participa
 Responsable: Ana Pérez (shared-memory)
@@ -23,16 +23,27 @@ Colabora: Ana López (ana@acme.mx)
 
 ## Desarrollo
 Repositorios: decisionbits/work-memory · `TuOpinas/memoria`
-Configuración de plataforma: tecnologia/plataforma.md
-Configuración de repositorios: shared-memory/product-design/entregables/repositorios.md
 Diseño: shared-memory/product-design/entregables/diseno.md
-Plan: shared-memory/product-design/entregables/plan.md
-Seguimiento: por crear
-Paso a Prod: sí sobre el resumen del despliegue
+Prototipos: shared-memory/product-design/entregables/prototipo.html · https://claude.ai/artifact/abc
 Acepta: Luisa Gómez (luisa@ejemplo.test)
-Audita: Ana Pérez (ana@ejemplo.test, @ana-perez)
 Construye: Ana Pérez (ana@ejemplo.test, @ana-perez) · Ana López (ana@acme.mx, @analopez)
-Administra: Ana Pérez (ana@ejemplo.test, @ana-perez)
+Audita: Ana Pérez (ana@ejemplo.test, @ana-perez)
+"""
+
+# a section from before 2.0.0, as plugin-memoria and product-design have it today
+VIEJA = """## Desarrollo
+Repositorios: decisionbits/plugins
+Configuración de plataforma: shared-memory/plugin-memoria/entregables/configuracion.md
+Configuración de repositorios: shared-memory/plugin-memoria/entregables/configuracion.md
+Diseño: shared-memory/plugin-memoria/entregables/diseno.md
+Plan: shared-memory/plugin-memoria/entregables/plan.md
+Seguimiento: por crear
+Paso a Prod: unir el pull request de versión, con el sí
+Acepta: Juanjo Jiménez-Alfaro (juanjo@tuopinas.mx, @juanjo-jimenez-alfaro)
+Audita: Juanjo Jiménez-Alfaro (juanjo@tuopinas.mx, @juanjo-jimenez-alfaro)
+Construye: Juanjo Jiménez-Alfaro (juanjo@tuopinas.mx, @juanjo-jimenez-alfaro)
+Administra: Juanjo Jiménez-Alfaro (juanjo@tuopinas.mx, @juanjo-jimenez-alfaro)
+Modelos: por defecto
 """
 
 
@@ -45,14 +56,35 @@ class Section(unittest.TestCase):
         s = dev.seccion_desarrollo(PROYECTO)
         self.assertTrue(s.found)
         self.assertEqual(s.repositories, ["decisionbits/work-memory", "TuOpinas/memoria"])
-        self.assertEqual(s.paths[dev.DESIGN], "shared-memory/product-design/entregables/diseno.md")
-        self.assertEqual(s.paths[dev.FOLLOW_UP], dev.TO_BUILD)
-        self.assertEqual(s.step_to_prod, "sí sobre el resumen del despliegue")
+        self.assertEqual(s.paths, {dev.DESIGN: "shared-memory/product-design/entregables/diseno.md"})
+        self.assertEqual(s.prototypes, ["shared-memory/product-design/entregables/prototipo.html", "https://claude.ai/artifact/abc"])
         self.assertEqual([p.name for p in s.roles["Construye"]], ["Ana Pérez", "Ana López"])
         self.assertEqual(s.roles["Construye"][1].user, "analopez")
         self.assertEqual(s.roles["Audita"][0].email, "ana@ejemplo.test")
         self.assertEqual(s.unknown, [])
         self.assertEqual(s.warnings, [])
+
+    def test_fixed_paths_with_the_project(self):
+        s = dev.development_section(PROYECTO, "shared-memory/product-design")
+        self.assertEqual(s.paths[dev.PLAN], "shared-memory/product-design/entregables/plan.md")
+        self.assertEqual(s.paths[dev.ARCHITECTURE], "shared-memory/product-design/entregables/arquitectura.md")
+        self.assertEqual(s.paths[dev.FOLLOW_UP], "shared-memory/product-design/entregables/seguimiento.md")
+        self.assertEqual(s.paths[dev.PLATFORM], "shared-memory/product-design/entregables/configuracion.md")
+        self.assertEqual(sorted(s.defaults), sorted(dev.FIXED_PATHS))
+
+    def test_old_lines_keep_their_path_and_other_keys_are_ignored(self):
+        s = dev.development_section(VIEJA.replace("Plan: shared-memory/plugin-memoria/entregables/plan.md",
+                                                  "Plan: shared-memory/product-design/entregables/development-plan.md"),
+                                    "shared-memory/plugin-memoria")
+        self.assertEqual(s.paths[dev.PLAN], "shared-memory/product-design/entregables/development-plan.md")
+        self.assertEqual(s.paths[dev.FOLLOW_UP], "shared-memory/plugin-memoria/entregables/seguimiento.md")   # «por crear»
+        self.assertIn(dev.FOLLOW_UP, s.defaults)
+        self.assertNotIn(dev.PLAN, s.defaults)
+        self.assertEqual(s.warnings, [])
+        self.assertEqual(s.unknown, ["Paso a Prod: unir el pull request de versión, con el sí",
+                                     "Administra: Juanjo Jiménez-Alfaro (juanjo@tuopinas.mx, @juanjo-jimenez-alfaro)",
+                                     "Modelos: por defecto"])
+        self.assertNotIn("Administra", s.roles)
 
     def test_person_without_github_user(self):
         p = dev.seccion_desarrollo(PROYECTO).roles["Acepta"][0]
@@ -60,27 +92,27 @@ class Section(unittest.TestCase):
 
     def test_keys_without_accents_nfd_and_case(self):
         cases = {
-            "sin acentos": strip_accents(PROYECTO).replace("## Desarrollo", "## Desarrollo"),
+            "sin acentos": strip_accents(PROYECTO),
             "NFD": unicodedata.normalize("NFD", PROYECTO),
-            "mayúsculas": PROYECTO.replace("Diseño:", "DISEÑO:").replace("Paso a Prod:", "paso a prod:"),
-            "viñetas y negrita": PROYECTO.replace("Diseño:", "- **Diseño:**").replace("Plan:", "* Plan:"),
+            "mayúsculas": PROYECTO.replace("Diseño:", "DISEÑO:").replace("Prototipos:", "prototipos:"),
+            "viñetas y negrita": PROYECTO.replace("Diseño:", "- **Diseño:**").replace("Acepta:", "* Acepta:"),
         }
         for name, text in cases.items():
             with self.subTest(name):
                 s = dev.development_section(text)
                 self.assertTrue(s.found)
-                self.assertEqual(len(s.present), len(dev.ALL_KEYS) - len(dev.OPTIONAL_KEYS), s.unknown)
+                self.assertEqual(len(s.present), 6, s.unknown)
                 self.assertTrue(s.paths[dev.DESIGN].endswith(strip_accents("diseno.md")))
 
     def test_no_section_is_not_development(self):
         text = PROYECTO.split("## Desarrollo")[0]
-        s = dev.development_section(text)
+        s = dev.development_section(text, "a/b")
         self.assertFalse(s.found)
+        self.assertEqual(s.paths, {})
         self.assertEqual(dev.missing_pieces(s, lambda p: False), [])
 
-    def test_unknown_lines_and_duplicates(self):
-        s = dev.development_section(PROYECTO + "Prueba: algo\nDiseño: otra/ruta.md\n")
-        self.assertEqual(s.unknown, ["Prueba: algo"])
+    def test_duplicates(self):
+        s = dev.development_section(PROYECTO + "Diseño: otra/ruta.md\n")
         self.assertEqual(s.paths[dev.DESIGN], "shared-memory/product-design/entregables/diseno.md")
         self.assertTrue(any("dos veces" in w for w in s.warnings))
 
@@ -97,10 +129,10 @@ class Section(unittest.TestCase):
         self.assertTrue(any("luisa en ejemplo" in w for w in s.warnings))
 
     def test_section_stops_at_next_heading_and_ignores_fences(self):
-        text = PROYECTO + "\n## Otra\nPlan: no/es/de/aqui.md\n"
-        self.assertEqual(dev.development_section(text).paths[dev.PLAN], "shared-memory/product-design/entregables/plan.md")
-        fenced = PROYECTO.replace("## Desarrollo", "```\n## Desarrollo\nPlan: ejemplo.md\n```\n\n## Desarrollo", 1)
-        self.assertEqual(dev.development_section(fenced).paths[dev.PLAN], "shared-memory/product-design/entregables/plan.md")
+        text = PROYECTO + "\n## Otra\nDiseño: no/es/de/aqui.md\n"
+        self.assertEqual(dev.development_section(text).paths[dev.DESIGN], "shared-memory/product-design/entregables/diseno.md")
+        fenced = PROYECTO.replace("## Desarrollo", "```\n## Desarrollo\nDiseño: ejemplo.md\n```\n\n## Desarrollo", 1)
+        self.assertEqual(dev.development_section(fenced).paths[dev.DESIGN], "shared-memory/product-design/entregables/diseno.md")
 
     def test_quien_participa_does_not_take_the_section(self):
         # abrir.py, cerrar.py and verificar.sh cut «Quién participa» at the next «## » (the doubt of the kit's first
@@ -113,57 +145,75 @@ class Section(unittest.TestCase):
 
 
 class Missing(unittest.TestCase):
-    EXIST = {"tecnologia/plataforma.md", "shared-memory/product-design/entregables/diseno.md",
-             "shared-memory/product-design/entregables/plan.md",
-             "shared-memory/product-design/entregables/repositorios.md"}
+    EXIST = {"shared-memory/product-design/entregables/diseno.md", "shared-memory/product-design/entregables/prototipo.html"}
 
     def missing(self, text, exist=None):
         exist = self.EXIST if exist is None else exist
         return [(m.key, m.reason) for m in dev.piezas_faltantes(dev.seccion_desarrollo(text), lambda p: p in exist)]
 
-    def test_complete_and_follow_up_to_build_does_not_count(self):
+    def test_complete(self):
         self.assertEqual(self.missing(PROYECTO), [])
 
-    def test_one_configuration_for_both_keys(self):
-        # the kit has one configuration template for the platform and the repositories: both keys may point to it
-        text = PROYECTO.replace("shared-memory/product-design/entregables/repositorios.md", "tecnologia/plataforma.md")
-        self.assertEqual(self.missing(text), [])
+    def test_an_old_section_is_only_told_about_its_prototypes(self):
+        exist = {"shared-memory/plugin-memoria/entregables/diseno.md"}
+        self.assertEqual(self.missing(VIEJA, exist), [("Prototipos", "sin línea")])
 
     def test_cases(self):
         cases = [
-            ("línea ausente", PROYECTO.replace("Plan: shared-memory/product-design/entregables/plan.md\n", ""), None,
-             [("Plan", "sin línea")]),
-            ("archivo que no está", PROYECTO, self.EXIST - {"tecnologia/plataforma.md"},
-             [("Configuración de plataforma", "no existe")]),
-            ("por crear cuenta salvo el seguimiento", PROYECTO.replace("Diseño: shared-memory/product-design/entregables/diseno.md",
-                                                                      "Diseño: por crear"), None,
-             [("Diseño", "por crear")]),
-            ("rol vacío", PROYECTO.replace("Administra: Ana Pérez (ana@ejemplo.test, @ana-perez)",
-                                           "Administra:"), None, [("Administra", "vacía")]),
+            ("diseño ausente", PROYECTO.replace("Diseño: shared-memory/product-design/entregables/diseno.md\n", ""), None,
+             [("Diseño", "sin línea")]),
+            ("diseño que no está", PROYECTO, self.EXIST - {"shared-memory/product-design/entregables/diseno.md"},
+             [("Diseño", "no existe")]),
+            ("prototipo que no está; un enlace no se comprueba", PROYECTO,
+             self.EXIST - {"shared-memory/product-design/entregables/prototipo.html"}, [("Prototipos", "no existe")]),
+            ("prototipos por crear", PROYECTO.replace(
+                "Prototipos: shared-memory/product-design/entregables/prototipo.html · https://claude.ai/artifact/abc",
+                "Prototipos: por crear"), None, [("Prototipos", "por crear")]),
+            ("rol vacío", PROYECTO.replace("Acepta: Luisa Gómez (luisa@ejemplo.test)", "Acepta:"), None,
+             [("Acepta", "vacía")]),
             ("repositorios por crear", PROYECTO.replace("Repositorios: decisionbits/work-memory · `TuOpinas/memoria`",
                                                         "Repositorios: Por Crear"), None, [("Repositorios", "por crear")]),
-            ("seguimiento que no existe", PROYECTO.replace("Seguimiento: por crear", "Seguimiento: x/seguimiento.md"), None,
-             [("Seguimiento", "no existe")]),
         ]
         for name, text, exist, want in cases:
             with self.subTest(name):
                 self.assertEqual(self.missing(text, exist), want)
 
-    def test_audit_may_be_nobody_and_receives_is_optional(self):
-        # 1.30.0 (shared-memory/plugin-memoria#2026-11-25-4): «Audita: nadie» is a value, an empty «Audita:» is missing,
-        # and «Recibe» counts neither without its line nor empty
+    def test_audit_and_receives_are_optional(self):
+        # «Audita: nadie» is a value; «Audita» and «Recibe» count neither without their line nor empty (2.0.0)
         audit = "Audita: Ana Pérez (ana@ejemplo.test, @ana-perez)"
         for nobody in ("nadie", "Nadie", "NADIE"):
             with self.subTest(nobody):
                 text = PROYECTO.replace(audit, f"Audita: {nobody}")
                 self.assertEqual(dev.seccion_desarrollo(text).roles["Audita"], [])
                 self.assertEqual(self.missing(text), [])
-        self.assertEqual(self.missing(PROYECTO.replace(audit, "Audita:")), [("Audita", "vacía")])
+        self.assertEqual(self.missing(PROYECTO.replace(audit, "Audita:")), [])
+        self.assertEqual(self.missing(PROYECTO.replace(audit + "\n", "")), [])
         self.assertEqual(self.missing(PROYECTO + "Recibe:\n"), [])
         s = dev.seccion_desarrollo(PROYECTO + "Recibe: Ana López (ana@cliente.mx)\n")
         self.assertEqual([(p.name, p.email) for p in s.roles["Recibe"]], [("Ana López", "ana@cliente.mx")])
         # «nadie» is only Audita's: in another role it is read as written
         self.assertEqual(dev.seccion_desarrollo(PROYECTO + "Recibe: nadie\n").roles["Recibe"][0].name, "nadie")
+
+
+class FollowUpView(unittest.TestCase):
+    """The board with the fixed follow-up path: no file yet is «no follow-up», not an error (2.0.0, P52)."""
+
+    def test_no_follow_up_yet(self):
+        s = dev.development_section(PROYECTO, "shared-memory/product-design")
+        v = dev_view.development_view(s, lambda p: None)
+        self.assertIn({"parte": "seguimiento", "texto": "aún no hay seguimiento: las piezas salen sin estado"}, v["avisos"])
+        self.assertFalse(any(a["parte"] == "seguimiento" and "no se pudo leer" in a["texto"] for a in v["avisos"]))
+
+    def test_the_architecture_carries_the_tables(self):
+        # 2.0.0: the design keeps what it is for, and its architecture the tables the drawings read
+        s = dev.development_section(PROYECTO, "shared-memory/product-design")
+        design = "# Diseño\n\n## Objetivo\nUno.\n"
+        arch = ("---\nestado: vigente\n---\n\n# Arquitectura\n\n## Componentes\n| Componente | Qué hace | Dónde vive | Conecta con |\n"
+                "|---|---|---|---|\n| API | sirve | a/b | |\n")
+        files = {s.paths[dev.DESIGN]: design, s.paths[dev.ARCHITECTURE]: arch}
+        v = dev_view.development_view(s, files.get)
+        self.assertEqual([c["nombre"] for c in v["diseno"]["componentes"]], ["API"])
+        self.assertEqual(v["diseno"]["objetivo"], "Uno.")
 
 
 class PieceIdentifier(unittest.TestCase):

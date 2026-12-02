@@ -5,10 +5,11 @@
   Entonces the opening gives no warning about it.
 - «Recibe» is optional. Dado a section with no «Recibe» line, and another with one, Cuando each opens, Entonces neither
   warns, and the second reads the person as it reads the other roles.
-- The other three still count. Dado a section with «Acepta», «Construye» or «Administra» empty, Cuando its session
-  opens, Entonces the opening warns as today.
+- The other two still count (2.0.0, P52: «Administra» leaves and «Audita» is optional). Dado a section with «Acepta»
+  or «Construye» empty, Cuando its session opens, Entonces the opening warns as today; an empty «Audita» or
+  «Administra» does not warn.
 - The templates carry the roles. Dado the kit's templates, Cuando a project is set up from them, Entonces the section
-  explains the five lines, and the repository's rules say to stop and ask whoever accepts.
+  explains the four role lines, and the repository's rules say to stop and ask whoever accepts.
 
 Por dos entradas. La apertura de sesión (plugins/memoria/skills/sesion/abrir.py) sobre la raíz de muestra de
 P05_lectores.py (MUESTRA), escrita en una carpeta temporal con los cambios del escenario, y sus líneas «Desarrollo:» de
@@ -34,7 +35,7 @@ PROYECTO_MD = "ventas/portal/proyecto.md"
 ROLES = ("Acepta", "Audita", "Construye", "Administra")
 LINEA = {r: f"{r}: Ana Pérez (ana@muestra.mx)\n" for r in ROLES}   # cómo dice cada rol la muestra
 RECIBE = "Recibe: Ana Pérez (ana@muestra.mx)\n"
-CINCO = ("Acepta", "Audita", "Construye", "Administra", "Recibe")
+CINCO = ("Acepta", "Audita", "Construye", "Recibe")   # the four roles since 2.0.0
 
 
 def cambiar(texto, cambios, donde):
@@ -144,7 +145,7 @@ def bloque_ejemplo(texto):
 def vinetas_roles(texto):
     """{rol: texto de su viñeta «- **Rol:** …»} de las viñetas que siguen a la línea «Qué hace cada rol»."""
     lineas = texto.splitlines()
-    i = next((k for k, l in enumerate(lineas) if "Qué hace cada rol" in l), None)
+    i = next((k for k, l in enumerate(lineas) if "Qué hace cada rol" in l or "What each role does" in l), None)
     if i is None:
         return None
     out, empezadas = {}, False
@@ -203,17 +204,23 @@ def escenarios(inf):
                              f"misma persona en «Acepta» se lee {json.dumps(esperado, ensure_ascii=False)}")
     inf.escenario("«Recibe» es opcional", problemas)
 
-    # 3 · Los otros tres siguen contando: cada uno con su línea vacía avisa, en el lector y en la apertura. «Audita:»
-    #     vacía (sin «nadie») es una fila añadida: vacía no es «nadie»
-    for rol in ("Acepta", "Construye", "Administra", "Audita"):
+    # 3 · Los otros dos siguen contando: cada uno con su línea vacía avisa, en el lector y en la apertura. Desde la
+    #     2.0.0 (P52) «Audita» vacía no avisa (es opcional) ni «Administra» (sale de la sección)
+    for rol in ("Acepta", "Construye"):
         cambios = [(LINEA[rol], f"{rol}:\n")]
         problemas = []
         s, faltan = seccion(cambios)
         con_aviso(problemas, rol, faltan, avisos_desarrollo(*abrir(cambios), problemas))
-        inf.escenario(f"Los otros tres siguen contando («{rol}» vacía)", problemas)
+        inf.escenario(f"Los otros dos siguen contando («{rol}» vacía)", problemas)
+    for rol in ("Audita", "Administra"):
+        cambios = [(LINEA[rol], f"{rol}:\n")]
+        problemas = []
+        s, faltan = seccion(cambios)
+        sin_aviso(problemas, rol, faltan, avisos_desarrollo(*abrir(cambios), problemas))
+        inf.escenario(f"«{rol}» vacía no avisa", problemas)
 
-    # 4 · Las plantillas llevan los roles: la sección explica las cinco líneas y las reglas del repositorio dicen que se
-    #     pare y pregunte a quien acepta
+    # 4 · Las plantillas llevan los roles: la sección explica las cuatro líneas de rol y las reglas del repositorio
+    #     dicen que se pare y pregunte a quien acepta (desde la 2.0.0, la plantilla está en inglés)
     problemas = []
     sec = plantilla("seccion-desarrollo.md")
     ejemplo = bloque_ejemplo(sec)
@@ -224,22 +231,22 @@ def escenarios(inf):
             problemas.append(f"el bloque de ejemplo de seccion-desarrollo.md no tiene una línea «{rol}:»")
     vin = vinetas_roles(sec)
     if vin is None:
-        problemas.append("seccion-desarrollo.md no tiene «Qué hace cada rol»")
+        problemas.append("seccion-desarrollo.md no tiene «What each role does»")
         vin = {}
     for rol in CINCO:
         if rol not in vin:
-            problemas.append(f"bajo «Qué hace cada rol» no hay una viñeta «- **{rol}:**» (hay: {', '.join(vin) or 'ninguna'})")
+            problemas.append(f"bajo «What each role does» no hay una viñeta «- **{rol}:**» (hay: {', '.join(vin) or 'ninguna'})")
         elif not vin[rol].strip():
             problemas.append(f"la viñeta «- **{rol}:**» de «Qué hace cada rol» no tiene texto detrás del nombre")
     if "Audita" in vin:
         a = vin["Audita"].lower()
         if "nadie" not in a:
             problemas.append(f"la viñeta de Audita no dice «nadie»: {vin['Audita'][:200]}")
-        for f in ("da el sí", "decide en los puntos de control"):
+        for f in ("da el sí", "decide en los puntos de control", "merges", "decides at the checkpoints"):
             if f in a:
                 problemas.append(f"la viñeta de Audita todavía dice «{f}»")
     if "Acepta" in vin:
-        for f in ("puntos de control", "da el sí"):
+        for f in ("checkpoints", "merging is the yes"):
             if f not in vin["Acepta"].lower():
                 problemas.append(f"la viñeta de Acepta no dice «{f}»: {vin['Acepta'][:200]}")
     cmd = plantilla("claude-md.md").lower()

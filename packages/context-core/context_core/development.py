@@ -1,13 +1,14 @@
-"""The development kit (1.27): how the plugin recognises a project that builds software. Pure functions: text in, data
-out; no I/O, no network, no clock.
+"""The development kit: how the plugin recognises a project that builds software. Pure functions: text in, data out; no
+I/O, no network, no clock.
 
 A project is a development project when its proyecto.md has a «## Desarrollo» section
-(tecnologia/metodologia-desarrollo#2026-11-18-4). The section points to each piece of the kit (the configuration, the
-design, the plan and the follow-up) and names the people of each role. This module reads the section and says which
-pieces are missing; it reads nothing else. «Audita» may say «nadie» and «Recibe» is an optional line (1.30.0,
-shared-memory/plugin-memoria#2026-11-25-4). The design, the plan and the follow-up are read by `dev_view` (1.28.0), for
-the board and for `seguimiento.py`, which since 1.32.0 applies the plan's rule to each piece's pull requests
-(tecnologia/metodologia-desarrollo#2026-11-19-2).
+(tecnologia/metodologia-desarrollo#2026-11-18-4). Since 2.0.0 (P52, tecnologia/metodologia-desarrollo#2026-12-01-2) the
+section has five keys, «Repositorios», «Diseño», «Prototipos», «Acepta» and «Construye», and two optional ones, «Audita»
+(which may say «nadie») and «Recibe». The plan, the architecture and the follow-up live at fixed paths inside the project
+(`entregables/plan.md`, `entregables/arquitectura.md`, `entregables/seguimiento.md`); a section that still has its old
+line «Plan:» or «Seguimiento:» keeps that path, and so do the old «Configuración de …» lines for the audit's
+configuration (default `entregables/configuracion.md`). Every other key («Paso a Prod», «Administra», «Modelos»…) is
+ignored without error: whoever accepts merges, and the kit pins the models.
 
 The keys of the method's files are Spanish and are compared as the decisions say: NFC, without accents or case. The code
 names things in English; `seccion_desarrollo` and `piezas_faltantes` are aliases of the same functions, at the end.
@@ -20,8 +21,9 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 __all__ = [
-    "SECTION", "PATH_KEYS", "ROLE_KEYS", "OPTIONAL_KEYS", "ALL_KEYS", "TO_BUILD", "NOBODY", "DevPerson", "DevSection",
-    "Missing",
+    "SECTION", "REPOSITORIES", "DESIGN", "PROTOTYPES", "PLAN", "ARCHITECTURE", "FOLLOW_UP", "PLATFORM",
+    "REPOSITORY_CONFIG", "PATH_KEYS", "LEGACY_KEYS", "ROLE_KEYS", "OPTIONAL_KEYS", "REQUIRED_KEYS", "ALL_KEYS",
+    "FIXED_PATHS", "TO_BUILD", "NOBODY", "DevPerson", "DevSection", "Missing",
     "key", "development_section", "missing_pieces", "seccion_desarrollo", "piezas_faltantes",
 ]
 
@@ -29,26 +31,34 @@ SECTION = "Desarrollo"
 TO_BUILD = "por crear"
 NOBODY = "nadie"                                # what «Audita» says when the project has no audit
 
-# the section's keys, as written in the template (plantilla-seccion-desarrollo.md), in their order
+# the section's keys, as written in the template (seccion-desarrollo.md), in their order
 REPOSITORIES = "Repositorios"
+DESIGN = "Diseño"
+PROTOTYPES = "Prototipos"
+ACCEPTS, BUILDS, AUDIT, RECEIVES = "Acepta", "Construye", "Audita", "Recibe"
+PATH_KEYS = (DESIGN, PROTOTYPES)                # what has a template in the plugin when it is missing
+ROLE_KEYS = (ACCEPTS, BUILDS, AUDIT, RECEIVES)
+OPTIONAL_KEYS = (AUDIT, RECEIVES)               # without their line, or empty, nothing is missing
+MAY_BE_NOBODY = (AUDIT,)                        # «nadie» is a value, not a person
+REQUIRED_KEYS = (REPOSITORIES, DESIGN, PROTOTYPES, ACCEPTS, BUILDS)
+ALL_KEYS = (REPOSITORIES, DESIGN, PROTOTYPES, ACCEPTS, BUILDS, AUDIT, RECEIVES)
+
+# what lives at a fixed path inside the project; an old line keeps its own path (Juanjo on pull request #130)
+PLAN = "Plan"
+ARCHITECTURE = "Arquitectura"
+FOLLOW_UP = "Seguimiento"
 PLATFORM = "Configuración de plataforma"
 REPOSITORY_CONFIG = "Configuración de repositorios"
-DESIGN = "Diseño"
-PLAN = "Plan"
-FOLLOW_UP = "Seguimiento"
-STEP_TO_PROD = "Paso a Prod"
-PATH_KEYS = (PLATFORM, REPOSITORY_CONFIG, DESIGN, PLAN, FOLLOW_UP)
-AUDIT = "Audita"
-RECEIVES = "Recibe"
-ROLE_KEYS = ("Acepta", AUDIT, "Construye", "Administra", RECEIVES)
-OPTIONAL_KEYS = (RECEIVES,)                     # without its line, or with it empty, nothing is missing
-MAY_BE_NOBODY = (AUDIT,)                        # «nadie» is a value, not a person
-ALL_KEYS = (REPOSITORIES,) + PATH_KEYS + (STEP_TO_PROD,) + ROLE_KEYS
+FIXED_PATHS = {PLAN: "entregables/plan.md", ARCHITECTURE: "entregables/arquitectura.md",
+               FOLLOW_UP: "entregables/seguimiento.md", PLATFORM: "entregables/configuracion.md",
+               REPOSITORY_CONFIG: "entregables/configuracion.md"}
+LEGACY_KEYS = (PLAN, FOLLOW_UP, PLATFORM, REPOSITORY_CONFIG)   # read if present, never missing
 
 SEPARATOR = re.compile(r"\s+·\s+")          # « · » between values; a bare «·» inside a name is not a separator
 REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 EMAIL = re.compile(r"^[\w.+'-]+@[\w-]+(?:\.[\w-]+)+$")
 GITHUB_USER = re.compile(r"^@?([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))$")
+URL = re.compile(r"^[a-z][a-z0-9+.-]*://", re.I)
 
 
 # ── comparing ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -56,12 +66,12 @@ GITHUB_USER = re.compile(r"^@?([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))$")
 def key(text: str) -> str:
     """How a key, a heading or a column title compares: NFC or NFD alike, without accents, case, markup or punctuation."""
     t = unicodedata.normalize("NFD", text or "")
-    t = "".join(c for c in t if unicodedata.category(c) != "Mn").replace(" ", " ").lower()
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn").replace("\u00a0", " ").lower()
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", t)).strip()
 
 
 def _nfc(text: str) -> str:
-    return unicodedata.normalize("NFC", (text or "").replace("\r\n", "\n").replace("\r", "\n")).replace(" ", " ")
+    return unicodedata.normalize("NFC", (text or "").replace("\r\n", "\n").replace("\r", "\n")).replace("\u00a0", " ")
 
 
 def _clean(value: str) -> str:
@@ -108,23 +118,25 @@ class DevPerson:
 
 @dataclass
 class DevSection:
-    """The «## Desarrollo» section of a proyecto.md. `found` False means the project is not a development project."""
+    """The «## Desarrollo» section of a proyecto.md. `found` False means the project is not a development project.
+    `paths` has «Diseño» as written and, when the project's folder is known, the fixed paths (or an old line's)."""
     found: bool = False
     repositories: list = field(default_factory=list)       # «organización/repositorio»
-    paths: dict = field(default_factory=dict)              # PATH_KEYS -> path from the root, or TO_BUILD
-    step_to_prod: str = ""                                 # «Paso a Prod», as written
+    prototypes: list = field(default_factory=list)         # paths from the root, or links
+    paths: dict = field(default_factory=dict)              # DESIGN and the FIXED_PATHS keys -> path from the root
+    defaults: list = field(default_factory=list)           # the keys of `paths` that took the fixed path
     roles: dict = field(default_factory=dict)              # ROLE_KEYS -> [DevPerson]
     present: list = field(default_factory=list)            # the keys that have a line, in ALL_KEYS spelling
     to_build: list = field(default_factory=list)           # the keys whose value is «por crear»
     nobody: list = field(default_factory=list)             # the roles that say «nadie» (only MAY_BE_NOBODY)
-    unknown: list = field(default_factory=list)            # lines of the section it does not recognise
+    unknown: list = field(default_factory=list)            # lines it does not read; ignored, never a warning
     warnings: list = field(default_factory=list)
 
 
-_BY_KEY = {key(k): k for k in ALL_KEYS}
+_BY_KEY = {key(k): k for k in ALL_KEYS + LEGACY_KEYS}
 
 
-def _person(text: str) -> tuple[DevPerson, list]:
+def _person(text: str) -> tuple:
     t = text.strip()
     warnings = []
     m = re.match(r"^(.*?)\s*\(([^()]*)\)\s*$", t)
@@ -147,10 +159,22 @@ def _person(text: str) -> tuple[DevPerson, list]:
     return p, warnings
 
 
-def development_section(project_text: str) -> DevSection:
-    """The «## Desarrollo» section of a proyecto.md, split in repositories, paths, «Paso a Prod» and the roles with
-    their people. Keys compared without accents or case (NFC or NFD alike); people separated by « · » and each one's
-    data by commas. What it does not recognise comes back in `unknown`."""
+def _repository(r: str, out: DevSection) -> None:
+    r = r.strip("<>")
+    g = re.match(r"^(?:https?://(?:www\.)?|git@)?github\.com[/:]([^/\s]+)/([^/\s#?]+)", r, re.I)
+    if g:   # pasted as a GitHub link: keep organisation/repository
+        r = g.group(1) + "/" + (g.group(2)[:-4] if g.group(2).lower().endswith(".git") else g.group(2))
+    if not REPO.match(r):
+        out.warnings.append(f"«{r}» en Repositorios no es organización/repositorio")
+    elif r.lower() not in (x.lower() for x in out.repositories):
+        out.repositories.append(r)
+
+
+def development_section(project_text: str, project: str = "") -> DevSection:
+    """The «## Desarrollo» section of a proyecto.md: repositories, design, prototypes and the roles with their people.
+    Keys compared without accents or case (NFC or NFD alike); values separated by « · » and each person's data by commas.
+    With `project` («area/proyecto», from the root), `paths` also gets the plan, the architecture, the follow-up and the
+    configuration: the old line's path if the section has one, the fixed path inside the project otherwise."""
     sec = _sections(project_text).get(key(SECTION))
     out = DevSection()
     if sec is None:
@@ -172,31 +196,21 @@ def development_section(project_text: str) -> DevSection:
         value = _clean(m.group(2))
         if _is_to_build(value):
             out.to_build.append(k)
-            if k in PATH_KEYS:
-                out.paths[k] = TO_BUILD
-            elif k in ROLE_KEYS:
+            if k in ROLE_KEYS:
                 out.roles[k] = []
             continue
         if k in MAY_BE_NOBODY and key(value) == NOBODY:
             out.nobody.append(k)
             out.roles[k] = []
-            continue
-        if k == REPOSITORIES:
+        elif k == REPOSITORIES:
             for r in (x.strip() for x in SEPARATOR.split(value) if x.strip()):
-                # pegado como enlace de GitHub: se queda con organización/repositorio
-                r = r.strip("<>")
-                g = re.match(r"^(?:https?://(?:www\.)?|git@)?github\.com[/:]([^/\s]+)/([^/\s#?]+)", r, re.I)
-                if g:
-                    r = g.group(1) + "/" + (g.group(2)[:-4] if g.group(2).lower().endswith(".git") else g.group(2))
-                if REPO.match(r):
-                    if r.lower() not in (x.lower() for x in out.repositories):
-                        out.repositories.append(r)
-                else:
-                    out.warnings.append(f"«{r}» en Repositorios no es organización/repositorio")
-        elif k in PATH_KEYS:
-            out.paths[k] = value.strip().lstrip("/")
-        elif k == STEP_TO_PROD:
-            out.step_to_prod = value
+                _repository(r, out)
+        elif k == PROTOTYPES:
+            out.prototypes = [x.strip() if URL.match(x.strip()) else x.strip().lstrip("/")
+                              for x in SEPARATOR.split(value) if x.strip()]
+        elif k == DESIGN or k in LEGACY_KEYS:
+            if value:
+                out.paths[k] = value.strip().lstrip("/")
         else:
             people = []
             for t in (x for x in SEPARATOR.split(value) if x.strip()):
@@ -204,6 +218,12 @@ def development_section(project_text: str) -> DevSection:
                 people.append(p)
                 out.warnings += w
             out.roles[k] = people
+    project = (project or "").strip().strip("/")
+    if project:
+        for k, rel in FIXED_PATHS.items():
+            if not out.paths.get(k):
+                out.paths[k] = f"{project}/{rel}"
+                out.defaults.append(k)
     return out
 
 
@@ -216,33 +236,33 @@ class Missing:
 
 
 def missing_pieces(section: DevSection, exists: Callable[[str], bool]) -> list:
-    """The lines of the section that are missing or point to a file that is not there, with `exists(path)` saying
-    whether a path from the root exists. «Seguimiento: por crear» does not count: the plugin creates it at the first
-    follow-up; neither does an optional line that is not there, nor «Audita: nadie». Empty for a project without the
-    section."""
+    """The required lines of the section that are missing or point to a file that is not there, with `exists(path)`
+    saying whether a path from the root exists. A section from before 2.0.0 has all of them but «Prototipos», so that
+    is the only one it is told about; the optional roles and the old lines never count. Empty without the section."""
     if not section.found:
         return []
     out = []
-    for k in ALL_KEYS:
-        if k in section.nobody or k in OPTIONAL_KEYS:
-            continue
+    for k in REQUIRED_KEYS:
         if k not in section.present:
             out.append(Missing(k, "sin línea"))
         elif k in section.to_build:
-            if k != FOLLOW_UP:
-                out.append(Missing(k, "por crear"))
+            out.append(Missing(k, "por crear"))
         elif k == REPOSITORIES and not section.repositories:
             out.append(Missing(k, "vacía"))
         elif k in ROLE_KEYS and not section.roles.get(k):
             out.append(Missing(k, "vacía"))
-        elif k == STEP_TO_PROD and not section.step_to_prod:
-            out.append(Missing(k, "vacía"))
-        elif k in PATH_KEYS:
+        elif k == DESIGN:
             v = section.paths.get(k, "")
             if not v:
                 out.append(Missing(k, "vacía"))
             elif not exists(v):
                 out.append(Missing(k, "no existe", v))
+        elif k == PROTOTYPES:
+            if not section.prototypes:
+                out.append(Missing(k, "vacía"))
+            for v in section.prototypes:
+                if not URL.match(v) and not exists(v):
+                    out.append(Missing(k, "no existe", v))
     return out
 
 

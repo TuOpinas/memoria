@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""La auditoría mensual de la configuración: propone, con su evidencia, el estado de lo que GitHub deja ver.
+"""La auditoría de la configuración, a pedido: propone, con su evidencia, el estado de lo que GitHub deja ver.
 
 Con lo que `recoger_github.py --auditoria` leyó de cada repositorio, propone el estado de R1 (sin pull request no se
 llega a la rama principal, solo squash y nadie se salta la regla), R2 (el check «pruebas de aceptación» es obligatorio),
@@ -25,8 +25,10 @@ Sale con 0, con 3 si alguna fila queda «sin comprobar» y con 2 si no puede lee
 """
 import argparse, json, pathlib, re, sys
 
-sys.path.append(str(pathlib.Path(__file__).resolve().parent))   # seguimiento.py, a su lado: la misma lectura de la memoria
-import seguimiento as S  # noqa: E402
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))   # seguimiento.py y recoger_github.py, a su lado
+import seguimiento as S  # noqa: E402  (la misma lectura de la memoria)
+from recoger_github import (control, es_del_kit, en_aceptacion, arnes, piezas_del_titulo, pieza, revertido,  # noqa: E402
+                            ID)
 
 CUMPLE, NO_CUMPLE, SIN = "cumple", "no cumple", "sin comprobar"
 PLATAFORMA, REPOSITORIO = ("PL1", "PL2"), ("R1", "R2", "R3", "R6")
@@ -34,6 +36,65 @@ SIN_API = ("PL3", "PL4", "PL5", "PL6", "PL7", "R4", "R5", "R7")   # las de la pl
 FILA = re.compile(r"^\s*\|\s*((?:PL|R)\d+)\s*\|")
 SECRETOS = re.compile(r"\w*(?:secret|gitleaks|trufflehog)\w*", re.I)
 NO_SE_TOCA = ("excepcion", "no aplica")
+
+
+# ---------- los pull requests (de seguimiento.py hasta la 1.32.5: el seguimiento corto de la 2.0.0 no los usa) ----------
+def es_bot(pr):
+    return str(pr.get("user") or "").endswith("[bot]")
+
+
+def control_de(datos):
+    return control(datos.get("control"))
+
+
+def clasificar(pr, ids_del_plan, c):
+    """Qué es un pull request unido: ("pieza", [ids]), ("reversion", [ids]), ("escenarios", [ids]), ("kit", []),
+    ("bot", []) o ("fuera", [motivo])."""
+    titulo, archivos = pr.get("title") or "", pr.get("files") or []
+    solo_workflows = bool(archivos) and all(a.startswith(".github/workflows/") for a in archivos)
+    n, dentro = revertido(titulo)
+    if n:
+        ids = piezas_del_titulo(dentro)
+        fuera = [i for i in ids if i not in ids_del_plan]
+        if fuera:
+            return ("fuera", [f"{'revierte' if n % 2 else 'devuelve'} {', '.join(fuera)}, que el plan no tiene"])
+        return ("reversion", ids) if n % 2 else ("pieza", ids)
+    m = re.match(r"^\s*Escenarios\s*·\s*(.*)$", titulo)
+    if m:
+        ids = [pieza(x) for x in re.findall(ID, m.group(1).split("·")[0])]
+        ajenos = [a for a in archivos if not en_aceptacion(a, c) and a != c.get("ACTIVAS")]
+        if ajenos:
+            return ("fuera", [f"«Escenarios · » que toca fuera de las pruebas de aceptación ({', '.join(ajenos[:3])})"])
+        return ("escenarios", ids)
+    if re.match(r"^\s*Kit\s*·", titulo):
+        ajenos = [a for a in archivos if not es_del_kit(a, c) and a not in (c.get("ACTIVAS"), c.get("CONFIG"))
+                  and not arnes(a, c)]
+        if ajenos:
+            return ("fuera", [f"«Kit · » que cambia código ({', '.join(ajenos[:3])})"])
+        return ("kit", [])
+    if solo_workflows:
+        return ("kit", [])
+    ids = piezas_del_titulo(titulo)
+    if ids:
+        ajenos = [i for i in ids if i not in ids_del_plan]
+        return ("fuera", [f"nombra {', '.join(ajenos)}, que el plan no tiene"]) if ajenos else ("pieza", ids)
+    if es_bot(pr):
+        return ("bot", [])
+    return ("fuera", ["sin pieza"])
+
+
+def cargar_datos(rutas):
+    out = []
+    for r in rutas:
+        try:
+            d = json.loads(pathlib.Path(r).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            raise S.Fallo(f"no se pueden leer los datos de {r}: {e}")
+        for x in (d if isinstance(d, list) else [d]):
+            if not isinstance(x, dict) or not x.get("repo"):
+                raise S.Fallo(f"{r} no es la salida de recoger_github.py")
+            out.append(x)
+    return out
 
 
 def regla(reglas, tipo):
@@ -118,12 +179,12 @@ def r6(d, ids):
     if not (d.get("completo") or {}).get("prs"):
         m = (d.get("completo_motivo") or {}).get("prs") or "no se leyó entera"
         return SIN, f"la lista de pull requests desde {desde} {m}: puede faltar alguno"
-    c = S.control_de(d)
+    c = control_de(d)
     malos = []
     for p in d.get("prs") or []:
         if not p.get("merged_at"):
             continue
-        tipo, que = S.clasificar(p, ids, c)
+        tipo, que = clasificar(p, ids, c)
         if tipo == "fuera" and (que[0] == "sin pieza" or que[0].startswith("«Kit · »")):
             malos.append(f"#{p['number']} «{p.get('title')}» ({que[0]})")
     if malos:
@@ -362,7 +423,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     raiz = pathlib.Path(a.raiz)
     try:
-        datos = S.cargar_datos(a.datos)
+        datos = cargar_datos(a.datos)
         sec, filas, repos = proponer(raiz, a.proyecto.strip("/"), datos)
         _, faltan_lineas = archivos_config(sec)
         textos, malos = leer_config(raiz, sec)
