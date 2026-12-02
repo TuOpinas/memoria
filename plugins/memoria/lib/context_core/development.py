@@ -3,12 +3,13 @@ I/O, no network, no clock.
 
 A project is a development project when its proyecto.md has a «## Desarrollo» section
 (tecnologia/metodologia-desarrollo#2026-11-18-4). Since 2.0.0 (P52, tecnologia/metodologia-desarrollo#2026-12-01-2) the
-section has five keys, «Repositorios», «Diseño», «Prototipos», «Acepta» and «Construye», and two optional ones, «Audita»
-(which may say «nadie») and «Recibe». The plan, the architecture and the follow-up live at fixed paths inside the project
+section has five keys, «Repositorios», «Diseño», «Prototipos», «Acepta» and «Construye», and three optional ones, «Audita»
+(which may say «nadie»), «Recibe» and «Administra» (P67, tecnologia/metodologia-desarrollo#2026-12-01-6: it keeps the
+configuration and the access to Prod; without the line, whoever accepts holds it). The plan, the architecture and the follow-up live at fixed paths inside the project
 (`entregables/plan.md`, `entregables/arquitectura.md`, `entregables/seguimiento.md`); a section that still has its old
 line «Plan:» or «Seguimiento:» keeps that path, and so do the old «Configuración de …» lines for the audit's
-configuration (default `entregables/configuracion.md`). Every other key («Paso a Prod», «Administra», «Modelos»…) is
-ignored without error: whoever accepts merges, and the kit pins the models.
+configuration (default `entregables/configuracion.md`). Every other key («Paso a Prod», «Modelos»…) is
+ignored without error: whoever accepts merges, and the kit pins the models by family.
 
 The keys of the method's files are Spanish and are compared as the decisions say: NFC, without accents or case. The code
 names things in English; `seccion_desarrollo` and `piezas_faltantes` are aliases of the same functions, at the end.
@@ -36,13 +37,13 @@ NOT_APPLICABLE = "no aplica"                    # what «Prototipos» says in a 
 REPOSITORIES = "Repositorios"
 DESIGN = "Diseño"
 PROTOTYPES = "Prototipos"
-ACCEPTS, BUILDS, AUDIT, RECEIVES = "Acepta", "Construye", "Audita", "Recibe"
+ACCEPTS, BUILDS, AUDIT, RECEIVES, ADMINISTERS = "Acepta", "Construye", "Audita", "Recibe", "Administra"
 PATH_KEYS = (DESIGN, PROTOTYPES)                # what has a template in the plugin when it is missing
-ROLE_KEYS = (ACCEPTS, BUILDS, AUDIT, RECEIVES)
-OPTIONAL_KEYS = (AUDIT, RECEIVES)               # without their line, or empty, nothing is missing
+ROLE_KEYS = (ACCEPTS, BUILDS, AUDIT, RECEIVES, ADMINISTERS)
+OPTIONAL_KEYS = (AUDIT, RECEIVES, ADMINISTERS)               # without their line, or empty, nothing is missing
 MAY_BE_NOBODY = (AUDIT,)                        # «nadie» is a value, not a person
 REQUIRED_KEYS = (REPOSITORIES, DESIGN, PROTOTYPES, ACCEPTS, BUILDS)
-ALL_KEYS = (REPOSITORIES, DESIGN, PROTOTYPES, ACCEPTS, BUILDS, AUDIT, RECEIVES)
+ALL_KEYS = (REPOSITORIES, DESIGN, PROTOTYPES, ACCEPTS, BUILDS, AUDIT, RECEIVES, ADMINISTERS)
 
 # what lives at a fixed path inside the project; an old line keeps its own path (Juanjo on pull request #130)
 PLAN = "Plan"

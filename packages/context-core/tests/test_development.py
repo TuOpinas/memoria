@@ -83,9 +83,9 @@ class Section(unittest.TestCase):
         self.assertNotIn(dev.PLAN, s.defaults)
         self.assertEqual(s.warnings, [])
         self.assertEqual(s.unknown, ["Paso a Prod: unir el pull request de versión, con el sí",
-                                     "Administra: Juanjo Jiménez-Alfaro (juanjo@tuopinas.mx, @juanjo-jimenez-alfaro)",
                                      "Modelos: por defecto"])
-        self.assertNotIn("Administra", s.roles)
+        # P67 (tecnologia/metodologia-desarrollo#2026-12-01-6): «Administra» is an optional role again
+        self.assertEqual([x.email for x in s.roles["Administra"]], ["juanjo@tuopinas.mx"])
 
     def test_person_without_github_user(self):
         p = dev.seccion_desarrollo(PROYECTO).roles["Acepta"][0]
