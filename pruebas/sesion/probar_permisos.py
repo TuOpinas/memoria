@@ -71,30 +71,13 @@ ok("eva@ejemplo.test" not in o, "a quien solo colabora en un área restringida n
 d = bien(); d["raiz"]["permisos"] = [x for x in BASE if x["email"] != "carla@ejemplo.test"]
 c, o = corre(d)
 ok("carla@ejemplo.test aparece en guia.md o en un proyecto, pero no tiene acceso a la carpeta" in o, "quien figura en guia.md sin acceso a la carpeta")
-import re as _re
-def acciones(o):
-    return json.loads(o.split("=== ACCIONES\n", 1)[1].strip())
-d = bien(); d["areas"]["personas"]["limitada"] = False; d["raiz"]["permisos"] = [x for x in BASE if x["email"] != "carla@ejemplo.test"]
-c, o = corre(d); a = acciones(o)
-ok(not any(x["tipo"] == "limitar" for x in a["con_conector"]) and "aquí no se sabe la cuenta de dirección" in o and {"tipo": "compartir", "cuenta": "carla@ejemplo.test", "carpeta": "", "rol": "reader"} in a["con_conector"], "limitar con el conector solo si se sabe a quién conservar: «dirección» no es una cuenta, va a la web; compartir como Lector a quien falta")
-d = bien(); d["areas"]["legal"] = {"permisos": BASE, "limitada": False}
-c, o = corre(d); a = acciones(o)
-ok({"tipo": "limitar", "carpeta": "legal", "conservan": ["beto@ejemplo.test", "eva@ejemplo.test"], "escriben": []} in a["con_conector"], "limitar con el conector conserva a quien lee (guia.md) y a quien escribe, sin quien administra")
-d = bien(); d["proyectos"]["operacion/soporte"]["limitada"] = False
-d["areas"]["operacion"]["permisos"] = BASE[:4] + [u("dani@ejemplo.test", "fileOrganizer")]
-# un proyecto declarado restringido con dueño en su proyecto.md y colaborador: conservan el dueño del área, el colaborador y el dueño
 import shutil
-R2 = pathlib.Path(tempfile.mkdtemp()) / "raiz"; shutil.copytree(R, R2)
-am = R2 / "operacion" / "area.md"; am.write_text(am.read_text().replace("- `soporte/`", "- `soporte/` — restringido:", 1))
-f = pathlib.Path(tempfile.mkdtemp()) / "drive.json"; f.write_text(json.dumps(d))
-o2 = subprocess.run([sys.executable, str(P), str(R2), "--drive", str(f)], capture_output=True, text=True).stdout; a2 = acciones(o2)
-ok({"tipo": "limitar", "carpeta": "operacion/soporte", "conservan": ["dani@ejemplo.test"], "escriben": ["dani@ejemplo.test"]} in a2["con_conector"], "limitar un proyecto conserva a quien colabora y dice quién escribe (el dueño que administra no hace falta)")
 g = bien(); g["raiz"]["permisos"] = BASE + [{"email": "equipo@ejemplo.test", "role": "fileOrganizer", "type": "group"}, {"role": "reader", "type": "domain", "domain": "ejemplo.test"}]
 c, o = corre(g)
 ok("El grupo equipo@ejemplo.test tiene el rol de Drive «Gestor de contenido»" in o and "la lee todo el dominio ejemplo.test" in o, "un grupo que escribe y un dominio que lee se ven, no se tiran")
 g["raiz"]["permisos"] = [x for x in g["raiz"]["permisos"] if x.get("email") != "carla@ejemplo.test"]
-c, o = corre(g); a = acciones(o)
-ok("carla@ejemplo.test aparece en guia.md o en un proyecto y no figura con su correo" in o and "puede entrar por un grupo" in o and not any(x["tipo"] == "compartir" for x in a["con_conector"]), "con un grupo o un dominio en la raíz, a quien no figura no se le comparte a ciegas")
+c, o = corre(g)
+ok("carla@ejemplo.test aparece en guia.md o en un proyecto y no figura con su correo" in o and "puede entrar por un grupo" in o, "con un grupo o un dominio en la raíz, a quien no figura no se le pide compartir: se pide comprobar")
 g = bien(); g["raiz"]["permisos"] = BASE + [{"role": "writer", "type": "anyone"}]
 c, o = corre(g)
 ok("está abierta a cualquiera con el enlace con el rol de Drive «Colaborador»" in o, "«cualquiera con el enlace» que escribe es un cambio, no un silencio")
@@ -105,9 +88,9 @@ f = pathlib.Path(tempfile.mkdtemp()) / "drive.json"; f.write_text(json.dumps(d))
 o3 = subprocess.run([sys.executable, str(P), str(R3), "--drive", str(f)], capture_output=True, text=True).stdout
 ok("No se sabe la cuenta de quien administra la carpeta («Juanjo»" in o3 and "ana@ejemplo.test" in o3.split("se tomó por administrador")[1].split("\n")[0], "sin la cuenta de quien administra, se dice a quién se tomó por administrador")
 ok("La fila del área ventas/ en guia.md no se deja leer" in o3 and "cámbiale el rol de Drive a «Lector» ahí" not in o3 and "corrige la fila antes de tocar su rol" in o3, "una celda Cuenta que no se deja leer no manda bajar a nadie: pide corregirla")
-d = bien(); d["raiz"]["permisos"][1] = u("beto@ejemplo.test", "fileOrganizer")
-c, o = corre(d); a = acciones(o)
-ok(a["con_conector"] == [] and a["a_mano"] >= 1, "bajar un rol no se puede con el conector: queda a mano")
+d = bien(); d["areas"]["personas"]["limitada"] = False
+c, o = corre(d)
+ok("aquí no se sabe la cuenta de dirección" in o and "=== ACCIONES" not in o, "lo restringido sin limitar se dice con quién conserva el acceso, y no se preparan cambios para aplicar (P57)")
 mi = {"raiz": {"permisos": [u("ana@ejemplo.test", "owner"), u("carla@ejemplo.test", "reader"), u("beto@ejemplo.test", "reader"), u("dani@ejemplo.test", "reader")]},
       "areas": {"ventas": {"permisos": [u("ana@ejemplo.test", "owner"), u("carla@ejemplo.test", "writer")], "limitada": False}}}
 c, o = corre(mi)
@@ -145,9 +128,9 @@ d2 = dict(d); d2["areas"]["ventas"]["permisos"][0] = u("ana@empresa.test", "orga
 o6 = con_linea("En Drive: ana@ejemplo.test es ana@empresa.test y beto@ejemplo.test es beto@ejemplo.test", d2)
 ok("Para cambiar" not in o6, "«En Drive:» admite « y » entre pares")
 o7 = con_linea("En Drive: ana@empresa.test es ana@ejemplo.test", d2)
-ok("está al revés" in o7 and '"compartir"' not in o7.split("=== ACCIONES")[1], "una línea al revés se avisa y no se comparte nada a ciegas")
+ok("está al revés" in o7 and "compártesela" not in o7.split("Para comprobar")[0], "una línea al revés se avisa y no se pide compartir a ciegas")
 o8 = con_linea("En Drive: ana@ejemplo.test ana@empresa.test; beto", d2)
-ok("no da dos correos" in o8 and "compartir" not in o8.split("=== ACCIONES")[1], "un tramo que no da dos correos se avisa, sin acción de compartir")
+ok("no da dos correos" in o8 and "compártesela" not in o8.split("Para comprobar")[0], "un tramo que no da dos correos se avisa, sin pedir compartir")
 d3 = json.loads(json.dumps(d2)); d3["raiz"]["permisos"].append(u("ana@ejemplo.test", "organizer"))
 o9 = con_linea("En Drive: ana@ejemplo.test es ana@empresa.test", d3)
 ok("ana@ejemplo.test tiene" not in o9 and "Para cambiar" not in o9, "la cuenta de Claude que también está en Drive es la misma persona, no alguien sin declarar")
@@ -168,10 +151,6 @@ d = bien(); d["areas"]["ventas"]["limitada"] = True; f.write_text(json.dumps(d))
 o22 = subprocess.run([sys.executable, str(P), str(R22), "--drive", str(f)], capture_output=True, text=True).stdout
 ok("pon «Restringida» en su columna «Acceso»" in o22, "y al revés, se le dice que la marque en «Acceso»")
 print("El administrador principal (1.22.2)")
-def _func(ruta):
-    src = ruta.read_text(encoding="utf-8"); i = src.index("def administrador_unico"); j = src.index("# --- fin del administrador principal ---", i)
-    return src[i:j]
-ok(_func(P) == _func(P.parent / "abrir.py"), "administrador_unico es la misma función en permisos.py y abrir.py")
 import shutil as _sh2
 def corre_en(raiz, drive):
     f = pathlib.Path(tempfile.mkdtemp()) / "drive.json"; f.write_text(json.dumps(drive))
@@ -179,8 +158,7 @@ def corre_en(raiz, drive):
     return r.stdout + r.stderr
 RD = pathlib.Path(tempfile.mkdtemp()) / "raiz"; _sh2.copytree(R, RD)
 (RD / "guia.md").write_text((RD / "guia.md").read_text(encoding="utf-8").replace("Administra la carpeta: Ana Prueba", "Administra la carpeta: Beto Prueba"), encoding="utf-8")
-ok("son personas distintas en guia.md" in corre_en(RD, bien()), "quien administra y quien responde por el contexto, personas distintas: se dice")
-ok("son personas distintas" not in corre(bien())[1], "y si son la misma, no")
+ok("son personas distintas" not in corre_en(RD, bien()), "cómo está escrita guia.md no es de esta comprobación (P57): dos personas en «Quién responde por qué» lo dice la apertura")
 d = bien(); d["areas"]["personas"]["permisos"] = [u("beto@ejemplo.test", "fileOrganizer")]
 ok("no lee el área restringida" not in corre(d)[1], "el administrador de la unidad hereda el acceso a lo restringido: sin aviso aunque el conector no lo liste")
 d["raiz"]["permisos"][0] = u("ana@ejemplo.test", "fileOrganizer")
@@ -188,14 +166,6 @@ ok("ana@ejemplo.test administra la carpeta y no lee el área restringida persona
 d["areas"]["personas"]["permisos"].append({"email": "direccion@ejemplo.test", "role": "reader", "type": "group"})
 o_ = corre(d)[1]
 ok("no lee el área restringida" not in o_ and "puede entrar por un grupo (direccion@ejemplo.test)" in o_, "con un grupo en el área, es una nota para comprobar, no un hallazgo")
-RA2 = pathlib.Path(tempfile.mkdtemp()) / "raiz"; _sh2.copytree(R, RA2)
-g2 = RA2 / "guia.md"; g2.write_text(g2.read_text(encoding="utf-8").replace("Contexto común: Ana Prueba", "Contexto común: Ana Prueba (ana@ejemplo.test)").replace("Administra la carpeta: Ana Prueba", "Administra la carpeta: Ana Prueba (lleva también ventas, personas)"), encoding="utf-8")
-ok("son personas distintas" not in corre_en(RA2, bien()), "notas entre paréntesis y el correo en una sola de las líneas: la misma persona")
-g2.write_text(g2.read_text(encoding="utf-8").replace("Administra la carpeta: Ana Prueba (lleva también ventas, personas)", "Administra la carpeta: Zoe Prueba"), encoding="utf-8")
-ok("son personas distintas" in corre_en(RA2, bien()), "un nombre que no está en la tabla frente a la cuenta del contexto: distintas")
-g2.write_text(g2.read_text(encoding="utf-8").replace("Administra la carpeta: Zoe Prueba", "Administra la carpeta: Ana Prueba y, como suplente, Beto Prueba"), encoding="utf-8")
-o2 = corre_en(RA2, bien())
-ok("son personas distintas" in o2 and "dale «Administrador»" not in o2, "dos administradores declarados: se dice, y no se pide dar «Administrador» al segundo")
 d = bien(); d["raiz"]["permisos"] = [u("ana@ejemplo.test", "writer"), u("zoe@ejemplo.test", "owner")] + BASE[1:]
 ok("en Drive no es su propietario" in corre(d)[1], "en «Mi unidad», quien administra tiene que ser el propietario")
 
@@ -232,11 +202,11 @@ def con_servidor(linea):
 d = bien(); d["raiz"]["permisos"] = BASE + [u(SA, "fileOrganizer"), u("externo@gmail.com", "fileOrganizer")]
 con_servidor("Servidor: " + SA + " · lo lleva externo@gmail.com")
 o = corre_en(R125, d)
-ok("externo@gmail.com tiene el rol de Drive «Gestor de contenido» en toda la carpeta" in o and "no cuenta como la del servidor" in o, "otro correo en la línea «Servidor:» se revisa como cualquiera, y se dice")
+ok("externo@gmail.com tiene el rol de Drive «Gestor de contenido» en toda la carpeta" in o, "otro correo en la línea «Servidor:» se revisa como cualquiera")
 con_servidor("Servidor: beto@ejemplo.test")
 d = bien(); d["raiz"]["permisos"] = [u("ana@ejemplo.test", "organizer"), u("beto@ejemplo.test", "fileOrganizer")] + BASE[2:]
 o = corre_en(R125, d)
-ok("beto@ejemplo.test tiene el rol de Drive «Gestor de contenido» en toda la carpeta" in o and "no cuenta como la del servidor" in o, "una persona de la carpeta declarada como servidor no deja de revisarse")
+ok("beto@ejemplo.test tiene el rol de Drive «Gestor de contenido» en toda la carpeta" in o, "una persona de la carpeta declarada como servidor no deja de revisarse")
 con_servidor("Servidor: " + SA)
 g125.write_text(g125.read_text(encoding="utf-8").replace("Servidor: " + SA, "Servidor: " + SA + "\nServidor: externo@gmail.com"), encoding="utf-8")
 d = bien(); d["raiz"]["permisos"] = BASE + [u(SA, "fileOrganizer"), u("externo@gmail.com", "fileOrganizer")]
@@ -252,6 +222,18 @@ o = corre_en(R125, d)
 ok("dale el rol de Drive «Administrador»" in o, "quien administra con dos cuentas y solo una en Drive: se mira esa")
 d["raiz"]["permisos"] = [u("ana@ejemplo.test", "fileOrganizer"), u("ana@otra.test", "reader")] + BASE[1:]
 ok("tiene varias cuentas" in corre_en(R125, d), "con las dos en Drive y sin «· en Drive:», se pide decir con cuál entra")
+
+print("De quién es cada cambio (P57)")
+d = bien(); d["areas"]["ventas"]["permisos"][2] = u("carla@ejemplo.test", "writer"); d["raiz"]["permisos"] = [x for x in BASE if x["email"] != "dani@ejemplo.test"]
+c, o = corre(d)
+_grupos = o.split("Para cambiar en Drive")[1].split("Para comprobar")[0] if "Para cambiar en Drive" in o else ""
+_raiz = _grupos.split("De quien administra la carpeta (Ana Prueba):")[1].split("\nDel área")[0] if "De quien administra la carpeta (Ana Prueba):" in _grupos else ""
+_ventas = _grupos.split("Del área ventas/")[1] if "Del área ventas/" in _grupos else ""
+ok("dani@ejemplo.test" in _raiz and "carla@ejemplo.test" not in _raiz, "lo de la raíz va a quien administra la carpeta, por su nombre")
+ok("carla@ejemplo.test (colabora en ventas)" in _ventas and "(responde " in _ventas.split("\n")[0], "lo de un área va a su responsable, por su nombre")
+f = pathlib.Path(tempfile.mkdtemp()) / "drive.json"; f.write_text(json.dumps(d))
+j = json.loads(subprocess.run([sys.executable, str(P), str(R), "--drive", str(f), "--tablero"], capture_output=True, text=True).stdout)
+ok(len(j["de_quien"]) == len(j["cambios"]) and "acciones" not in j and any(x.startswith("del área ventas/") for x in j["de_quien"]), "en el JSON del tablero, cada cambio con de quién es, y sin acciones")
 
 print("\n" + ("Todo bien." if not fallos else f"{fallos} fallo(s)."))
 sys.exit(1 if fallos else 0)

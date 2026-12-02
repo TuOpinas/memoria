@@ -137,7 +137,7 @@ R2 = raiz_nueva()
 c, s7 = corre(R2, CAMBIOS, "--cuenta", "carla@ejemplo.test")
 ok("ventas/cuentas/sesiones.md" in s7["escritos"] and "ventas/area.md" in s7["escritos"] and any("Estatus del área" in r["motivo"] for r in s7["rechazados"]) and "PANORAMA-NUEVO" not in (R2 / "ventas/area.md").read_text(encoding="utf-8") and "Cliente Uno a punto de firmar" in (R2 / "ventas/area.md").read_text(encoding="utf-8"), "quien colabora en el área escribe la línea del proyecto pero no el Estatus del área")
 c, s8 = corre(R2, {"sesion": SESION, "area": {"linea": "- `soporte/` — x"}, "estatus_area": f"{HOY} · **y.**"}, "--cuenta", "carla@ejemplo.test", proyecto="operacion/soporte")
-ok(len(s8["rechazados"]) == 2 and "operacion/area.md" not in s8["escritos"], "quien no es del área no escribe su area.md: se le dice que se lo pase al responsable")
+ok(c == 1 and s8.get("fuera_del_proyecto") and not s8["escritos"] and "Colabora:" in s8.get("error", ""), "quien no responde por el proyecto ni colabora en él no escribe nada en él, y se le dice qué hacer (P57)")
 # añadir `aportacion` a una cabecera no mueve `actualizado`; un cambio en el cuerpo sí
 c, s8b = corre(R2, {"otros": [{"ruta": "ventas/cuentas/entregables/propuesta-base.md", "reemplazos": [{"de": "estado: vigente\nactualizado: 2026-09-20", "a": 'estado: vigente\naportacion: "La plantilla fija la estructura de toda propuesta."\nactualizado: 2026-09-20'}]}]}, "--cuenta", "ana@ejemplo.test")
 pb = (R2 / "ventas/cuentas/entregables/propuesta-base.md").read_text(encoding="utf-8")

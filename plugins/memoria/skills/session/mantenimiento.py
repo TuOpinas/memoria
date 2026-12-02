@@ -25,7 +25,7 @@ Imprime CUENTA, ESCRITURA y VENTANA, y después un bloque por tema:
                     proyecto, y proyectos con archivos y ninguna sesión (tema 5). Lo que arregló el mantenimiento y dejó
                     en su entrada «(mantenimiento)» no cuenta, mientras nadie lo cambie después (1.26.8)
   NO_REVISADO       lo que este script no mira: áreas sin carpeta o que no se leen, lo restringido fuera del alcance de
-                    la cuenta y los permisos de Drive («revisa los permisos»)
+                    la cuenta y los permisos de Drive (la comprobación de permisos.md, P57)
 Nunca abre fuentes/, restringido/ ni el cuerpo de taller/: de ellos solo mira nombres y fechas.
 Sale con 2 si la ruta no es una raíz o los argumentos no se entienden.
 """
@@ -1657,7 +1657,7 @@ def main(argv):
             print("las áreas que no son de esta cuenta (%d): las revisa quien administra la carpeta" % len(ajenas))
     for x in dict.fromkeys(no_revisado):
         print(x)
-    print("los permisos de Drive: no se miran aquí; se revisan con «revisa los permisos»")
+    print("los permisos de Drive: no se miran aquí; los mira la comprobación de permisos («revisa los permisos», permisos.md)")
     return 0
 
 

@@ -12,7 +12,7 @@ Abrir y cerrar una sesión de trabajo sobre un proyecto. Este archivo es lo que 
 - `cerrar.md`: registrar una decisión en cuanto se confirma (1.26.4) y proponer para que un sí la registre (1.26.9), cerrar la sesión y el proyecto.
 - `sin-consola-sesion.md`: abrir y cerrar cuando la raíz está conectada pero el shell de la computadora no la ve.
 - `sin-carpeta.md`: abrir o consultar sin ninguna carpeta conectada, leyendo la raíz en Drive.
-- `permisos.md`: revisar y aplicar los permisos de Drive («revisa los permisos», «aplica los permisos»).
+- `permisos.md`: la comprobación de los permisos de Drive contra lo que declara la raíz («revisa los permisos»), y cómo aplicar los cambios con el conector de Google Drive y el sí de quien administra.
 - `mantenimiento.md`: el mantenimiento de la carpeta en siete temas (seis de uso y la estructura), arreglar con el sí lo propio y programarlo como tarea («haz el mantenimiento de la carpeta», «haz el mantenimiento de lo mío», «verifica la carpeta», «programa el mantenimiento», 1.26.6), con el rastro de sus arreglos en la bitácora de cada proyecto (1.26.8).
 
 Abrir solo lee. Antes de escribir cualquier cosa en la carpeta se carga el anexo `escribir.md` de `conventions`, aunque sea una línea; para guardar un documento, mover algo o crear, `conventions` entera.

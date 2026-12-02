@@ -1811,6 +1811,39 @@ def zona_horaria(raiz, defecto="America/Mexico_City"):
     return None
 
 
+def escribe_en_proyecto(raiz, area, pd, guia, cuenta):
+    """(escribe, responsables, texto de proyecto.md): si la cuenta responde por el proyecto o colabora en él, por la
+    tabla de áreas de guia.md (responsable o «Colabora» del área) y la línea «Colabora:» de su «Quién participa» (P57)."""
+    reg = registro_personas(guia)
+    duenos, colab = celda_cuenta(raiz, area)
+    try:
+        tp = (pd / "proyecto.md").read_text(encoding="utf-8-sig")
+    except OSError:
+        tp = ""
+    quien = re.search(r"^## Qui[eé]n participa\s*$(.*?)(?=^## |\Z)", tp, re.M | re.S)
+    escribe = cuenta in duenos | colab | colaboran_en(quien.group(1) if quien else "", reg if reg.get("hay") else None)
+    return escribe, duenos, tp
+
+
+def fuera_del_proyecto(raiz, activo, guia, cuenta):
+    """El motivo en llano por el que esta cuenta no escribe en el proyecto, o None si escribe (P57). Leer sigue abierto:
+    esto solo para lo que cerrar.py escribiría. Sin cuenta no se sabe quién escribe, y no se rechaza."""
+    if not cuenta:
+        return None
+    area = activo.split("/", 1)[0]
+    escribe, duenos, _ = escribe_en_proyecto(raiz, area, raiz / activo, guia, cuenta)
+    if escribe:
+        return None
+    reg = registro_personas(guia)
+    nombres = sorted({nombre_de(d, reg) or d for d in duenos})
+    quienes = (" y ".join(nombres) + f", que responde{'n' if len(nombres) > 1 else ''} por {area}") if nombres \
+        else f"quien responde por {area} en la tabla de áreas de guia.md"
+    return (f"{cuenta} no responde por {activo} ni colabora en él, así que no escribe aquí: escribe {quienes}, y quien "
+            f"colabora en el área o en el proyecto. Para trabajar aquí, pide a {nombres[0] if nombres else 'su responsable'} "
+            "que te añada en «Colabora:» del proyecto; o pásale lo de hoy para que lo registre. Leer sí puedes. "
+            "No se escribió nada")
+
+
 def celda_cuenta(raiz, area):
     """(responsables, colaboran) del área según la tabla de guia.md: la celda Cuenta hasta la 1.24, Responsable y
     Colabora por «Quién es quién» desde la 1.25."""
@@ -2523,6 +2556,10 @@ def main(argv):
     if set(cambios) - _claves:
         print(json.dumps({"error": "cambios.json lleva claves que no conozco: " + ", ".join(f"«{k}»" for k in sorted(set(cambios) - _claves))
                           + " (van " + ", ".join(sorted(_claves)) + "). No se escribió nada", **s}, ensure_ascii=False)); return 1
+    _fuera = fuera_del_proyecto(raiz, activo, _guia, (opciones["--cuenta"] or "").strip().lower()) \
+        if "mantenimiento" not in cambios else None
+    if _fuera:
+        print(json.dumps({"error": _fuera, "fuera_del_proyecto": True, **s}, ensure_ascii=False)); return 1
     if "mantenimiento" in cambios:
         return rastro(raiz, activo, cambios, c, tz, _guia, _minima, (opciones["--cuenta"] or "").strip().lower(), comprobar, sin_fechas)
     malos = []
@@ -2829,14 +2866,8 @@ def rastro(raiz, activo, cambios, c, tz, guia, minima, cuenta, comprobar, sin_fe
     if not cuenta:
         malos.append("el rastro del mantenimiento va con --cuenta: solo lo escribe quien escribe en el proyecto")
     else:
-        reg = registro_personas(guia)
-        duenos, colab = celda_cuenta(raiz, area)
-        try:
-            tp = (pd / "proyecto.md").read_text(encoding="utf-8-sig")
-        except OSError:
-            tp = ""
-        quien = re.search(r"^## Qu[ií]en participa\s*$(.*?)(?=^## |\Z)", tp, re.M | re.S)
-        if cuenta not in duenos | colab | colaboran_en(quien.group(1) if quien else "", reg if reg.get("hay") else None):
+        escribe, _, tp = escribe_en_proyecto(raiz, area, pd, guia, cuenta)
+        if not escribe:
             malos.append(f"{cuenta} no es responsable ni colabora en {area} ni en este proyecto: el rastro lo escribe quien arregla lo suyo")
         if proyecto_terminado(tp):
             malos.append("el proyecto está terminado: no se toca, y su bitácora tampoco")
@@ -3000,7 +3031,7 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas):
         "«Tablero: sin el conector de artifacts en esta conversación: sincronízalo desde su botón», o «Tablero: esta cuenta no tiene» (list_artifacts no lo trae)."); n += 1
     if llano:
         pasos.append(f"{n}. Debajo del recuadro, en texto normal y en una línea cada uno: " + " · ".join(f"«{x}»" for x in llano) + "."); n += 1
-    pasos.append(f"{n}. Debajo también, solo si hay algo, lo que dice «Qué respondo al terminar» de cerrar.md: qué queda para la próxima en una línea, a quién avisar de otra área por un «Afecta a:», lo que quedó en fuentes/ pendiente de decidir si es confidencial, y la revisión de permisos si el paso 10b lo pide. Nada más: el resumen largo ya está en los archivos.")
+    pasos.append(f"{n}. Debajo también, solo si hay algo, lo que dice «Qué respondo al terminar» de cerrar.md: qué queda para la próxima en una línea, a quién avisar de otra área por un «Afecta a:» y lo que quedó en fuentes/ pendiente de decidir si es confidencial. Nada más: el resumen largo ya está en los archivos.")
     return pasos
 
 
