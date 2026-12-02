@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Not part of the plugin since 2.0.0 (P53): every root is up to date. It stays here only to build the tests' roots
 # from the invented root of pruebas/tablero/raiz, which keeps the forms before 1.22.
-"""Migra una raíz del método a la estructura de la 1.22, en lo que escribe la cuenta (skill sesion).
+"""Migra una raíz del método a la estructura de la 1.22, en lo que escribe la cuenta (skill session).
 
 Uso: migrar_estructura.py <raiz> --cuenta <correo> [--plan] [--plugin X.Y.Z] [--nombre "Nombre Apellido"] [--sin-consola]
                            [--personas [--nombres "correo=Nombre Apellido,correo=?"] [--listado <archivo>]]
@@ -24,7 +24,7 @@ que no migra (un área sin carpeta) va a «pendientes» con su motivo. Cualquier
 áreas ajenas para su responsable, y una raíz mezclada funciona porque scripts y skills leen los dos nombres durante la 1.22.
 Sin consola (la carpeta no está montada en la computadora) se corre en el contenedor sobre la copia que arma «espejo.py
 migracion», con --sin-consola (la entrada de la bitácora lleva la marca), y lo que cambia se devuelve con espejo.py;
-los renombrados de archivo los hace después el conector de Drive (skill sesion, migracion.md).
+los renombrados de archivo los hace después el conector de Drive (skill session, migracion.md).
 
 Lo que renombra (contrato, escribir.md, secciones 2, 3, 4 y 5), sin perder nada:
   guia.md       en la primera tabla de «## Áreas», la columna «Dueño» pasa a «Responsable» y se añade «Acceso»

@@ -19,7 +19,7 @@ Juanjo Jiménez-Alfaro, 2026-11-29, en el plan).
   read, Cuando the opening lists projects or is given that project's title, Entonces its title is neither shown nor
   matched; its line stays as today, with only its name and its responsible.
 
-Por la apertura de sesión (plugins/memoria/skills/sesion/abrir.py) con --cuenta, como P23 y P35, sobre la raíz de muestra
+Por la apertura de sesión (plugins/memoria/skills/session/abrir.py) con --cuenta, como P23 y P35, sobre la raíz de muestra
 de P05_lectores.py escrita en una carpeta temporal, con un área «shared-memory» añadida (TITULOS, abajo), y lo que
 imprime: la sección «=== PROYECTOS POR ÁREA», la sección «=== PROYECTO <ruta>» y la «=== RESPUESTA». Que la
 conversación lo diga así queda para la verificación: lo dice RESUMEN.md.
@@ -34,7 +34,7 @@ sys.path.insert(0, str(AQUI))
 from P05_lectores import MUESTRA, flujo  # noqa: E402  (la raíz de muestra, una sola copia; flujo: Informe, principal y Montaje)
 
 REPO = AQUI.parents[1]
-ABRIR = REPO / "plugins" / "memoria" / "skills" / "sesion" / "abrir.py"
+ABRIR = REPO / "plugins" / "memoria" / "skills" / "session" / "abrir.py"
 ANA, LUIS = "ana@muestra.mx", "luis@muestra.mx"   # Ana responde por las dos áreas; Luis colabora solo en shared-memory
 
 

@@ -28,7 +28,7 @@ sys.path.insert(0, str(AQUI))
 import flujo  # noqa: E402  (Informe, principal y Montaje)
 from P05_lectores import MUESTRA, PROYECTO_MD, PLAN, SEGUIMIENTO, REPO  # noqa: E402  (la raíz de muestra: una sola copia)
 
-SCRIPTS = REPO / "plugins" / "memoria" / "skills" / "desarrollo"
+SCRIPTS = REPO / "plugins" / "memoria" / "skills" / "development"
 RECOGER, AUDITAR = SCRIPTS / "recoger_github.py", SCRIPTS / "auditoria.py"
 LECTOR = REPO / "packages" / "context-core"   # context_core.dev_view.read_follow_up: lo que lee el tablero
 REPOSITORIO, PROYECTO = "muestra/portal", "ventas/portal"

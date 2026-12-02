@@ -7,7 +7,7 @@ Uso: python3 pruebas/sesion/probar_registro.py
 import json, pathlib, re, subprocess, sys, tempfile, unicodedata
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from comun import raiz_migrada, raiz_125
 PL = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "memoria"
-ABRIR, PERM, VERIF = PL / "skills/sesion/abrir.py", PL / "skills/sesion/permisos.py", PL / "verificar.sh"
+ABRIR, PERM, VERIF = PL / "skills/session/abrir.py", PL / "skills/session/permisos.py", PL / "verificar.sh"
 fallos = 0
 def ok(c, t):
     global fallos
@@ -16,7 +16,7 @@ def ok(c, t):
 print("El registro de personas")
 # abrir.py lo toma de context_core (paso 0 de la versión alojada): estos casos prueban el paquete, que es lo que corre, tal
 # como va metido en el script
-t = (PL / "skills/sesion/abrir.py").read_text(encoding="utf-8")
+t = (PL / "skills/session/abrir.py").read_text(encoding="utf-8")
 exec(t[t.index("# --- quién escribe"):t.index("# --- fin de quién escribe ---")], {"re": re})
 ns = vars(sys.modules["context_core.compat"])
 R_ = ns["registro_personas"]; F = ns["fila_cuentas"]; C = ns["colaboran_en"]
@@ -121,7 +121,7 @@ ok("guia.md sin «Quién es quién»" in v9, "la tabla con Colabora y sin regist
 (R5 / "guia.md").write_text(g5, encoding="utf-8")
 
 print("\nEl tablero, igual en las dos formas")
-GV = PL / "skills/tablero/generar_vista.py"
+GV = PL / "skills/board/generar_vista.py"
 def tablero(raiz, c):
     out = pathlib.Path(tempfile.mkdtemp()) / "t"
     subprocess.run([sys.executable, str(GV), str(raiz), str(out), "--cuenta", c, "--version", "prueba"], check=True, stdout=subprocess.DEVNULL)
@@ -147,13 +147,13 @@ ok(any(f.get("personas") and "eva@ejemplo.test" in f.get("guia", "") for f in jx
 
 print("\nLa puesta al día programada, igual en las dos formas")
 if True:
-    src = (PL / "skills/tablero/barrido.py").read_text(encoding="utf-8")
+    src = (PL / "skills/board/barrido.py").read_text(encoding="utf-8")
     nsb = {"__name__": "x"}
     exec(compile(src.split("\nif __name__")[0], "barrido.py", "exec"), nsb)
     for c in ["ana@ejemplo.test", "beto@ejemplo.test", "carla@ejemplo.test", "eva@ejemplo.test"]:
         ok(nsb["areas_de_la_cuenta"](R2, c) == nsb["areas_de_la_cuenta"](R5, c) and nsb["areas_de_la_cuenta"](R5, c), f"barrido.py: {c} tiene las mismas áreas ({sorted(nsb['areas_de_la_cuenta'](R5, c))})")
     ok(nsb["colabora_en"](R5 / "operacion" / "soporte", "dani@ejemplo.test") and nsb["colabora_en"](R2 / "operacion" / "soporte", "dani@ejemplo.test"), "barrido.py: quien colabora en un proyecto, por su nombre")
-AC = PL / "skills/tablero/aplicar_cambios.py"
+AC = PL / "skills/board/aplicar_cambios.py"
 _src = AC.read_text(encoding="utf-8"); _src = _src[:_src.index("MIAS, COLABORA = mis_areas()")]
 def mis(raiz, c):
     _a = sys.argv; sys.argv = ["x", str(raiz), "/dev/null", "--cuenta", c]
@@ -164,7 +164,7 @@ def mis(raiz, c):
 for c in ["ana@ejemplo.test", "beto@ejemplo.test", "carla@ejemplo.test", "eva@ejemplo.test"]:
     ok(mis(R2, c) == mis(R5, c) and any(mis(R5, c)), f"aplicar_cambios.py: {c} es responsable y colabora en lo mismo ({mis(R5, c)})")
 
-_cs = (PL / "skills/sesion/cerrar.py").read_text(encoding="utf-8")
+_cs = (PL / "skills/session/cerrar.py").read_text(encoding="utf-8")
 _nc = {"__name__": "x"}; exec(compile(_cs.split("\nif __name__")[0], "cerrar.py", "exec"), _nc)
 for a_ in ["ventas", "legal", "personas", "operacion"]:
     ok(_nc["celda_cuenta"](R2, a_) == _nc["celda_cuenta"](R5, a_) and _nc["celda_cuenta"](R5, a_)[0], f"cerrar.py: quién escribe el Estatus de {a_} es lo mismo ({_nc['celda_cuenta'](R5, a_)})")

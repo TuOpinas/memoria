@@ -37,21 +37,21 @@ print("Una sola regla de acceso a un área")
 for forma, (raiz, _) in (("1.22", raiz_migrada()), ("1.25", raiz_125())):
     con_acceso(raiz, "personas", "Restringidas")
     con_acceso(raiz, "operacion", "Abiertas")
-    o = correr(PL / "skills/sesion/abrir.py", raiz, "--cuenta", "carla@ejemplo.test", "--sin-fechas")
+    o = correr(PL / "skills/session/abrir.py", raiz, "--cuenta", "carla@ejemplo.test", "--sin-fechas")
     ok(re.search(r"^- personas/ · restringida", o, re.M) and not re.search(r"^- operacion/ · restringida", o, re.M), f"{forma}: la apertura lee «Restringidas» cerrada y «Abiertas» abierta")
     s = pathlib.Path(tempfile.mkdtemp())
-    correr(PL / "skills/tablero/generar_vista.py", raiz, s, "--sin-fechas")
+    correr(PL / "skills/board/generar_vista.py", raiz, s, "--sin-fechas")
     a = areas_del_tablero(s)
     ok(a.get("personas") is True and a.get("operacion") is False, f"{forma}: el tablero también (hasta la 1.25.2 daba «Restringidas» abierta)")
-    o = correr(PL / "skills/sesion/permisos.py", raiz, "--plan")
+    o = correr(PL / "skills/session/permisos.py", raiz, "--plan")
     ok("área personas/ (declarada restringida)" in o and "área operacion/ (declarada" not in o, f"{forma}: permisos.py también")
 # 1.25, «Acceso» que no dice ni Abierta ni Restringida: falla cerrado en la apertura y el tablero; verificar.sh pide arreglar
 # la celda y no toma «Todo el equipo» por un nombre
 raiz, _ = raiz_125()
 con_acceso(raiz, "operacion", "Restr.")
-o = correr(PL / "skills/sesion/abrir.py", raiz, "--cuenta", "carla@ejemplo.test", "--sin-fechas")
+o = correr(PL / "skills/session/abrir.py", raiz, "--cuenta", "carla@ejemplo.test", "--sin-fechas")
 ok(re.search(r"^- operacion/ · restringida", o, re.M), "1.25: un «Acceso» que no se entiende lee el área restringida en la apertura")
-s = pathlib.Path(tempfile.mkdtemp()); correr(PL / "skills/tablero/generar_vista.py", raiz, s, "--sin-fechas")
+s = pathlib.Path(tempfile.mkdtemp()); correr(PL / "skills/board/generar_vista.py", raiz, s, "--sin-fechas")
 ok(areas_del_tablero(s).get("operacion") is True, "y en el tablero")
 v = subprocess.run(["bash", str(PL / "verificar.sh"), str(raiz)], capture_output=True, text=True).stdout
 ok(re.search(r"columna Acceso sin «Abierta» ni «Restringida»\s+operacion", v) and "«Todo el equipo», en «Quién la lee»" not in v,

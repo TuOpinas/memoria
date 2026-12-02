@@ -15,7 +15,7 @@ if [ -z "$VERSION" ]; then
   exit 1
 fi
 VERSION_CONTRATO="${VERSION%.*}"
-if ! grep -q "Versión del método: \*\*$VERSION_CONTRATO\*\*" "$SKILLS/convenciones/SKILL.md"; then
+if ! grep -q "Versión del método: \*\*$VERSION_CONTRATO\*\*" "$SKILLS/conventions/SKILL.md"; then
   echo "convenciones/SKILL.md no declara la versión $VERSION_CONTRATO. Corrígelo antes de generar." >&2
   exit 1
 fi
@@ -32,7 +32,7 @@ descripcion() {
 }
 
 # Order of the index: the contract first, then the work cycle, the migration at the end
-INDICE="convenciones sesion nuevo entregable revisar donde-va consulta tablero desarrollo migrar calidad"
+INDICE="conventions session new entregable revisar donde-va ask board development migrar review"
 
 # El cuerpo se genera aparte para sacarle una huella: la primera línea lleva versión y huella,
 # así que cualquier cambio de texto cambia esa línea aunque el número sea el mismo.
@@ -43,16 +43,16 @@ trap 'rm -f "$CUERPO"' EXIT
   echo
   echo "---"
   echo
-  if [ "$(cuerpo "$SKILLS/convenciones/SKILL.md" | wc -l)" -lt 5 ]; then
-    echo "La skill convenciones sale vacía: revisa su cabecera" >&2; exit 1
+  if [ "$(cuerpo "$SKILLS/conventions/SKILL.md" | wc -l)" -lt 5 ]; then
+    echo "La skill conventions sale vacía: revisa su cabecera" >&2; exit 1
   fi
-  cuerpo "$SKILLS/convenciones/SKILL.md"
+  cuerpo "$SKILLS/conventions/SKILL.md"
   # los anexos del contrato, que el plugin lee a demanda, van enteros: metodo.md es para quien no tiene el plugin
   for anexo in escribir raices montaje; do
-    [ -f "$SKILLS/convenciones/$anexo.md" ] || { echo "Falta el anexo $anexo.md del contrato" >&2; exit 1; }
+    [ -f "$SKILLS/conventions/$anexo.md" ] || { echo "Falta el anexo $anexo.md del contrato" >&2; exit 1; }
     echo
     # cada encabezado baja un nivel y el título pasa a «Anexo:», salvo dentro de un bloque de código, que son ejemplos
-    tr -d '\r' < "$SKILLS/convenciones/$anexo.md" | awk '/^```/{c=!c} !c && /^# /{sub(/^# /, "## Anexo: "); print; next} !c && /^##+ /{sub(/^#/, "##")} {print}' | cat -s
+    tr -d '\r' < "$SKILLS/conventions/$anexo.md" | awk '/^```/{c=!c} !c && /^# /{sub(/^# /, "## Anexo: "); print; next} !c && /^##+ /{sub(/^#/, "##")} {print}' | cat -s
   done
   echo
   echo "---"
@@ -77,10 +77,10 @@ trap 'rm -f "$CUERPO"' EXIT
   echo
   echo 'Cerrar una sesión y publicar un documento, tal como los sigue Claude con el plugin. Donde se nombra una herramienta que no tienes (`abrir.py`, `cerrar.py`, `device_bash`, `ArtifactData`, el tablero), haz lo mismo a mano o sáltalo: sin `cerrar.py`, escribe cada archivo del cierre a mano, releyéndolo justo antes. Lo que no se salta: los registros solo crecen, nada se registra sin el sí de quien decide, y nadie escribe fuera de su área.'
   for anexo in cerrar; do
-    [ -f "$SKILLS/sesion/$anexo.md" ] || { echo "Falta el anexo $anexo.md de sesion" >&2; exit 1; }
+    [ -f "$SKILLS/session/$anexo.md" ] || { echo "Falta el anexo $anexo.md de session" >&2; exit 1; }
     echo
     # cada encabezado baja un nivel, salvo los de dentro de un bloque de código, que son ejemplos de un registro
-    tr -d '\r' < "$SKILLS/sesion/$anexo.md" | awk '/^```/{c=!c} !c && /^#+ /{sub(/^#/, "##")} {print}' | cat -s
+    tr -d '\r' < "$SKILLS/session/$anexo.md" | awk '/^```/{c=!c} !c && /^#+ /{sub(/^#/, "##")} {print}' | cat -s
   done
   echo
   echo "## Publicar un documento"

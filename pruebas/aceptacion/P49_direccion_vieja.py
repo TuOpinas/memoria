@@ -47,7 +47,7 @@ PLUGIN = repositorio()
 
 
 def receta(paso3, marketplace):
-    """La sección con la forma de la receta que escribe la skill nuevo (campo 5 del encargo)."""
+    """La sección con la forma de la receta que escribe la skill new (campo 5 del encargo)."""
     return ("## Cómo conectarte\n\n"
             "1. Abre Claude Code en la carpeta de la organización.\n"
             "2. Añade el marketplace del plugin.\n"

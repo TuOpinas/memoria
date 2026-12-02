@@ -23,7 +23,7 @@ sys.path.insert(0, str(AQUI))
 import flujo  # noqa: E402  (solo Informe, principal y Montaje: la línea «RESULTADO:» y la salida 2 si no se monta)
 
 REPO = AQUI.parents[1]
-GENERADOR = REPO / "plugins" / "memoria" / "skills" / "tablero" / "generar_vista.py"
+GENERADOR = REPO / "plugins" / "memoria" / "skills" / "board" / "generar_vista.py"
 PORTAL, CAMPANA = "ventas--portal", "ventas--campana"   # con la sección «## Desarrollo» y sin ella
 PROYECTO_MD = "ventas/portal/proyecto.md"
 DISENO = "ventas/portal/entregables/diseno.md"

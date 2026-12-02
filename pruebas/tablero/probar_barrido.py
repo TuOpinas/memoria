@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prueba el barrido (skills/tablero/barrido.py) con una raíz inventada: cada detector, la reconciliación con la cola
+"""Prueba el barrido (skills/board/barrido.py) con una raíz inventada: cada detector, la reconciliación con la cola
 (no repite, no vuelve a proponer lo descartado, borra lo que ya no es cierto, no toca lo de proyectos que no vienen)
 y que aplicar_cambios.py deja las propuestas en paz. No toca ninguna raíz real."""
 import os, sys, json, pathlib, subprocess, tempfile, shutil
@@ -10,7 +10,7 @@ def _plan(txt):
     return json.loads(open(r["plan"], encoding="utf-8").read()) if isinstance(r, dict) and r.get("plan") else r
 
 AQUI = pathlib.Path(__file__).resolve().parent
-TABLERO = AQUI.parent.parent / "plugins/memoria/skills/tablero"
+TABLERO = AQUI.parent.parent / "plugins/memoria/skills/board"
 BARRIDO, APLICAR = TABLERO / "barrido.py", TABLERO / "aplicar_cambios.py"
 fallos = []
 def ok(c, q):

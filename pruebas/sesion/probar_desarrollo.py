@@ -10,7 +10,7 @@ que avisa la apertura.
 import pathlib, re, shutil, subprocess, sys, tempfile
 
 AQUI = pathlib.Path(__file__).resolve().parent
-ABRIR = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "sesion" / "abrir.py"
+ABRIR = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "session" / "abrir.py"
 fallos = 0
 
 
@@ -64,7 +64,7 @@ c, o = abrir(r)
 a = del_kit(o)
 ok(c == 0, "abre sin error")
 ok(len(a) == 1 and "Diseño, Prototipos están por crear" in a[0], "las piezas por crear van en una sola línea")
-ok("skills/desarrollo/plantillas/" in a[0], "y dice dónde están las plantillas")
+ok("skills/development/plantillas/" in a[0], "y dice dónde están las plantillas")
 
 print("Con el kit montado; las claves de antes de la 2.0.0 no avisan de nada")
 r = raiz()

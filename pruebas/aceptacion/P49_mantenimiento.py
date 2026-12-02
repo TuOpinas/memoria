@@ -6,7 +6,7 @@
   the plugin's in the lines of «Cómo conectarte», with an exact replacement and nothing else of `guia.md`; for any other
   account, it is said as the context owner's
 
-Por el contrato del encargo (campo 3): en plugins/memoria/skills/sesion/mantenimiento.md, la tabla que sigue a
+Por el contrato del encargo (campo 3): en plugins/memoria/skills/session/mantenimiento.md, la tabla que sigue a
 «**Uno a uno, con su pregunta**» tiene una fila cuya primera celda contiene «Cómo conectarte» y cuya segunda celda
 contiene «reemplazo exacto» y «Del responsable de contexto». Que la conversación lo haga así queda para la verificación
 en pantalla. Cómo se lee el escenario está en RESUMEN.md.
@@ -19,7 +19,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import flujo  # noqa: E402  (solo Informe, Montaje y principal)
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
-MANTENIMIENTO = RAIZ / "plugins" / "memoria" / "skills" / "sesion" / "mantenimiento.md"
+MANTENIMIENTO = RAIZ / "plugins" / "memoria" / "skills" / "session" / "mantenimiento.md"
 ANCLA = "**Uno a uno, con su pregunta**"
 
 

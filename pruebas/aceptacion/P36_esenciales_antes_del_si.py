@@ -29,7 +29,7 @@ from P05_lectores import MUESTRA, PLAN, flujo  # noqa: E402  (la muestra; flujo:
 
 REPO = AQUI.parents[1]
 CONTEXT_CORE = REPO / "packages" / "context-core"
-VISTA = REPO / "plugins" / "memoria" / "skills" / "tablero" / "vista.html"
+VISTA = REPO / "plugins" / "memoria" / "skills" / "board" / "vista.html"
 MARCA = "data-esencial"
 SUFIJO = "(esencial)"
 

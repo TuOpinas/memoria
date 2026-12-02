@@ -12,7 +12,7 @@ def funciones(ruta, nombres):
     for n in nombres:
         m = re.search(rf"^def {n}\(.*?(?=^\S)", src, re.M | re.S); exec(m.group(0), ns)
     return ns
-A = funciones("skills/sesion/abrir.py", ["lectores_de", "solo_nombre"]); A["restringida_celda"] = _cc.restringida_celda
+A = funciones("skills/session/abrir.py", ["lectores_de", "solo_nombre"]); A["restringida_celda"] = _cc.restringida_celda
 CELDAS = {  # celda: (restringida, a quiénes)
     "Restringida: Ana Prueba y Beto Prueba": (True, "a Ana Prueba y Beto Prueba"),
     "Restringida a dirección": (True, "a dirección"),
@@ -34,7 +34,7 @@ CELDAS = {  # celda: (restringida, a quiénes)
     "nunca restringida": (False, None),
     "no (aún) restringida": (False, None),
 }
-h = (P / "skills/tablero/vista.html").read_text(encoding="utf-8")
+h = (P / "skills/board/vista.html").read_text(encoding="utf-8")
 js = h[h.index("const restringidaCelda"):h.index("\nfunction noLeido")] + "\n" + h[h.index("const soloNombre"):h.index("\n", h.index("const soloNombre"))]
 js += "\nconst c = " + json.dumps(list(CELDAS)) + ";\nconsole.log(JSON.stringify(c.map(x => [restringidaCelda(x), lectoresDe(x)])));"
 J = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True).stdout)
@@ -57,7 +57,7 @@ def _rx_zona(ruta):
     src = (P / ruta).read_text(encoding="utf-8")
     m = re.search(r'r"(\^\\s\*\[-\*\]\?\\s\*\\\*\*\\s\*zona horaria[^"]*)"', src)
     return m.group(1) if m else None
-_za, _ze = _rx_zona("skills/sesion/abrir.py"), _rx_zona("espejo.py")
+_za, _ze = _rx_zona("skills/session/abrir.py"), _rx_zona("espejo.py")
 bien = bool(_za) and _za == _ze
 print(("  bien  " if bien else "  FALLA ") + "la línea «Zona horaria:» se lee igual en abrir.py y en espejo.py"); fallos += not bien
 # sin_carpeta (1.23): el primer párrafo de guia.md; la sesión y el tablero la toman de context_core
@@ -75,7 +75,7 @@ for entrada, sale in casos:
     print(("  bien  " if bien else "  FALLA ") + f"sin_carpeta({entrada!r})"); fallos += not bien
 # ID_VALIDO (1.24.8): generar_vista.py va suelto a la computadora y lleva su copia; la de datos.py la usa también plan_subida.py
 _idv = lambda ruta: (re.search(r'^ID_VALIDO = re\.compile\((r"[^"]*")\)', (P / ruta).read_text(encoding="utf-8"), re.M) or [None, None])[1]
-bien = bool(_idv("skills/tablero/datos.py")) and _idv("skills/tablero/datos.py") == _idv("skills/tablero/generar_vista.py") and "ID_VALIDO = " not in (P / "skills/tablero/plan_subida.py").read_text(encoding="utf-8")
+bien = bool(_idv("skills/board/datos.py")) and _idv("skills/board/datos.py") == _idv("skills/board/generar_vista.py") and "ID_VALIDO = " not in (P / "skills/board/plan_subida.py").read_text(encoding="utf-8")
 print(("  bien  " if bien else "  FALLA ") + "ID_VALIDO es el mismo en datos.py y generar_vista.py, y plan_subida.py usa el de datos.py"); fallos += not bien
 # con_archivados (1.23): la sesión, el tablero y el barrido la toman de context_core; test_compat.py la compara con la 1.25.1
 sys.exit(1 if fallos else 0)

@@ -7,7 +7,7 @@ Two things every caller that serves a root needs the same way, so they live here
   the decisions that answer it, wherever the answer is written (another project, an older archive). A challenge is open
   while nothing answers it. `consultar`, `abrir_sesion` and the board read the same index.
 - `public_reference(text, root)`: a field that names paths or decisions («Afecta a», «Cuestiona a», «Escribió») with
-  every reference into a restricted zone cut to the name of the zone, which `convenciones` section 7 lets anyone see:
+  every reference into a restricted zone cut to the name of the zone, which `conventions` section 7 lets anyone see:
   a restricted area to «area/», a restricted project to «area/project», anything inside `restringido/` to the project
   (or folder) that holds it.
 

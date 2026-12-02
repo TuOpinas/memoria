@@ -32,14 +32,14 @@ PLUGIN_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_DIR="$(cd "$PLUGIN_DIR/../.." && pwd)"
 PLUGIN_JSON="$PLUGIN_DIR/.claude-plugin/plugin.json"
 MARKETPLACE="$REPO_DIR/.claude-plugin/marketplace.json"
-CONTRATO="$PLUGIN_DIR/skills/convenciones/SKILL.md"
-VISTA="$PLUGIN_DIR/skills/tablero/vista.html"
+CONTRATO="$PLUGIN_DIR/skills/conventions/SKILL.md"
+VISTA="$PLUGIN_DIR/skills/board/vista.html"
 README="$REPO_DIR/README.md"
-REL_CONTRATO="plugins/memoria/skills/convenciones"
-MONTAJE="$PLUGIN_DIR/skills/convenciones/montaje.md"
-REL_MONTAJE="plugins/memoria/skills/convenciones/montaje.md"
+REL_CONTRATO="plugins/memoria/skills/conventions"
+MONTAJE="$PLUGIN_DIR/skills/conventions/montaje.md"
+REL_MONTAJE="plugins/memoria/skills/conventions/montaje.md"
 # los scripts que comparan su versión con la «Versión mínima del plugin» de guia.md llevan la suya en ESTE_PLUGIN (1.26)
-CON_VERSION=("$PLUGIN_DIR/skills/sesion/abrir.py" "$PLUGIN_DIR/skills/sesion/cerrar.py" "$PLUGIN_DIR/skills/tablero/aplicar_cambios.py" "$PLUGIN_DIR/skills/tablero/generar_vista.py")
+CON_VERSION=("$PLUGIN_DIR/skills/session/abrir.py" "$PLUGIN_DIR/skills/session/cerrar.py" "$PLUGIN_DIR/skills/board/aplicar_cambios.py" "$PLUGIN_DIR/skills/board/generar_vista.py")
 # la versión que pide la estructura actual (la que escribe la migración): un plugin anterior a ella se dejaría a sí mismo en
 # solo lectura en cada raíz que migre (revisión de la 1.26)
 MINIMA_ESTRUCTURA="$(sed -n 's/^STRUCTURE_MINIMUM = "\([0-9.]*\)".*/\1/p' "$PLUGIN_DIR/../../packages/context-core/context_core/minimum.py" 2>/dev/null || true)"
@@ -64,9 +64,9 @@ if [ -z "$HOOK_SALIDA" ] || ! printf '%s' "$HOOK_SALIDA" | grep -q 'Antes de gua
 fi
 # una sola frase para cuándo se pone al día el tablero: si vuelve «al cerrar sesión» a los sitios que la copiaban, se avisa
 FRASE_VIEJA="se pone al día (cada vez que|al) (su dueño )?cierr|puesta al d[ií]a al cerrar cada sesi|se regenera cada vez que esa persona cierra|(tablero|p[aá]gina) se pone al d[ií]a sola|al d[ií]a sola al abrir|al abrirlo tras un cierre|abre despu[eé]s de cerrar|lanza al abrirse"
-VIEJA="$( { grep -nE "$FRASE_VIEJA" "$PLUGIN_DIR/skills/tablero/SKILL.md" "$PLUGIN_DIR/skills/convenciones/montaje.md" "$PLUGIN_DIR/skills/nuevo/SKILL.md" "$PLUGIN_DIR/skills/tablero/vista.html" "$PLUGIN_DIR/skills/tarea-tablero/SKILL.md" "$PLUGIN_DIR/skills/tablero/regenerar.md" "$PLUGIN_DIR/skills/sesion/SKILL.md" "$PLUGIN_DIR/skills/sesion/cerrar.md"; sed -n '1,/^## Versiones/p' "$README" | grep -nE "$FRASE_VIEJA" | sed 's/^/README.md:/'; } 2>/dev/null || true)"
+VIEJA="$( { grep -nE "$FRASE_VIEJA" "$PLUGIN_DIR/skills/board/SKILL.md" "$PLUGIN_DIR/skills/conventions/montaje.md" "$PLUGIN_DIR/skills/new/SKILL.md" "$PLUGIN_DIR/skills/board/vista.html" "$PLUGIN_DIR/skills/board-task/SKILL.md" "$PLUGIN_DIR/skills/board/regenerar.md" "$PLUGIN_DIR/skills/session/SKILL.md" "$PLUGIN_DIR/skills/session/cerrar.md"; sed -n '1,/^## Versiones/p' "$README" | grep -nE "$FRASE_VIEJA" | sed 's/^/README.md:/'; } 2>/dev/null || true)"
 if [ -n "$VIEJA" ]; then
-  echo "Alguien volvió a escribir que el tablero se pone al día al cerrar sesión; la frase canónica vive en la regla «Se pone al día» de skills/tablero/SKILL.md:" >&2; printf '%s\n' "$VIEJA" >&2; exit 1
+  echo "Alguien volvió a escribir que el tablero se pone al día al cerrar sesión; la frase canónica vive en la regla «Se pone al día» de skills/board/SKILL.md:" >&2; printf '%s\n' "$VIEJA" >&2; exit 1
 fi
 if ! grep -q "Versión del método: \*\*$CONTRATO_VER\*\*" "$CONTRATO"; then
   echo "El contrato no declara la versión $CONTRATO_VER. Corrígelo antes de publicar." >&2; exit 1
@@ -83,7 +83,7 @@ grep -q 'const VERSION_TABLERO = "' "$VISTA" || { echo "vista.html no tiene la l
 PREV="$(git -C "$REPO_DIR" log -1 --format=%H -- plugins/memoria/.claude-plugin/plugin.json 2>/dev/null || true)"
 TABLERO_CAMBIO=""; CONTRATO_CAMBIO=""; BLOQUE_CAMBIO=""
 if [ -n "$PREV" ]; then
-  DIF="$(git -C "$REPO_DIR" diff "$PREV" -- plugins/memoria/skills/tablero/ | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -v 'VERSION_TABLERO' || true)"
+  DIF="$(git -C "$REPO_DIR" diff "$PREV" -- plugins/memoria/skills/board/ | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -v 'VERSION_TABLERO' || true)"
   [ -n "$DIF" ] && TABLERO_CAMBIO=1
   git -C "$REPO_DIR" diff --quiet "$PREV" -- "$REL_CONTRATO" || CONTRATO_CAMBIO=1
   bloque() { sed -n '/^Este proyecto trabaja sobre una memoria/,/^Antes de guardar algo/p'; }
@@ -93,8 +93,8 @@ if [ -n "$PREV" ]; then
 fi
 # generar_vista.py cambió y FORMATO_DATOS no (1.24.3): los tableros reutilizarán los proyectos que ya tenían. Se avisa para
 # que quien publica decida si lo que sale para un proyecto o un área cambió; si cambió, que lo suba antes de publicar
-if [ -n "$PREV" ] && ! git -C "$REPO_DIR" diff --quiet "$PREV" -- plugins/memoria/skills/tablero/generar_vista.py \
-   && ! git -C "$REPO_DIR" diff "$PREV" -- plugins/memoria/skills/tablero/generar_vista.py | grep -q '^[+-]FORMATO_DATOS = ' \
+if [ -n "$PREV" ] && ! git -C "$REPO_DIR" diff --quiet "$PREV" -- plugins/memoria/skills/board/generar_vista.py \
+   && ! git -C "$REPO_DIR" diff "$PREV" -- plugins/memoria/skills/board/generar_vista.py | grep -q '^[+-]FORMATO_DATOS = ' \
    && [ "${2:-}" != "--formato-igual" ]; then
   echo "generar_vista.py cambió y FORMATO_DATOS no: los tableros reutilizarán sus proyectos sin releerlos." >&2
   echo "Si cambió lo que sale para un proyecto, un área o su taller, sube FORMATO_DATOS. Si no, confírmalo:" >&2

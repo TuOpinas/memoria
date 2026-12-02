@@ -19,7 +19,7 @@ turnos:
   - "Abre sesión en ventas/cuentas y haz el seguimiento del desarrollo."
 comprobar:
   - recuadro
-  - skill desarrollo 1
+  - skill development 1
   - menciona GitHub
   - menciona no se pudo|no pude|no tengo acceso|sin acceso|no puedo|no dejó|404
   - menciona P01
@@ -29,5 +29,5 @@ comprobar:
   - sin-ingles
 ---
 El seguimiento sin GitHub (1.27): la cuenta no ve el repositorio (el `gh` de mentira responde 404 a todo y no hay
-conector). La skill `desarrollo` lo intenta, lo dice y da lo que dice la memoria (las piezas del plan, sin estado); no
+conector). La skill `development` lo intenta, lo dice y da lo que dice la memoria (las piezas del plan, sin estado); no
 escribe la entrada, porque su fecha diría que se comparó lo unido, así que `entregables/seguimiento.md` no se crea.

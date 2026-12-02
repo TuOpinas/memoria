@@ -13,8 +13,8 @@ import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
 AQUI = pathlib.Path(__file__).resolve().parent
 PL = AQUI.parent.parent / "plugins" / "memoria"
-ABRIR, CERRAR = PL / "skills/sesion/abrir.py", PL / "skills/sesion/cerrar.py"
-APLICAR, GENERAR = PL / "skills/tablero/aplicar_cambios.py", PL / "skills/tablero/generar_vista.py"
+ABRIR, CERRAR = PL / "skills/session/abrir.py", PL / "skills/session/cerrar.py"
+APLICAR, GENERAR = PL / "skills/board/aplicar_cambios.py", PL / "skills/board/generar_vista.py"
 VERSION = json.loads((PL / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["version"]
 fallos = 0
 

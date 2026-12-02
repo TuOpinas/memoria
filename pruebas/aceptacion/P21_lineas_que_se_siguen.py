@@ -26,7 +26,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P05_lectores import *  # noqa: E402,F401,F403  (la muestra, cómo se corre el generador y lo que dice la muestra: una sola copia)
 import atexit, json, re, shutil, subprocess, tempfile  # noqa: E402
 
-VISTA = REPO / "plugins" / "memoria" / "skills" / "tablero" / "vista.html"
+VISTA = REPO / "plugins" / "memoria" / "skills" / "board" / "vista.html"
 INICIO, FIN = "// >>> trazado", "// <<< trazado"
 VISTAS = ("datos", "componentes", "infraestructura")
 TOL = 0.5   # px: lo que se perdona al tocar un borde
@@ -38,8 +38,8 @@ MUESTRA_PLUGIN = '''## Componentes
 | Claude | Runs the skills, reads and writes through the person's tools | Anthropic | sí | Start notice and controls · Skills |
 | Start notice and controls | The minimum opening on every conversation; asks to open the memory and keeps outputs out of it | TuOpinas/memoria:plugins/memoria/hooks/ | | Session scripts |
 | Skills | The method: session, contract, style, deliverable, review, quality, director, board, development and the rest | TuOpinas/memoria:plugins/memoria/skills/ | | Session scripts · Board scripts · Subagents |
-| Session scripts | Open, close, permissions, maintenance and migration of a project | TuOpinas/memoria:plugins/memoria/skills/sesion/*.py | | context_core · The folder |
-| Board scripts | Generate the board's data, apply its queue, plan the upload and sweep for what sessions forgot | TuOpinas/memoria:plugins/memoria/skills/tablero/*.py | | context_core · The folder · The board |
+| Session scripts | Open, close, permissions, maintenance and migration of a project | TuOpinas/memoria:plugins/memoria/skills/session/*.py | | context_core · The folder |
+| Board scripts | Generate the board's data, apply its queue, plan the upload and sweep for what sessions forgot | TuOpinas/memoria:plugins/memoria/skills/board/*.py | | context_core · The folder · The board |
 | context_core | The rules the scripts share, inlined in each one | TuOpinas/memoria:packages/context-core/ | | |
 | Subagents | Scenarios, verification in each model, follow-up | TuOpinas/memoria:plugins/memoria/agents/ | | GitHub |
 | The folder | The organization's memory in Drive | Google Drive of each organization | sí | |

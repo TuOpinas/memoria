@@ -6,7 +6,7 @@ Uso: python3 pruebas/tablero/probar_que_hay.py
 """
 import ast, datetime, pathlib, re, sys
 
-GV = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "memoria" / "skills" / "tablero" / "generar_vista.py"
+GV = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "memoria" / "skills" / "board" / "generar_vista.py"
 src = GV.read_text(encoding="utf-8")
 arbol = ast.parse(src)
 ns = {"re": re, "datetime": datetime, "SIN_FECHAS": False}

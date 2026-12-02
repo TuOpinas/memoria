@@ -3,7 +3,7 @@
 pruebas/aceptacion/correr.py. No es una prueba de una pieza: correr.py solo corre los archivos que empiezan por una pieza
 y «_».
 
-1. El control es la plantilla del kit (plugins/memoria/skills/desarrollo/plantillas/pruebas-aceptacion.yml) con lo que
+1. El control es la plantilla del kit (plugins/memoria/skills/development/plantillas/pruebas-aceptacion.yml) con lo que
    este repositorio rellena, y nada más: lo construye adaptar() y tiene que salir igual, línea por línea, sin contar el
    commit al que va fijada cada acción, que sube Dependabot en el workflow y no en la plantilla. Su cabecera lleva la
    huella del cuerpo de la plantilla de la que salió (sin su primer párrafo ni los commits): si la plantilla cambió
@@ -27,7 +27,7 @@ sys.path.insert(0, str(AQUI))
 import flujo  # noqa: E402
 
 WF = RAIZ / ".github" / "workflows" / "pruebas-aceptacion.yml"
-PLANTILLA = RAIZ / "plugins" / "memoria" / "skills" / "desarrollo" / "plantillas" / "pruebas-aceptacion.yml"
+PLANTILLA = RAIZ / "plugins" / "memoria" / "skills" / "development" / "plantillas" / "pruebas-aceptacion.yml"
 A = "pruebas/aceptacion"
 L = ".github/piezas-activas.txt"
 CORRER = (AQUI / "correr.py").read_text(encoding="utf-8")

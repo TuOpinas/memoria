@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Prueba cerrar.py (skill sesion): escribe lo del cierre archivo por archivo sin pisar a nadie.
+"""Prueba cerrar.py (skill session): escribe lo del cierre archivo por archivo sin pisar a nadie.
 
 Uso: python3 pruebas/sesion/probar_cerrar.py
 """
 import importlib.util, json, os, pathlib, shutil, subprocess, sys, tempfile, threading, time
 
 AQUI = pathlib.Path(__file__).resolve().parent
-CERRAR = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "sesion" / "cerrar.py"
+CERRAR = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "session" / "cerrar.py"
 fallos = 0
 
 

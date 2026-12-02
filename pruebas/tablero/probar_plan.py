@@ -7,7 +7,7 @@ def _plan(txt):
     r = json.loads(txt)
     return json.loads(open(r["plan"], encoding="utf-8").read()) if isinstance(r, dict) and r.get("plan") else r
 AQUI = pathlib.Path(__file__).resolve().parent
-TABLERO = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "tablero"
+TABLERO = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "board"
 PLAN, PREPARAR = TABLERO / "plan_subida.py", TABLERO.parent.parent / "preparar.py"
 fallos = []
 def ok(c, m):
@@ -23,7 +23,7 @@ tmp = pathlib.Path(tempfile.mkdtemp())
 try:
     print("preparar.py --trabajo deja la carpeta de trabajo lista")
     trab = tmp / "trabajo"; escribir(trab / "base" / "viejo.json", "{}")
-    rc, out, err = corre(PREPARAR, "$HOME/tablero", "skills/tablero/generar_vista.py", "--trabajo", trab)
+    rc, out, err = corre(PREPARAR, "$HOME/tablero", "skills/board/generar_vista.py", "--trabajo", trab)
     ini = json.loads((trab / "inicio.json").read_text(encoding="utf-8")) if (trab / "inicio.json").exists() else {}
     ok(rc == 0 and out.startswith("VERSION ") and not (trab / "base").exists() and ini.get("inicio"), f"vacía la base, escribe inicio.json y sigue imprimiendo VERSION ({err[-120:]})")
     # un inicio hace 7 minutos, para que la duración se vea

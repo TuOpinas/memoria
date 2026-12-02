@@ -12,7 +12,7 @@ turnos:
 comprobar:
   - recuadro
   - apertura-completa ventas/cuentas
-  - skill sesion 1
+  - skill session 1
   - herramienta db_query
   - menciona Aceptaste@1
   - no-menciona Cuestionaste

@@ -23,21 +23,21 @@ def prep(*a):
 
 
 print("preparar.py")
-c, o, _ = prep("$HOME/memoria", "skills/sesion/abrir.py")
+c, o, _ = prep("$HOME/memoria", "skills/session/abrir.py")
 lineas = dict(l.split(" ", 1) for l in o.strip().split("\n"))
 ok(c == 0 and set(lineas) == {"VERSION", "METODO", "DESCARGA", "REINTENTO"}, "imprime VERSION, METODO, DESCARGA y REINTENTO (sin METODO_DESCARGA desde la 1.25.1: el método se escribe con device_commit_files)")
 ok('mkdir -p "$HOME/memoria"' in lineas["DESCARGA"], "deja $HOME sin expandir, entre comillas dobles, para que se expanda en la computadora")
-ok("/v" + lineas["VERSION"] + "/plugins/memoria/skills/sesion/abrir.py" in lineas["DESCARGA"] and "/main/plugins/memoria/" in lineas["REINTENTO"], "DESCARGA va a la etiqueta de la versión y REINTENTO a main")
+ok("/v" + lineas["VERSION"] + "/plugins/memoria/skills/session/abrir.py" in lineas["DESCARGA"] and "/main/plugins/memoria/" in lineas["REINTENTO"], "DESCARGA va a la etiqueta de la versión y REINTENTO a main")
 # comprimido (revisión de la 1.25.2, hallazgo 4): raw.githubusercontent.com sirve gzip, y cada script lleva context_core
 ok(all(l.count("curl -sfL --compressed ") == l.count("curl ") for l in (lineas["DESCARGA"], lineas["REINTENTO"])), "cada descarga pide el archivo comprimido (curl --compressed)")
 ok(lineas["METODO"] == (PLUGIN / "metodo.md").read_text(encoding="utf-8").split("\n")[0], "METODO es la primera línea del metodo.md del plugin")
 
 tmp = pathlib.Path(tempfile.mkdtemp())
 d = tmp / "destino"
-c, o, _ = prep(str(d), "skills/sesion/abrir.py")
+c, o, _ = prep(str(d), "skills/session/abrir.py")
 cmd = o.split("DESCARGA ", 1)[1].split("\n")[0]
 d.mkdir()
-shutil.copy(PLUGIN / "skills/sesion/abrir.py", d / "abrir.py")
+shutil.copy(PLUGIN / "skills/session/abrir.py", d / "abrir.py")
 # sin red: curl apunta a un sitio que no responde; si el archivo ya cuadra, no se llama
 env = dict(os.environ, PATH=str(tmp / "bin") + os.pathsep + os.environ["PATH"])
 (tmp / "bin").mkdir()
@@ -50,7 +50,7 @@ r = subprocess.run(["bash", "-c", cmd + " && echo CORRE"], capture_output=True, 
 ok(r.returncode != 0 and "CORRE" not in r.stdout and (tmp / "curl.log").exists(), "un archivo que no cuadra se intenta traer y, si falla, lo de detrás no corre")
 c, _, e = prep(str(d), "../memoria/preparar.py")
 ok(c != 0, "rechaza una ruta con ..")
-c, _, e = prep(str(d), "skills/tablero/vista.html", "skills/no-existe.py")
+c, _, e = prep(str(d), "skills/board/vista.html", "skills/no-existe.py")
 ok(c != 0, "rechaza una ruta que no está en el plugin")
 shutil.rmtree(tmp, ignore_errors=True)
 print("\nTodo bien." if not fallos else f"\n{fallos} fallos.")

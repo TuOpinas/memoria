@@ -34,20 +34,20 @@ En una organización de Claude Team o Enterprise, el propietario puede distribui
 
 | Skill | Para qué |
 |---|---|
-| `convenciones` | Contrato base: estructura, cabeceras, estados, cómo se lee, qué es público, qué se restringe |
-| `sesion` | Abrir y cerrar sesión de trabajo sobre un proyecto |
-| `nuevo` | Dar de alta lo que falte: la raíz de la organización, un área o un proyecto |
+| `conventions` | Contrato base: estructura, cabeceras, estados, cómo se lee, qué es público, qué se restringe |
+| `session` | Abrir y cerrar sesión de trabajo sobre un proyecto |
+| `new` | Dar de alta lo que falte: la raíz de la organización, un área o un proyecto |
 | `entregable` | Crear o actualizar un entregable |
 | `revisar` | Revisar, detectar desfase y publicar |
 | `donde-va` | Colocar material que llega en el sitio correcto |
-| `consulta` | Responder qué sabe ya la organización, sin escribir nada |
+| `ask` | Responder qué sabe ya la organización, sin escribir nada |
 | `migrar` | Adoptar una carpeta que venía de otra estructura, sin borrar los originales |
-| `calidad` | Revisión de calidad a fondo de un proyecto, un entregable, un desarrollo o la carpeta entera, contra su objetivo y con revisores independientes; incluye la auditoría de la carpeta |
-| `desarrollo` | El kit de un proyecto que construye software: el seguimiento desde GitHub, los escenarios de aceptación de cada pieza y la verificación por un modelo que no construyó antes del sí, con sus plantillas |
-| `tablero` | Montar y mantener una página personal que muestra la carpeta entera, puesta al día cuando quien la montó lo pide, y con la ayuda dentro |
-| `tarea-tablero` | Los pasos de la puesta al día del tablero, que carga su tarea programada; no se usa en una conversación |
+| `review` | Revisión de calidad a fondo de un proyecto, un entregable, un desarrollo o la carpeta entera, contra su objetivo y con revisores independientes; incluye la auditoría de la carpeta |
+| `development` | El kit de un proyecto que construye software: el seguimiento desde GitHub, los escenarios de aceptación de cada pieza y la verificación por un modelo que no construyó antes del sí, con sus plantillas |
+| `board` | Montar y mantener una página personal que muestra la carpeta entera, puesta al día cuando quien la montó lo pide, y con la ayuda dentro |
+| `board-task` | Los pasos de la puesta al día del tablero, que carga su tarea programada; no se usa en una conversación |
 
-El plugin trae además las dos plantillas del método (brief y comparativo), dentro de la skill `nuevo`, las del kit de desarrollo dentro de la skill `desarrollo`, sus scripts del seguimiento (`seguimiento.py`) y de la auditoría (`recoger_github.py` y `auditoria.py`), los dos subagentes de esa skill en `agents/` (`escenarios` y `verificador`, cada uno con su modelo), el archivo `metodo.md` generado y tres scripts:
+El plugin trae además las dos plantillas del método (brief y comparativo), dentro de la skill `new`, las del kit de desarrollo dentro de la skill `development`, sus scripts del seguimiento (`seguimiento.py`) y de la auditoría (`recoger_github.py` y `auditoria.py`), los dos subagentes de esa skill en `agents/` (`escenarios` y `verificador`, cada uno con su modelo), el archivo `metodo.md` generado y tres scripts:
 
 | Script | Para qué |
 |---|---|

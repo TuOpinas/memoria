@@ -12,7 +12,7 @@ sys.path[:0] = [str(CORE), str(REPO / "pruebas")]
 from context_core import parse  # noqa: E402
 import comun  # noqa: E402
 
-GEN = REPO / "plugins" / "memoria" / "skills" / "tablero" / "generar_vista.py"
+GEN = REPO / "plugins" / "memoria" / "skills" / "board" / "generar_vista.py"
 NAMES = ["fecha_valida", "fechas_en", "frontmatter", "seccion", "bullets", "clave_nombre", "_titulo", "cuentas",
          "registro_personas", "persona", "nombres_de", "restringida_celda", "prioridades_area", "parse_decisiones",
          "ref_decision", "parse_sesiones", "parse_indice_proyectos", "colaboran_en", "cuentas_de_nombres",

@@ -5,7 +5,7 @@ description: Revisa un entregable, detecta lo que quedo desfasado y lo publica d
 
 # Revisar
 
-Tres trabajos distintos sobre el mismo material: revisar un entregable, detectar lo que quedó desfasado y publicar. Antes de nada se cargan la skill `convenciones` y su anexo `escribir.md`: la sección 5 de `escribir.md` fija los estados y la 7 del contrato la superficie pública, y sus prohibiciones aplican a todo lo que sigue.
+Tres trabajos distintos sobre el mismo material: revisar un entregable, detectar lo que quedó desfasado y publicar. Antes de nada se cargan la skill `conventions` y su anexo `escribir.md`: la sección 5 de `escribir.md` fija los estados y la 7 del contrato la superficie pública, y sus prohibiciones aplican a todo lo que sigue.
 
 ## Cuándo
 
@@ -24,7 +24,7 @@ Tres trabajos distintos sobre el mismo material: revisar un entregable, detectar
 1. El entregable completo, con su cabecera
 2. `decisiones.md` con sus archivados de este año y del anterior (`decisiones-<año>.md`) completo del proyecto
 3. Cada archivo listado en `basado_en`, con su fecha `actualizado`
-4. Si el documento sigue el brief o el comparativo, esa plantilla, que está en `plantillas/` dentro de la skill `nuevo`
+4. Si el documento sigue el brief o el comparativo, esa plantilla, que está en `plantillas/` dentro de la skill `new`
 
 ## Las cinco comprobaciones
 
@@ -115,7 +115,7 @@ Se avisa de quién consume este entregable, según las líneas `Afecta a:` y `ba
 
 ## Lo que nunca hago
 
-Además de las prohibiciones de `convenciones` (anexo `escribir.md`):
+Además de las prohibiciones de `conventions` (anexo `escribir.md`):
 
 - Publicar sin comprobar que quien lo pide es el responsable del proyecto
 - Publicar con `basado_en` vacía sin que el responsable acepte el hueco y quede escrito

@@ -62,10 +62,10 @@ g2 = {"re": re, "comprobacion": lambda n: (lambda f: reg.__setitem__(n, f) or f)
 exec(src[src.index('@comprobacion("skill")'):src.index('@comprobacion("palabras-maximo")')], g2)
 exec(src[src.index('@comprobacion("no-menciona-re")'):src.index('@comprobacion("menciona")')], g2)
 H_ = lambda n, e: {"nombre": n, "entrada": e}
-ctx = {"turnos": [{"herramientas": [H_("Skill", {"skill": "memoria:sesion"}), H_("mcp__remote-devices__device_bash", {"command": "cd $HOME/memoria && python3 abrir.py x"})]}]}
+ctx = {"turnos": [{"herramientas": [H_("Skill", {"skill": "memoria:session"}), H_("mcp__remote-devices__device_bash", {"command": "cd $HOME/memoria && python3 abrir.py x"})]}]}
 ok(reg["skill"](ctx, "sesion 1")[0] and not reg["skill"](ctx, "sesion 0")[0], "cuenta las cargas de una skill con su prefijo de plugin")
 ok(reg["sin-buscar-plugin"](ctx, "")[0], "abrir.py desde $HOME/memoria no es buscar el plugin")
-ctx["turnos"][0]["herramientas"].append(H_("Bash", {"command": "find /root/.claude/plugins -path '*/memoria*/skills/tablero'"}))
+ctx["turnos"][0]["herramientas"].append(H_("Bash", {"command": "find /root/.claude/plugins -path '*/memoria*/skills/board'"}))
 ok(not reg["sin-buscar-plugin"](ctx, "")[0], "un find bajo .claude/plugins sí")
 g2["texto_de"] = lambda t: "\n".join(t["respuestas"])
 ctx2 = {"turnos": [{"respuestas": ["| Memoria · lo que marcaste en el tablero · 2 |\n| **Beto Prueba** aceptó «x» |"]}]}

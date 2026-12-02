@@ -10,8 +10,8 @@ import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
 AQUI = pathlib.Path(__file__).resolve().parent
 PLUGIN = AQUI.parent.parent / "plugins" / "memoria"
-ESPEJO, ABRIR = PLUGIN / "espejo.py", PLUGIN / "skills" / "sesion" / "abrir.py"
-GEN = PLUGIN / "skills" / "tablero" / "generar_vista.py"
+ESPEJO, ABRIR = PLUGIN / "espejo.py", PLUGIN / "skills" / "session" / "abrir.py"
+GEN = PLUGIN / "skills" / "board" / "generar_vista.py"
 tmp = pathlib.Path(tempfile.mkdtemp())
 R, C = tmp / "raiz", tmp / "uploads" / "Raiz Prueba"
 shutil.copytree(AQUI.parent / "tablero" / "raiz", R)
@@ -70,7 +70,7 @@ for f in (R / ACTIVO / "entregables").iterdir():
     shutil.copy(f, C / ACTIVO / "entregables" / f.name)
 
 # los permisos sin consola: el proyecto.md de cada proyecto del índice, y permisos.py sobre la copia ve lo mismo que sobre la raíz
-PERM = PLUGIN / "skills" / "sesion" / "permisos.py"
+PERM = PLUGIN / "skills" / "session" / "permisos.py"
 rp, pedidas_p = 0, []
 while rp < 4:
     rc, outp, _ = corre(ESPEJO, "permisos", C)

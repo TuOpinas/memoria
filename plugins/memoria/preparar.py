@@ -17,7 +17,7 @@ termina en `sha256sum -c`, así que detrás se le añade ` && <lo que se corre>`
 si todos los archivos cuadran.
 
 Uso: python3 preparar.py <destino en la computadora> <ruta dentro del plugin>... [--trabajo <carpeta de trabajo>]
-     python3 preparar.py '$HOME/tablero' skills/tablero/generar_vista.py skills/tablero/aplicar_cambios.py --trabajo <trabajo>
+     python3 preparar.py '$HOME/tablero' skills/board/generar_vista.py skills/board/aplicar_cambios.py --trabajo <trabajo>
 
 Con --trabajo deja la carpeta de trabajo lista para la puesta al día del tablero: la crea, vacía lo que haya de otra
 corrida o de otro tablero (`base`, `salida`, `cola`, `cierres`, `copia-tablero` y, con --copia, la copia de los archivos de

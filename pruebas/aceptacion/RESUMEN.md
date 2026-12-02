@@ -477,7 +477,7 @@ Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-25, en el plan (fase 
 - que la sesión de verdad compruebe el repositorio que conecta y diga lo que falta;
 - que la comprobación lea bien el informe de un Vitest de verdad (se ve al montarla en un repositorio que lo usa);
 - que una prueba de Vitest marcada con `test.fails` no cuente como que pasa: el informe no la distingue de una que pasa;
-- que la skill `desarrollo` diga cómo adopta el kit un proyecto con el código ya construido;
+- que la skill `development` diga cómo adopta el kit un proyecto con el código ya construido;
 - que un seguimiento traiga lo que añade P32.
 
 ### P29 · Roles que sirven a cualquier proyecto
@@ -806,9 +806,9 @@ Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-30, en el plan: los c
 
 **Cómo están planteadas.** De tres maneras:
 
-- **Lo que dice `verificar.sh` (`P49_direccion_vieja.py`, escenarios 1 a 3).** Se copia la raíz de muestra del tablero (`pruebas/tablero/raiz/`), se pone al final de su `guia.md` (no tiene «## Versión del método») una sección «## Cómo conectarte» con la forma de la receta que escribe la skill `nuevo`: un paso «3. Escribe exactamente: `<dueño>/<repositorio>`» y un bloque sangrado con cuatro espacios, como el de `nuevo`, con `/plugin marketplace add <dueño>/<repositorio>` y `/plugin install memoria@memoria-marketplace`. Si la `guia.md` de la muestra ya trae «## Cómo conectarte», la prueba no se monta. Se corre `verificar.sh` sobre la copia y se leen sus hallazgos; si no termina su revisión (un error de Python, una salida sin «hallazgos:» ni «cumple el contrato»), la fila falla. La dirección del plugin se lee de `plugin.json`, no se escribe en la prueba. La muestra trae otros hallazgos (proyectos incompletos, un área sin carpeta…): no cuentan.
+- **Lo que dice `verificar.sh` (`P49_direccion_vieja.py`, escenarios 1 a 3).** Se copia la raíz de muestra del tablero (`pruebas/tablero/raiz/`), se pone al final de su `guia.md` (no tiene «## Versión del método») una sección «## Cómo conectarte» con la forma de la receta que escribe la skill `new`: un paso «3. Escribe exactamente: `<dueño>/<repositorio>`» y un bloque sangrado con cuatro espacios, como el de `new`, con `/plugin marketplace add <dueño>/<repositorio>` y `/plugin install memoria@memoria-marketplace`. Si la `guia.md` de la muestra ya trae «## Cómo conectarte», la prueba no se monta. Se corre `verificar.sh` sobre la copia y se leen sus hallazgos; si no termina su revisión (un error de Python, una salida sin «hallazgos:» ni «cumple el contrato»), la fila falla. La dirección del plugin se lee de `plugin.json`, no se escribe en la prueba. La muestra trae otros hallazgos (proyectos incompletos, un área sin carpeta…): no cuentan.
 - **Una sola dirección (`P49_una_direccion.py`, escenario 4).** Se busca en `verificar.sh` la línea `REPO_PLUGIN = "<dueño>/<repositorio>"` y se compara con el repositorio de `plugin.json`.
-- **Lo que dice el mantenimiento (`P49_mantenimiento.py`, escenario 5).** Se lee la tabla «Uno a uno, con su pregunta» de `skills/sesion/mantenimiento.md`.
+- **Lo que dice el mantenimiento (`P49_mantenimiento.py`, escenario 5).** Se lee la tabla «Uno a uno, con su pregunta» de `skills/session/mantenimiento.md`.
 
 Hoy fallan todas las filas, y deben: la pieza aún no existe (`verificar.sh` no dice nada de la receta, no tiene la línea `REPO_PLUGIN` y la tabla del mantenimiento no tiene la fila).
 

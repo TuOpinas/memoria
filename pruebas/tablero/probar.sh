@@ -5,7 +5,7 @@
 # Uso: pruebas/tablero/probar.sh [carpeta-de-salida]   (por defecto, una carpeta temporal)
 set -eu
 AQUI="$(cd "$(dirname "$0")" && pwd)"
-TABLERO="$AQUI/../../plugins/memoria/skills/tablero"
+TABLERO="$AQUI/../../plugins/memoria/skills/board"
 OUT="${1:-$(mktemp -d)}"
 VERSION="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$TABLERO/../../.claude-plugin/plugin.json" 2>/dev/null | head -n 1)"
 mkdir -p "$OUT/capturas"
@@ -98,7 +98,7 @@ python3 "$AQUI/probar_que_es.py"
 python3 "$AQUI/probar_resumenes.py"
 # el cambio de año: registros archivados del año anterior (1.24.8)
 python3 "$AQUI/probar_anio.py"
-# la apertura de sesión en una llamada (skill sesion, abrir.py), contra la misma raíz inventada
+# la apertura de sesión en una llamada (skill session, abrir.py), contra la misma raíz inventada
 python3 "$AQUI/../sesion/probar_abrir.py"
 python3 "$AQUI/../sesion/probar_cuentas.py"
 # sin consola en la computadora: la copia de la raíz en el contenedor (espejo.py) y los scripts sin fechas de archivo
@@ -106,7 +106,7 @@ python3 "$AQUI/../sesion/probar_espejo.py"
 # verificar.sh: el dueño de area.md por su nombre, y las copias en conflicto de Drive
 python3 "$AQUI/../verificar/probar_verificar.py"
 python3 "$AQUI/../sesion/probar_preparar.py"
-# los permisos de Drive contra lo declarado (skill sesion, permisos.py)
+# los permisos de Drive contra lo declarado (skill session, permisos.py)
 python3 "$AQUI/../sesion/probar_permisos.py"
 # el cierre escribe con cerrar.py, archivo por archivo y sin pisar a nadie (1.20)
 python3 "$AQUI/../sesion/probar_cerrar.py"

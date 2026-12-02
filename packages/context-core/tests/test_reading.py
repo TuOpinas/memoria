@@ -303,7 +303,7 @@ class Reading(unittest.TestCase):
 
 
 class GuideLines(unittest.TestCase):
-    """«Quién responde por qué» as `nuevo`'s template writes it: a parenthesis before the colon (1.26.1)."""
+    """«Quién responde por qué» as `new`'s template writes it: a parenthesis before the colon (1.26.1)."""
 
     def test_label_with_a_parenthesis(self):
         guia = ("## Quién responde por qué\n\nContexto común (`guia.md` y `base/`): Ana Prueba.\n"

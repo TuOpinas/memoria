@@ -7,7 +7,7 @@
   hovered, focused or tapped, Entonces the board's own tooltip shows «Proyecto de desarrollo».
 
 Los cuatro escenarios de F4 siguen en P15_ventana_e_icono.py, sin cambios. Es de pantalla: la prueba lee la página del
-tablero (plugins/memoria/skills/tablero/vista.html) como texto, sin abrirla, y comprueba solo lo que se ve así: el nombre
+tablero (plugins/memoria/skills/board/vista.html) como texto, sin abrirla, y comprueba solo lo que se ve así: el nombre
 del menú lateral en un elemento class="side-nombre" con una regla CSS de .side-nombre que corta con text-overflow:ellipsis,
 y el tooltip propio, data-tip="Proyecto de desarrollo", sin title="Proyecto de desarrollo". Que el icono se vea tras el
 nombre cortado y que el tooltip salga al pasar, al enfocar o al tocar quedan para la verificación: lo dice RESUMEN.md.
@@ -19,7 +19,7 @@ sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P05_lectores import *  # noqa: E402,F401,F403  (REPO, flujo: una sola copia)
 
-VISTA = REPO / "plugins" / "memoria" / "skills" / "tablero" / "vista.html"
+VISTA = REPO / "plugins" / "memoria" / "skills" / "board" / "vista.html"
 CLASE = 'class="side-nombre"'
 REGLA = re.compile(r"\.side-nombre(?![\w-])[^{}]*\{[^}]*text-overflow\s*:\s*ellipsis")
 TIP, TITULO = 'data-tip="Proyecto de desarrollo"', 'title="Proyecto de desarrollo"'

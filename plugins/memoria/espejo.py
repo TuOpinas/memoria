@@ -25,7 +25,7 @@ lo que se declaró nuevo, y nunca un .md vacío, que pierde su cabecera o que en
       minutos. (La apertura mínima no pasa por aquí desde la 1.24.9: trae su copia con lo que lista device_list_dir.)
 
   espejo.py permisos <copia>
-      Qué traer para revisar los permisos (skill sesion, anexo permisos.md) sobre la copia: el proyecto.md de cada proyecto
+      Qué traer para revisar los permisos (skill session, anexo permisos.md) sobre la copia: el proyecto.md de cada proyecto
       del índice de cada área, por rondas como «rutas» (primero guia.md y los area.md si faltan). Lo que no se trae se
       apunta con «falta»: permisos.py --plan dice qué quedó sin mirar.
 

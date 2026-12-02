@@ -5,7 +5,7 @@ description: Crea o actualiza un entregable de un proyecto. Usala cuando pidan '
 
 # Entregable
 
-Crear o actualizar un entregable. Antes de nada se cargan `convenciones` y su anexo `escribir.md`, cuyas prohibiciones aplican a todo lo que sigue.
+Crear o actualizar un entregable. Antes de nada se cargan `conventions` y su anexo `escribir.md`, cuyas prohibiciones aplican a todo lo que sigue.
 
 ## Cuándo
 
@@ -15,7 +15,7 @@ Crear o actualizar un entregable. Antes de nada se cargan `convenciones` y su an
 
 ## Qué leo antes de escribir nada
 
-Por los niveles de la sección 12 de `convenciones`. Escribir un entregable es de los pocos trabajos que justifican bajar a casi todo:
+Por los niveles de la sección 12 de `conventions`. Escribir un entregable es de los pocos trabajos que justifican bajar a casi todo:
 
 1. El bloque `Proyectos` de `<area>/area.md`, para saber qué entregables vigentes hay ya en el área
 2. `<area>/<proyecto>/proyecto.md`
@@ -23,7 +23,7 @@ Por los niveles de la sección 12 de `convenciones`. Escribir un entregable es d
 4. Las cabeceras de los demás entregables del proyecto
 5. `base/contexto.md`, porque el documento sale del proyecto y hay criterios transversales que aplican sin que nadie los diga
 6. `base/glosario.md`, si el documento usa siglas o nombres internos; `base/sistemas.md`, si toca un sistema
-7. La plantilla, si el documento es un brief o un comparativo: están en `plantillas/` dentro de la skill `nuevo`
+7. La plantilla, si el documento es un brief o un comparativo: están en `plantillas/` dentro de la skill `new`
 8. Las fuentes concretas que apliquen, de `fuentes/`
 9. Si el entregable ya existe, el entregable entero
 
@@ -37,7 +37,7 @@ Tres comprobaciones, resueltas con el usuario en dos o tres líneas, no con un i
 
 **¿De dónde sale cada cosa?** Toda afirmación no obvia tiene que poder rastrearse a un archivo de `basado_en`. Si algo importante viene solo de la conversación de hoy, se guarda primero en `taller/` como nota (es trabajo del proyecto, no material de fuera) y luego se cita. Lo que solo existe en el chat se pierde. Toda cifra lleva fecha o fuente en el mismo párrafo.
 
-**¿Hay algo que no todos deban ver?** Si el material que voy a usar trae indicios de información confidencial (la lista está en `convenciones`, sección 1, «Material sensible»), lo digo y propongo dos cosas: llevar ese material a `restringido/` del proyecto con su fila en el `inventario.md` público, y dejar en el entregable solo lo agregado o anonimizado que sí puede leer todo el equipo. El usuario decide si es confidencial. Un entregable es superficie pública: lo que entra en él lo lee toda la organización.
+**¿Hay algo que no todos deban ver?** Si el material que voy a usar trae indicios de información confidencial (la lista está en `conventions`, sección 1, «Material sensible»), lo digo y propongo dos cosas: llevar ese material a `restringido/` del proyecto con su fila en el `inventario.md` público, y dejar en el entregable solo lo agregado o anonimizado que sí puede leer todo el equipo. El usuario decide si es confidencial. Un entregable es superficie pública: lo que entra en él lo lee toda la organización.
 
 ## Qué escribo y dónde
 
@@ -77,7 +77,7 @@ Si al escribirlo aparecieron decisiones que nadie había tomado, se listan al us
 
 ## Lo que nunca hago
 
-Además de las prohibiciones de `convenciones` (anexo `escribir.md`):
+Además de las prohibiciones de `conventions` (anexo `escribir.md`):
 
 - Escribir una afirmación que no sale de una fuente citable
 - Dejar `basado_en` vacía en un entregable que escribí yo

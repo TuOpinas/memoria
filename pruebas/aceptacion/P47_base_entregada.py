@@ -25,7 +25,7 @@ sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P05_lectores import *  # noqa: E402,F401,F403  (la muestra, cómo se corre el generador y lo que dice la muestra: una sola copia)
 
-VISTA = REPO / "plugins" / "memoria" / "skills" / "tablero" / "vista.html"
+VISTA = REPO / "plugins" / "memoria" / "skills" / "board" / "vista.html"
 FRASE = "Se construyó antes del plan"
 BASE, ENTREGADA = "base", "entregada"
 

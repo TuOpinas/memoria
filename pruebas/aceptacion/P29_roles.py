@@ -11,7 +11,7 @@
 - The templates carry the roles. Dado the kit's templates, Cuando a project is set up from them, Entonces the section
   explains the four role lines, and the repository's rules say to stop and ask whoever accepts.
 
-Por dos entradas. La apertura de sesión (plugins/memoria/skills/sesion/abrir.py) sobre la raíz de muestra de
+Por dos entradas. La apertura de sesión (plugins/memoria/skills/session/abrir.py) sobre la raíz de muestra de
 P05_lectores.py (MUESTRA), escrita en una carpeta temporal con los cambios del escenario, y sus líneas «Desarrollo:» de
 la sección «=== AVISOS». Y el lector de la sección, por la interfaz pública de packages/context-core
 (context_core.development: development_section y missing_pieces), que se importa dentro de cada prueba. Las plantillas
@@ -26,9 +26,9 @@ sys.path.insert(0, str(AQUI))
 from P05_lectores import MUESTRA, flujo  # noqa: E402  (la raíz de muestra; flujo: Informe, principal y Montaje)
 
 REPO = AQUI.parents[1]
-ABRIR = REPO / "plugins" / "memoria" / "skills" / "sesion" / "abrir.py"
+ABRIR = REPO / "plugins" / "memoria" / "skills" / "session" / "abrir.py"
 CONTEXT_CORE = REPO / "packages" / "context-core"
-PLANTILLAS = REPO / "plugins" / "memoria" / "skills" / "desarrollo" / "plantillas"
+PLANTILLAS = REPO / "plugins" / "memoria" / "skills" / "development" / "plantillas"
 CUENTA = "ana@muestra.mx"
 PORTAL = "ventas/portal"
 PROYECTO_MD = "ventas/portal/proyecto.md"

@@ -7,7 +7,7 @@ Uso: python3 pruebas/tablero/probar_resumenes.py
 import importlib.util, json, pathlib, shutil, subprocess, sys, tempfile
 
 AQUI = pathlib.Path(__file__).resolve().parent
-BARRIDO = AQUI.parents[1] / "plugins" / "memoria" / "skills" / "tablero" / "barrido.py"
+BARRIDO = AQUI.parents[1] / "plugins" / "memoria" / "skills" / "board" / "barrido.py"
 spec = importlib.util.spec_from_file_location("barrido", BARRIDO); B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
 fallos = 0
 

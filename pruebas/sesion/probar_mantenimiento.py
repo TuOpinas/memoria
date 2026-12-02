@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prueba mantenimiento.py (skill sesion, anexo mantenimiento.md, 1.26.6): los seis temas de uso, sin escribir, con las
+"""Prueba mantenimiento.py (skill session, anexo mantenimiento.md, 1.26.6): los seis temas de uso, sin escribir, con las
 reglas de los demás scripts para lo restringido y las personas (revisión de la 1.26.6, segunda vuelta).
 
 Uso: python3 pruebas/sesion/probar_mantenimiento.py
@@ -8,7 +8,7 @@ import datetime, os, pathlib, re, subprocess, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from comun import raiz_migrada
 
 AQUI = pathlib.Path(__file__).resolve().parent
-MANT = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "sesion" / "mantenimiento.py"
+MANT = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "session" / "mantenimiento.py"
 MIG = AQUI.parent / "herramientas" / "migrar_estructura.py"
 fallos = 0
 

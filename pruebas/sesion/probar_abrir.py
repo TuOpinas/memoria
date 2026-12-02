@@ -9,7 +9,7 @@ import os, pathlib, re, shutil, subprocess, sys, tempfile, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from comun import guia_122, raiz_migrada
 
 AQUI = pathlib.Path(__file__).resolve().parent
-ABRIR = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "sesion" / "abrir.py"
+ABRIR = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "session" / "abrir.py"
 tmp = pathlib.Path(tempfile.mkdtemp())
 R = tmp / "raiz"
 shutil.copytree(AQUI.parent / "tablero" / "raiz", R)

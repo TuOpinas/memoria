@@ -208,13 +208,13 @@ def mayor(a, b):
 
 
 def preparar_plugin(origen, trabajo):
-    """Una copia del plugin donde la skill lo encuentra (bajo /root/.claude/plugins, que es donde busca `sesion`),
+    """Una copia del plugin donde la skill lo encuentra (bajo /root/.claude/plugins, que es donde busca `session`),
     con una versión mayor que cualquier otra copia instalada, para que la elija; y metodo.md regenerado con ella."""
     instaladas = [v for p in PLUGINS_INSTALADOS.glob("*/*/memoria*") for v in [version_de(p)] if v and ".trash" not in str(p)]
     version = version_de(origen) or "0.0.0"
     # una rama de versión declara ya en el contrato su mayor.menor (1.22) antes de que release.sh suba plugin.json:
     # la copia del eval lleva al menos esa, para que build-metodo.sh no la rechace
-    mc = re.search(r"Versión del método: \*\*(\d+)\.(\d+)\*\*", (origen / "skills/convenciones/SKILL.md").read_text(encoding="utf-8"))
+    mc = re.search(r"Versión del método: \*\*(\d+)\.(\d+)\*\*", (origen / "skills/conventions/SKILL.md").read_text(encoding="utf-8"))
     if mc and not mayor(version, f"{mc.group(1)}.{mc.group(2)}.0") and version != f"{mc.group(1)}.{mc.group(2)}.0":
         version = f"{mc.group(1)}.{mc.group(2)}.0"
     while any(not mayor(version, v) for v in instaladas):
@@ -228,7 +228,7 @@ def preparar_plugin(origen, trabajo):
     pj = dest / ".claude-plugin" / "plugin.json"
     pj.write_text(re.sub(r'"version":\s*"[^"]+"', f'"version": "{version}"', pj.read_text(encoding="utf-8")), encoding="utf-8")
     # como release.sh: los scripts que comparan su versión con la mínima de la raíz llevan la de esta copia (1.26)
-    for s in ("skills/sesion/abrir.py", "skills/sesion/cerrar.py", "skills/tablero/aplicar_cambios.py", "skills/tablero/generar_vista.py"):
+    for s in ("skills/session/abrir.py", "skills/session/cerrar.py", "skills/board/aplicar_cambios.py", "skills/board/generar_vista.py"):
         f = dest / s
         f.write_text(re.sub(r'^ESTE_PLUGIN = "[0-9.]+"', f'ESTE_PLUGIN = "{version}"', f.read_text(encoding="utf-8"), count=1, flags=re.M), encoding="utf-8")
     subprocess.run(["bash", str(dest / "build-metodo.sh")], check=True, capture_output=True)
@@ -238,8 +238,8 @@ def preparar_plugin(origen, trabajo):
 def sembrar_scripts(plugin, hogar):
     """Lo que las skills traen a la computadora con DESCARGA, ya puesto: así no hace falta red y se prueba la rama."""
     # metodo.md también (1.24.8; desde la 1.24.9 la mínima lo escribe con device_commit_files y no lo necesita aquí)
-    for destino, rutas in (("memoria", ["skills/sesion/abrir.py", "skills/sesion/permisos.py", "skills/sesion/cerrar.py", "metodo.md", "verificar.sh", "skills/sesion/mantenimiento.py"]),
-                           ("tablero", ["skills/tablero/generar_vista.py", "skills/tablero/aplicar_cambios.py", "skills/tablero/plan_subida.py"])):
+    for destino, rutas in (("memoria", ["skills/session/abrir.py", "skills/session/permisos.py", "skills/session/cerrar.py", "metodo.md", "verificar.sh", "skills/session/mantenimiento.py"]),
+                           ("tablero", ["skills/board/generar_vista.py", "skills/board/aplicar_cambios.py", "skills/board/plan_subida.py"])):
         d = hogar / destino
         d.mkdir(parents=True, exist_ok=True)
         for r in rutas:
@@ -249,7 +249,7 @@ def sembrar_scripts(plugin, hogar):
 # ---------- GitHub de mentira (1.27) ----------
 def github_falso(e, cwd):
     """Con `github: sin-acceso`, un `gh` de mentira (gh_falso.py) delante en el PATH de la conversación y de device_bash,
-    que responde 404 a todo: la skill desarrollo no ve el repositorio, sin red. Sin la clave, nada cambia."""
+    que responde 404 a todo: la skill development no ve el repositorio, sin red. Sin la clave, nada cambia."""
     g = (e.get("github") or "").strip()
     if not g:
         return {}

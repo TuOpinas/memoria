@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests the short follow-up of 2.0.0 (P52), skills/desarrollo/seguimiento.py, with a fake `gh` in front of the PATH.
+"""Tests the short follow-up of 2.0.0 (P52), skills/development/seguimiento.py, with a fake `gh` in front of the PATH.
 
 Each piece's state by the plan's rule, with and without releases; what someone outside «Acepta» published; what was
 merged outside the plan; only the newest entry kept; nothing saved when a repository cannot be read; the old
@@ -10,7 +10,7 @@ Use: python3 pruebas/sesion/probar_seguimiento.py
 import json, os, pathlib, shutil, subprocess, sys, tempfile
 
 AQUI = pathlib.Path(__file__).resolve().parent
-SCRIPT = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "desarrollo" / "seguimiento.py"
+SCRIPT = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "development" / "seguimiento.py"
 fallos = 0
 
 

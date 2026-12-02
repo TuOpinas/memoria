@@ -6,7 +6,7 @@ Uso: python3 pruebas/tablero/probar_textos.py
 """
 import json, pathlib, shutil, subprocess, sys, tempfile
 AQUI = pathlib.Path(__file__).resolve().parent
-T = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "tablero"
+T = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "board"
 tmp = pathlib.Path(tempfile.mkdtemp()); R = tmp / "raiz"
 shutil.copytree(AQUI / "raiz", R)
 dec = R / "archivo" / "historia" / "decisiones.md"

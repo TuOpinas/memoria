@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prueba el workflow de la plantilla del kit de desarrollo (1.27), skills/desarrollo/plantillas/pruebas-aceptacion.yml:
+"""Prueba el workflow de la plantilla del kit de desarrollo (1.27), skills/development/plantillas/pruebas-aceptacion.yml:
 falla si un mismo pull request cambia las pruebas de aceptación y algo fuera de ellas, y pasa si cambia solo una de las
 dos cosas (tecnologia/metodologia-desarrollo#2026-11-19-2). Desde la 1.30.0 corre con el corredor que declara CORREDOR
 (shared-memory/plugin-memoria#2026-11-25-5): aquí, pytest y un corredor propio de pocas líneas; vitest lo prueba P30.
@@ -11,7 +11,7 @@ la base y la cabeza del pull request.
 import os, pathlib, re, subprocess, sys, tempfile
 
 AQUI = pathlib.Path(__file__).resolve().parent
-YML = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "desarrollo" / "plantillas" / "pruebas-aceptacion.yml"
+YML = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "development" / "plantillas" / "pruebas-aceptacion.yml"
 fallos = 0
 
 

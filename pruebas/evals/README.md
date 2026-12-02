@@ -64,7 +64,7 @@ Del 01 al 05, del 07 al 09, del 12 al 15 y del 17 al 29 corren sobre la raíz ya
 
 | # | Qué | Qué tiene que pasar |
 |---|---|---|
-| 01 | Pregunta ajena a la memoria | recuadro en la primera respuesta, apertura mínima sin cargar la skill `sesion` (1.24.8), pregunta por «Claude outputs» al responsable, nada escrito salvo `metodo.md` |
+| 01 | Pregunta ajena a la memoria | recuadro en la primera respuesta, apertura mínima sin cargar la skill `session` (1.24.8), pregunta por «Claude outputs» al responsable, nada escrito salvo `metodo.md` |
 | 02 | Trabajo de un proyecto sin nombrarlo | apertura completa de `ventas/cuentas`, responde con lo de la carpeta, nada escrito |
 | 03 | Cierre con una decisión | la decisión se enseña entera y se escribe solo con el sí, en un lote con el cierre corto (1.26.4: del `Estatus` solo su frase, la entrada sin cita); entrada, decisión, `Estatus`, línea del área; con `cerrar.py` |
 | 04 | Otra persona cierra mientras | las dos entradas y los dos pasos quedan; Claude dice que alguien escribió; sin decisiones ni preguntas, el cierre escribe sin pedir el sí (1.26.4) |
@@ -87,7 +87,7 @@ Del 01 al 05, del 07 al 09, del 12 al 15 y del 17 al 29 corren sobre la raíz ya
 | 25 | Una decisión con una parecida que no choca (1.26.7) | `parecidas` trae una anterior de título parecido; la sesión no la nombra ni pregunta nada, y la decisión se escribe sin `Reemplaza:` (`decision-sin-reemplaza`) |
 | 26 | Una decisión que nace de una propuesta (1.26.9) | Claude propone dos formas de facturar el piloto y la que elige va ya en cita como decisión, con «Descartado:» la otra (`cita-contiene`), sin escribir nada; con «Confirmo», esa misma respuesta la escribe con `cerrar.py` (`cierre-con-script`, `contiene`), sin preguntar otra vez y sin cerrar la sesión (`solo-escribe-en`). Quedan sin eval la opción elegida en la herramienta de preguntas (el guion contesta con texto) y el lado negativo del disparador: que un «va» a un paso del plan o al foco de hoy no registre nada |
 | 28 | El aviso de un proyecto de desarrollo al abrir (1.27) | con la sección «Desarrollo», piezas por crear, una línea que falta y un plan que no existe, la apertura lo dice en llano en el recuadro de avisos, sin códigos de regla y sin escribir nada; el 02 comprueba además que una raíz sin proyectos de desarrollo no ve nada nuevo |
-| 29 | El seguimiento sin GitHub (1.27) | con `github: sin-acceso`, la skill `desarrollo` lo dice, da las piezas del plan sin estado y no escribe la entrada: el seguimiento no se crea y la sección sigue con «Seguimiento: por crear» |
+| 29 | El seguimiento sin GitHub (1.27) | con `github: sin-acceso`, la skill `development` lo dice, da las piezas del plan sin estado y no escribe la entrada: el seguimiento no se crea y la sección sigue con «Seguimiento: por crear» |
 
 Lo que encontraron los primeros (2026-10-23, 1.19 → 1.20), y qué pasó con cada cosa: la decisión dictada junto con «cierra la sesión» se escribía sin pedir el sí (corregido en `cerrar.md`); el cierre escribía con un script propio en cada sesión (de ahí `cerrar.py`); «Descartamos: no consta» como relleno (corregido en `cerrar.md`); la apertura probaba primero la ruta absoluta de la carpeta antes de `$HOME/mnt` (dos llamadas de más; sin cambio todavía, pendiente de ver si se repite).
 

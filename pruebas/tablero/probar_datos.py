@@ -4,7 +4,7 @@ solo lo pequeño (lo marcado, los cierres, la marca de la publicación)."""
 import json, pathlib, subprocess, sys, tempfile, shutil
 
 AQUI = pathlib.Path(__file__).resolve().parent
-TABLERO = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "tablero"
+TABLERO = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "board"
 GEN, PLAN, DATOS, VISTA = (TABLERO / n for n in ("generar_vista.py", "plan_subida.py", "datos.py", "vista.html"))
 fallos = []
 
@@ -324,7 +324,7 @@ try:
     import unicodedata
     rc, out, err = compara(unicodedata.normalize("NFD", vivo))
     ok(rc == 0 and out.strip() == "false", "los acentos en otra forma Unicode tampoco")
-    rc, out, err = compara(vivo.replace("tarea-tablero", "tablero"))
+    rc, out, err = compara(vivo.replace("board-task", "board"))
     ok(rc == 0 and out.strip() == "true" and "difiere en la línea" in err, "un prompt distinto se marca desfasado y dice dónde")
     otra = tmp / "otra.json"; otra.write_text(json.dumps(dict(huecos, ORGANIZACION="Otra")), encoding="utf-8")
     rc, out, err = compara(vivo, otra)

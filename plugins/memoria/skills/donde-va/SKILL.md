@@ -5,7 +5,7 @@ description: Coloca cualquier material que llegue en el sitio correcto de la est
 
 # Dónde va
 
-Colocar cualquier cosa que llegue en el sitio correcto de la estructura. Es la skill que decide la adopción entre usuarios que no van a leer las convenciones. Antes de nada se cargan `convenciones` y su anexo `escribir.md`: sus prohibiciones aplican a todo lo que sigue.
+Colocar cualquier cosa que llegue en el sitio correcto de la estructura. Es la skill que decide la adopción entre usuarios que no van a leer las convenciones. Antes de nada se cargan `conventions` y su anexo `escribir.md`: sus prohibiciones aplican a todo lo que sigue.
 
 ## Cuándo
 
@@ -37,13 +37,13 @@ Se para en la primera que dé un sí.
 
 No hay otra puerta. Todo lo que llega de fuera entra por `fuentes/`, aunque venga terminado y el proyecto lo vaya a usar tal cual: en ese caso el entregable es el documento que lo cita, no el archivo de fuera. Y no se guarda además una copia en ningún otro sitio de la raíz.
 
-Antes de guardarlo se mira si trae indicios de información confidencial (la lista está en `convenciones`, sección 1, «Material sensible»). Si los trae, lo digo y propongo llevarlo a `restringido/`; el usuario decide si es confidencial o no. Si lo es, el archivo va a **`restringido/` del mismo proyecto**, y en el `fuentes/inventario.md` público queda una fila con qué es, dónde está y qué tener presente (por ejemplo, que a los entregables solo sale el agregado). Nada se mueve sin que el usuario lo confirme.
+Antes de guardarlo se mira si trae indicios de información confidencial (la lista está en `conventions`, sección 1, «Material sensible»). Si los trae, lo digo y propongo llevarlo a `restringido/`; el usuario decide si es confidencial o no. Si lo es, el archivo va a **`restringido/` del mismo proyecto**, y en el `fuentes/inventario.md` público queda una fila con qué es, dónde está y qué tener presente (por ejemplo, que a los entregables solo sale el agregado). Nada se mueve sin que el usuario lo confirme.
 
 Si la fuente ya existe en otro proyecto de la misma área, no se copia: se cita la original por su ruta.
 
 **3. ¿Lo hizo el equipo del proyecto y se lo puedo dar a alguien de fuera del proyecto?** La pregunta 2 ya paró todo lo que venía de fuera, así que aquí solo queda lo propio. Si la respuesta es sí, va a `entregables/`, y entonces no se guarda tal cual: se convierte en un entregable con su cabecera, con la skill `entregable`.
 
-**3b. ¿Lo hizo el equipo del proyecto pero no sale de él?** El inventario que hubo que levantar, las notas de una conversación, el análisis intermedio, el diagnóstico del que sale una propuesta, el encuadre de un trabajo que se absorbió. Va a `taller/` con su cabecera y su nombre en minúsculas y guiones, casi siempre en `borrador`. No es una fuente, porque lo escribió una sesión, y no es un entregable, porque nadie lo va a consumir desde fuera. La prueba es la de `convenciones`, sección 3: si no se lo puedo dar a nadie de fuera del proyecto, es taller.
+**3b. ¿Lo hizo el equipo del proyecto pero no sale de él?** El inventario que hubo que levantar, las notas de una conversación, el análisis intermedio, el diagnóstico del que sale una propuesta, el encuadre de un trabajo que se absorbió. Va a `taller/` con su cabecera y su nombre en minúsculas y guiones, casi siempre en `borrador`. No es una fuente, porque lo escribió una sesión, y no es un entregable, porque nadie lo va a consumir desde fuera. La prueba es la de `conventions`, sección 3: si no se lo puedo dar a nadie de fuera del proyecto, es taller.
 
 **4. ¿Es un compromiso que cambia lo que se va a construir?** No es un archivo, es una entrada en `decisiones.md`. Se propone la entrada y se pide confirmación antes de registrarla.
 
@@ -57,7 +57,7 @@ No hay carpeta de borradores. Lo que no es material ni entregable ni decisión s
 
 Dos salidas, y ninguna es dejarlo suelto:
 
-- Si el material sugiere un trabajo que va a durar, se propone crear el proyecto con la skill `nuevo`
+- Si el material sugiere un trabajo que va a durar, se propone crear el proyecto con la skill `new`
 - Si es contexto general de la organización, va por la vía de la pregunta 5
 
 Nada se queda en la raíz ni en la carpeta del área. Un archivo huérfano hoy es un archivo que nadie encuentra en tres meses.
@@ -70,21 +70,21 @@ Después de colocarlo, se dice en una línea qué es lo siguiente que hay que ha
 
 ## Ordenar «Claude outputs»
 
-Es la carpeta donde la app de Claude deja lo que produce, fuera de cualquier proyecto (`convenciones`, sección 1). Ordenarla es llevar cada archivo a su proyecto.
+Es la carpeta donde la app de Claude deja lo que produce, fuera de cualquier proyecto (`conventions`, sección 1). Ordenarla es llevar cada archivo a su proyecto.
 
-Lo pide la persona con la frase, o lo propone la apertura mínima de cualquier conversación cuando encuentra algo ahí (skill `sesion`); en los dos casos es este mismo recorrido. La apertura solo lo propone a la cuenta del responsable de contexto, y entra todo; con la frase, lo pide cualquiera y entra todo, aunque solo se mueve lo que va a sus áreas (paso 2).
+Lo pide la persona con la frase, o lo propone la apertura mínima de cualquier conversación cuando encuentra algo ahí (skill `session`); en los dos casos es este mismo recorrido. La apertura solo lo propone a la cuenta del responsable de contexto, y entra todo; con la frase, lo pide cualquiera y entra todo, aunque solo se mueve lo que va a sus áreas (paso 2).
 
 1. Se listan los archivos de «Claude outputs» con su fecha, sin abrirlos. Por el nombre, la fecha y las sesiones de esos días en los `sesiones.md` de la raíz, se propone a qué proyecto va cada uno y si va a `entregables/` (se puede dar a alguien de fuera) o a `taller/`. Lo que no tiene proyecto claro se pregunta; lo que ya existe dentro de un proyecto con el mismo contenido es una copia y se propone quitarlo.
 2. La persona confirma la lista. Solo se mueve a las áreas que son suyas; lo que le toca a otra área se dice, con el nombre de su responsable, y se queda donde está.
 3. Lo que por su nombre parece confidencial (contratos, propuestas con precio o cotización, currículums, nóminas, datos de clientes) va primero en la lista y se propone para `restringido/` del proyecto: en una carpeta compartida, «Claude outputs» la lee todo el equipo. Antes de mover el resto se pregunta lo de siempre: si algo trae datos personales, contratos, facturación o algo que no todos deban ver, también va a `restringido/`, con el sí de la persona.
-4. Cada archivo se mueve con un nombre en minúsculas y guiones y entra como `borrador`. Sin consola en la computadora se mueve con el conector de Google Drive, como dice el anexo `sin-consola.md` de `convenciones`, y nunca se le pide a la persona que lo mueva a mano. En cada proyecto que recibió algo se deja una entrada en `sesiones.md`, «Ordenado desde Claude outputs», con lo que llegó.
+4. Cada archivo se mueve con un nombre en minúsculas y guiones y entra como `borrador`. Sin consola en la computadora se mueve con el conector de Google Drive, como dice el anexo `sin-consola.md` de `conventions`, y nunca se le pide a la persona que lo mueva a mano. En cada proyecto que recibió algo se deja una entrada en `sesiones.md`, «Ordenado desde Claude outputs», con lo que llegó.
 5. Lo que sobra (copias, pruebas, capturas sin uso) no se borra sin el sí de la persona.
 
 Se responde en dos o tres líneas: cuántos archivos fueron a qué proyectos, cuántos quedan y de quién son.
 
 ## Lo que nunca hago
 
-Además de las prohibiciones de `convenciones` (anexo `escribir.md`):
+Además de las prohibiciones de `conventions` (anexo `escribir.md`):
 
 - Crear una carpeta nueva para acomodar algo que no encaja. Si no encaja, es la pregunta 6
 - Dejar algo en la raíz o en la carpeta de un área

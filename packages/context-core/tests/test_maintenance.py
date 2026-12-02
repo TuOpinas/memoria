@@ -87,7 +87,7 @@ class TestOneList(unittest.TestCase):
     def test_page(self):
         import re
         from context_core.language import ES
-        html = (self.REPO / "plugins/memoria/skills/tablero/vista.html").read_text(encoding="utf-8")
+        html = (self.REPO / "plugins/memoria/skills/board/vista.html").read_text(encoding="utf-8")
         m = re.search(r"const esSesion = t => !/\\\(\(([a-z|]+)\)\\\)/i", html)
         self.assertIsNotNone(m, "vista.html has no esSesion")
         self.assertEqual(set(m.group(1).split("|")), set(ES.non_session_tags))

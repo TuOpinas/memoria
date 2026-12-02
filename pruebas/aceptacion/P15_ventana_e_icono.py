@@ -10,7 +10,7 @@
 - The mark is an icon. Dado a development project in the index, Cuando the board lists it, Entonces it carries an icon
   with the text «Proyecto de desarrollo» for screen readers and as its tooltip, not the word.
 
-Es una pieza de pantalla. La prueba lee la página del tablero (plugins/memoria/skills/tablero/vista.html) como texto, sin
+Es una pieza de pantalla. La prueba lee la página del tablero (plugins/memoria/skills/board/vista.html) como texto, sin
 abrirla, y comprueba solo lo que se ve así: que tiene un elemento <dialog, el atributo aria-label="Proyecto de desarrollo"
 (el de la marca) y el texto «Sin detalle». El clic, el foco que entra y vuelve, Esc, el clic fuera y que el icono se vea quedan para la verificación:
 lo dice RESUMEN.md.
@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P05_lectores import *  # noqa: E402,F401,F403  (REPO, flujo: una sola copia)
 
-VISTA = REPO / "plugins" / "memoria" / "skills" / "tablero" / "vista.html"
+VISTA = REPO / "plugins" / "memoria" / "skills" / "board" / "vista.html"
 VENTANA, MARCA, NADA = "<dialog", 'aria-label="Proyecto de desarrollo"', "Sin detalle"
 
 

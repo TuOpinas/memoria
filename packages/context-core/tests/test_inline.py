@@ -34,8 +34,8 @@ class Region(unittest.TestCase):
         return f"exec(open({str(path or self.region)!r}, encoding='utf-8').read(), {{'__file__': 'script.py'}})\n"
 
     def test_each_script_carries_what_it_imports(self):
-        cerrar = (inline.PL / "skills/sesion/cerrar.py").read_text(encoding="utf-8")
-        abrir = (inline.PL / "skills/sesion/abrir.py").read_text(encoding="utf-8")
+        cerrar = (inline.PL / "skills/session/cerrar.py").read_text(encoding="utf-8")
+        abrir = (inline.PL / "skills/session/abrir.py").read_text(encoding="utf-8")
         self.assertIn("write", inline.modules_for(cerrar))
         self.assertNotIn("write", inline.modules_for(abrir))     # only cerrar.py pays for the write module
         self.assertNotIn("'write': (", abrir)
