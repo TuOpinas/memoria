@@ -4,8 +4,10 @@ shared-memory/plugin-memoria#2026-12-01-4, del encargo de P54 y P55).
 
 - Ten steps are written. Dado a close that leaves «Siguientes pasos» with ten tasks, Cuando cerrar.py writes, Entonces
   proyecto.md and the log entry are written, as today.
-- Eleven are refused. Dado a close whose replacements leave eleven tasks, Cuando cerrar.py runs, Entonces it exits with 1,
-  writes nothing, and its error says the limit is ten and that the close leaves eleven.
+- Eleven are written, and asked about once (shared-memory/plugin-memoria#2026-12-02, which replaced the refusal). Dado
+  a close whose replacements leave eleven tasks, Cuando cerrar.py runs, Entonces it exits with 0, writes the log entry,
+  the decisions and proyecto.md, returns «pasos_de_mas» with eleven, and its answer says the limit is ten and asks once
+  which leave. A numbered list counts as the opening counts it.
 - The check refuses them too. Dado the same close, Cuando it is called with --comprobar, Entonces it exits with 1 and the
   same error, so the close is not prepared in vain.
 - A project that already has more must cut them. Dado a project with twelve tasks, Cuando a close rewrites only its
@@ -108,16 +110,21 @@ def escribe(n_pasos, cambios, p, que):
 
 
 def rechaza(n_pasos, cambios, p, que, quedan, *extra):
+    """Since #2026-12-02 the cap never blocks: the close writes (nothing with --comprobar) and asks once."""
+    cambios = dict(cambios, **DECISION)
     rc, j, out, antes, despues = cerrar(n_pasos, cambios, *extra)
-    if rc != 1:
-        p.append(f"{que}: cerrar.py salió con {rc}, no con 1: {out.strip()[-300:]}")
-    if despues != antes:
-        p.append(f"{que}: escribió algo; tenía que no escribir nada")
-    error = j.get("error") or ""
-    if not re.search(r"\bten\b|\bdiez\b|\b10\b", error, re.I):
-        p.append(f"{que}: el error no dice que el límite es diez: «{error[:300]}»")
-    if str(quedan) not in error:
-        p.append(f"{que}: el error no dice cuántas deja ({quedan}): «{error[:300]}»")
+    if rc != 0 or j.get("error"):
+        p.append(f"{que}: cerrar.py salió con {rc}; el límite ya no bloquea: {out.strip()[-300:]}")
+    if "--comprobar" in extra:
+        if despues != antes:
+            p.append(f"{que}: --comprobar escribió algo")
+    elif any(despues[f] == antes[f] for f in ("sesiones.md", "decisiones.md", "proyecto.md")):
+        p.append(f"{que}: no escribió la entrada, la decisión o proyecto.md")
+    if j.get("pasos_de_mas") != quedan:
+        p.append(f"{que}: «pasos_de_mas» es {j.get('pasos_de_mas')!r}, no {quedan}")
+    resp = " ".join(j.get("respuesta") or []) if isinstance(j.get("respuesta"), list) else str(j.get("respuesta") or "")
+    if "--comprobar" not in extra and not (re.search(r"\bten\b|\bdiez\b|\b10\b", resp, re.I) and str(quedan) in resp):
+        p.append(f"{que}: la respuesta no dice el límite de diez y cuántas deja ({quedan}): «{resp[:300]}»")
 
 
 def diez_se_escriben(p):
@@ -135,6 +142,9 @@ def comprobar_rechaza(p):
 
 def doce_hay_que_recortar(p):
     rechaza(12, cambios_con(), p, "Doce y solo el Estatus", 12)
+    rc, j, out, antes, despues = cerrar(10, cambios_con(reemplazos=[{"de": "- Paso 10.\n", "a": "- Paso 10.\n1. Paso 11.\n"}]))
+    if j.get("pasos_de_mas") != 11:
+        p.append(f"Una lista numerada no cuenta como la apertura: pasos_de_mas = {j.get('pasos_de_mas')!r}, no 11")
     escribe(12, cambios_con(reemplazos=[{"de": "- Paso 11.\n- Paso 12.\n", "a": ""}]), p, "Doce recortados a diez")
 
 
@@ -203,8 +213,8 @@ def revision_bloquea(p):
 
 CASOS = [
     ("Diez tareas se escriben", diez_se_escriben),
-    ("Once tareas se rechazan", once_se_rechazan),
-    ("La comprobación también las rechaza", comprobar_rechaza),
+    ("Once tareas se escriben y se preguntan", once_se_rechazan),
+    ("La comprobación las cuenta sin escribir", comprobar_rechaza),
     ("Un proyecto con doce tiene que recortarlas", doce_hay_que_recortar),
     ("Una decisión a mitad de sesión no la frena el límite", decision_con_doce),
     ("La apertura no propone focos", sin_focos),

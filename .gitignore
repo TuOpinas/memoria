@@ -3,3 +3,7 @@
 __pycache__/
 .claude/
 pruebas/evals/resultados/
+
+# setuptools output: never committed (F12 review)
+build/
+*.egg-info/
