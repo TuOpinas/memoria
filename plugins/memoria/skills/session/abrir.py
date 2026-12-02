@@ -1256,7 +1256,7 @@ if _dec_sin_sesion:
 _m_pasos = re.search(r"^## Siguientes pasos[ \t]*\n(.*?)(?=^## |\Z)", tp or "", re.M | re.S)
 _n_pasos = len(re.findall(r"^(?:[-*+]|\d+[.)])\s", _m_pasos.group(1), re.M)) if _m_pasos else 0
 if _n_pasos > 10:
-    avisos.append(f"«Siguientes pasos» tiene {_n_pasos} pasos y lleva diez como mucho: el cierre se queda con los primeros por su orden y moverá el resto a taller/siguientes-pasos-archivados.md, con un paso que la nombra; lo que importa va arriba, y lo hecho sale.")
+    avisos.append(f"«Siguientes pasos» tiene {_n_pasos} pasos y lleva diez como mucho: el cierre se queda con los primeros por su orden y moverá el resto a taller/siguientes-pasos-archivados.md, con una línea que la nombra; lo que importa va arriba, y lo hecho sale.")
 
 if SIN_FECHAS and ultima_ses and not cerrado:
     # sin consola las fechas de verdad solo están en el listado de la computadora (device_list_dir, en milisegundos):

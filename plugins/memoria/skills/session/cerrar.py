@@ -65,10 +65,10 @@ motivo, entradas). Una llamada sin «sesion» solo mira decisiones.md (1.26.4). 
 
 «Siguientes pasos» lleva diez tareas como mucho (2.0.0, P54), y el límite nunca bloquea un cierre: un cierre que deja más
 se escribe igual, con la entrada y las decisiones. Lo que ya pasaba de diez cuando la sesión abrió (un proyecto de antes
-de la 2.0.0, o pasos de otra persona) sale sin preguntar: el cierre se queda con las nueve primeras de esas tareas por el
+de la 2.0.0, o pasos de otra persona) sale sin preguntar: el cierre se queda con las diez primeras de esas tareas por el
 orden de la lista y mueve el resto a taller/siguientes-pasos-archivados.md, arriba y debajo de «## <fecha de la sesión>»
-(P70, decisionbits-product/plugin#2026-12-02-4); la décima tarea es una que nombra esa nota (si ya la había, se
-reutiliza). Una tarea que esta sesión añade no la mueve nunca el cierre por su cuenta (decisionbits-product/method#2026-12-02-9):
+(P70); la nota la nombra una línea al principio de «Siguientes pasos», que no es una tarea ni cuenta entre las diez (el
+paso que la nombraba en la primera ronda se cambia por esa línea en cuanto el cierre escribe proyecto.md). Una tarea que esta sesión añade no la mueve nunca el cierre por su cuenta (decisionbits-product/method#2026-12-02-9):
 si con ella la lista pasa de diez, vuelve «pasos_de_mas» ({"hay", "tope", "pasos", "nuevos"}), también con --comprobar, y
 «respuesta» pide proponer cuál sale y por qué y preguntarlo una vez con las preguntas del cierre. Con la respuesta se
 repite la llamada solo con eso en «proyecto»: un reemplazo que quita o junta tareas, o «a_la_nota», la lista de las
@@ -346,8 +346,17 @@ def bloques_de_pasos(t):
     return m.start(1), m.end(1), "\n".join(lineas[:inicios[0]]), bloques, "\n".join(lineas[fin:])
 
 
+# La nota la nombra una línea al principio de «Siguientes pasos», que no es un paso ni cuenta entre los diez (tercera
+# ronda de P70). El paso que la nombraba (primera ronda) se vuelve esa línea
+LINEA_NOTA = (f"Los pasos que no caben en esta lista están, por fecha, en `{NOTA_PASOS}`: siguen pendientes; "
+              "para traer uno de vuelta, se sube aquí.")
+_PASO_VIEJO_NOTA = re.compile(r"^[-*+]\s+Los pasos que no cabían en esta lista\b")
+
+
 def es_paso_de_la_nota(bloque):
-    return "siguientes-pasos-archivados.md" in bloque
+    """El paso que la primera ronda de P70 generaba para nombrar la nota: no es una tarea, no cuenta y el cierre lo
+    cambia por la línea. Cualquier otro paso que hable de la nota es un paso como los demás."""
+    return bool(_PASO_VIEJO_NOTA.match(bloque)) and "siguientes-pasos-archivados.md" in bloque
 
 
 def huella_de_paso(bloque):
@@ -369,8 +378,7 @@ def reparto_de_pasos(t, al_abrir, pedidos=()):
     tenía cuando la sesión abrió («al_abrir», sus huellas) y los que la persona mandó a la nota («pedidos», la primera
     línea de cada uno). Devuelve (a_la_nota, elegidos, sin_paso, de_mas):
     - a_la_nota: los bloques que salen a la nota, en el orden de la lista: los pedidos, y de los que ya estaban al abrir,
-      los que van después de los MAX_TAREAS - 1 primeros cuando ellos solos (con el paso que nombra la nota) pasan de
-      diez. Un paso que la sesión añadió no sale nunca por su cuenta (decisionbits-product/method#2026-12-02-9);
+      los que van después de los MAX_TAREAS primeros. La nota la nombra una línea que no es un paso: no cuenta. Un paso que la sesión añadió no sale nunca por su cuenta (decisionbits-product/method#2026-12-02-9);
     - elegidos: cuántos de ellos pidió la persona;
     - sin_paso: los pedidos que no son la primera línea de ningún paso;
     - de_mas: None, o {"hay", "tope", "pasos", "nuevos"} si después de eso la lista sigue pasando de diez: es la pregunta."""
@@ -392,11 +400,10 @@ def reparto_de_pasos(t, al_abrir, pedidos=()):
     resto = [i for i in range(len(bloques)) if i not in elegidos and not es_nota[i]]
     viejos = [i for i in resto if huella_de_paso(bloques[i]) in abiertos]
     nuevos = [i for i in resto if i not in set(viejos)]
-    hay_nota = any(es_nota)
-    solos = viejos[MAX_TAREAS - 1:] if len(viejos) + (1 if hay_nota else 0) > MAX_TAREAS else []
+    solos = viejos[MAX_TAREAS:]
     salen = sorted(elegidos | set(solos))
     quedan = [i for i in resto if i not in set(solos)]
-    total = len(quedan) + (1 if hay_nota or salen else 0)
+    total = len(quedan)
     de_mas = None
     if total > MAX_TAREAS:
         de_mas = {"hay": total, "tope": MAX_TAREAS, "pasos": [primera_linea(bloques[i]) for i in quedan],
@@ -414,31 +421,32 @@ def texto_de_mas(de_mas, escrito):
             "preguntas del cierre; el paso nuevo no es el que se queda fuera sin esa pregunta. Con la respuesta, "
             + ("repite la llamada solo con eso en «proyecto» y con el mismo --abierto" if escrito else "la llamada que escribe lo lleva en «proyecto»")
             + ": un reemplazo que quita el paso hecho o junta los dos, o «a_la_nota» con la primera línea de cada paso que va a "
-            "la nota del taller (si ningún paso la nombra todavía, el que la nombra ocupa un lugar de los diez). "
+            "la nota del taller. "
             "Sin respuesta, el cierre queda escrito con todos y la próxima apertura lo avisa.")
 
 
 def sin_pasos_archivados(t, movidos):
-    """El texto con los bloques de «movidos» fuera de «Siguientes pasos» y un solo paso que nombra la nota, al final. Solo
+    """El texto con los bloques de «movidos» fuera de «Siguientes pasos», sin el paso viejo que nombraba la nota y, si
+    salió alguno de los dos, con la línea que nombra la nota entre el encabezado y el primer paso, una sola vez. Solo
     quita lo que de verdad se escribió en la nota: si otro cambió la lista entre medias, lo que no está se queda."""
     b = bloques_de_pasos(t)
-    if not b or not movidos:
+    if not b:
         return t
     ini, fin, cabeza, bloques, cola = b
-    quedan, quitados, nota = [], 0, None
-    pend = list(movidos)
+    quedan, quitados = [], 0
+    pend = list(movidos or [])
     for x in bloques:
         if x in pend:
             pend.remove(x); quitados += 1
         elif es_paso_de_la_nota(x):
-            nota = nota or x
+            quitados += 1
         else:
             quedan.append(x)
     if not quitados:
         return t
-    quedan.append(nota or f"- Los pasos que no cabían en esta lista, por fecha, en `{NOTA_PASOS}`: siguen pendientes; "
-                          "para traer uno de vuelta, se sube aquí.")
-    cuerpo = (cabeza + "\n" if cabeza else "") + "\n".join(quedan) + "\n" + (cola if cola else "")
+    if "siguientes-pasos-archivados.md" not in cabeza:
+        cabeza = (cabeza.rstrip("\n") + "\n" if cabeza.strip() else "") + LINEA_NOTA + "\n"
+    cuerpo = cabeza.rstrip("\n") + "\n" + ("\n" + "\n".join(quedan) + "\n" if quedan else "") + (cola if cola else "")
     if not cuerpo.endswith("\n"):
         cuerpo += "\n"
     return t[:ini] + cuerpo + t[fin:]
@@ -1414,8 +1422,7 @@ def main(argv):
             t = con_reemplazos(t, pr.get("reemplazos"), sm, c.rel(pd / "proyecto.md"))
             if estatus:
                 t = con_bloque(t, "Estatus", estatus, alias=("En corto",))
-            if movidos:
-                t = sin_pasos_archivados(t, movidos)
+            t = sin_pasos_archivados(t, movidos)   # y el paso viejo que nombraba la nota se vuelve la línea
             return t, t != t0
         c.cambiar(pd / "proyecto.md", f_pro)
     if movidos and elegidos_nota:
@@ -1672,9 +1679,9 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
         _n = s["pasos_archivados"]["movidos"]
         _e = s.get("pasos_elegidos") or 0
         if _e >= _n:
-            llano.append(f"moví a {NOTA_PASOS} {_n} paso{'s' if _n != 1 else ''}, {'los' if _n != 1 else 'el'} que se eligió sacar, y un paso la nombra")
+            llano.append(f"moví a {NOTA_PASOS} {_n} paso{'s' if _n != 1 else ''}, {'los' if _n != 1 else 'el'} que se eligió sacar, y una línea al principio de la lista la nombra")
         else:
-            llano.append(f"la lista de pasos ya pasaba de diez al abrir: moví {_n} paso{'s' if _n != 1 else ''}, los últimos de los que había, a {NOTA_PASOS}, y un paso la nombra")
+            llano.append(f"la lista de pasos ya pasaba de diez al abrir: moví {_n} paso{'s' if _n != 1 else ''}, los últimos de los que había, a {NOTA_PASOS}, y una línea al principio de la lista la nombra")
     if s.get("pasos_sin_archivar"):
         _q = s["pasos_sin_archivar"]
         llano.append(f"«Siguientes pasos» se quedan como estaban ({_q.get('quedan')}): no se pudo escribir {NOTA_PASOS} ({_q.get('motivo')}), así que no moví ninguno; el próximo cierre lo intenta otra vez")
