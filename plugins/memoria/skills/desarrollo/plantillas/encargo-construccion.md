@@ -13,7 +13,7 @@ For a new session in **[building model]** with [the folder connected]. [If it ca
 
 ## Order
 1. **Branch `[branch]`** from [the main branch or the version's], with a draft pull request so the checks run.
-2. **[Piece]**: [its scenarios and tests as its first commit, written by the `escenarios` subagent; then its code, which adds it to the list of active pieces]. [One piece per step, in the order they are built.] [Or: «technical piece, without scenarios».]
+2. **[Piece]**: [its scenarios and tests as its first commit, written by the `escenarios` subagent; then its code, which adds it to the list of active pieces]. [One piece per step, in the order they are built.] [Or: «technical piece, without scenarios».] [If the repository's control is from before the light path (no «ready_for_review» in its triggers), the scenarios go in their own «Escenarios · P..» pull request until the kit is updated.]
 3. [Joining branches: which session joins which, and before what.]
 4. [The review, the verification on the candidate by the verifying model with its result in the pull request, and who merges.]
 
