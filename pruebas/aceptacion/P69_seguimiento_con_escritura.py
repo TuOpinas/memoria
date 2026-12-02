@@ -9,13 +9,17 @@ decisionbits-product/plugin#2026-12-02-3, que cambia P65).
    connect the repository with write.
 3. With the connection refused and a no from the person, the answer says what it could not read and does not give the
    folder as the pieces' current state (kept from P65).
+4. At the opening of a development project, whoever accepts or whoever audits and is not in «Construye» gets the
+   instruction to connect the repository with write for a follow-up or an audit, saying in one line that it only reads
+   and changing nothing; anything else stays on read, and nothing is connected at opening.
 
 Contexto: seguimiento.py y recoger_github.py leen solo por la API REST de GitHub (`gh api`); una sesión en la nube llega a
 esa API solo con el repositorio conectado con credenciales, y la conexión para leer da solo git anónimo: `gh api`
 contesta «GitHub access to this repository is not enabled for this session».
 
-El 1 y el 3 se prueban, como P65, por el paso de la «=== RESPUESTA» de la apertura (plugins/memoria/skills/session/
-abrir.py) que nombra el repositorio, sobre la raíz de muestra de P47 con Ana construyendo; el 2 corriendo
+El 1, el 3 y el 4 se prueban, como P65, por el paso de la «=== RESPUESTA» de la apertura (plugins/memoria/skills/
+session/abrir.py) que nombra el repositorio, sobre la raíz de muestra de P47 con Ana construyendo (el 4 abriendo con
+Marta, que acepta, con Pablo, que audita, y con Luis, que no tiene ningún papel); el 2 corriendo
 plugins/memoria/skills/development/seguimiento.py --save sobre una raíz de muestra (la de pruebas/sesion/
 probar_seguimiento.py, copiada) con un `gh` falso delante en el PATH que rechaza cada llamada como esa sesión. Lo que va
 más allá de los escenarios está marcado «Añadido». Lo que la conversación hace con la instrucción queda para la
@@ -39,6 +43,7 @@ SKILL = DESARROLLO / "SKILL.md"
 PORTAL, REPOSITORIO = "ventas/portal", "muestra/portal"
 PROYECTO_MD, GUIA = "ventas/portal/proyecto.md", "guia.md"
 ANA = "ana@muestra.mx"
+MARTA, PABLO, LUIS = "marta@muestra.mx", "pablo@muestra.mx", "luis@muestra.mx"   # acepta, audita, ningún papel
 QUIEN = ("- Ana Pérez · ana@muestra.mx\n- Luis Gómez · sin cuenta\n",
          "- Ana Pérez · ana@muestra.mx\n- Luis Gómez · luis@muestra.mx\n- Marta Ruiz · marta@muestra.mx\n"
          "- Pablo Díaz · pablo@muestra.mx\n")
@@ -49,6 +54,8 @@ ESCRITURA = ("seguimiento", "auditoría", "con escritura", "solo lee")   # el se
 LEER = "solo para leer"
 SOLO_LEER = ("pregunta de estado", "consulta")                          # lo que sigue para leer
 NO_PUDO, NO_ACTUAL = "no pudo leer", "estado actual"                    # lo que deja dicho el no (de P65)
+NADA_AL_ABRIR = "No conectes ningún repositorio al abrir"               # quien no construye no conecta al abrir
+NO_CAMBIA = "no cambies nada"                                           # y lo que conecte no lo cambia
 
 # ---------- el seguimiento: el gh falso que rechaza como una sesión con el repositorio para leer ----------
 RECHAZO = "gh: GitHub access to this repository is not enabled for this session (HTTP 403)"
@@ -158,17 +165,18 @@ def corto(texto, n=500):
 
 
 # ---------- la apertura ----------
-def paso_del_repo(problemas):
-    """El paso de la RESPUESTA de la apertura (Ana construye) que nombra muestra/portal, o None con el porqué."""
-    rc, salida = abrir([PORTAL], ANA, BASE)
-    if not sale_con_0(rc, salida, f"con {ANA}", problemas):
+def paso_del_repo(problemas, cuenta=ANA):
+    """El paso de la RESPUESTA de la apertura (Ana construye) que nombra muestra/portal, abierta con esa cuenta, o None
+    con el porqué."""
+    rc, salida = abrir([PORTAL], cuenta, BASE)
+    if not sale_con_0(rc, salida, f"con {cuenta}", problemas):
         return None
-    texto = respuesta(salida, f"con {ANA}", problemas)
+    texto = respuesta(salida, f"con {cuenta}", problemas)
     if texto is None:
         return None
     con = [p for p in pasos(texto) if REPOSITORIO in p]
     if not con:
-        problemas.append(f"con {ANA}, ningún paso de la RESPUESTA nombra «{REPOSITORIO}»")
+        problemas.append(f"con {cuenta}, ningún paso de la RESPUESTA nombra «{REPOSITORIO}»")
         return None
     return con[0]
 
@@ -268,6 +276,20 @@ def escenarios(inf):
     if paso is not None:
         dice(paso, (NO_PUDO, NO_ACTUAL), "el paso que conecta el repositorio", problemas)
     inf.escenario("A refusal and a no leave the answer honest", problemas)
+
+    # 4 · Quien acepta o audita y no construye: nada al abrir; el seguimiento y la auditoría, con escritura, sin cambiar
+    #     nada; lo demás, para leer. Quien no tiene ningún papel no recibe la escritura
+    problemas = []
+    for cuenta, papel in ((MARTA, "acepta"), (PABLO, "audita")):
+        paso = paso_del_repo(problemas, cuenta)
+        if paso is not None:
+            dice(paso, (NADA_AL_ABRIR,) + ESCRITURA + (NO_CAMBIA, LEER),
+                 f"con {cuenta} ({papel}), el paso que nombra el repositorio", problemas)
+    paso = paso_del_repo(problemas, LUIS)
+    if paso is not None and "con escritura" in paso.lower():
+        problemas.append(f"con {LUIS} (sin papel), el paso que nombra el repositorio dice «con escritura»: "
+                         f"{corto(paso)}")
+    inf.escenario("Whoever accepts or audits connects with write for a follow-up or an audit", problemas)
 
 
 flujo.principal("P69", escenarios)
