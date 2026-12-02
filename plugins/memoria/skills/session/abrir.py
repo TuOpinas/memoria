@@ -908,7 +908,7 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
     if sueltos and PUEDE_ESCRIBIR:
         pasos.append("La última acción de la respuesta: «¿Coloco ahora lo que hay en Claude outputs?», con AskUserQuestion si está (opciones «Colocar ahora» y «Después», "
                      "sin la herramienta, esa misma pregunta en texto, una sola vez). Con «Colocar ahora», «Ordenar Claude outputs» "
-                     "de la skill donde-va; con «Después», no se vuelve a preguntar en esta conversación, ni al abrir después un proyecto.")
+                     "de la skill conventions (anexo placing.md); con «Después», no se vuelve a preguntar en esta conversación, ni al abrir después un proyecto.")
     for i, p_ in enumerate(pasos, 1):
         print(f"{i}. {p_}")
     if not completa:

@@ -10,7 +10,7 @@
   the description of the skill that now holds it (`new` for adopting, `conventions` for the other three), Entonces it is
   there, and the description fits in the 1,024 characters a skill's description may have.
 - Nothing points to what left. Dado the plugin's files (skills, hooks, agents) and the README's list of skills, Entonces
-  none of them sends to the four skills by name; `skills/session/` is left out until P66, which owns it, is joined.
+  none of them sends to the four skills by name; `skills/session/` too, since P66 was joined.
 - The start notice maps the old names. Dado `hooks/arranque.sh`, Entonces its map of old names says that `migrar` is now
   `new` and `entregable`, `revisar` and `donde-va` are `conventions`.
 
@@ -94,7 +94,7 @@ def frases(p):
 def nadie_los_nombra(p):
     def fuera(f):
         rel = f.relative_to(PLUGIN).parts
-        return rel[0] == "lib" or (rel[0] == "skills" and len(rel) > 2 and rel[1] in ("session",) + SALEN)
+        return rel[0] == "lib" or (rel[0] == "skills" and len(rel) > 2 and rel[1] in SALEN)
     mirar = [f for f in PLUGIN.rglob("*") if f.is_file() and f.suffix in (".md", ".sh", ".py", ".html", ".json")
              and not fuera(f)]
     for f in mirar:

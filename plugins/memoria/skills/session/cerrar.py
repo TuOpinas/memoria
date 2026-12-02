@@ -35,7 +35,7 @@ cierre. «otros» se escribe antes que area.md, para que la línea de un entrega
 la fecha nueva.
 
 «escribio» y «publico» son los documentos que la sesión escribió (creó o cambió en su contenido) y los que publicó (pasó a
-vigente con la skill revisar), con su ruta dentro del proyecto. Van a la entrada de la sesión como «Escribió: …» y
+vigente con «pásalo a vigente», skill conventions, anexo publish.md), con su ruta dentro del proyecto. Van a la entrada de la sesión como «Escribió: …» y
 «Publicó: …», justo antes de «Sesión de:», cada una solo si trae algo; así el tablero atribuye cada documento a quien lo
 escribió y a quien lo publicó (escribir.md, formato de sesiones.md). Cada ruta tiene que estar en entregables/ o taller/ del
 proyecto y existir; lo que se publica, en entregables/ y vigente. Con --abierto, la salida trae en «sin_nombrar» los
@@ -480,7 +480,7 @@ def rutas_documento(lista, pd, que, malos, publicar=False, otros_de=None):
             except (OSError, UnicodeDecodeError):
                 estado = None
             if estado != "vigente":
-                malos.append(f"«{que}» lleva «{r}», que no está vigente: lo publica la skill revisar antes de cerrar"); continue
+                malos.append(f"«{que}» lleva «{r}», que no está vigente: se publica antes de cerrar («pásalo a vigente», skill conventions)"); continue
         if r not in fuera:
             fuera.append(r)
     return fuera

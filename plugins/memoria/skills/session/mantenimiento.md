@@ -58,7 +58,7 @@ Solo con la respuesta de la persona en la conversación; nunca solo. Antes: si p
 | copia en conflicto de Drive | es el tema 4: se junta en la sesión de ese proyecto |
 | nombre de carpeta o de archivo | antes, se busca qué lo cita; si lo cita un registro o algo de otra área, no se renombra y se dice; si no, `mv -n` y se ponen al día las citas propias. Dentro de un proyecto, con su rastro (abajo) |
 | sin cabecera, cabecera sin estado o sin actualizado | `borrador` y `basado_en: []`, con su `actualizado` y la `aportacion` que se pregunta; en `proyecto.md`, `area.md` o un registro no se toca y se dice. Dentro de un proyecto, con su rastro (abajo) |
-| un nivel de agrupación de más, carpeta prohibida, archivos sueltos, «Claude outputs» | subir o mover lo que sirve (skill `donde-va`); borrar, solo con el permiso de borrar y su sí: en la consola, borrar es para siempre |
+| un nivel de agrupación de más, carpeta prohibida, archivos sueltos, «Claude outputs» | subir o mover lo que sirve (skill `conventions`, annex `placing.md`); borrar, solo con el permiso de borrar y su sí: en la consola, borrar es para siempre |
 | dentro de un registro (enlace wiki, ruta absoluta en `sesiones.md` o `decisiones.md`) | un registro no se edita: se dice y se deja |
 | lo demás | lo que dice el hallazgo, en llano, y se pregunta |
 
