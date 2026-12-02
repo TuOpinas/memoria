@@ -54,6 +54,8 @@ lo que se declaró nuevo, y nunca un .md vacío, que pierde su cabecera o que en
   espejo.py hecho <copia> <ruta>...
       Lo que device_commit_files escribió (su lista «written», en rutas relativas). Deja de estar registrado: antes de volver a
       escribir en él hay que traerlo y registrarlo otra vez. Cuando no queda nada pendiente, borra sus carpetas de salidas.
+      Apunta cuándo y con qué tamaño se devolvió cada uno (2.0.0, P66): con eso cerrar.py --listado no da por ajeno lo que
+      devolvió esta sesión.
 
   espejo.py listado <copia> <carpeta relativa a la raíz, o «.»> <device_list_dir de esa carpeta, guardado en un archivo>
       Apunta lo que la carpeta tiene en la computadora (2.0.0, P55). Sobre una copia, que una ruta exista se contesta con
@@ -504,6 +506,10 @@ def hecho(copia, rs):
             e["nuevos"].remove(r)
         if r not in e["devueltos"]:
             e["devueltos"].append(r)   # ya está en la computadora: existe() lo da por existente
+        # cuándo y con qué tamaño lo devolvió esta sesión (P66): cerrar.py --listado lo distingue así de lo que otra
+        # persona cambió en la carpeta, por lo que la sesión escribió y no por adivinar con la hora
+        if p.is_file():
+            e.setdefault("devueltos_en", {})[r] = {"cuando": time.time(), "bytes": p.stat().st_size}
     if not e["pendientes"]:
         for s in e["salidas"]:
             shutil.rmtree(s, ignore_errors=True)

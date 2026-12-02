@@ -923,3 +923,36 @@ Hoy fallan las cinco, y deben.
 | Lo que la gente dice las sigue arrancando | Las descripciones de `new` y `conventions` | Llevan cada frase de antes («migra esta carpeta», «prepara el documento de», «pásalo a vigente», «¿dónde guardo esto?», «ordena Claude outputs»…), apartan «revisa los permisos» y caben en 1.024 caracteres | P64 |
 | Nada manda a lo que salió | Los archivos del plugin salvo `skills/session/`, y la lista de skills del README | Ninguno nombra las cuatro skills | P64 |
 | El aviso de arranque traduce los nombres de antes | `hooks/arranque.sh` | Su mapa dice `migrar→new` y `entregable, revisar y donde-va→conventions` | P64 |
+
+## P66 · Quién más trabaja
+
+Escenarios del encargo de construcción de F12 de Juanjo Jiménez-Alfaro del 2 de diciembre (`taller/encargo-construccion-F12-P66.md`) y de la decisión shared-memory/plugin-memoria#2026-12-01-14: desde P55 la apertura y el cierre corren sobre una copia cuyas fechas son las de la copia, así que REGISTROS solo da tamaños y el cierre deja «ajenos» y «sin_nombrar» vacíos. P66 los devuelve desde el listado de la carpeta del proyecto (`device_list_dir` recursivo guardado en un archivo), y lo que esta sesión devolvió se sabe por `espejo.py hecho`. Todas salen del encargo salvo lo marcado.
+
+**Cómo están planteadas.** `P66_quien_mas_trabaja.py` arma una raíz pequeña que es a la vez la copia (con `espejo.py instantanea`), escribe el listado con `mtimeMs` calculados desde la hora actual, y corre `abrir.py --sin-fechas --listado` (mira la sección «=== REGISTROS») y `cerrar.py --sin-fechas --abierto <hace 30 minutos> --listado` (mira la última línea JSON). La zona es la de la organización por omisión, America/Mexico_City. «Devuelto por esta sesión» es haber corrido `espejo.py hecho` sobre ese archivo.
+
+**Cómo se leyó lo que los escenarios dejan abierto.**
+- «Su fecha y hora» en REGISTROS: la línea que nombra el archivo lleva la fecha `AAAA-MM-DD` y la hora `HH:MM` locales de su `mtimeMs`; el aviso «hace 19 minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto» puede ir en esa línea o en otra de REGISTROS.
+- «Solo tamaños» (sin listado útil): las líneas de REGISTROS que nombran `proyecto.md`, `sesiones.md` y `decisiones.md` llevan su tamaño y ni una hora `HH:MM` ni la fecha de hoy; la línea «ahora:» (para `--abierto`) no cuenta.
+- «ajenos» puede traer cadenas u objetos: basta con que el elemento lleve la ruta desde la raíz (`ventas/campana/proyecto.md`) y la hora ISO en minutos (`AAAA-MM-DDTHH:MM`, sin segundos). «sin_nombrar» lleva la ruta relativa al proyecto tal cual (`taller/nota.md`).
+- «En la respuesta, en llano»: la «respuesta» nombra `proyecto.md` junto a su `HH:MM` y dice «otra persona», «alguien más» u «otra cuenta».
+- «Alrededor del momento de la devolución»: el `mtimeMs` del listado es 2 segundos antes de que acabe `espejo.py hecho`. «Diez minutos después de la devolución» queda en el futuro respecto al cierre, que corre enseguida.
+- «No hay sin_nombrar» (sin listado): la clave no está o va vacía.
+- **Añadido:** en «Lo que esta sesión devolvió no es ajeno», el mismo listado trae `proyecto.md` cambiado por otra persona, que sí tiene que salir en «ajenos»; así la prueba no pasa con un «ajenos» siempre vacío. En «Sin listado, el cierre no adivina», la copia tiene `proyecto.md` y las dos notas tocadas después de `--abierto`, y `taller/nota.md` devuelta.
+
+Al escribirse pasan «Sin un listado útil, la apertura no inventa horas» y «Sin listado, el cierre no adivina» (lo que ya hacía P55) y fallan las demás, y deben: `abrir.py` todavía no saca horas del listado y `cerrar.py` aún no entiende `--listado`.
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| La apertura dice quién escribe ahora | Listado con `sesiones.md` escrito hace 19 minutos | REGISTROS da a `sesiones.md` su fecha y hora en la zona de la organización y «hace 19 minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto» | P66 |
+| Una escritura vieja solo lleva su fecha | Listado con `proyecto.md` de hace tres días (y lo demás de hace dos) | Su fecha y hora, y ningún «hace … minutos» | P66 |
+| Sin un listado útil, la apertura no inventa horas | Sin `--listado`, y con un listado `"truncated": true` | Solo tamaños: ni «hace … minutos» ni una hora sacada de la copia | — (ya pasa) |
+| El cierre nombra lo que cambió otra persona | `proyecto.md` cambiado después de `--abierto` y no devuelto | «ajenos» lo trae con su hora ISO en minutos y la «respuesta» dice que lo escribió otra persona, con su HH:MM | P66 |
+| Lo que esta sesión devolvió no es ajeno | `decisiones.md` devuelto, en el listado con la hora de la devolución y el tamaño de la copia | No está en «ajenos» (y `proyecto.md`, cambiado por otro, sí: **añadido**) | P66 |
+| Lo que otro escribe después de la devolución es ajeno | `decisiones.md` devuelto, y el listado con una hora diez minutos después, o con otro tamaño | Está en «ajenos» en los dos casos | P66 |
+| Lo devuelto que la entrada no nombra va en sin_nombrar | `taller/nota.md` devuelto y cambiado después de `--abierto`, fuera de «escribio»; y nombrado en «escribio» | En «sin_nombrar» como `taller/nota.md` y no en «ajenos»; nombrado, en ninguno | P66 |
+| Lo que cambió otra persona es ajeno, no sin_nombrar | `taller/otra.md` cambiado después de `--abierto` y no devuelto | En «ajenos», no en «sin_nombrar» | P66 |
+| La comprobación antes del sí también lo dice | Lo mismo que «Lo devuelto…», con `--comprobar` | Su salida trae `taller/nota.md` en «sin_nombrar» | P66 |
+| Sin listado, el cierre no adivina | `--sin-fechas --abierto` sin `--listado`, con la copia tocada después de `--abierto` | «ajenos» vacío y sin «sin_nombrar» | — (ya pasa) |
+| La skill dice cuándo se toma el listado | `session/SKILL.md` y `session/cerrar.md` | `SKILL.md` dice que REGISTROS de la apertura sale del listado; `cerrar.md` dice que justo antes de `cerrar.py` se toma un `device_list_dir` recursivo del proyecto, se pasa como `--listado` y no se pregunta nada a la persona | P66 |
+
+Queda para la verificación en el candidato instalado: cómo dice Claude a la persona lo que va en «ajenos» y «sin_nombrar», y que en una sesión de verdad toma el listado antes de `cerrar.py`.

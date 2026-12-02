@@ -37,7 +37,9 @@ archivo son las de la copia, no las de la computadora). No usa ninguna fecha de 
 por fechas, sino el instante desde el que hay que mirarlo en el listado de la computadora (device_list_dir, mtimeMs), y en
 REGISTROS solo da el tamaño. Con --listado <archivo> (el resultado de device_list_dir recursivo de la carpeta del
 proyecto, guardado tal cual en un archivo del contenedor) calcula él el aviso de trabajo sin sesión, con fecha y hora en la
-zona de la organización, como en la computadora: nadie compara milisegundos a mano. Con --outputs <archivo> (el
+zona de la organización, como en la computadora: nadie compara milisegundos a mano; y REGISTROS da la última escritura de
+cada registro según el listado, con «hace N minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto» si
+fue hace menos de una hora (2.0.0, P66). Con --outputs <archivo> (el
 device_list_dir recursivo de «Claude outputs», guardado igual) da lo suelto ahí con sus fechas, como con consola. Con
 --sin-fechas y la raíz atrasada, deja el metodo.md del plugin en una carpeta nueva de salidas del contenedor y la RESPUESTA
 dice con qué device_commit_files escribirlo: es lo único que escribe, y fuera de la raíz (1.24.9).
@@ -1003,19 +1005,68 @@ if CUENTA:
         rol = "no escribe aquí (preguntar antes de escribir)"
     titulo("CUENTA EN EL PROYECTO")
     print(f"{CUENTA}: {rol}")
-# para el cierre: cuándo cambió cada registro por última vez; si cambian mientras dura la sesión, otra persona escribió
+_LISTADOS = {}
+
+
+def listado_de(ruta):
+    """El listado de device_list_dir, leído una vez; None si no sirve (no se lee, viene truncado o no es el de la carpeta
+    del proyecto), con la misma regla que listado_sin_sesion."""
+    if ruta not in _LISTADOS:
+        try:
+            d = json.loads(pathlib.Path(ruta).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            d = None
+        if isinstance(d, dict) and d.get("truncated"):
+            d = None
+        ents = ((d.get("entries") if isinstance(d, dict) else d) or []) if d is not None else []
+        nombre = lambda e: str(e.get("name") or "").replace("\\", "/")
+        if d is not None and not any(isinstance(e, dict) and nombre(e) in ("proyecto.md", "sesiones.md") for e in ents):
+            d = None
+        _LISTADOS[ruta] = d
+    return _LISTADOS[ruta]
+
+
+def segundos_del_listado(ruta, nombre):
+    """Los segundos de modificación de un archivo del primer nivel de la carpeta del proyecto en el listado de la computadora."""
+    d = listado_de(ruta)
+    for e in ((d.get("entries") if isinstance(d, dict) else d) or []):
+        if isinstance(e, dict) and str(e.get("name") or "").replace("\\", "/") == nombre and isinstance(e.get("mtimeMs"), (int, float)):
+            return e["mtimeMs"] / 1000
+    return None
+
+
+# para el cierre: cuándo cambió cada registro por última vez; si cambian mientras dura la sesión, otra persona escribió.
+# Sobre una copia, la hora es la del listado de la carpeta en la computadora (P66): la de la copia es la de cuándo se trajo
 titulo("REGISTROS (hora de la última escritura)")
 print(f"ahora: {datetime.datetime.now(TZ).isoformat(timespec='seconds')}   (para --abierto de cerrar.py)")
+
+
+def _linea_registro(n_, seg_, tam_):
+    st_ = datetime.datetime.fromtimestamp(seg_, TZ)
+    dif_ = (datetime.datetime.now(TZ) - st_).total_seconds()
+    return (f"{n_}: {st_.isoformat(timespec='seconds')} · {tam_} bytes"
+            + (f" · hace {max(0, int(dif_ // 60))} minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto" if dif_ < 3600 else ""))
+
+
 for n_ in ("proyecto.md", "decisiones.md", "sesiones.md"):
     if SIN_FECHAS:
+        seg_ = segundos_del_listado(LISTADO, n_) if LISTADO and listado_de(LISTADO) is not None else None
         try:
-            print(f"{n_}: {os.stat(pc / n_).st_size} bytes (sin consola: la hora es la de la copia; al cerrar se releen siempre)")
+            tam_ = os.stat(pc / n_).st_size
         except OSError:
+            tam_ = None
+        if seg_ is not None:
+            # el tamaño también el de la carpeta, que es el que acompaña a esa hora
+            tam_ = next((e_.get("size") for e_ in ((listado_de(LISTADO).get("entries") if isinstance(listado_de(LISTADO), dict) else listado_de(LISTADO)) or [])
+                         if isinstance(e_, dict) and str(e_.get("name") or "").replace("\\", "/") == n_ and isinstance(e_.get("size"), int)), tam_)
+            print(_linea_registro(n_, seg_, tam_ if tam_ is not None else "?"))
+        elif tam_ is not None:
+            print(f"{n_}: {tam_} bytes (sin consola, sin listado de la carpeta no se sabe su hora: la de la copia es la de cuándo se trajo)")
+        else:
             print(f"{n_}: no se pudo leer")
         continue
     try:
-        st_ = datetime.datetime.fromtimestamp(os.stat(pc / n_).st_mtime, TZ)
-        print(f"{n_}: {st_.isoformat(timespec='seconds')} · {os.stat(pc / n_).st_size} bytes" + (f" · hace {int((datetime.datetime.now(TZ) - st_).total_seconds() // 60)} minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto" if (datetime.datetime.now(TZ) - st_).total_seconds() < 3600 else ""))
+        print(_linea_registro(n_, os.stat(pc / n_).st_mtime, os.stat(pc / n_).st_size))
     except OSError:
         print(f"{n_}: no se pudo leer")
 # los registros con sus archivados recientes: después de archivar, el vivo puede tener una entrada o ninguna (1.23)
@@ -1058,36 +1109,6 @@ def _seg_bitacora():
         except OSError:
             return None
     return segundos_del_listado(LISTADO, "sesiones.md") if LISTADO and listado_de(LISTADO) is not None else None
-
-
-_LISTADOS = {}
-
-
-def listado_de(ruta):
-    """El listado de device_list_dir, leído una vez; None si no sirve (no se lee, viene truncado o no es el de la carpeta
-    del proyecto), con la misma regla que listado_sin_sesion."""
-    if ruta not in _LISTADOS:
-        try:
-            d = json.loads(pathlib.Path(ruta).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            d = None
-        if isinstance(d, dict) and d.get("truncated"):
-            d = None
-        ents = ((d.get("entries") if isinstance(d, dict) else d) or []) if d is not None else []
-        nombre = lambda e: str(e.get("name") or "").replace("\\", "/")
-        if d is not None and not any(isinstance(e, dict) and nombre(e) in ("proyecto.md", "sesiones.md") for e in ents):
-            d = None
-        _LISTADOS[ruta] = d
-    return _LISTADOS[ruta]
-
-
-def segundos_del_listado(ruta, nombre):
-    """Los segundos de modificación de un archivo del primer nivel de la carpeta del proyecto en el listado de la computadora."""
-    d = listado_de(ruta)
-    for e in ((d.get("entries") if isinstance(d, dict) else d) or []):
-        if isinstance(e, dict) and str(e.get("name") or "").replace("\\", "/") == nombre and isinstance(e.get("mtimeMs"), (int, float)):
-            return e["mtimeMs"] / 1000
-    return None
 
 
 _RASTRO = []
