@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# Genera plugins/memoria/metodo.md a partir de las skills del plugin memoria.
-# metodo.md es el contrato legible que se copia a la raíz de cada organización.
-# Nadie lo edita a mano: se vuelve a ejecutar este script y se vuelve a copiar.
+# Generates plugins/memoria/metodo.md, the one page every root carries beside guia.md (P56, 2.0.0).
+# It is for whoever works in the folder without the plugin (Gemini, another AI, or nobody): the layout,
+# the rules that keep the folder from breaking, and how to open, decide and close by hand. The full
+# contract stays in the plugin (skills/conventions/) and on decisionbits.com; it is not copied to the root.
+# Nobody edits metodo.md by hand: this script is run again and the file reaches each root by itself.
+# Its first line carries the version and a fingerprint of the body: the opening, verificar.sh, the board
+# and the maintenance read only that line, so any change of text changes it even with the same number.
 set -euo pipefail
 
 PLUGIN_DIR="$(cd "$(dirname "$0")" && pwd)"
 SKILLS="$PLUGIN_DIR/skills"
 OUT="$PLUGIN_DIR/metodo.md"
+# To confirm with Juanjo before publishing 2.0.0 (plan, F14): the pages do not exist yet.
+METODO_URL="https://decisionbits.com/docs/method"
 
-# Versión completa para metodo.md; mayor.menor para comprobar el contrato
+# Full version for metodo.md; major.minor to check the contract declares it
 VERSION="$(sed -n 's/.*"version": *"\([0-9]*\.[0-9]*\.[0-9]*\)".*/\1/p' "$PLUGIN_DIR/.claude-plugin/plugin.json")"
 if [ -z "$VERSION" ]; then
   echo "No se pudo leer la versión de plugin.json" >&2
@@ -16,82 +22,86 @@ if [ -z "$VERSION" ]; then
 fi
 VERSION_CONTRATO="${VERSION%.*}"
 if ! grep -q "Versión del método: \*\*$VERSION_CONTRATO\*\*" "$SKILLS/conventions/SKILL.md"; then
-  echo "convenciones/SKILL.md no declara la versión $VERSION_CONTRATO. Corrígelo antes de generar." >&2
+  echo "conventions/SKILL.md no declara la versión $VERSION_CONTRATO. Corrígelo antes de generar." >&2
   exit 1
 fi
 
-# Cuerpo de una skill sin su frontmatter (el bloque entre los dos primeros '---')
-cuerpo() {
-  # sin retornos de carro: un archivo guardado con finales de Windows perdería su cuerpo entero
-  tr -d '\r' < "$1" | awk 'BEGIN{n=0} /^---$/ && n<2 {n++; next} n>=2 {print}' | sed '1{/^$/d;}'
-}
-
-# Descripción de una skill, en una línea
-descripcion() {
-  tr -d '\r' < "$1" | sed -n 's/^description: *//p' | head -n 1
-}
-
-# Order of the index: the contract first, then the work cycle, the migration at the end
-INDICE="conventions session new entregable revisar donde-va ask board development migrar review"
-
-# El cuerpo se genera aparte para sacarle una huella: la primera línea lleva versión y huella,
-# así que cualquier cambio de texto cambia esa línea aunque el número sea el mismo.
+# The body goes apart to take its fingerprint. The page is in Spanish, like the roots that read it.
 CUERPO="$(mktemp)"
 trap 'rm -f "$CUERPO"' EXIT
-{
-  echo "Este archivo reúne el contrato del método y el índice de skills del plugin \`memoria\`. Sirve a quien trabaja con Gemini u otro modelo sin el plugin, y a quien abre la carpeta sin IA delante. Para ponerlo al día se vuelve a generar desde el plugin y se copia a la raíz."
-  echo
-  echo "---"
-  echo
-  if [ "$(cuerpo "$SKILLS/conventions/SKILL.md" | wc -l)" -lt 5 ]; then
-    echo "La skill conventions sale vacía: revisa su cabecera" >&2; exit 1
-  fi
-  cuerpo "$SKILLS/conventions/SKILL.md"
-  # los anexos del contrato, que el plugin lee a demanda, van enteros: metodo.md es para quien no tiene el plugin
-  for anexo in escribir raices montaje; do
-    [ -f "$SKILLS/conventions/$anexo.md" ] || { echo "Falta el anexo $anexo.md del contrato" >&2; exit 1; }
-    echo
-    # cada encabezado baja un nivel y el título pasa a «Anexo:», salvo dentro de un bloque de código, que son ejemplos
-    tr -d '\r' < "$SKILLS/conventions/$anexo.md" | awk '/^```/{c=!c} !c && /^# /{sub(/^# /, "## Anexo: "); print; next} !c && /^##+ /{sub(/^#/, "##")} {print}' | cat -s
-  done
-  echo
-  echo "---"
-  echo
-  echo "# Skills del plugin"
-  echo
-  echo "Lo que hace cada una, en una línea. Con el plugin instalado se activan solas por las frases que menciona cada descripción."
-  echo
-  for s in $INDICE; do
-    f="$SKILLS/$s/SKILL.md"
-    if [ ! -f "$f" ]; then
-      echo "Falta la skill $s" >&2
-      exit 1
-    fi
-    echo "- **$s**: $(descripcion "$f")"
-  done
-  # quien trabaja sin el plugin no tiene las skills: los procedimientos que escriben en la carpeta van aquí enteros
-  echo
-  echo "---"
-  echo
-  echo "# Procedimientos sin plugin"
-  echo
-  echo 'Cerrar una sesión y publicar un documento, tal como los sigue Claude con el plugin. Donde se nombra una herramienta que no tienes (`abrir.py`, `cerrar.py`, `device_bash`, `ArtifactData`, el tablero), haz lo mismo a mano o sáltalo: sin `cerrar.py`, escribe cada archivo del cierre a mano, releyéndolo justo antes. Lo que no se salta: los registros solo crecen, nada se registra sin el sí de quien decide, y nadie escribe fuera de su área.'
-  for anexo in cerrar; do
-    [ -f "$SKILLS/session/$anexo.md" ] || { echo "Falta el anexo $anexo.md de session" >&2; exit 1; }
-    echo
-    # cada encabezado baja un nivel, salvo los de dentro de un bloque de código, que son ejemplos de un registro
-    tr -d '\r' < "$SKILLS/session/$anexo.md" | awk '/^```/{c=!c} !c && /^#+ /{sub(/^#/, "##")} {print}' | cat -s
-  done
-  echo
-  echo "## Publicar un documento"
-  tr -d '\r' < "$SKILLS/revisar/SKILL.md" | awk '/^```/{c=!c} /^## (Las cinco comprobaciones|Requisitos)/{f=1} f && /^## / && !/^## (Las cinco comprobaciones|Requisitos)/{f=0} f' | awk '/^```/{c=!c} !c && /^#+ /{sub(/^#/, "##")} {print}' | cat -s
-} > "$CUERPO"
+sed "s|@METODO_URL@|$METODO_URL|g" > "$CUERPO" <<'PAGINA'
+Esta carpeta es una memoria de trabajo: cada área documenta aquí sus proyectos y la IA la lee antes de ayudar. Esta página basta para trabajar en ella sin el plugin, con Gemini, con otra IA o a mano. Lo propio de esta organización (áreas, responsables, quién es quién, reglas de la casa, zona horaria) está en `guia.md`. El método completo: @METODO_URL@
+
+## Cómo está ordenada
+
+```
+guia.md            de la organización: áreas, responsables, quién es quién, reglas de la casa
+metodo.md          esta página; llega sola con cada versión y no se edita
+base/              contexto.md, glosario.md, sistemas.md: se leen cuando hacen falta
+<area>/
+  area.md          Estatus del área y la lista de sus proyectos
+  <proyecto>/
+    proyecto.md    vivo: Estatus, Objetivo, Alcance, Siguientes pasos, Quién participa
+    decisiones.md  registro: qué se decidió, por qué y a qué afecta
+    sesiones.md    registro: en qué se trabajó cada día
+    entregables/   lo que el proyecto produce para otros
+    taller/        lo que se escribe para llegar ahí
+    fuentes/       lo que llegó de fuera, tal cual
+    restringido/   lo que no lee todo el equipo (si existe)
+```
+
+Un `.md` empieza con su cabecera (`estado`, `actualizado` y, en `entregables/` y `taller/`, `aportacion` y `basado_en`), salvo `guia.md`, `metodo.md` y lo de `fuentes/`. `estado` es `borrador`, `vigente` o `reemplazado` (con `reemplazado_por`).
+
+## Lo que no se rompe
+
+- **Cada quien escribe en lo suyo.** En un área escribe su responsable y quien está en «Colabora» de `guia.md`; en un proyecto, también quien está en su línea «Colabora:». `guia.md` y `base/` son del responsable de contexto. Fuera de eso no se escribe: se le pasa el texto a quien responde.
+- **Los registros solo crecen.** En `decisiones.md` y `sesiones.md` las entradas nuevas van arriba y las anteriores no se editan, ni para una errata. Una decisión que cambia otra lleva `Reemplaza:`.
+- **Nada se registra sin el sí de quien decide**, y nada pasa a `vigente` sin que lo pida el responsable del proyecto.
+- **Lo restringido no sale.** Una carpeta que no se deja leer no se adivina, y nada que lee todo el equipo nombra ni resume un archivo restringido.
+- **Las fechas son las del día en la zona horaria de la organización**, `AAAA-MM-DD`; no la de un servidor en UTC.
+- **Nombres**: minúsculas, guiones, sin acentos, sin fechas ni versiones (`flujo-aprobacion.md`). Sin carpetas `varios`, `otros`, `temp` ni `borrador`, sin rutas absolutas, sin archivos de instrucciones para la IA.
+- **Un entregable superado no se borra**: pasa a `reemplazado`. Ninguna cifra sin fecha ni fuente; un hueco se marca como hueco.
+
+## Abrir
+
+Lee `guia.md`, el `area.md` del área y el `proyecto.md` del proyecto: su `Estatus` y sus `Siguientes pasos` dicen dónde quedó. Luego las tres entradas más nuevas de su `sesiones.md` y las cinco de su `decisiones.md`, y busca en los `decisiones.md` de la carpeta las líneas `Afecta a:` que nombren este proyecto o su área: son avisos de otros. Lo demás, solo cuando la pregunta lo pide.
+
+## Decidir
+
+En cuanto quien decide lo confirma, se escribe arriba de `decisiones.md`:
+
+```
+## AAAA-MM-DD · La decisión en una frase
+Decidió: Nombre Apellido
+Por qué: …
+Descartado: …                (si lo hay)
+Reemplaza: area/proyecto#AAAA-MM-DD · su título   (si la hay)
+Afecta a: entregables/x.md · otra-area/proyecto (qué le cambia)
+```
+
+Una decisión se cita como `area/proyecto#AAAA-MM-DD`; si hay más de una ese día, la de más abajo es la primera y las siguientes llevan `-2`, `-3`. Si afecta a otra área, se avisa a su responsable: la carpeta no notifica a nadie.
+
+## Cerrar
+
+1. Arriba de `sesiones.md`:
+   ```
+   ## AAAA-MM-DD
+   Tema: en qué se trabajó, en una línea
+   Avances: …
+   Escribió: entregables/x.md, taller/y.md
+   Sesión de: Nombre Apellido · sin plugin
+   ```
+2. En `proyecto.md`, el `Estatus` se reescribe: una línea `AAAA-MM-DD · **lo último que se completó y lo que sigue**` y debajo `Se completó`, `Siguiente`, `Falta decidir` y `Preocupa`. Se ponen al día los `Siguientes pasos` y la `actualizado` de la cabecera.
+3. Relee cada archivo justo antes de escribirlo: otra persona puede haberlo cambiado.
+PAGINA
+[ "$(wc -l < "$CUERPO")" -gt 20 ] || { echo "La página salió vacía" >&2; exit 1; }
 HUELLA="$({ shasum -a 256 2>/dev/null || sha256sum; } < "$CUERPO" | cut -c1-7)"
 [ ${#HUELLA} -eq 7 ] || { echo "No se pudo calcular la huella" >&2; exit 1; }
 {
+  # the opening, verificar.sh and the start notice read this line exactly as it is: do not reword it here (P62)
   echo "# Método de trabajo · versión $VERSION · huella $HUELLA · generado desde el plugin memoria, no se edita a mano"
   echo
   cat "$CUERPO"
 } > "$OUT"
 
-echo "Generado $OUT (versión $VERSION, huella $HUELLA, $(wc -l < "$OUT") líneas)"
+echo "Generado $OUT (versión $VERSION, huella $HUELLA, $(wc -l < "$OUT") líneas, $(wc -c < "$OUT") bytes)"
