@@ -234,6 +234,20 @@ ok(not any(pathlib.Path(tmp / "salidas").glob("espejo-*")), "sin nada pendiente,
 rc, _, _ = corre(ESPEJO, "nuevo", C, "../fuera.md")
 ok(rc != 0, "no admite rutas que salen de la raíz")
 
+print("Sin consola: la nota de los pasos archivados vuelve antes que proyecto.md (arreglos de la revisión de F12)")
+NP = f"{ACTIVO}/taller/siguientes-pasos-archivados.md"
+(C / NP).parent.mkdir(parents=True, exist_ok=True)
+(C / NP).write_text("---\nestado: borrador\n---\n# Siguientes pasos archivados\n\n## 2026-11-20\n- Paso viejo.\n", encoding="utf-8")
+for r in (NP, P, S):
+    corre(ESPEJO, "registrar", C, r, "1790000000123", (C / r).stat().st_size)
+(C / NP).write_text((C / NP).read_text(encoding="utf-8").replace("# Siguientes pasos archivados\n\n", "# Siguientes pasos archivados\n\n## 2026-12-02\n- Paso 11.\n\n"), encoding="utf-8")
+(C / P).write_text((C / P).read_text(encoding="utf-8") + "\nlínea nueva\n", encoding="utf-8")
+(C / S).write_text((C / S).read_text(encoding="utf-8") + "\nentrada\n", encoding="utf-8")
+d4 = dev()
+orden = [[x["rel"] for x in l] for l in d4["lotes"]]
+ok(orden and orden[0] == [NP] and any(P in l for l in orden[1:]), f"la nota va sola en el primer lote y proyecto.md en uno posterior ({orden})")
+corre(ESPEJO, "hecho", C, NP, P, S)
+
 print("Sin consola: los registros archivados (1.23)")
 R2, C2 = tmp / "raiz2", tmp / "uploads2" / "Raiz Prueba"
 shutil.copytree(R, R2)

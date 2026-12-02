@@ -77,6 +77,9 @@ primera llamada de la sesión (raíz y --abierto), que se guarda con el estado d
 están en el disco al empezar la llamada. Cada tarea se mueve entera, con sus líneas de debajo. La nota nueva lleva la cabecera de una nota del taller; la que ya existe
 no pierde nada. Vuelve en «pasos_archivados» ({"nota", "movidos"}); --comprobar lo dice sin escribir. Si la nota no se
 puede escribir, el cierre se escribe igual, las tareas se quedan, la nota va en «fallidos» y «pasos_sin_archivar» lo dice.
+Las tareas cuentan como movidas solo si proyecto.md se escribe: si se rechaza o falla, la nota vuelve a como estaba (la
+nueva se borra), las tareas se quedan y «pasos_sin_archivar» lo dice con «por»: «proyecto». Lo que la misma llamada mueve
+a la nota no cuenta para la comprobación de encoger a menos de la mitad (arreglos de la revisión de F12).
 Sobre una copia (espejo.py), la nota se escribe solo si se registró o se declaró nueva antes de la llamada: --comprobar
 dice en «respuesta» cuál de las dos toca («preparar»: nuevo, registrar o listado). Se cuenta como la apertura: cada viñeta
 o número al principio de la línea. Una decisión a mitad de sesión no lo mira.
@@ -646,9 +649,11 @@ def texto_preparar(prep, activo, n):
 
 
 def archivar_pasos(c, pd, activo, movidos, preparar, fecha, s):
-    """Escribe los pasos de más en la nota del taller y devuelve los que quedaron en ella; [] si no se pudo, y entonces
-    los pasos se quedan en proyecto.md y «pasos_sin_archivar» lo dice (P70, escenario 5). Sobre una copia, solo si la
-    nota está registrada o declarada nueva: si no, no se devolvería (espejo.py)."""
+    """Escribe los pasos de más en la nota del taller y devuelve (los que quedaron en ella, deshacer); ([], None) si no se
+    pudo, y entonces los pasos se quedan en proyecto.md y «pasos_sin_archivar» lo dice (P70, escenario 5). Sobre una
+    copia, solo si la nota está registrada o declarada nueva: si no, no se devolvería (espejo.py). deshacer() devuelve la
+    nota a como estaba (la borra si la creó esta llamada) cuando proyecto.md no se llega a escribir: los pasos no quedan
+    en los dos sitios (arreglos de la revisión de F12). Devuelve True si la nota quedó como estaba."""
     p = pd / NOTA_PASOS
     rel = c.rel(p)
     def no_se_pudo(motivo):
@@ -656,7 +661,25 @@ def archivar_pasos(c, pd, activo, movidos, preparar, fecha, s):
         s["pasos_sin_archivar"] = {"nota": NOTA_PASOS, "quedan": None, "motivo": motivo}
         if not any(f.get("ruta") == rel for f in s["fallidos"]):
             s["fallidos"].append({"ruta": rel, "motivo": motivo})
-        return []
+        return [], None
+    def deshacer_con(previo):
+        def deshacer():
+            try:
+                with Cerrojo(p):
+                    if os.stat(p).st_mtime_ns != c.propios.get(rel):
+                        return False   # alguien la cambió después: no se pisa
+                    if previo is None:
+                        os.unlink(p)
+                    else:
+                        c.propios[rel] = escribir(p, previo[0], previo[1])
+            except OSError:
+                return False
+            if previo is None:
+                c.propios.pop(rel, None)
+            if rel in c.salida["escritos"]:
+                c.salida["escritos"].remove(rel)
+            return True
+        return deshacer
     if preparar:
         return no_se_pudo({"nuevo": "en la copia no se declaró nueva (espejo.py nuevo)",
                            "registrar": "la carpeta ya la tiene y no se trajo ni se registró en la copia",
@@ -671,13 +694,21 @@ def archivar_pasos(c, pd, activo, movidos, preparar, fecha, s):
                     f.write(nota_con_pasos("", fecha, movidos, activo))
             c.propios[rel] = os.stat(p).st_mtime_ns
             c.salida["escritos"].append(rel)
-            return list(movidos)
+            return list(movidos), deshacer_con(None)
     except FileExistsError:
         pass
     except OSError as ex:
         return no_se_pudo(f"{type(ex).__name__}: {ex}")
-    if c.cambiar(p, lambda t, sm: (nota_con_pasos(t, fecha, movidos, activo), True)):
-        return list(movidos)
+    previo = {}
+    def f_nota(t, sm):
+        previo["t"] = t
+        return nota_con_pasos(t, fecha, movidos, activo), True
+    if c.cambiar(p, f_nota):
+        try:
+            crlf = leer(p)[2]
+        except OSError:
+            crlf = False
+        return list(movidos), deshacer_con((previo["t"], crlf))
     del c.salida["fallidos"][escritos_antes:]
     return no_se_pudo("no se pudo escribir")
 
@@ -1012,8 +1043,10 @@ class Cierre:
         if durante or (self.abierto and firma[0] / 1e9 > self.abierto and not propio):
             self.salida["ajenos"].append({"ruta": rel, "hora": self.hora(firma[0]), **({"durante": True} if durante else {})})
 
-    def cambiar(self, p, f):
-        """Lee, cambia con f y escribe solo si el archivo sigue igual que al leerlo; si no, repite sobre lo nuevo."""
+    def cambiar(self, p, f, descuento=None):
+        """Lee, cambia con f y escribe solo si el archivo sigue igual que al leerlo; si no, repite sobre lo nuevo.
+        descuento: un dict en el que f deja en «n» los caracteres que salen a propósito a otro archivo (los pasos que la
+        misma llamada mueve a la nota del taller): no cuentan para la comprobación de encoger a menos de la mitad."""
         rel = self.rel(p)
         try:
             with Cerrojo(p):
@@ -1033,7 +1066,7 @@ class Cierre:
                     # `actualizado`: la fecha dice cuándo cambió lo que el documento sostiene, no su cabecera (escribir.md, sección 5)
                     if not solo_cabecera(t, nuevo):
                         nuevo = cabecera_hoy(nuevo, self.hoy)
-                    if len(nuevo) < len(t) / 2 and rel not in self.forzar:
+                    if len(nuevo) < (len(t) - (descuento or {}).get("n", 0)) / 2 and rel not in self.forzar:
                         self.salida["rechazados"].append({"ruta": rel, "motivo": f"encogería de {len(t)} a {len(nuevo)} caracteres; si es a propósito, --forzar {rel}"})
                         return False
                     if igual(p, firma):
@@ -1415,16 +1448,30 @@ def main(argv):
     pr = cambios.get("proyecto") or {}
     estatus = pr.get("estatus")
     # 4a. lo que pasa de diez va antes a la nota del taller (P70): proyecto.md solo pierde los pasos que la nota ya tiene
-    movidos = archivar_pasos(c, pd, activo, a_archivar, preparar, (ses or "").strip()[3:13] or c.hoy, s) if a_archivar else []
+    #     y se da por movido solo si proyecto.md se escribe: si no, la nota vuelve a como estaba (arreglos de la revisión de F12)
+    movidos, deshacer_nota = archivar_pasos(c, pd, activo, a_archivar, preparar, (ses or "").strip()[3:13] or c.hoy, s) if a_archivar else ([], None)
     if estatus or pr.get("reemplazos") or movidos:
+        quita = {"n": 0}
         def f_pro(t, sm):
             t0 = t
             t = con_reemplazos(t, pr.get("reemplazos"), sm, c.rel(pd / "proyecto.md"))
             if estatus:
                 t = con_bloque(t, "Estatus", estatus, alias=("En corto",))
+            t1 = t
             t = sin_pasos_archivados(t, movidos)   # y el paso viejo que nombraba la nota se vuelve la línea
+            quita["n"] = max(0, len(t1) - len(t)) if movidos else 0   # lo que va a la nota no es encoger
             return t, t != t0
-        c.cambiar(pd / "proyecto.md", f_pro)
+        escrito_pro = c.cambiar(pd / "proyecto.md", f_pro, quita)
+        if movidos and not escrito_pro:
+            rel_nota = c.rel(pd / NOTA_PASOS)
+            s.pop("pasos_archivados", None)
+            if deshacer_nota and deshacer_nota():
+                s["pasos_sin_archivar"] = {"nota": NOTA_PASOS, "quedan": None, "motivo": "proyecto.md no se escribió", "por": "proyecto"}
+            else:
+                s["pasos_sin_archivar"] = {"nota": NOTA_PASOS, "quedan": None, "por": "proyecto", "duplicados": True,
+                                           "motivo": "proyecto.md no se escribió y la nota cambió después: no se pudo devolverla a como estaba"}
+                s["fallidos"].append({"ruta": rel_nota, "motivo": "proyecto.md no se escribió y la nota ya tenía los pasos: quedan en los dos sitios; quítalos de la nota a mano"})
+            movidos = []
     if movidos and elegidos_nota:
         s["pasos_elegidos"] = elegidos_nota
     if s.get("pasos_sin_archivar"):
@@ -1675,7 +1722,7 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
     for r in s.get("sin_nombrar") or []:
         llano.append(f"{r} lo devolvió esta sesión y la entrada no lo nombra en «Escribió:»" if con_listado
                      else f"{r} cambió desde que abrimos y no lo escribió esta sesión")
-    if s.get("pasos_archivados"):
+    if s.get("pasos_archivados") and any(str(e).endswith("/proyecto.md") for e in s.get("escritos") or []):
         _n = s["pasos_archivados"]["movidos"]
         _e = s.get("pasos_elegidos") or 0
         if _e >= _n:
@@ -1684,7 +1731,12 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
             llano.append(f"la lista de pasos ya pasaba de diez al abrir: moví {_n} paso{'s' if _n != 1 else ''}, los últimos de los que había, a {NOTA_PASOS}, y una línea al principio de la lista la nombra")
     if s.get("pasos_sin_archivar"):
         _q = s["pasos_sin_archivar"]
-        llano.append(f"«Siguientes pasos» se quedan como estaban ({_q.get('quedan')}): no se pudo escribir {NOTA_PASOS} ({_q.get('motivo')}), así que no moví ninguno; el próximo cierre lo intenta otra vez")
+        if _q.get("duplicados"):
+            llano.append(f"«Siguientes pasos» se quedan como estaban ({_q.get('quedan')}) porque proyecto.md no se escribió, pero {NOTA_PASOS} cambió entre medias y ya los tiene: quedan en los dos sitios hasta quitarlos de la nota")
+        elif _q.get("por") == "proyecto":
+            llano.append(f"«Siguientes pasos» se quedan como estaban ({_q.get('quedan')}): proyecto.md no se escribió, así que no moví ninguno y {NOTA_PASOS} se queda como estaba; el próximo cierre lo intenta otra vez")
+        else:
+            llano.append(f"«Siguientes pasos» se quedan como estaban ({_q.get('quedan')}): no se pudo escribir {NOTA_PASOS} ({_q.get('motivo')}), así que no moví ninguno; el próximo cierre lo intenta otra vez")
     for d in s.get("ya_estaban") or []:
         if not d.get("esta_sesion"):   # lo que escribió esta misma sesión es lo normal: no se dice
             llano.append(f"la decisión «{d['titulo']}» ya estaba registrada ({d['id']}); no la escribí otra vez")

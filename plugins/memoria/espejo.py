@@ -87,6 +87,7 @@ import time
 
 FUERA = ("fuentes", "taller", "restringido")
 LOTE = 50
+NOTA_PASOS = "taller/siguientes-pasos-archivados.md"   # la de cerrar.py
 
 
 def anio_de_la_organizacion(copia):
@@ -445,7 +446,11 @@ def devolver(copia, raiz_dispositivo, forzar, salidas):
             continue
         entradas.append((r, None))
     n_nuevos = len(entradas)
-    for r, reg in sorted(e["registrados"].items()):
+    # la nota de los pasos archivados vuelve en su propio lote, antes que proyecto.md: si el guardián del mtime la
+    # rechaza, proyecto.md no se ha escrito todavía sin esos pasos (arreglos de la revisión de F12; cerrar.md)
+    registrados = sorted(e["registrados"].items(), key=lambda x: (not x[0].endswith("/" + NOTA_PASOS), x[0]))
+    n_notas = n_nuevos
+    for r, reg in registrados:
         p = copia / r
         if not p.is_file() or huella(p) == reg["huella"]:
             continue
@@ -454,6 +459,8 @@ def devolver(copia, raiz_dispositivo, forzar, salidas):
             retenidos.append({"rel": r, "motivo": motivo})
             continue
         entradas.append((r, reg["mtimeMs"]))
+        if r.endswith("/" + NOTA_PASOS):
+            n_notas = len(entradas)
     # lo que cambió en la copia desde la instantánea sin estar registrado ni declarado nuevo: no se devuelve, se avisa
     conocidos = set(e["registrados"]) | set(e["nuevos"])
     sin_registrar = []
@@ -467,7 +474,7 @@ def devolver(copia, raiz_dispositivo, forzar, salidas):
                     sin_registrar.append(r)
     lotes, lote = [], []
     for i, (r, mt) in enumerate(entradas):
-        if i == n_nuevos and lote and n_nuevos < len(entradas):   # los nuevos van solos en su(s) lote(s), primero
+        if i in (n_nuevos, n_notas) and lote:   # los nuevos van solos en su(s) lote(s), primero; luego las notas, solas
             lotes.append(lote); lote = []
         dst = destino / r
         dst.parent.mkdir(parents=True, exist_ok=True)
