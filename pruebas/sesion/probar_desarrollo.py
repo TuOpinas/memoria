@@ -123,7 +123,7 @@ print("Los repositorios se conectan al abrir (1.29.1, P23)")
 
 def paso_repos(o):
     m = re.search(r"=== RESPUESTA[^\n]*\n(.*?)(?=\n=== |\Z)", o, re.S)
-    return [l for l in (m.group(1) if m else "").split("\n") if "Conecta con escritura" in l]
+    return [l for l in (m.group(1) if m else "").split("\n") if "Conecta antes de trabajar" in l]
 
 
 r = raiz()

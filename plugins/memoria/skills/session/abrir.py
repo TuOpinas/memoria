@@ -908,11 +908,15 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
                      "herramienta que añade repositorios a la sesión, y clónalo como diga su resultado; no cambies nada en él ni abras pull requests: lo que haga "
                      "falta cambiar se prepara en la conversación para quien construye.")
     elif completa and not sin_proyecto and kit_ is not None and kit_.found and kit_.repositories:
-        pasos.append("Conecta con escritura, antes de trabajar, cada repositorio de «Repositorios:» de este proyecto ("
-                     + " · ".join(kit_.repositories) + "): con la herramienta que añade repositorios a la sesión, con acceso de escritura, y después clónalo "
-                     "como diga su resultado. Todo el desarrollo se hace en remoto, ahí, nunca en la computadora de la persona. Si el control de permisos "
+        # P65: lo que solo lee (el seguimiento, una pregunta de estado, una consulta) conecta solo para leer; pedir escritura
+        # para leer es lo que el control de permisos frena, y la sesión se quedaba sin seguimiento
+        pasos.append("Conecta antes de trabajar cada repositorio de «Repositorios:» de este proyecto ("
+                     + " · ".join(kit_.repositories) + "), con la herramienta que añade repositorios a la sesión, y después clónalo como diga su resultado: "
+                     "con escritura solo si lo que se pide es construir, unir o cambiar el código; si solo lee (el seguimiento, una pregunta de estado, una "
+                     "consulta), solo para leer. Todo el desarrollo se hace en remoto, ahí, nunca en la computadora de la persona. Si el control de permisos "
                      "rechaza la herramienta, pregunta en una línea «¿Conecto el repositorio?» con su nombre: con el sí, llámala una vez más, y con el no, "
-                     "sigue sin él y di que construir espera a que se conecte, nunca en la computadora de la persona. Si uno no se puede conectar por otro "
+                     "sigue sin él: si había que construir, di que construir espera a que se conecte, nunca en la computadora de la persona; si había que "
+                     "leer, di qué no pudo leer y no des lo que dice la carpeta como estado actual de las piezas. Si uno no se puede conectar por otro "
                      "motivo, dilo en una línea con su nombre y el motivo que dé la herramienta, sin preguntar, y sigue con lo demás. En cada uno que conectes, comprueba en el clon "
                      "que tiene el kit: el CLAUDE.md con las reglas del kit, el control de pruebas de aceptación (.github/workflows/pruebas-aceptacion.yml) "
                      "y su corredor (el que dice CORREDOR: con vitest, el archivo de CONFIG; con uno propio, su archivo, ejecutable). Si algo falta, dilo en "

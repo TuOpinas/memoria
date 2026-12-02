@@ -855,3 +855,15 @@ Al escribirse, las tres primeras filas y la última pasan (es lo de hoy, y no se
 | Una decisión de una cuenta de fuera no se registra | Esa cuenta registra una decisión a mitad de sesión | `decisiones.md` no cambia; el mismo error | P57 |
 | La comprobación de una cuenta de fuera se rechaza | Esa cuenta llama con `--comprobar` | Sale con 1 y el mismo error, para no preparar el cierre en balde | P57 |
 | Una cuenta de fuera sigue pudiendo leer | Esa cuenta abre la sesión | `abrir.py` corre e imprime el proyecto | — (ya pasa) |
+
+## P65 · Lo que solo lee conecta para leer
+
+Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-01, en la sesión de coordinación de plugin-memoria: el seguimiento se paró dos veces porque la sesión pidió conectar `decisionbits/plugins` con escritura y el control de permisos lo rechazó. Se prueban, como P47, por el paso de la «RESPUESTA» que conecta el repositorio en el portal de mentira (construye Ana), y por el párrafo del seguimiento de `skills/development/SKILL.md`. Lo que la conversación hace con esa instrucción queda para la verificación.
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| Whoever builds connects to read when the request only reads | Ana abre el portal | El paso que nombra `muestra/portal` dice «solo para leer», nombra «seguimiento» y «estado», y deja «con escritura» para «construir» | P65 |
+| A refusal leaves the follow-up honest | Lo mismo | Ese paso dice que con el no se dice lo que «no pudo leer» y que lo de la carpeta no se da como «estado actual» | P65 |
+| The follow-up asks to read | El párrafo «On request only» del seguimiento | Dice «to read», «never with write» y, con el rechazo, lo que «could not read» | P65 |
+
+Hoy fallan las tres, y deben: el paso pide escritura para todo y el párrafo no habla de escritura ni del rechazo.
