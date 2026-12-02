@@ -95,6 +95,40 @@ class Lines(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertTrue(r.stdout.strip().startswith(str(inline.PACKAGE)), r.stdout)
 
+    def test_abrir_and_cerrar_from_the_plugin_take_lib(self):
+        # #2026-12-01-14: the complete opening and the close run in the container from the installed plugin, with
+        # nothing beside them; they must take the package from the plugin's lib/, even with another context_core first
+        # on PYTHONPATH
+        session = inline.PL / "skills" / "session"
+        self.assertFalse((session / "context_core").exists())
+        root = self.tmp / "raiz"
+        shutil.copytree(inline.REPO / "pruebas" / "tablero" / "raiz", root)
+        (self.tmp / "cambios.json").write_text(
+            '{"sesion": "## 2026-12-01\\nTema: prueba.\\nAvances: el cierre toma lib/.\\nSesión de: Ana Prueba"}',
+            encoding="utf-8")
+        shadow = self.tmp / "site" / "context_core"
+        shadow.mkdir(parents=True)
+        (shadow / "__init__.py").write_text("raise SystemExit('the installed one loaded')\n")
+        runs = {
+            "abrir.py": [str(root), "ventas/cuentas", "--cuenta", "ana@ejemplo.test", "--plugin", "x"],
+            "cerrar.py": [str(root), "ventas/cuentas", str(self.tmp / "cambios.json"), "--cuenta", "ana@ejemplo.test",
+                          "--comprobar", "--cualquier-fecha"],
+        }
+        for name, args in runs.items():
+            with self.subTest(script=name):
+                code = ("import runpy, sys\n"
+                        f"sys.argv = [{str(session / name)!r}] + {args!r}\n"
+                        "rc = 0\n"
+                        "try:\n"
+                        f"    runpy.run_path({str(session / name)!r}, run_name='__main__')\n"
+                        "except SystemExit as e:\n"
+                        "    rc = e.code or 0\n"
+                        "sys.stderr.write('\\nRC ' + str(rc) + ' CONTEXT_CORE ' + sys.modules['context_core'].__file__ + '\\n')\n")
+                r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=tempfile.gettempdir(),
+                                   env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(shadow.parent)})
+                self.assertNotIn("installed one", r.stdout + r.stderr)
+                self.assertIn("RC 0 CONTEXT_CORE " + str(inline.PACKAGE / "__init__.py"), r.stderr, r.stderr[-2000:])
+
     def test_unlisted_scripts_are_caught(self):
         self.assertEqual(inline.unlisted(), [])
 
