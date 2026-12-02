@@ -196,6 +196,8 @@ jobs:
               [[ "$f" == "$carpeta"* && "$f" == *"$sufijo" ]] || continue
               git cat-file -e "$HEAD:$f" 2>/dev/null || continue
               n="${f#"$carpeta"}"; [ "$CORREDOR" = pytest ] && [ "$n" = "conftest.py" ] && continue
+              # outside a scenarios pull request, only a piece's files are tied to a piece: the harness and what the tests share are not
+              [ "$escenarios" = 0 ] && ! [[ "$n" =~ ^[A-Za-z]+[0-9]+[A-Za-z]?_ ]] && continue
               vale=0; for p in $piezas; do shopt -s nocasematch; [[ "$n" == "${p}_"?*"$sufijo" && "$n" != */* ]] && vale=1; shopt -u nocasematch; done
               if [ "$vale" = 0 ] && [ "$escenarios" = 0 ] && [[ "$n" =~ ^([A-Za-z]+[0-9]+[A-Za-z]?)_ ]]; then
                 dueno="$(canon "${BASH_REMATCH[1]}")"; [[ "$ahora" == *" $dueno "* ]] && vale=1

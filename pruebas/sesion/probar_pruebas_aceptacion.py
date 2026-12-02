@@ -149,6 +149,8 @@ c, o = pr([("escribir", "tests/aceptacion/P02_b.py", None), ("escribir", "app/ma
 ok(c == 0, "una prueba de una pieza que ya está en la lista pasa: corre igual")
 c, o = pr([("escribir", "tests/aceptacion/P02_b.py", None)], titulo="Escenarios · P03", lista="P02\n")
 ok(c == 1 and "no es de ninguna pieza del título" in errores(o), "en un pull request de escenarios, solo las piezas del título")
+c, o = pr([("escribir", "tests/aceptacion/flujo.py", None), ("escribir", "app/main.py", None)], titulo="P03 · otra")
+ok(c == 0, "fuera de un pull request de escenarios, lo que no es de una pieza (el arnés) no se ata a ninguna")
 c, o = pr([("borrar", "tests/aceptacion/P01_caso.py", None), ("escribir", "tests/aceptacion/P01_otro.py", None)], titulo="P01 · x", lista="P01\n")
 ok(c == 0 and "::warning::tests/aceptacion/P01_caso.py, a test of P01" in o, "quitar un archivo de una pieza que sigue en la lista se avisa")
 c, o = pr([("escribir", "app/main.py", None), ("escribir", "pruebas/aceptación/P01_caso.py", None)], acept="pruebas/aceptación")

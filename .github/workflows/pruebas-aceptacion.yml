@@ -3,7 +3,7 @@
 # pruebas/aceptacion/correr.py, que corre cada script de prueba y responde por el contrato de abajo. Los evals no entran
 # en este control: cuestan tokens y no siempre dan lo mismo, y corren con la etiqueta «evals» antes del sí
 # (shared-memory/plugin-memoria#2026-11-22-3). Decisiones tecnologia/metodologia-desarrollo#2026-11-19-7 y
-# shared-memory/plugin-memoria#2026-11-25-5. Plantilla: 0ae6a96c759b
+# shared-memory/plugin-memoria#2026-11-25-5. Plantilla: 742a5222c984
 #
 # - El corredor lo declara el proyecto en CORREDOR, y las reglas son las mismas con cualquiera:
 #   · pytest: los archivos de una pieza se llaman «<pieza>_<nombre>.py».
@@ -195,6 +195,8 @@ jobs:
               [[ "$f" == "$carpeta"* && "$f" == *"$sufijo" ]] || continue
               git cat-file -e "$HEAD:$f" 2>/dev/null || continue
               n="${f#"$carpeta"}"; [ "$CORREDOR" = pytest ] && [ "$n" = "conftest.py" ] && continue
+              # outside a scenarios pull request, only a piece's files are tied to a piece: the harness and what the tests share are not
+              [ "$escenarios" = 0 ] && ! [[ "$n" =~ ^[A-Za-z]+[0-9]+[A-Za-z]?_ ]] && continue
               vale=0; for p in $piezas; do shopt -s nocasematch; [[ "$n" == "${p}_"?*"$sufijo" && "$n" != */* ]] && vale=1; shopt -u nocasematch; done
               if [ "$vale" = 0 ] && [ "$escenarios" = 0 ] && [[ "$n" =~ ^([A-Za-z]+[0-9]+[A-Za-z]?)_ ]]; then
                 dueno="$(canon "${BASH_REMATCH[1]}")"; [[ "$ahora" == *" $dueno "* ]] && vale=1
