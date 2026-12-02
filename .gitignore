@@ -5,5 +5,5 @@ __pycache__/
 pruebas/evals/resultados/
 
 # setuptools output: never committed (F12 review)
-build/
-*.egg-info/
+plugins/memoria/lib/build/
+plugins/memoria/lib/*.egg-info/

@@ -8,10 +8,11 @@ shared-memory/plugin-memoria#2026-12-01-4, del encargo de P54 y P55).
   a close whose replacements leave eleven tasks, Cuando cerrar.py runs, Entonces it exits with 0, writes the log entry,
   the decisions and proyecto.md, returns «pasos_de_mas» with eleven, and its answer says the limit is ten and asks once
   which leave. A numbered list counts as the opening counts it.
-- The check refuses them too. Dado the same close, Cuando it is called with --comprobar, Entonces it exits with 1 and the
-  same error, so the close is not prepared in vain.
-- A project that already has more must cut them. Dado a project with twelve tasks, Cuando a close rewrites only its
-  Estatus, Entonces it is refused the same way; Cuando the close removes two, Entonces it is written.
+- The check counts them without writing. Dado the same close, Cuando it is called with --comprobar, Entonces it exits
+  with 0, writes nothing and returns «pasos_de_mas» with eleven.
+- A project that already has more is written and asked about. Dado a project with twelve tasks, Cuando a close rewrites
+  only its Estatus, Entonces it is written and returns «pasos_de_mas» with twelve; Cuando the close removes two, Entonces
+  it is written with none.
 - A decision mid-session is not stopped by the limit. Dado that project with twelve tasks, Cuando a decision is registered
   alone, Entonces it is written.
 - The opening proposes no focus. Dado the full opening, Entonces neither its RESPUESTA nor the skill «session» asks for a

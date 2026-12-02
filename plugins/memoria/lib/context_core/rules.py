@@ -276,6 +276,21 @@ def collaborator_accounts(who: str, reg: Optional[PeopleRegistry] = None) -> set
     return out
 
 
+_LINE_RESPONSIBLE = re.compile(r"^\s*[-*]?\s*\**\s*(?:responsable|due[ñn][oa])\s*\**\s*:", re.I)
+
+
+def project_writer_accounts(who: str, reg: Optional[PeopleRegistry] = None) -> set[str]:
+    """Who writes in a project from its «Quién participa»: the «Colabora:» accounts (with the provisional entry) and the
+    accounts of its «Responsable:» or «Dueño:» line, through «Quién es quién» only: a responsible is never provisional
+    (F12's review). Without a registry, the addresses on those lines. Same as escriben_en()."""
+    out = collaborator_accounts(who, reg)
+    reg = reg or PeopleRegistry()
+    for l in (who or "").split("\n"):
+        if _LINE_RESPONSIBLE.match(l):
+            out |= accounts_of_names(l, reg)[0] if reg.declared else set(EMAIL.findall(l.lower()))
+    return out
+
+
 # ── «Contexto común» ───────────────────────────────────────────────────────────────────────────────────────────────
 
 def context_owner_name(line: str) -> str:

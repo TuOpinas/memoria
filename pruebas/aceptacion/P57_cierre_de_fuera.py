@@ -119,6 +119,16 @@ def rechazado(cuenta, quien, cambios, archivo, problemas, *extra):
         problemas.append(f"{quien} ({cuenta}): el error no nombra la cuenta rechazada: «{error}»")
 
 
+def apertura_coincide(cuenta, proyecto, problemas):
+    """La apertura dice lo mismo que el cierre: el responsable del proyecto escribe aquí (revisión de F12)."""
+    raiz = raiz_nueva()
+    r = subprocess.run([sys.executable, "-I", str(ABRIR), str(raiz), proyecto, "--cuenta", cuenta], cwd=str(REPO),
+                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    cuenta_sec = r.stdout.split("=== CUENTA EN EL PROYECTO", 1)[-1].split("===", 1)[0] if "=== CUENTA EN EL PROYECTO" in r.stdout else ""
+    if r.returncode != 0 or "no escribe aquí" in cuenta_sec or not cuenta_sec.strip():
+        problemas.append(f"la apertura no dice que {cuenta} escribe en {proyecto}: código {r.returncode}, «{cuenta_sec.strip()[:200]}»")
+
+
 def lee(cuenta, problemas):
     raiz = raiz_nueva()
     r = subprocess.run([sys.executable, "-I", str(ABRIR), str(raiz), PROYECTO, "--cuenta", cuenta], cwd=str(REPO),
@@ -134,6 +144,8 @@ CASOS = [
     ("Quien colabora en el proyecto cierra", lambda p: escribe(MARTA, "Quien colabora en el proyecto", p)),
     ("El responsable del proyecto cierra aunque no esté en la fila del área",
      lambda p: escribe(LUIS, "El responsable del proyecto", p, FERIA)),
+    ("La apertura le dice al responsable del proyecto que escribe",
+     lambda p: apertura_coincide(LUIS, FERIA, p)),
     ("El responsable de otra área no cierra aquí",
      lambda p: rechazado(PEDRO, "El de otra área", SESION_HOY, "sesiones.md", p)),
     ("Una cuenta que no está en la raíz no cierra",

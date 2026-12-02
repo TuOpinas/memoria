@@ -94,8 +94,8 @@ plugin anterior a esa versión (ESTE_PLUGIN, que pone release.sh), o la sección
 Imprime siempre un JSON: «escritos», «sin_match», «rechazados», «fallidos» (un archivo que no se pudo leer o escribir, con
 el motivo), «ajenos» (archivos que alguien cambió desde --abierto, con la hora; también los que cambiaron mientras este
 cierre escribía; nunca los que este mismo cierre escribió), «reintentos», «hora» (ahora, ISO 8601 en minutos UTC, para la
-marca del tablero), «documento» (el id de esa marca) y «escrito_en» (la hora de esta escritura, para pasar como --abierto si
-se repite la llamada); y, si alguno de «publico» no quedó vigente tras los reemplazos de «otros», «no_publicado» con
+marca del tablero), «documento» (el id de esa marca) y «escrito_en» (la hora de esta escritura; una llamada que se repite lleva el
+--abierto de la apertura, como todas las de la sesión); y, si alguno de «publico» no quedó vigente tras los reemplazos de «otros», «no_publicado» con
 esas rutas y un «error»: no se escribe la entrada ni lo demás (solo «otros» y, si tocaba, la rotación de los registros), y la
 llamada se repite arreglada, sin los reemplazos de «otros» que ya salieron en «escritos» (1.24.2). Con --sin-fechas (sobre la copia del contenedor, el camino de la sesión desde 2.0.0: la copia lleva la fecha de cuándo se trajo) «ajenos» va vacío,
 salvo con --listado (2.0.0, P66): el device_list_dir recursivo de la carpeta del proyecto tomado justo antes de esta llamada,
@@ -143,7 +143,7 @@ if "context_core" not in _cc_sys.modules:
 del _cc_os, _cc_sys
 # --- end of context_core ---
 from context_core.compat import (registro_personas, fila_cuentas, con_archivados, archivados_de,  # noqa: E402
-                                 colaboran_en, nombre_de, es_sesion, es_mantenimiento, rastro_mantenimiento,
+                                 colaboran_en, escriben_en, nombre_de, es_sesion, es_mantenimiento, rastro_mantenimiento,
                                  descontado, clave_ruta, proyecto_terminado)
 from context_core.minimum import puerta_de_escritura, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
 from context_core.rules import with_archives  # noqa: E402
@@ -192,11 +192,9 @@ def escribe_en_proyecto(raiz, area, pd, guia, cuenta):
     except OSError:
         tp = ""
     quien = re.search(r"^## Qui[eé]n participa\s*$(.*?)(?=^## |\Z)", tp, re.M | re.S)
-    texto_q = quien.group(1) if quien else ""
     # la línea «Responsable:» del proyecto también escribe (revisión de F12): quien responde por un proyecto puede no estar
-    # en la fila de su área; se lee con la misma regla que «Colabora:»
-    resp = "\n".join("Colabora:" + l.split(":", 1)[1] for l in texto_q.split("\n") if re.match(r"^\s*[-*]?\s*Responsable\s*:", l))
-    escribe = cuenta in duenos | colab | colaboran_en(texto_q + "\n" + resp, reg if reg.get("hay") else None)
+    # en la fila de su área; la regla es una, en context_core (escriben_en), y la usan la apertura, el cierre y el tablero
+    escribe = cuenta in duenos | colab | escriben_en(quien.group(1) if quien else "", reg if reg.get("hay") else None)
     return escribe, duenos, tp
 
 
@@ -1416,7 +1414,7 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
             llano.append(f"la decisión «{d['titulo']}» ya estaba registrada ({d['id']}); no la escribí otra vez")
     pendientes = [(k, txt) for k, txt in (("distintas", "una decisión con la misma cabecera que una ya registrada y otro texto, que no se escribió: se pregunta si es la misma (y entonces no se hace nada), otra decisión (va con otro título) o una corrección (va con su «Reemplaza:»)"),
                                           ("sin_match", "un reemplazo que no cuadró"),
-                                          ("pasos_de_mas", f"«Siguientes pasos» queda con {s.get('pasos_de_mas')} y lleva diez como mucho: pregunta una vez cuáles salen (las hechas fuera, dos que son una se juntan, lo que no es de las próximas sesiones va a una nota del taller que una tarea nombra) y con la respuesta repite solo con ese reemplazo; no bloquea nada (#2026-12-02)"), ("rechazados", "lo que esta cuenta no puede escribir"), ("fallidos", "un archivo que no se pudo escribir")) if s.get(k)]
+                                          ("pasos_de_mas", f"«Siguientes pasos» queda con {s.get('pasos_de_mas')} y lleva diez como mucho: pregunta una vez cuáles salen (las hechas fuera, dos que son una se juntan, lo que no es de las próximas sesiones va a una nota del taller que una tarea nombra) y con la respuesta repite solo con ese reemplazo; no bloquea nada (#2026-12-02), y esa llamada no reabre nada: la sesión ya quedó cerrada con esta"), ("rechazados", "lo que esta cuenta no puede escribir"), ("fallidos", "un archivo que no se pudo escribir")) if s.get(k)]
     if not cierre:
         if sin_fechas and s.get("escritos"):
             # sin consola lo escrito está solo en la copia: hasta devolverlo no está registrado (revisión de la 1.26.4)
@@ -1438,7 +1436,7 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
     if sin_fechas:
         pasos.append(f"{n}. Primero devuelve los archivos a la computadora, como dice «Back to the folder» de cerrar.md: `espejo.py devolver` y device_commit_files; si uno vuelve por mtime-drift, otra persona lo cambió: se trae, se registra y se toma un listado nuevo; con sesiones.md o decisiones.md, que solo crecen, se repite cerrar.py con lo que toca a ese archivo (una entrada que ya está no se repite); con proyecto.md o area.md, nunca con el estatus de antes: se dice en una línea qué cambió (su Estatus, sus pasos), el Estatus se reescribe sobre lo nuevo y se enseña antes de escribirlo (revisión de F12). Solo con todos en «written» sigue lo de abajo."); n += 1
     for k, txt in pendientes:
-        pasos.append(f"{n}. Hay «{k}» ({txt}): se resuelve como dice cerrar.md, repitiendo la llamada solo con eso y con --abierto escrito_en. Esa llamada no vuelve a pedir la marca (no lleva la entrada): la marca de abajo se escribe una vez, después de resolverlo."); n += 1
+        pasos.append(f"{n}. Hay «{k}» ({txt}): se resuelve como dice cerrar.md, repitiendo la llamada solo con eso y con el --abierto de la apertura (como todas las de la sesión; otro valor haría pasar lo de esta sesión por ajeno). Esa llamada no vuelve a pedir la marca (no lleva la entrada): la marca de abajo se escribe una vez, después de resolverlo."); n += 1
     nombre = titulo(pd / "proyecto.md", slug)
     org = titulo(raiz / "guia.md", "<organización>")
     marca = {"op": "set", "path": f"cierres/{s['documento']}",

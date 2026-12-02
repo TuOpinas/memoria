@@ -91,7 +91,7 @@ if "context_core" not in _cc_sys.modules:
     del _cc_here, _cc_dir
 del _cc_os, _cc_sys
 # --- end of context_core ---
-from context_core.compat import (registro_personas, fila_cuentas, colaboran_en)  # noqa: E402
+from context_core.compat import (registro_personas, fila_cuentas, colaboran_en, escriben_en)  # noqa: E402
 from context_core.minimum import puerta_de_escritura  # noqa: E402
 # --- fin de quién escribe ---
 
@@ -146,7 +146,7 @@ def colabora_en_proyecto(area, slug):
         reg = registro_personas((RAIZ / "guia.md").read_text(encoding="utf-8-sig"))
     except OSError:
         reg = None
-    return CUENTA in colaboran_en(m.group(1) if m else "", reg)
+    return CUENTA in escriben_en(m.group(1) if m else "", reg)
 
 def puede(t, c, area):
     """Las prioridades del área son de su responsable; lo demás lo escribe también quien colabora en el área o en el proyecto."""

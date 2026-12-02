@@ -188,7 +188,7 @@ del _cc_os, _cc_sys
 from context_core.compat import (CORREO, PALABRA_COLABORA, LINEA_COLABORA, cuentas, clave_nombre,  # noqa: E402
                                  registro_personas, persona, nombres_de, cuentas_de_nombres, altas_provisionales,
                                  columnas_personas, fila_cuentas, nombre_contexto, cuentas_contexto, nombre_de,
-                                 colaboran_en, es_sesion, es_mantenimiento, arreglados, rastro_mantenimiento)
+                                 colaboran_en, escriben_en, es_sesion, es_mantenimiento, arreglados, rastro_mantenimiento)
 # --- fin de quién escribe ---
 # --- los registros con sus archivados ---
 # Desde el paso 0 de la versión alojada, en context_core (metido con «quién escribe»); igual en abrir.py,
@@ -222,7 +222,7 @@ def areas_de_la_cuenta(copia, cuenta):
 def colabora_en(proy, cuenta):
     tp = leer(proy / "proyecto.md")
     m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", tp, re.S | re.M)
-    return bool(cuenta) and cuenta in colaboran_en(m.group(1) if m else "", registro_personas(leer(proy.parent.parent / "guia.md")))
+    return bool(cuenta) and cuenta in escriben_en(m.group(1) if m else "", registro_personas(leer(proy.parent.parent / "guia.md")))
 
 
 def proyectos_de(copia, cuenta=None):
