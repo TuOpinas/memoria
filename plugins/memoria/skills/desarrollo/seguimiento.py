@@ -1353,8 +1353,13 @@ def save(raiz, r, proyecto=""):
     old = leer(p)
     if old and len(re.findall(r"^## ", old, re.M)) > 1 and proyecto:
         nota = en_raiz(raiz, f"{proyecto}/taller/seguimiento-anterior.md")
-        if not nota.exists():
-            body = re.sub(r"\A---\n.*?\n---\n", "", old, count=1, flags=re.S)
+        body = re.sub(r"\A---\n.*?\n---\n", "", old, count=1, flags=re.S)
+        if nota.exists():   # never overwritten: what comes later goes on top of what was kept
+            prev = leer(nota) or ""
+            head, sep, rest = prev.partition("\n---\n\n")
+            nota.write_text(f"{head}{sep}{body.strip()}\n\n{rest}" if sep else body.strip() + "\n\n" + prev, encoding="utf-8")
+            r["archivado"] = f"{proyecto}/taller/seguimiento-anterior.md"
+        else:
             nota.parent.mkdir(parents=True, exist_ok=True)
             nota.write_text(f'---\nestado: borrador\nactualizado: {r["fecha"]}\naportacion: "The follow-up entries written '
                             f'before 2.0.0, kept whole when the follow-up started keeping only its last entry."\n'

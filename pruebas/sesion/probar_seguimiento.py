@@ -188,6 +188,11 @@ ok(c == 0 and "HISTORIA-1" in n and "HISTORIA-2 nota a mano" in n and n.startswi
    "the old entries are in taller/seguimiento-anterior.md, as a draft note")
 ok("HISTORIA" not in f.read_text(encoding="utf-8") and "seguimiento-anterior.md" in o, "the follow-up keeps one entry, and says where the rest went")
 
+f.write_text("---\nestado: vigente\n---\n\n# Seguimiento\n\n## 2026-11-20\nOTRA-1\n\n## 2026-11-15\nOTRA-2\n", encoding="utf-8")
+c, o, e = run(r, github(PULLS, merged_by=WHO), "--save")
+n = nota.read_text(encoding="utf-8")
+ok("OTRA-1" in n and "HISTORIA-2 nota a mano" in n, "if the note exists, what is moved later goes on top and nothing is overwritten")
+
 print("A first follow-up asks who merged only the last 30 days of merges")
 old = [pr(20 + i, f"Cosa {i}", f"2025-0{1 + i}-10T10:00:00Z") for i in range(3)]
 c, o, e = run(root(), github(PULLS + old, merged_by=WHO), "--json")
