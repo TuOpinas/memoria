@@ -516,21 +516,22 @@ def paso_viejo_se_vuelve_linea(p):
             p.append(f"{que}: la nota cambió sin que nada se moviera: «{(t or '')[-300:]}»")
 
 
-def copia_con_listado(con_nota_en_la_carpeta):
+def copia_con_listado(con_nota_en_la_carpeta, raiz=None, nota_traida=False):
     """La raíz de diez pasos y su copia con el estado de espejo.py: los tres registros registrados y el listado del
     proyecto apuntado; la nota, si está, solo en la carpeta (no traída a la copia). Segunda ronda: catorce pasos en el
-    disco, para que los de más de diez sean de la apertura y el cierre no añada ninguno."""
-    raiz = raiz_nueva(14)
+    disco, para que los de más de diez sean de la apertura y el cierre no añada ninguno. Segunda ronda de los arreglos de F12:
+    con «raiz», esa raíz en lugar de la de catorce; con nota_traida, la nota de la carpeta también está en la copia y
+    registrada, como la deja device_stage_files con espejo.py registrar."""
+    raiz = raiz or raiz_nueva(14)
     if con_nota_en_la_carpeta:
         (raiz / NOTA).parent.mkdir(parents=True, exist_ok=True)
         (raiz / NOTA).write_text(VIEJA + BLOQUE_VIEJO, encoding="utf-8")
     copia = raiz.parent / "copia" / "raiz"
     shutil.copytree(raiz, copia)
-    if (copia / NOTA).exists():
+    if (copia / NOTA).exists() and not nota_traida:
         (copia / NOTA).unlink()
     args = []
-    for n in REGISTROS:
-        r_ = f"{PROYECTO}/{n}"
+    for r_ in [f"{PROYECTO}/{n}" for n in REGISTROS] + ([NOTA] if nota_traida and (copia / NOTA).exists() else []):
         args += [r_, "1764000000000", str((copia / r_).stat().st_size)]
     rc, out = corre(ESPEJO, "registrar", copia, *args)
     if rc != 0:
@@ -861,6 +862,20 @@ def proyecto_rechazado(p):
         mira_diez(despues, p, que + ", repetido con --forzar")
 
 
+    # Segunda ronda de los arreglos: la nota vuelve byte a byte, con su BOM y sus finales de línea de Windows
+    que = "Con proyecto.md rechazado y la nota con BOM y finales de línea de Windows"
+    raiz = raiz_con_objetivo_largo(14)
+    (raiz / NOTA).parent.mkdir(parents=True, exist_ok=True)
+    crudo = b"\xef\xbb\xbf" + (VIEJA + BLOQUE_VIEJO).replace("\n", "\r\n").encode("utf-8")
+    (raiz / NOTA).write_bytes(crudo)
+    rc, j, out, antes, despues = cerrar(raiz, cambios_con(quita))
+    if "proyecto.md" not in json.dumps(j.get("rechazados"), ensure_ascii=False):
+        p.append(f"{que}: proyecto.md no salió rechazado, la prueba no prueba nada: {j.get('rechazados')!r}")
+    if (raiz / NOTA).read_bytes() != crudo:
+        p.append(f"{que}: la nota no volvió byte a byte: empieza por {(raiz / NOTA).read_bytes()[:12]!r} y tiene "
+                 f"{(raiz / NOTA).read_bytes().count(bytes([13, 10]))} finales de Windows, no {crudo.count(bytes([13, 10]))}")
+
+
 LARGO_N = "- Paso {i}, " + "con una explicación larga de lo que hay que hacer y de quién espera, " * 4 + "\n"
 
 
@@ -878,6 +893,118 @@ def cuarenta_largos(p):
     for i in range(11, 41):
         if t.count(LARGO_N.format(i=i)) != 1:
             p.append(f"{que}: el paso {i} va {t.count(LARGO_N.format(i=i))} veces en la nota, no una")
+
+
+
+# --- segunda ronda de los arreglos de F12: la copia, por espejo.py devolver, y un paso que la nota ya tiene -------------
+
+COMPUTADORA = "/Users/ana/Raiz"
+PRO = f"{PROYECTO}/proyecto.md"
+
+
+def devolver(copia, *extra):
+    rc, out = corre(ESPEJO, "devolver", copia, COMPUTADORA, "--salidas", copia.parent / "salidas", *extra)
+    try:
+        return json.loads(out[out.index("{"):])
+    except ValueError:
+        raise Montaje(f"espejo.py devolver salió con {rc} y sin JSON: {out.strip()[-300:]}")
+
+
+def en_la_computadora(raiz, d):
+    """proyecto.md y la nota como quedarían en la computadora si se escribe todo lo que «devolver» da en sus lotes: lo
+    que no va en ningún lote sigue como estaba en la carpeta."""
+    ent = {x["rel"]: pathlib.Path(x["stagedPath"]) for l in d.get("lotes") or [] for x in l}
+    return [leer(ent[r_]) if r_ in ent else (leer(raiz / r_) or "") for r_ in (PRO, NOTA)]
+
+
+def cada_paso_una_vez(raiz, d, bloques, p, que):
+    pro, nota = en_la_computadora(raiz, d)
+    mal = [(x[:14], pro.count(x), nota.count(x)) for x in bloques if pro.count(x) + nota.count(x) != 1]
+    if mal:
+        p.append(f"{que}: en la computadora hay pasos que no están una sola vez entre proyecto.md y la nota "
+                 f"(paso, veces en proyecto.md, veces en la nota): {mal[:4]}{'…' if len(mal) > 4 else ''}")
+
+
+def orden_de(d):
+    return [[x["rel"] for x in l] for l in d.get("lotes") or []]
+
+
+def retenidos_de(d):
+    return {x["rel"]: x["motivo"] for x in d.get("retenidos") or []}
+
+
+def copia_devuelta(p):
+    largos = [LARGO_N.format(i=i) for i in range(1, 41)]
+    # (a) el caso de la revisión: 40 pasos largos y la nota declarada nueva; (b) lo mismo con la nota ya en la carpeta
+    for con_nota in (False, True):
+        que = "Sobre la copia con 40 pasos largos y la nota " + ("traída y registrada" if con_nota else "declarada nueva")
+        raiz, copia = copia_con_listado(con_nota, raiz_nueva(siguientes="".join(largos)), nota_traida=con_nota)
+        if not con_nota:
+            corre(ESPEJO, "nuevo", copia, NOTA)
+        rc, j, out, antes, despues = cerrar(copia, cambios_con(), "--sin-fechas")
+        if (j.get("pasos_archivados") or {}).get("movidos") != 30:
+            p.append(f"{que}: el cierre no movió los 30 en la copia, la prueba no prueba nada: {j.get('pasos_archivados')!r}")
+            continue
+        d = devolver(copia)
+        orden, ret = orden_de(d), retenidos_de(d)
+        if PRO in ret or NOTA in ret:
+            p.append(f"{que}: «devolver» retiene {ret}: los pasos que fueron a la nota no son encoger")
+        if not (orden and orden[0] == [NOTA] and any(PRO in l for l in orden[1:])):
+            p.append(f"{que}: «devolver» no da la nota sola en el primer lote y proyecto.md en uno posterior: {orden}")
+        cada_paso_una_vez(raiz, d, largos, p, que)
+    # (c) proyecto.md retenido por lo suyo (un Objetivo largo quitado con --forzar en el cierre): la nota se retiene con él
+    que = "Sobre la copia con proyecto.md retenido por «devolver»"
+    quita = [{"de": OBJETIVO_LARGO, "a": "Lanzar la campaña."}]
+    raiz, copia = copia_con_listado(False, raiz_con_objetivo_largo(14))
+    corre(ESPEJO, "nuevo", copia, NOTA)
+    rc, j, out, antes, despues = cerrar(copia, cambios_con(quita), "--sin-fechas", "--forzar", PRO)
+    if (j.get("pasos_archivados") or {}).get("movidos") != 4:
+        p.append(f"{que}: el cierre con --forzar no movió los 4 en la copia, la prueba no prueba nada: "
+                 f"{j.get('pasos_archivados')!r} {j.get('rechazados')!r}")
+        return
+    d = devolver(copia)
+    orden, ret = orden_de(d), retenidos_de(d)
+    if PRO not in ret:
+        p.append(f"{que}: proyecto.md no salió retenido, la prueba no prueba nada: {ret} {orden}")
+    if NOTA not in ret or any(NOTA in l for l in orden):
+        p.append(f"{que}: la nota no se retiene con proyecto.md (retenidos {sorted(ret)}, lotes {orden})")
+    elif "proyecto.md" not in ret[NOTA]:
+        p.append(f"{que}: el motivo de la nota no nombra proyecto.md: «{ret[NOTA]}»")
+    pasos14 = [f"- Paso {i}.\n" for i in range(1, 15)]
+    cada_paso_una_vez(raiz, d, pasos14, p, que)
+    d = devolver(copia, "--forzar", PRO)
+    orden, ret = orden_de(d), retenidos_de(d)
+    if ret or not (orden and orden[0] == [NOTA] and any(PRO in l for l in orden[1:])):
+        p.append(f"{que}, con --forzar de proyecto.md: no vuelven los dos, la nota primero (retenidos {ret}, lotes {orden})")
+    cada_paso_una_vez(raiz, d, pasos14, p, que + ", con --forzar de proyecto.md")
+
+
+def paso_que_la_nota_ya_tiene(p):
+    for ya, que in ((range(11, 15), "Con los cuatro pasos ya en la nota y todavía en proyecto.md"),
+                    (range(11, 13), "Con dos de los cuatro pasos ya en la nota")):
+        raiz = raiz_nueva(14)
+        (raiz / NOTA).parent.mkdir(parents=True, exist_ok=True)
+        nota_antes = VIEJA + f"## {FECHA}\n" + "".join(f"- Paso {i}.\n" for i in ya) + "\n" + BLOQUE_VIEJO
+        (raiz / NOTA).write_text(nota_antes, encoding="utf-8")
+        rc, j, out, antes, despues = cerrar(raiz, cambios_con())
+        if rc != 0:
+            p.append(f"{que}: cerrar.py salió con {rc}: {out.strip()[-300:]}")
+        if not j:
+            p.append(f"{que}: cerrar.py no devolvió JSON: {out.strip()[-300:]}")
+            continue
+        t = leer(raiz / NOTA) or ""
+        for i in range(11, 15):
+            if t.count(f"- Paso {i}.\n") != 1:
+                p.append(f"{que}: «- Paso {i}.» va {t.count(f'- Paso {i}.' + chr(10))} veces en la nota, no una")
+        if BLOQUE_VIEJO not in t:
+            p.append(f"{que}: lo que la nota tenía de antes no sigue tal cual")
+        if len(ya) == 4 and t != nota_antes:
+            p.append(f"{que}: la nota cambió aunque ya tenía los cuatro")
+        if (j.get("pasos_archivados") or {}).get("movidos") != 4:
+            p.append(f"{que}: «pasos_archivados» es {j.get('pasos_archivados')!r}: los cuatro salen de proyecto.md")
+        if j.get("pasos_sin_archivar") or NOTA in json.dumps(j.get("fallidos"), ensure_ascii=False):
+            p.append(f"{que}: el cierre da los pasos por no archivados: {j.get('pasos_sin_archivar')!r} {j.get('fallidos')!r}")
+        mira_diez(despues, p, que)
 
 
 CASOS = [
@@ -898,6 +1025,9 @@ CASOS = [
     ("Con proyecto.md rechazado, los pasos se quedan, la nota no recibe nada y la respuesta lo dice (esencial)",
      proyecto_rechazado),
     ("Los pasos que van a la nota no cuentan para que proyecto.md encoja: con 40 largos, quedan diez", cuarenta_largos),
+    ("Sobre la copia, «espejo.py devolver» da la nota y proyecto.md juntos o ninguno: cada paso queda en un solo sitio (esencial)",
+     copia_devuelta),
+    ("Un paso que la nota ya tiene no se añade otra vez y sale de proyecto.md", paso_que_la_nota_ya_tiene),
 ]
 
 
