@@ -64,10 +64,17 @@ queda con su cabecera, su título y la línea «Archivado:»; la entrada de hoy 
 motivo, entradas). Una llamada sin «sesion» solo mira decisiones.md (1.26.4). --sin-rotar lo evita. abrir.py y el tablero leen los archivados de este año y del anterior junto al vivo.
 
 «Siguientes pasos» lleva diez tareas como mucho (2.0.0, P54), y el límite nunca bloquea un cierre: un cierre que deja más
-se escribe igual, con la entrada y las decisiones, se queda con las nueve primeras por el orden de la lista y mueve el
-resto, sin preguntar, a taller/siguientes-pasos-archivados.md, arriba y debajo de «## <fecha de la sesión>» (P70,
-decisionbits-product/plugin#2026-12-02-4); la décima tarea es una que nombra esa nota (si ya la había, se reutiliza). Cada
-tarea se mueve entera, con sus líneas de debajo. La nota nueva lleva la cabecera de una nota del taller; la que ya existe
+se escribe igual, con la entrada y las decisiones. Lo que ya pasaba de diez cuando la sesión abrió (un proyecto de antes
+de la 2.0.0, o pasos de otra persona) sale sin preguntar: el cierre se queda con las nueve primeras de esas tareas por el
+orden de la lista y mueve el resto a taller/siguientes-pasos-archivados.md, arriba y debajo de «## <fecha de la sesión>»
+(P70, decisionbits-product/plugin#2026-12-02-4); la décima tarea es una que nombra esa nota (si ya la había, se
+reutiliza). Una tarea que esta sesión añade no la mueve nunca el cierre por su cuenta (decisionbits-product/method#2026-12-02-9):
+si con ella la lista pasa de diez, vuelve «pasos_de_mas» ({"hay", "tope", "pasos", "nuevos"}), también con --comprobar, y
+«respuesta» pide proponer cuál sale y por qué y preguntarlo una vez con las preguntas del cierre. Con la respuesta se
+repite la llamada solo con eso en «proyecto»: un reemplazo que quita o junta tareas, o «a_la_nota», la lista de las
+primeras líneas de las tareas que van a la nota. Qué es de esta sesión: las tareas que no estaban en proyecto.md en la
+primera llamada de la sesión (raíz y --abierto), que se guarda con el estado de la sesión; sin --abierto, las que no
+están en el disco al empezar la llamada. Cada tarea se mueve entera, con sus líneas de debajo. La nota nueva lleva la cabecera de una nota del taller; la que ya existe
 no pierde nada. Vuelve en «pasos_archivados» ({"nota", "movidos"}); --comprobar lo dice sin escribir. Si la nota no se
 puede escribir, el cierre se escribe igual, las tareas se quedan, la nota va en «fallidos» y «pasos_sin_archivar» lo dice.
 Sobre una copia (espejo.py), la nota se escribe solo si se registró o se declaró nueva antes de la llamada: --comprobar
@@ -343,13 +350,72 @@ def es_paso_de_la_nota(bloque):
     return "siguientes-pasos-archivados.md" in bloque
 
 
-def pasos_a_archivar(t):
-    """Los bloques que el cierre sacaría de «Siguientes pasos»: con más de MAX_TAREAS, todo lo que va después de las
-    MAX_TAREAS - 1 primeras (sin contar el paso que nombra la nota, que se queda o se pone al final). [] si no pasa de diez."""
+def huella_de_paso(bloque):
+    """Un paso, para saber si ya estaba cuando la sesión abrió: su texto sin contar espacios ni saltos."""
+    return hashlib.sha1(re.sub(r"\s+", " ", bloque).strip().encode("utf-8")).hexdigest()[:16]
+
+
+def huellas_de_pasos(t):
     b = bloques_de_pasos(t)
-    if not b or len(b[3]) <= MAX_TAREAS:
-        return []
-    return [x for x in b[3] if not es_paso_de_la_nota(x)][MAX_TAREAS - 1:]
+    return [huella_de_paso(x) for x in b[3]] if b else []
+
+
+def primera_linea(bloque):
+    return bloque.split("\n", 1)[0].strip()
+
+
+def reparto_de_pasos(t, al_abrir, pedidos=()):
+    """Qué pasa con «Siguientes pasos» de t (proyecto.md como lo dejaría el cierre), sabiendo los pasos que el proyecto
+    tenía cuando la sesión abrió («al_abrir», sus huellas) y los que la persona mandó a la nota («pedidos», la primera
+    línea de cada uno). Devuelve (a_la_nota, elegidos, sin_paso, de_mas):
+    - a_la_nota: los bloques que salen a la nota, en el orden de la lista: los pedidos, y de los que ya estaban al abrir,
+      los que van después de los MAX_TAREAS - 1 primeros cuando ellos solos (con el paso que nombra la nota) pasan de
+      diez. Un paso que la sesión añadió no sale nunca por su cuenta (decisionbits-product/method#2026-12-02-9);
+    - elegidos: cuántos de ellos pidió la persona;
+    - sin_paso: los pedidos que no son la primera línea de ningún paso;
+    - de_mas: None, o {"hay", "tope", "pasos", "nuevos"} si después de eso la lista sigue pasando de diez: es la pregunta."""
+    b = bloques_de_pasos(t)
+    if not b:
+        return [], 0, [str(p) for p in pedidos], None
+    bloques = b[3]
+    es_nota = [es_paso_de_la_nota(x) for x in bloques]
+    elegidos, sin_paso = set(), []
+    for p in pedidos:
+        q = str(p).strip()
+        i = next((i for i, x in enumerate(bloques) if i not in elegidos and not es_nota[i]
+                  and q and (primera_linea(x) == q or x.strip() == q)), None)
+        if i is None:
+            sin_paso.append(q)
+        else:
+            elegidos.add(i)
+    abiertos = set(al_abrir or [])
+    resto = [i for i in range(len(bloques)) if i not in elegidos and not es_nota[i]]
+    viejos = [i for i in resto if huella_de_paso(bloques[i]) in abiertos]
+    nuevos = [i for i in resto if i not in set(viejos)]
+    hay_nota = any(es_nota)
+    solos = viejos[MAX_TAREAS - 1:] if len(viejos) + (1 if hay_nota else 0) > MAX_TAREAS else []
+    salen = sorted(elegidos | set(solos))
+    quedan = [i for i in resto if i not in set(solos)]
+    total = len(quedan) + (1 if hay_nota or salen else 0)
+    de_mas = None
+    if total > MAX_TAREAS:
+        de_mas = {"hay": total, "tope": MAX_TAREAS, "pasos": [primera_linea(bloques[i]) for i in quedan],
+                  "nuevos": [primera_linea(bloques[i]) for i in quedan if i in set(nuevos)]}
+    return [bloques[i] for i in salen], len(elegidos), sin_paso, de_mas
+
+
+def texto_de_mas(de_mas, escrito):
+    """La línea de «respuesta» que pide la pregunta de los pasos (P70, segunda ronda): una, y nunca bloquea."""
+    n = de_mas["hay"]
+    que = (f"«Siguientes pasos» quedó con {n} y lleva diez como mucho" if escrito
+           else f"«Siguientes pasos» quedaría con {n} y lleva diez como mucho")
+    return (f"{que}: un paso nuevo se pesa contra los que hay, y el cierre no saca ninguno por su cuenta. Propón cuál sale y por qué "
+            "(ya está hecho, son dos que son uno, o no es para las próximas sesiones y va a la nota), y pregúntalo una vez, con las "
+            "preguntas del cierre; el paso nuevo no es el que se queda fuera sin esa pregunta. Con la respuesta, "
+            + ("repite la llamada solo con eso en «proyecto» y con el mismo --abierto" if escrito else "la llamada que escribe lo lleva en «proyecto»")
+            + ": un reemplazo que quita el paso hecho o junta los dos, o «a_la_nota» con la primera línea de cada paso que va a "
+            "la nota del taller (si ningún paso la nombra todavía, el que la nombra ocupa un lugar de los diez). "
+            "Sin respuesta, el cierre queda escrito con todos y la próxima apertura lo avisa.")
 
 
 def sin_pasos_archivados(t, movidos):
@@ -1196,16 +1262,37 @@ def main(argv):
             otros.append((r, o))
     # «Siguientes pasos» lleva diez como mucho (P54), y el límite nunca bloquea: lo que pasa de diez sale a una nota del
     # taller sin preguntar (P70, #2026-12-02-4); una decisión a mitad de sesión no lo mira
+    # Lo que ya pasaba de diez al abrir sale solo; un paso que esta sesión añade es una pregunta (segunda ronda,
+    # decisionbits-product/method#2026-12-02-9). Los pasos «al abrir» son los de la primera llamada de la sesión
     _pr = cambios.get("proyecto") or {}
-    a_archivar, preparar = [], None
-    if not malos and (_pr.get("estatus") or _pr.get("reemplazos")):
+    _t_pro = texto_de(pd / "proyecto.md")
+    al_abrir = huellas_de_pasos(_t_pro)
+    if estado_sesion and not malos:
+        _guardados = c.propios.get("#pasos_al_abrir")
+        _guardados = _guardados if isinstance(_guardados, dict) else {}
+        if isinstance(_guardados.get(activo), list):
+            al_abrir = _guardados[activo]
+        else:
+            c.propios["#pasos_al_abrir"] = {**_guardados, activo: al_abrir}
+            c.guardar_estado()
+    pedidos = _pr.get("a_la_nota")
+    if pedidos is not None and not (isinstance(pedidos, list) and all(isinstance(x, str) and x.strip() for x in pedidos)):
+        malos.append("«a_la_nota» de «proyecto» va como lista con la primera línea de cada paso que sale a la nota")
+        pedidos = None
+    a_archivar, preparar, elegidos_nota = [], None, 0
+    if not malos and (_pr.get("estatus") or _pr.get("reemplazos") or pedidos):
         _rs = [r for r in _pr.get("reemplazos") or [] if isinstance(r, dict)] if isinstance(_pr.get("reemplazos"), list) else []
-        a_archivar = pasos_a_archivar(con_reemplazos(texto_de(pd / "proyecto.md"), _rs, [], ""))
+        a_archivar, elegidos_nota, _sin_paso, _de_mas = reparto_de_pasos(con_reemplazos(_t_pro, _rs, [], ""), al_abrir, pedidos or [])
+        for q in _sin_paso:
+            s["sin_match"].append({"ruta": c.rel(pd / "proyecto.md"), "de": q[:120], "veces": 0,
+                                   "motivo": "«a_la_nota»: no es la primera línea de ningún paso de «Siguientes pasos»"})
         if a_archivar:
             s["pasos_archivados"] = {"nota": NOTA_PASOS, "movidos": len(a_archivar)}
             preparar = preparar_nota(raiz, activo)
             if preparar:
                 s["pasos_archivados"]["preparar"] = preparar
+        if _de_mas:
+            s["pasos_de_mas"] = _de_mas
     if malos:
         print(json.dumps({"error": "; ".join(malos), **s}, ensure_ascii=False)); return 1
     if ya_estaban:
@@ -1217,10 +1304,12 @@ def main(argv):
         out = {"comprobado": True, **({"entrada": con_autoria(ses, escribio, publico)} if ses else {})}
         if decisiones:
             out["parecidas"] = parecidas(activo, dec_, decisiones)
-        out.update({k: s[k] for k in ("ya_estaban", "distintas", "pasos_archivados") if s.get(k)})
+        out.update({k: s[k] for k in ("ya_estaban", "distintas", "pasos_archivados", "pasos_de_mas", "sin_match") if s.get(k)})
         _prep = (s.get("pasos_archivados") or {}).get("preparar")
         if _prep:
             out["respuesta"] = [texto_preparar(_prep, activo, s["pasos_archivados"]["movidos"])]
+        if s.get("pasos_de_mas"):
+            out["respuesta"] = (out.get("respuesta") or []) + [texto_de_mas(s["pasos_de_mas"], False)]
         # lo de abajo es del cierre: una comprobación a mitad de sesión (sin «sesion») no lo trae (1.26.4)
         if ses:
             # lo ya registrado hoy o ayer, y lo de esta sesión de cualquier fecha: el cierre no lo vuelve a mandar (1.26.4)
@@ -1319,7 +1408,7 @@ def main(argv):
     estatus = pr.get("estatus")
     # 4a. lo que pasa de diez va antes a la nota del taller (P70): proyecto.md solo pierde los pasos que la nota ya tiene
     movidos = archivar_pasos(c, pd, activo, a_archivar, preparar, (ses or "").strip()[3:13] or c.hoy, s) if a_archivar else []
-    if estatus or pr.get("reemplazos"):
+    if estatus or pr.get("reemplazos") or movidos:
         def f_pro(t, sm):
             t0 = t
             t = con_reemplazos(t, pr.get("reemplazos"), sm, c.rel(pd / "proyecto.md"))
@@ -1329,8 +1418,12 @@ def main(argv):
                 t = sin_pasos_archivados(t, movidos)
             return t, t != t0
         c.cambiar(pd / "proyecto.md", f_pro)
+    if movidos and elegidos_nota:
+        s["pasos_elegidos"] = elegidos_nota
     if s.get("pasos_sin_archivar"):
         s["pasos_sin_archivar"]["quedan"] = tareas(texto_de(pd / "proyecto.md"))
+        if s.get("pasos_de_mas"):
+            s["pasos_de_mas"]["hay"] = s["pasos_sin_archivar"]["quedan"]
     # 5 y 10. area.md: la línea del proyecto (con las de sus entregables) y el Estatus del área
     ar = cambios.get("area") or {}
     if ar.get("linea") and not puede_area:
@@ -1577,7 +1670,11 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
                      else f"{r} cambió desde que abrimos y no lo escribió esta sesión")
     if s.get("pasos_archivados"):
         _n = s["pasos_archivados"]["movidos"]
-        llano.append(f"«Siguientes pasos» pasaba de diez: moví {_n} paso{'s' if _n != 1 else ''}, los últimos de la lista, a {NOTA_PASOS}, y un paso la nombra")
+        _e = s.get("pasos_elegidos") or 0
+        if _e >= _n:
+            llano.append(f"moví a {NOTA_PASOS} {_n} paso{'s' if _n != 1 else ''}, {'los' if _n != 1 else 'el'} que se eligió sacar, y un paso la nombra")
+        else:
+            llano.append(f"la lista de pasos ya pasaba de diez al abrir: moví {_n} paso{'s' if _n != 1 else ''}, los últimos de los que había, a {NOTA_PASOS}, y un paso la nombra")
     if s.get("pasos_sin_archivar"):
         _q = s["pasos_sin_archivar"]
         llano.append(f"«Siguientes pasos» se quedan como estaban ({_q.get('quedan')}): no se pudo escribir {NOTA_PASOS} ({_q.get('motivo')}), así que no moví ninguno; el próximo cierre lo intenta otra vez")
@@ -1604,6 +1701,8 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
                 pasos.append("En la misma respuesta, a quién avisar (cerrar.md, paso 3): por cada «afecta» que nombra un proyecto de otra área, su responsable según guia.md. Una vez, ahora; el cierre no lo repite. Si el responsable es quien decide, no se dice.")
         for k, txt in pendientes:
             pasos.append(f"Hay «{k}» ({txt}): se resuelve como dice cerrar.md.")
+        if s.get("pasos_de_mas"):
+            pasos.append(texto_de_mas(s["pasos_de_mas"], True))
         if llano:
             pasos.append("Además, en una línea cada uno: " + " · ".join(f"«{x}»" for x in llano) + ".")
         return pasos
@@ -1612,6 +1711,8 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
         pasos.append(f"{n}. Primero devuelve los archivos a la computadora, como dice «Back to the folder» de cerrar.md: `espejo.py devolver` y device_commit_files; si uno vuelve por mtime-drift, otra persona lo cambió: se trae, se registra y se toma un listado nuevo; con sesiones.md o decisiones.md, que solo crecen, se repite cerrar.py con lo que toca a ese archivo (una entrada que ya está no se repite); con proyecto.md o area.md, nunca con el estatus de antes: se dice en una línea qué cambió (su Estatus, sus pasos), el Estatus se reescribe sobre lo nuevo y se enseña antes de escribirlo (revisión de F12). Solo con todos en «written» sigue lo de abajo."); n += 1
     for k, txt in pendientes:
         pasos.append(f"{n}. Hay «{k}» ({txt}): se resuelve como dice cerrar.md, repitiendo la llamada solo con eso y con el --abierto de la apertura (como todas las de la sesión; otro valor haría pasar lo de esta sesión por ajeno). Esa llamada no vuelve a pedir la marca (no lleva la entrada): la marca de abajo se escribe una vez, después de resolverlo."); n += 1
+    if s.get("pasos_de_mas"):
+        pasos.append(f"{n}. " + texto_de_mas(s["pasos_de_mas"], True)); n += 1
     nombre = titulo(pd / "proyecto.md", slug)
     org = titulo(raiz / "guia.md", "<organización>")
     marca = {"op": "set", "path": f"cierres/{s['documento']}",

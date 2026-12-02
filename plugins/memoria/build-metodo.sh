@@ -91,7 +91,7 @@ Una decisión se cita como `area/proyecto#AAAA-MM-DD`; si hay más de una ese d�
    Escribió: entregables/x.md, taller/y.md
    Sesión de: Nombre Apellido · sin plugin
    ```
-2. En `proyecto.md`, el `Estatus` se reescribe: una línea `AAAA-MM-DD · **lo último que se completó y lo que sigue**` y debajo `Se completó`, `Siguiente`, `Falta decidir` y `Preocupa`. Se ponen al día los `Siguientes pasos`, diez como mucho y por orden de prioridad (lo hecho sale; lo que pasa de diez va, por el orden de la lista, arriba de `taller/siguientes-pasos-archivados.md` bajo la fecha del día, y el décimo paso nombra esa nota), y la `actualizado` de la cabecera.
+2. En `proyecto.md`, el `Estatus` se reescribe: una línea `AAAA-MM-DD · **lo último que se completó y lo que sigue**` y debajo `Se completó`, `Siguiente`, `Falta decidir` y `Preocupa`. Se ponen al día los `Siguientes pasos`, diez como mucho y por orden de prioridad (lo hecho sale; un paso nuevo que no cabe se pesa contra los que hay: se propone cuál sale, con su motivo, y se pregunta; lo que ya pasaba de diez al empezar la sesión va, por el orden de la lista, arriba de `taller/siguientes-pasos-archivados.md` bajo la fecha del día, y el décimo paso nombra esa nota), y la `actualizado` de la cabecera.
 3. Relee cada archivo justo antes de escribirlo: otra persona puede haberlo cambiado.
 PAGINA
 [ "$(wc -l < "$CUERPO")" -gt 20 ] || { echo "La página salió vacía" >&2; exit 1; }
