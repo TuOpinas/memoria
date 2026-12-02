@@ -168,6 +168,19 @@ class GitHub(Exception):
     pass
 
 
+# P69 (#2026-12-02-3): a cloud session reaches GitHub's API only with the repository attached with credentials; the read
+# connection gives anonymous git alone, and `gh api` answers with this refusal
+SIN_API = "not enabled for this session"
+
+
+def con_escritura(msg):
+    """The refusal of the read connection, with what to do about it."""
+    if SIN_API in (msg or "").lower():
+        return (f"{msg} · el repositorio está conectado solo para leer, y la API de GitHub no responde así: "
+                "conéctalo con escritura (el seguimiento solo lee) y vuelve a pedirlo")
+    return msg
+
+
 def gh(path, **q):
     if q:
         path += ("&" if "?" in path else "?") + urllib.parse.urlencode(q)
@@ -180,7 +193,7 @@ def gh(path, **q):
         raise GitHub(f"`gh api {path}` no respondió en 60 segundos")
     if r.returncode != 0:
         msg = (r.stderr or r.stdout or "").strip().splitlines()
-        raise GitHub(msg[-1] if msg else f"`gh api {path}` falló")
+        raise GitHub(con_escritura(msg[-1] if msg else f"`gh api {path}` falló"))
     try:
         return json.loads(r.stdout or "null")
     except ValueError:

@@ -340,13 +340,14 @@ from context_core.compat import (CORREO, registro_personas, persona, nombres_de,
 from context_core.minimum import puerta_de_escritura, RECETA_ACTUALIZAR, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
 from context_core.development import seccion_desarrollo, piezas_faltantes, PATH_KEYS as CLAVES_RUTA  # noqa: E402
 # --- fin de quién escribe ---
-def cuentas_que_construyen(kit):
+def cuentas_que_construyen(kit, rol="Construye"):
     """Las cuentas que construyen un proyecto de desarrollo (1.32.0, P35): las de «Construye», por su correo o, sin él, por
     su nombre en «Quién es quién» (#2026-11-27-12), con todas las cuentas de esa persona; los nombres sin cuenta que no
-    están en el registro, y quien está de baja en él, que no construye aunque «Construye» traiga su correo.
+    están en el registro, y quien está de baja en él, que no construye aunque «Construye» traiga su correo. Con `rol`, las
+    de otro rol de la sección, del mismo modo (P69: «Acepta» y «Audita»).
     (cuentas, nombres sin cuenta, nombres de baja)"""
     cuentas, sin, baja = set(), [], []
-    for b in (kit.roles.get("Construye") or []):
+    for b in (kit.roles.get(rol) or []):
         p = persona(b.email, REG) if b.email else (persona(b.name, REG) if REG.get("hay") and b.name else None)
         if p and p.get("baja"):
             baja.append(b.name or b.email)
@@ -876,17 +877,29 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
             _por_que += " «Construye» no nombra a nadie en este proyecto: nadie construye desde la apertura hasta que se escriba; dilo en una línea."
         _quien = ("no se sabe con qué cuenta se abre (la apertura corrió sin --cuenta), y con escritura solo va quien está en «Construye» de este proyecto"
                   if not CUENTA else "esta cuenta no está en «Construye» de este proyecto")
+        # P69 (la decisión del 2026-12-02 que amplía #2026-12-02-3): quien acepta o audita pide el seguimiento y la auditoría, que leen la API de GitHub y con la
+        # conexión de lectura no la alcanzan: para eso, y solo para eso, conecta con escritura sin cambiar nada
+        _revisa = set()
+        if CUENTA:
+            for _rol in ("Acepta", "Audita"):
+                _revisa |= cuentas_que_construyen(kit_, _rol)[0]
+        _api = (" Si lo que se pide es el seguimiento o la auditoría, que leen la API de GitHub y con la conexión de lectura no la alcanzan, "
+                "conéctalo entonces con escritura y di en una línea que solo lee: no cambies nada en él ni abras pull requests."
+                if CUENTA and CUENTA.lower() in _revisa else "")
         pasos.append(f"No conectes ningún repositorio al abrir: {_quien} ("
-                     + " · ".join(kit_.repositories) + ")." + _por_que + " Si lo que se pide necesita el código, conéctalo entonces solo para leer, con la "
+                     + " · ".join(kit_.repositories) + ")." + _por_que + _api + " Si lo que se pide necesita el código, conéctalo entonces solo para leer, con la "
                      "herramienta que añade repositorios a la sesión, y clónalo como diga su resultado; no cambies nada en él ni abras pull requests: lo que haga "
                      "falta cambiar se prepara en la conversación para quien construye.")
     elif completa and not sin_proyecto and kit_ is not None and kit_.found and kit_.repositories:
-        # P65: lo que solo lee (el seguimiento, una pregunta de estado, una consulta) conecta solo para leer; pedir escritura
-        # para leer es lo que el control de permisos frena, y la sesión se quedaba sin seguimiento
+        # P65: lo que solo lee (una pregunta de estado, una consulta) conecta solo para leer; pedir escritura para leer es lo
+        # que el control de permisos frena. P69 (#2026-12-02-3): el seguimiento y la auditoría leen la API REST de GitHub,
+        # que en una sesión en la nube solo responde con el repositorio conectado con credenciales: conectan con escritura,
+        # y lo dicen en una línea para que el sí se dé sabiendo que solo se lee
         pasos.append("Conecta antes de trabajar cada repositorio de «Repositorios:» de este proyecto ("
                      + " · ".join(kit_.repositories) + "), con la herramienta que añade repositorios a la sesión, y después clónalo como diga su resultado: "
-                     "con escritura solo si lo que se pide es construir, unir o cambiar el código; si solo lee (el seguimiento, una pregunta de estado, una "
-                     "consulta), solo para leer. Todo el desarrollo se hace en remoto, ahí, nunca en la computadora de la persona. Si el control de permisos "
+                     "con escritura si lo que se pide es construir, unir o cambiar el código, y también para el seguimiento y la auditoría, que leen la API de "
+                     "GitHub y con la conexión de lectura no la alcanzan: entonces di en una línea que se conecta con escritura pero solo lee. Si lo que se "
+                     "pide es una pregunta de estado o una consulta del código, solo para leer. Todo el desarrollo se hace en remoto, ahí, nunca en la computadora de la persona. Si el control de permisos "
                      "rechaza la herramienta, pregunta en una línea «¿Conecto el repositorio?» con su nombre: con el sí, llámala una vez más, y con el no, "
                      "sigue sin él: si había que construir, di que construir espera a que se conecte, nunca en la computadora de la persona; si había que "
                      "leer, di qué no pudo leer y no des lo que dice la carpeta como estado actual de las piezas. Si uno no se puede conectar por otro "

@@ -50,7 +50,12 @@ class ErrorGH(Exception):
         self.http, self.mensaje = http, mensaje
 
     def motivo(self):
-        return f"HTTP {self.http}: {self.mensaje}" if self.http else self.mensaje
+        m = f"HTTP {self.http}: {self.mensaje}" if self.http else self.mensaje
+        # P69 (#2026-12-02-3): la conexión de lectura de una sesión en la nube no alcanza la API de GitHub
+        if "not enabled for this session" in (self.mensaje or "").lower():
+            m += (" · el repositorio está conectado solo para leer, y la API de GitHub no responde así: conéctalo con "
+                  "escritura (la auditoría solo lee) y vuelve a pedirla")
+        return m
 
 
 def gh(ruta, **q):
