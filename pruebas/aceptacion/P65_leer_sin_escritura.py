@@ -9,7 +9,8 @@ session of plugin-memoria, after the follow-up was stopped twice by the permissi
   the session goes on, Entonces it says what it could not read and does not give what the folder says as the current
   state of the pieces.
 - The follow-up asks to read. Dado the skill `development`, Cuando it runs the follow-up, Entonces its text connects a
-  missing repository to read, never with write, and with the refusal says what it could not read.
+  missing repository to read, never with write, and with the refusal says what it could not read. Changed by P69
+  (#2026-12-02-3): the follow-up connects with write, saying that it only reads; the refusal's part is kept.
 
 The first two are tested by the instruction of the opening's «=== RESPUESTA» (plugins/memoria/skills/session/abrir.py),
 on P47's sample root and roles (Ana builds); the third by the text of plugins/memoria/skills/development/SKILL.md. What
@@ -78,7 +79,9 @@ def escenarios(inf):
     if not parrafo:
         problemas.append("development/SKILL.md no tiene el párrafo del seguimiento («On request only» … seguimiento.py)")
     else:
-        dice(parrafo, ("to read", "never with write", "could not read"), "el párrafo del seguimiento", problemas)
+        # P69 (#2026-12-02-3) changed this one: the follow-up reads GitHub's API, which the read connection does not
+        # reach, so it connects with write saying that it only reads; what is kept from P65 is the refusal's honesty
+        dice(parrafo, ("with write", "only reads", "could not read"), "el párrafo del seguimiento", problemas)
     inf.escenario("The follow-up asks to read", problemas)
 
 
