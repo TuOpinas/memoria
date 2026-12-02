@@ -11,17 +11,17 @@ echo "El hook de arranque"
 salida="$(CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/arranque.sh")"
 printf '%s' "$salida" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["hookSpecificOutput"]["hookEventName"]=="SessionStart"' 2>/dev/null; ok $? "emite JSON válido de SessionStart"
 version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$PLUGIN/.claude-plugin/plugin.json" | head -n 1)"
-printf '%s' "$salida" | grep -q "Plugin Decisionbits Local $version (decisionbits-local; hasta la 1.32.5, memoria: una skill pedida como memoria:<skill> es decisionbits-local:<skill>, con su nombre en inglés: sesion→session, tablero→board, tarea-tablero→board-task, calidad→review, consulta→ask)\."; ok $? "lleva el nombre del plugin, su versión ($version), el prefijo de antes y los nombres de antes de las skills (2.0.0)"
+printf '%s' "$salida" | grep -q "Plugin Decisionbits Local $version (decisionbits-local; hasta la 1.32.5, memoria: una skill pedida como memoria:<skill> es decisionbits-local:<skill>, con su nombre en inglés: sesion→session, tablero→board, tarea-tablero→board-task, calidad→review, consulta→ask; migrar→new, y entregable, revisar y donde-va→conventions)\."; ok $? "lleva el nombre del plugin, su versión ($version), el prefijo de antes y los nombres de antes de las skills (2.0.0)"
 printf '%s' "$salida" | grep -q 'Este proyecto trabaja sobre una memoria' && printf '%s' "$salida" | grep -q 'Antes de guardar algo'; ok $? "lleva el bloque de instrucciones entero, de la primera a la última línea"
 printf '%s' "$salida" | grep -q 'sin-carpeta.md'; ok $? "nombra el anexo sin-carpeta.md, que existe"; [ -f "$PLUGIN/skills/session/sin-carpeta.md" ] || fallos=$((fallos+1))
 # 1.24.8: la apertura mínima viaja en el aviso, entera, desde su anexo (la conversación no carga la skill para ella)
 printf '%s' "$salida" | grep -q 'Apertura mínima, sin cargar la skill session' && printf '%s' "$salida" | grep -q '6\. Si la petición es trabajo de un proyecto'; ok $? "lleva la apertura mínima de minima.md, de la primera a la última línea"
 # 1.24.9: la apertura mínima corre abrir.py en el contenedor desde PLUGIN, también sin python3 en el hook, con METODO
 printf '%s' "$salida" | grep -q "^PLUGIN $PLUGIN\$\|PLUGIN $PLUGIN\\\\n"; ok $? "lleva PLUGIN, la ruta del plugin instalado"
-# sin ninguna raíz en $HOME/mnt (la app de escritorio), una sola línea y sin descarga; con una, el aviso entero
+# sin ninguna raíz en $HOME/mnt (la app de escritorio), una sola línea y sin descarga; con una, el aviso entero (800 desde P64: el mapa de nombres de antes creció)
 casa="$(mktemp -d)"; mkdir -p "$casa/mnt/Otra"
 corto="$(HOME="$casa" CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/arranque.sh")"
-printf '%s' "$corto" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert len(t) < 700 and "Ninguna de las carpetas montadas" in t and "minima.md" in t and "\nDESCARGA " not in t' 2>/dev/null; ok $? "con una carpeta montada que no es raíz, una línea corta, sin descarga y con la salida para Drive en Windows"
+printf '%s' "$corto" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert len(t) < 800 and "Ninguna de las carpetas montadas" in t and "minima.md" in t and "\nDESCARGA " not in t' 2>/dev/null; ok $? "con una carpeta montada que no es raíz, una línea corta, sin descarga y con la salida para Drive en Windows"
 mkdir -p "$casa/mnt"; rmdir "$casa/mnt/Otra"
 vacio="$(HOME="$casa" CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/arranque.sh")"
 printf '%s' "$vacio" | grep -q 'Apertura mínima, sin cargar'; ok $? "con \$HOME/mnt vacío (nada montado: Drive en Windows, o la nube) el aviso entero"

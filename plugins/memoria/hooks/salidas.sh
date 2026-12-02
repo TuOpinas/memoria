@@ -114,7 +114,7 @@ PostToolUse)
   LISTA="$(printf '%s' "$NUEVOS" | sed '/^$/d' | head -n 10 | sed 's/^/- /')"
   json PostToolUse "$MARCA Acaba de aparecer en «Claude outputs», que no es parte de la memoria y en una carpeta compartida la lee todo el equipo:
 $LISTA
-Lo que produjo esta conversación (lo nombrado en tu comando, o lo que sabes que hiciste) muévelo ahora a su proyecto, como dice «Ordenar Claude outputs» de la skill donde-va, y sigue: $DONDE Lo demás puede ser de otra conversación o de otra persona: no lo toques; si ya se dijo al abrir, no lo repitas."
+Lo que produjo esta conversación (lo nombrado en tu comando, o lo que sabes que hiciste) muévelo ahora a su proyecto, como dice el anexo placing.md de la skill conventions (lo de «Claude outputs»), y sigue: $DONDE Lo demás puede ser de otra conversación o de otra persona: no lo toques; si ya se dijo al abrir, no lo repitas."
   ;;
 esac
 exit 0

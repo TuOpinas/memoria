@@ -34,14 +34,10 @@ En una organización de Claude Team o Enterprise, el propietario puede distribui
 
 | Skill | Para qué |
 |---|---|
-| `conventions` | Contrato base: estructura, cabeceras, estados, cómo se lee, qué es público, qué se restringe |
+| `conventions` | Contrato base: estructura, cabeceras, estados, cómo se lee, qué es público, qué se restringe; y, como anexos, crear o actualizar un entregable, revisarlo y publicarlo, y colocar lo que llega |
 | `session` | Abrir y cerrar sesión de trabajo sobre un proyecto |
-| `new` | Dar de alta lo que falte: la raíz de la organización, un área o un proyecto |
-| `entregable` | Crear o actualizar un entregable |
-| `revisar` | Revisar, detectar desfase y publicar |
-| `donde-va` | Colocar material que llega en el sitio correcto |
+| `new` | Dar de alta lo que falte: la raíz de la organización, un área o un proyecto; y, como anexo, adoptar una carpeta que venía de otra estructura, sin borrar los originales |
 | `ask` | Responder qué sabe ya la organización, sin escribir nada |
-| `migrar` | Adoptar una carpeta que venía de otra estructura, sin borrar los originales |
 | `review` | Revisión de calidad a fondo de un proyecto, un entregable, un desarrollo o la carpeta entera, contra su objetivo y con revisores independientes; incluye la auditoría de la carpeta |
 | `development` | El kit de un proyecto que construye software: el seguimiento desde GitHub, los escenarios de aceptación de cada pieza y la verificación por un modelo que no construyó antes del sí, con sus plantillas |
 | `board` | Montar y mantener una página personal que muestra la carpeta entera, puesta al día cuando quien la montó lo pide, y con la ayuda dentro |
@@ -77,7 +73,7 @@ Quien no tiene acceso ve la carpeta en gris, con su nombre, y un botón para ped
 
 El modelo se apoya en una condición: administrar la carpeta compartida es de quien dirige la organización o de una persona de su total confianza, porque quien administra puede quitar cualquier restricción. Si hace falta esconder algo también de él, esa organización abre una carpeta compartida aparte y lo escribe en las reglas propias de `guia.md`.
 
-Las skills participan: cuando `donde-va`, `migrar`, `entregable` o el cierre de sesión detectan indicios de información sensible en un material, lo dicen y proponen llevarlo a `restringido/`. El usuario decide, y nada se mueve sin su confirmación. Poner y quitar el acceso limitado lo hace quien administra la carpeta en la web de Drive, o Claude en su sesión con su sí a la lista exacta («aplica los permisos», desde la 1.19).
+Claude participa: al colocar material, adoptar una carpeta, escribir un entregable o cerrar la sesión, si detecta indicios de información sensible en un material, lo dice y propone llevarlo a `restringido/`. El usuario decide, y nada se mueve sin su confirmación. Poner y quitar el acceso limitado lo hace quien administra la carpeta en la web de Drive, o Claude en su sesión con su sí a la lista exacta («aplica los permisos», desde la 1.19).
 
 ## Estado y soporte
 

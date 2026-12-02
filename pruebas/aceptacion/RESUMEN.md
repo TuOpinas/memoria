@@ -907,3 +907,19 @@ Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-01, en la sesión de 
 | The follow-up asks to read | El párrafo «On request only» del seguimiento | Dice «to read», «never with write» y, con el rechazo, lo que «could not read» | P65 |
 
 Hoy fallan las tres, y deben: el paso pide escritura para todo y el párrafo no habla de escritura ni del rechazo.
+
+## P64 · Menos skills
+
+Escenarios de la pieza, del encargo de P64 (2026-12-02) y de la fila S6 de la revisión de simplificación: `migrar` pasa a ser un anexo de `new` («adoptar una carpeta que ya existe»), y `entregable`, `revisar` y `donde-va` se funden en el contrato (`conventions`) como anexos que se leen cuando tocan; las frases que hoy arrancan cada una siguen arrancando sus instrucciones; lo que dos skills decían dos veces se escribe una.
+
+**Cómo están planteadas.** `P64_menos_skills.py` lee los archivos del plugin: si siguen las cuatro carpetas, si están los cuatro anexos (`new/adopt.md`, `conventions/deliverable.md`, `conventions/publish.md`, `conventions/placing.md`) con lo que les toca y el `SKILL.md` de su skill los nombra, si cada frase de las descripciones de antes está en la descripción de la skill que ahora la lleva (sin tildes ni mayúsculas, y la descripción en 1.024 caracteres como mucho), si algún archivo del plugin o la lista de skills del README manda todavía a una de las cuatro, y si el aviso de arranque traduce sus nombres. `skills/session/` queda fuera de la cuarta fila hasta que se una P66, que es de quien es esa carpeta. Que Claude elija de verdad la skill con cada frase queda para la verificación.
+
+Hoy fallan las cinco, y deben.
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| Cuatro skills salen | El plugin | No existen `skills/migrar/`, `skills/entregable/`, `skills/revisar/` ni `skills/donde-va/` | P64 |
+| Lo que decían vive una vez, como anexos | `new` y `conventions` | Están los cuatro anexos, cada uno habla de lo suyo y su `SKILL.md` lo nombra | P64 |
+| Lo que la gente dice las sigue arrancando | Las descripciones de `new` y `conventions` | Llevan cada frase de antes («migra esta carpeta», «prepara el documento de», «pásalo a vigente», «¿dónde guardo esto?», «ordena Claude outputs»…), apartan «revisa los permisos» y caben en 1.024 caracteres | P64 |
+| Nada manda a lo que salió | Los archivos del plugin salvo `skills/session/`, y la lista de skills del README | Ninguno nombra las cuatro skills | P64 |
+| El aviso de arranque traduce los nombres de antes | `hooks/arranque.sh` | Su mapa dice `migrar→new` y `entregable, revisar y donde-va→conventions` | P64 |

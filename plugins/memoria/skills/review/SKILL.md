@@ -7,7 +7,7 @@ description: Quality review of something being built - a project's content, a de
 
 Review something being built against its objective, not against what it already has. It finds what is wrong and what is left over, and it fixes nothing by itself: it hands over checked findings, in order, and the project's session decides what is done. Before anything, load `conventions` with its annex `escribir.md`.
 
-It is not `revisar`, which checks that a deliverable can be published and publishes it.
+It is not the review before publishing, which checks that a deliverable can be published and publishes it (`conventions`, annex `publish.md`).
 
 The light path (tecnologia/metodologia-desarrollo#2026-12-01): one reviewer by default, the full review only for what is delicate or hard to reverse, and no report file.
 
