@@ -22,9 +22,24 @@ incluidos; un paso de varias líneas o con subviñetas se mueve entero):
   does), and a close that writes over the copy when the note was neither declared new nor registered is written, the
   steps stay, and one line says so.
 
+Segunda ronda (decisión decisionbits-product/method#2026-12-02-9: un paso nuevo se pesa siempre contra los diez que hay;
+aprobados por Juanjo Jiménez-Alfaro el 2 de diciembre de 2026). El movimiento automático se queda, pero solo para lo que ya
+pasaba de diez al abrir la sesión; los escenarios 1 a 5 se leen ahora a través del 7:
+- 6 (esencial). A project with ten steps whose session adds one: the close does not move any step on its own; its
+  `--comprobar` returns the eleven and `respuesta` asks the session to propose which leaves and why (done, two that are
+  one, or not for the next sessions and to the note), and to ask once among the close's questions. The new step is never
+  the one left out without that question.
+- 7. A project that opened with fourteen steps and whose session adds none: the first round's rule, without asking
+  (scenario 1).
+- 8. A project that opened with fourteen and whose session adds one: what was beyond ten at opening moves without asking,
+  and the new one is a question as in scenario 6.
+- 9. With the answer, the close is repeated with only that replacement, and what leaves to the note goes there as in
+  scenario 2.
+
 Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P70_pasos_archivados.py (0 pasa, 1 falla, 2 no se montó).
 """
-import atexit, json, pathlib, re, shutil, subprocess, sys, tempfile
+import atexit, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, unicodedata
+from datetime import datetime, timedelta, timezone
 
 sys.dont_write_bytecode = True
 AQUI = pathlib.Path(__file__).resolve().parent
@@ -84,8 +99,8 @@ ESTATUS = f"{FECHA} · **El plan está escrito.**\n- **Siguiente:** lanzarla."
 DECISION = [f"## {FECHA} · La campaña sale en diciembre\nDecidió: Ana Pérez\nPor qué: porque llega la temporada."]
 
 
-def cambios_con(reemplazos=None):
-    pr = {"estatus": ESTATUS}
+def cambios_con(reemplazos=None, estatus=ESTATUS):
+    pr = {"estatus": estatus}
     if reemplazos:
         pr["reemplazos"] = reemplazos
     return {"sesion": SESION_HOY, "decisiones": list(DECISION), "proyecto": pr}
@@ -163,20 +178,32 @@ def linea_de_la_nota(j):
     return [l for l in respuesta(j) if NOTA_NOMBRE in l]
 
 
-def mira_archivado(raiz, j, out, antes, despues, movidos, p, que):
-    """Lo común a un cierre que mueve pasos: la entrada y la decisión escritas, diez pasos, la clave y la línea."""
+def llano(s):
+    """Sin acentos y en minúsculas, para buscar ideas y no frases exactas."""
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c)).lower()
+
+
+def es_la_pregunta(l):
+    """Una línea de la «respuesta» que nombra «Siguientes pasos» y pide a la sesión que proponga cuál sale."""
+    t = llano(l)
+    return "siguientes pasos" in t and "propon" in t
+
+
+def mira_archivado(raiz, j, out, antes, despues, movidos, p, que, pregunta=False):
+    """Lo común a un cierre que mueve pasos: la entrada y la decisión escritas, diez pasos, la clave y la línea.
+    Con pregunta=True (escenario 8) la pregunta del paso nuevo se espera y no cuenta como la línea del movimiento."""
     if not j:
         p.append(f"{que}: cerrar.py no devolvió JSON: {out.strip()[-300:]}")
         return
     for r_ in ("sesiones.md", "decisiones.md"):
         if despues[r_] == antes[r_]:
             p.append(f"{que}: no escribió {r_}")
-    if "pasos_de_mas" in j:
-        p.append(f"{que}: todavía devuelve «pasos_de_mas» = {j.get('pasos_de_mas')!r}")
+    if "pasos_de_mas" in j and not pregunta:
+        p.append(f"{que}: devuelve «pasos_de_mas» = {j.get('pasos_de_mas')!r} sin que la sesión añadiera un paso")
     pa = j.get("pasos_archivados")
     if pa != {"nota": NOTA_REL, "movidos": movidos}:
         p.append(f"{que}: «pasos_archivados» es {pa!r}, no {{'nota': '{NOTA_REL}', 'movidos': {movidos}}}")
-    lineas = linea_de_la_nota(j)
+    lineas = [l for l in linea_de_la_nota(j) if not (pregunta and es_la_pregunta(l))]
     if len(lineas) != 1:
         p.append(f"{que}: la «respuesta» no tiene una línea que nombre {NOTA_NOMBRE} ({len(lineas)}): {breve(j)}")
     else:
@@ -184,8 +211,12 @@ def mira_archivado(raiz, j, out, antes, despues, movidos, p, que):
             p.append(f"{que}: la línea de la nota no dice cuántos pasos movió ({movidos}): «{lineas[0][:300]}»")
     # solo las líneas de los pasos: otras líneas de la «respuesta» dicen «sin preguntar» con todo derecho
     for l in respuesta(j):
+        if pregunta and es_la_pregunta(l):
+            continue
         if (NOTA_NOMBRE in l or "Siguientes pasos" in l) and (PREGUNTA.search(l) or "pasos_de_mas" in l):
             p.append(f"{que}: una línea de la «respuesta» sobre los pasos todavía pregunta: «{l[:160]}…»")
+        elif es_la_pregunta(l):
+            p.append(f"{que}: la «respuesta» pide proponer qué paso sale sin que la sesión añadiera uno: «{l[:160]}…»")
 
 
 def mira_nota(raiz, esperados, p, que):
@@ -229,15 +260,15 @@ def mira_diez(despues, p, que):
     return ps
 
 
-def catorce(desde=11):
-    return [{"de": "- Paso 10.\n", "a": "- Paso 10.\n" + pasos(14, desde)}]
+# Segunda ronda: «catorce» ya no se arma añadiendo cuatro en el cierre (eso es una sesión que añade pasos a una lista
+# llena: escenario 6). Los pasos de más de diez están en el disco antes del cierre, y el cierre no añade ninguno.
 
 
 # --- los escenarios -------------------------------------------------------------------------------------------------
 
 def esencial(p):
-    raiz = raiz_nueva(10)
-    rc, j, out, antes, despues = cerrar(raiz, cambios_con(catorce()), "--comprobar")
+    raiz = raiz_nueva(14)
+    rc, j, out, antes, despues = cerrar(raiz, cambios_con(), "--comprobar")
     if rc != 0:
         p.append(f"--comprobar salió con {rc}: {out.strip()[-300:]}")
     if despues != antes or (raiz / NOTA).exists():
@@ -246,7 +277,7 @@ def esencial(p):
         p.append(f"--comprobar todavía devuelve «pasos_de_mas» = {j.get('pasos_de_mas')!r}")
     if j.get("pasos_archivados") != {"nota": NOTA_REL, "movidos": 5}:
         p.append(f"--comprobar no dice lo que movería: «pasos_archivados» es {j.get('pasos_archivados')!r}")
-    rc, j, out, antes, despues = cerrar(raiz, cambios_con(catorce()))
+    rc, j, out, antes, despues = cerrar(raiz, cambios_con())
     if rc != 0:
         p.append(f"cerrar.py salió con {rc}: {out.strip()[-300:]}")
     mira_archivado(raiz, j, out, antes, despues, 5, p, "Con catorce")
@@ -260,10 +291,10 @@ BLOQUE_VIEJO = "## 2026-11-20\n- Paso viejo.\n"
 
 
 def nota_que_ya_existe(p):
-    raiz = raiz_nueva(10)
+    raiz = raiz_nueva(14)
     (raiz / NOTA).parent.mkdir(parents=True, exist_ok=True)
     (raiz / NOTA).write_text(VIEJA + BLOQUE_VIEJO, encoding="utf-8")
-    rc, j, out, antes, despues = cerrar(raiz, cambios_con(catorce()))
+    rc, j, out, antes, despues = cerrar(raiz, cambios_con())
     if rc != 0:
         p.append(f"cerrar.py salió con {rc}: {out.strip()[-300:]}")
     t = mira_nota(raiz, [f"- Paso {i}.\n" for i in range(10, 15)], p, "Con la nota") or ""
@@ -348,9 +379,9 @@ def rc_ok(j, out, p, que):
 
 
 def nota_imposible(p):
-    raiz = raiz_nueva(10)
+    raiz = raiz_nueva(14)
     (raiz / PROYECTO / "taller").write_text("no es una carpeta\n", encoding="utf-8")
-    rc, j, out, antes, despues = cerrar(raiz, cambios_con(catorce()))
+    rc, j, out, antes, despues = cerrar(raiz, cambios_con())
     if rc != 0:
         p.append(f"cerrar.py salió con {rc}: {out.strip()[-300:]}")
     sin_poder_escribir(raiz, j, out, antes, despues, p, "Con taller como archivo")
@@ -365,9 +396,8 @@ LARGO = ("- Paso 11, con detalle:\n"
 
 
 def paso_largo_entero(p):
-    raiz = raiz_nueva(10)
-    a = "- Paso 10.\n" + LARGO + pasos(14, 12)
-    rc, j, out, antes, despues = cerrar(raiz, cambios_con([{"de": "- Paso 10.\n", "a": a}]))
+    raiz = raiz_nueva(siguientes=pasos(10) + LARGO + pasos(14, 12))   # en el disco al abrir; el cierre no añade
+    rc, j, out, antes, despues = cerrar(raiz, cambios_con())
     if rc != 0:
         p.append(f"cerrar.py salió con {rc}: {out.strip()[-300:]}")
     mira_archivado(raiz, j, out, antes, despues, 5, p, "Con un paso largo")
@@ -383,13 +413,14 @@ PUNTERO = f"- Lo demás, en `{NOTA}`.\n"
 
 
 def puntero_no_se_mueve(p):
-    for que, de, a in (
-            ("Añadidos al final", PUNTERO, PUNTERO + "- Paso 10.\n- Paso 11.\n"),
-            ("Añadidos antes del que nombra la nota", "- Paso 9.\n", "- Paso 9.\n- Paso 10.\n- Paso 11.\n")):
-        raiz = raiz_nueva(siguientes=pasos(9) + PUNTERO)
+    # los dos de más ya están en el disco al abrir (de otra persona), después o antes del que nombra la nota
+    for que, lista in (
+            ("Dos de más después del que nombra la nota", pasos(9) + PUNTERO + "- Paso 10.\n- Paso 11.\n"),
+            ("Dos de más antes del que nombra la nota", pasos(11) + PUNTERO)):
+        raiz = raiz_nueva(siguientes=lista)
         (raiz / NOTA).parent.mkdir(parents=True, exist_ok=True)
         (raiz / NOTA).write_text(VIEJA + BLOQUE_VIEJO, encoding="utf-8")
-        rc, j, out, antes, despues = cerrar(raiz, cambios_con([{"de": de, "a": a}]))
+        rc, j, out, antes, despues = cerrar(raiz, cambios_con())
         if rc != 0:
             p.append(f"{que}: cerrar.py salió con {rc}: {out.strip()[-300:]}")
         mira_archivado(raiz, j, out, antes, despues, 2, p, que)
@@ -404,8 +435,9 @@ def puntero_no_se_mueve(p):
 
 def copia_con_listado(con_nota_en_la_carpeta):
     """La raíz de diez pasos y su copia con el estado de espejo.py: los tres registros registrados y el listado del
-    proyecto apuntado; la nota, si está, solo en la carpeta (no traída a la copia)."""
-    raiz = raiz_nueva(10)
+    proyecto apuntado; la nota, si está, solo en la carpeta (no traída a la copia). Segunda ronda: catorce pasos en el
+    disco, para que los de más de diez sean de la apertura y el cierre no añada ninguno."""
+    raiz = raiz_nueva(14)
     if con_nota_en_la_carpeta:
         (raiz / NOTA).parent.mkdir(parents=True, exist_ok=True)
         (raiz / NOTA).write_text(VIEJA + BLOQUE_VIEJO, encoding="utf-8")
@@ -434,7 +466,7 @@ def copia_con_listado(con_nota_en_la_carpeta):
 def en_la_copia(p):
     # sin la nota en la carpeta: se declara nueva
     raiz, copia = copia_con_listado(False)
-    rc, j, out, antes, despues = cerrar(copia, cambios_con(catorce()), "--sin-fechas", "--comprobar")
+    rc, j, out, antes, despues = cerrar(copia, cambios_con(), "--sin-fechas", "--comprobar")
     if rc != 0:
         p.append(f"--comprobar sobre la copia salió con {rc}: {out.strip()[-300:]}")
     todo = " ".join(respuesta(j))
@@ -442,7 +474,7 @@ def en_la_copia(p):
         p.append(f"sin la nota en el listado, --comprobar no dice que se declare con «espejo.py nuevo»: «{todo[:300]}»")
     # con la nota en la carpeta: se trae y se registra
     raiz2, copia2 = copia_con_listado(True)
-    rc, j, out, antes, despues = cerrar(copia2, cambios_con(catorce()), "--sin-fechas", "--comprobar")
+    rc, j, out, antes, despues = cerrar(copia2, cambios_con(), "--sin-fechas", "--comprobar")
     if rc != 0:
         p.append(f"--comprobar sobre la copia (nota en la carpeta) salió con {rc}: {out.strip()[-300:]}")
     todo = " ".join(respuesta(j))
@@ -450,7 +482,7 @@ def en_la_copia(p):
         p.append(f"con la nota en el listado, --comprobar no dice que se traiga con device_stage_files y se registre "
                  f"(«espejo.py registrar»): «{todo[:300]}»")
     # el cierre que escribe sin haberla preparado: se escribe, los pasos se quedan, una línea lo dice
-    rc, j, out, antes, despues = cerrar(copia, cambios_con(catorce()), "--sin-fechas")
+    rc, j, out, antes, despues = cerrar(copia, cambios_con(), "--sin-fechas")
     if rc != 0:
         p.append(f"cerrar.py sobre la copia sin preparar la nota salió con {rc}: {out.strip()[-300:]}")
     sin_poder_escribir(copia, j, out, antes, despues, p, "Sobre la copia sin preparar la nota", copia=True)
@@ -459,11 +491,238 @@ def en_la_copia(p):
     # Añadido: declarada nueva, el cierre sobre la copia sí la mueve
     raiz3, copia3 = copia_con_listado(False)
     corre(ESPEJO, "nuevo", copia3, NOTA)
-    rc, j, out, antes, despues = cerrar(copia3, cambios_con(catorce()), "--sin-fechas")
+    rc, j, out, antes, despues = cerrar(copia3, cambios_con(), "--sin-fechas")
     if rc != 0:
         p.append(f"cerrar.py sobre la copia con la nota declarada nueva salió con {rc}: {out.strip()[-300:]}")
     mira_archivado(copia3, j, out, antes, despues, 5, p, "Sobre la copia con la nota declarada nueva")
     mira_diez(despues, p, "Sobre la copia con la nota declarada nueva")
+
+
+# --- segunda ronda: un paso nuevo en una lista llena es una pregunta ---------------------------------------------------
+
+def abierto(raiz):
+    """Una hora pasada del día de la prueba, ISO 8601 con desfase: la misma en todas las llamadas de una sesión. Los
+    archivos de la raíz se fechan diez minutos antes, para que el cierre no los tome por escritos por otra persona
+    desde que se abrió."""
+    antes = time.time() - 600
+    for x in raiz.rglob("*"):
+        os.utime(str(x), (antes, antes))
+    ahora = datetime.now(timezone.utc).astimezone()
+    h = ahora - timedelta(minutes=1)
+    if h.date() != ahora.date():
+        h = ahora.replace(second=0, microsecond=0)
+    return h.isoformat(timespec="seconds")
+
+
+def primeras(t):
+    return [s.split("\n")[0] for s in pasos_de(t)]
+
+
+IDEAS = [  # lo que la línea de la pregunta tiene que decir, sin acentos ni mayúsculas
+    (r"siguientes pasos", "nombra «Siguientes pasos»"),
+    (r"propon", "pide a la sesión que proponga cuál sale"),
+    (r"por ?que|\bwhy\b", "pide el porqué"),
+    (r"hech", "nombra «hecho»"),
+    (r"dos que son un", "nombra «dos que son uno»"),
+    (r"nota", "nombra «a la nota»"),
+    (r"una vez|una sola vez", "dice que se pregunte una vez"),
+    (r"preguntas del cierre", "dice que va con las preguntas del cierre"),
+]
+
+
+def mira_pregunta(j, hay, esperados, nuevos, p, que):
+    """«pasos_de_mas» con hay, tope, los pasos que pueden salir (en orden, sin el que nombra la nota) y los nuevos, y
+    exactamente una línea de la «respuesta» que pide proponer cuál sale, con sus tres salidas, una vez."""
+    pm = j.get("pasos_de_mas")
+    if not isinstance(pm, dict):
+        p.append(f"{que}: no devuelve «pasos_de_mas» (es {pm!r}); claves: {sorted(j)}")
+    else:
+        if pm.get("hay") != hay or pm.get("tope") != 10:
+            p.append(f"{que}: «pasos_de_mas» trae hay={pm.get('hay')!r}, tope={pm.get('tope')!r}, no hay={hay}, tope=10")
+        if esperados is not None and pm.get("pasos") != esperados:
+            p.append(f"{que}: «pasos_de_mas.pasos» es {pm.get('pasos')!r}, no {esperados!r}")
+        if any(NOTA_NOMBRE in str(x) for x in pm.get("pasos") or []):
+            p.append(f"{que}: el paso que nombra la nota está entre los que pueden salir")
+        if nuevos is not None and pm.get("nuevos") != nuevos:
+            p.append(f"{que}: «pasos_de_mas.nuevos» es {pm.get('nuevos')!r}, no {nuevos!r}")
+    lineas = [l for l in respuesta(j) if es_la_pregunta(l)]
+    if len(lineas) != 1:
+        p.append(f"{que}: la «respuesta» no tiene una línea que nombre «Siguientes pasos» y pida proponer cuál sale "
+                 f"({len(lineas)}): {breve(j)}")
+        return
+    t = llano(lineas[0])
+    for patron, idea in IDEAS:
+        if not re.search(patron, t):
+            p.append(f"{que}: la línea de la pregunta no {idea}: «{lineas[0][:300]}»")
+
+
+def escrito(j, out, antes, despues, p, que, decision=True):
+    if not j or j.get("error"):
+        p.append(f"{que}: el cierre no se escribió: {out.strip()[-300:]}")
+        return
+    for r_ in ("sesiones.md", "decisiones.md") if decision else ():
+        if despues[r_] == antes[r_]:
+            p.append(f"{que}: no escribió {r_}")
+
+
+def diez_y_uno_nuevo(p):
+    for que, reemplazos, esperados in (
+            ("Diez y uno nuevo al final", [{"de": "- Paso 10.\n", "a": "- Paso 10.\n- Paso 11.\n"}],
+             [f"- Paso {i}." for i in range(1, 12)]),
+            ("Diez y uno nuevo arriba", [{"de": "- Paso 1.\n", "a": "- Paso 11.\n- Paso 1.\n"}],
+             ["- Paso 11."] + [f"- Paso {i}." for i in range(1, 11)])):
+        raiz = raiz_nueva(10)
+        ab = abierto(raiz)
+        rc, j, out, antes, despues = cerrar(raiz, cambios_con(reemplazos), "--comprobar", "--abierto", ab)
+        if rc != 0:
+            p.append(f"{que}, --comprobar: salió con {rc}: {out.strip()[-300:]}")
+        if despues != antes or list(raiz.rglob(NOTA_NOMBRE)):
+            p.append(f"{que}, --comprobar: escribió algo")
+        if "pasos_archivados" in j:
+            p.append(f"{que}, --comprobar: movería pasos solo: «pasos_archivados» = {j.get('pasos_archivados')!r}")
+        mira_pregunta(j, 11, esperados, ["- Paso 11."], p, f"{que}, --comprobar")
+        rc, j, out, antes, despues = cerrar(raiz, cambios_con(reemplazos), "--abierto", ab)
+        if rc != 0:
+            p.append(f"{que}: cerrar.py salió con {rc}; el tope no bloquea: {out.strip()[-300:]}")
+        escrito(j, out, antes, despues, p, que)
+        if "El plan está escrito." not in (despues["proyecto.md"] or ""):
+            p.append(f"{que}: no escribió el Estatus")
+        ps = primeras(despues["proyecto.md"])
+        if ps != esperados:
+            p.append(f"{que}: «Siguientes pasos» no quedó con los once, el nuevo incluido: {ps!r}")
+        if list(raiz.rglob(NOTA_NOMBRE)):
+            p.append(f"{que}: se creó {NOTA_NOMBRE} sin la pregunta")
+        if any(NOTA_NOMBRE in s for s in pasos_de(despues["proyecto.md"])):
+            p.append(f"{que}: un paso nombra la nota sin que nada se moviera")
+        if "pasos_archivados" in j:
+            p.append(f"{que}: movió pasos solo: «pasos_archivados» = {j.get('pasos_archivados')!r}")
+        mira_pregunta(j, 11, esperados, ["- Paso 11."], p, que)
+
+
+def catorce_sin_anadir(p):
+    raiz = raiz_nueva(14)
+    rc, j, out, antes, despues = cerrar(raiz, cambios_con())
+    if rc != 0:
+        p.append(f"Catorce y solo el Estatus: cerrar.py salió con {rc}: {out.strip()[-300:]}")
+    mira_archivado(raiz, j, out, antes, despues, 5, p, "Catorce y solo el Estatus")
+    mira_diez(despues, p, "Catorce y solo el Estatus")
+    mira_nota(raiz, [f"- Paso {i}.\n" for i in range(10, 15)], p, "Catorce y solo el Estatus")
+    # quita uno hecho de los nueve primeros y no añade: trece al cerrar, se mueven cuatro
+    que = "Catorce, quita uno hecho"
+    raiz = raiz_nueva(14)
+    rc, j, out, antes, despues = cerrar(raiz, cambios_con([{"de": "- Paso 3.\n", "a": ""}]))
+    if rc != 0:
+        p.append(f"{que}: cerrar.py salió con {rc}: {out.strip()[-300:]}")
+    mira_archivado(raiz, j, out, antes, despues, 4, p, que)
+    ps = pasos_de(despues["proyecto.md"])
+    quedan = [f"- Paso {i}." for i in (1, 2, 4, 5, 6, 7, 8, 9, 10)]
+    if len(ps) != 10 or [s.split("\n")[0] for s in ps[:9]] != quedan or NOTA_REL not in ps[-1]:
+        p.append(f"{que}: no quedaron Paso 1, 2, 4…10 y uno que nombra la nota: {[s[:40] for s in ps]!r}")
+    mira_nota(raiz, [f"- Paso {i}.\n" for i in range(11, 15)], p, que)
+
+
+def catorce_y_uno_nuevo(p):
+    for que, reemplazos, puede_salir in (
+            ("Catorce y uno nuevo al final", [{"de": "- Paso 14.\n", "a": "- Paso 14.\n- Paso 15.\n"}],
+             [f"- Paso {i}." for i in range(1, 10)] + ["- Paso 15."]),
+            ("Catorce y uno nuevo arriba", [{"de": "- Paso 1.\n", "a": "- Paso 15.\n- Paso 1.\n"}],
+             ["- Paso 15."] + [f"- Paso {i}." for i in range(1, 10)])):
+        raiz = raiz_nueva(14)
+        ab = abierto(raiz)
+        rc, j, out, antes, despues = cerrar(raiz, cambios_con(reemplazos), "--comprobar", "--abierto", ab)
+        if rc != 0 or despues != antes or (raiz / NOTA).exists():
+            p.append(f"{que}, --comprobar: salió con {rc} o escribió algo: {out.strip()[-200:]}")
+        if j.get("pasos_archivados") != {"nota": NOTA_REL, "movidos": 5}:
+            p.append(f"{que}, --comprobar: «pasos_archivados» es {j.get('pasos_archivados')!r}, no 5 movidos")
+        mira_pregunta(j, 11, puede_salir, ["- Paso 15."], p, f"{que}, --comprobar")
+        rc, j, out, antes, despues = cerrar(raiz, cambios_con(reemplazos), "--abierto", ab)
+        if rc != 0:
+            p.append(f"{que}: cerrar.py salió con {rc}: {out.strip()[-300:]}")
+        mira_archivado(raiz, j, out, antes, despues, 5, p, que, pregunta=True)
+        mira_nota(raiz, [f"- Paso {i}.\n" for i in range(10, 15)], p, que)
+        ps = pasos_de(despues["proyecto.md"])
+        nombran = [s for s in ps if NOTA_NOMBRE in s]
+        resto = [s.split("\n")[0] for s in ps if NOTA_NOMBRE not in s]
+        if len(ps) != 11 or len(nombran) != 1 or resto != puede_salir:
+            p.append(f"{que}: no quedaron Paso 1…9, el nuevo en su sitio y uno que nombra la nota (once): "
+                     f"{[s[:40] for s in ps]!r}")
+        if "- Paso 15." in (leer(raiz / NOTA) or ""):
+            p.append(f"{que}: el paso nuevo se movió a la nota")
+        mira_pregunta(j, 11, puede_salir, ["- Paso 15."], p, que)
+        # la misma sesión, otra llamada sin respuesta que solo reescribe el Estatus: nada más se mueve
+        nota_antes = leer(raiz / NOTA)
+        otra = {"proyecto": {"estatus": f"{FECHA} · **Sigue el plan.**\n- **Siguiente:** lanzarla."}}
+        rc, j, out, antes, despues = cerrar(raiz, otra, "--abierto", ab)
+        q2 = f"{que}, otra llamada sin respuesta"
+        if rc != 0 or not j or j.get("error"):
+            p.append(f"{q2}: el cierre no se escribió: {out.strip()[-300:]}")
+        if (j.get("pasos_archivados") or {}).get("movidos"):
+            p.append(f"{q2}: movió más pasos: «pasos_archivados» = {j.get('pasos_archivados')!r}")
+        if leer(raiz / NOTA) != nota_antes:
+            p.append(f"{q2}: la nota cambió")
+        if primeras(despues["proyecto.md"]) != primeras(antes["proyecto.md"]):
+            p.append(f"{q2}: «Siguientes pasos» cambió: {primeras(despues['proyecto.md'])!r}")
+        mira_pregunta(j, 11, puede_salir, None, p, q2)
+        if "- Paso 15." not in ((j.get("pasos_de_mas") or {}).get("nuevos") or []):
+            p.append(f"{q2}: el paso nuevo ya no cuenta como nuevo: {j.get('pasos_de_mas')!r}")
+
+
+def con_la_respuesta(p):
+    # (a) hecho, o dos que son uno: un reemplazo en la misma sesión, sin «sesion» ni «decisiones»
+    for que, respuesta_ in (
+            ("Respuesta «ya está hecho»", [{"de": "- Paso 3.\n", "a": ""}]),
+            ("Respuesta «dos que son uno»", [{"de": "- Paso 3.\n- Paso 4.\n", "a": "- Paso 3 y 4.\n"}])):
+        raiz = raiz_nueva(10)
+        ab = abierto(raiz)
+        rc, j, out, antes, despues = cerrar(raiz, cambios_con([{"de": "- Paso 10.\n", "a": "- Paso 10.\n- Paso 11.\n"}]),
+                                            "--abierto", ab)
+        if rc != 0 or not j or j.get("error"):
+            p.append(f"{que}: el primer cierre no se escribió: {out.strip()[-300:]}")
+        rc, j, out, antes, despues = cerrar(raiz, {"proyecto": {"reemplazos": respuesta_}}, "--abierto", ab)
+        if rc != 0 or not j or j.get("error"):
+            p.append(f"{que}: el cierre con la respuesta no se escribió: {out.strip()[-300:]}")
+        ps = primeras(despues["proyecto.md"])
+        if len(ps) != 10 or "- Paso 11." not in ps:
+            p.append(f"{que}: no quedaron diez con el nuevo: {ps!r}")
+        if "pasos_de_mas" in j:
+            p.append(f"{que}: todavía devuelve «pasos_de_mas» = {j.get('pasos_de_mas')!r}")
+        if "pasos_archivados" in j:
+            p.append(f"{que}: movió algo: «pasos_archivados» = {j.get('pasos_archivados')!r}")
+        if list(raiz.rglob(NOTA_NOMBRE)):
+            p.append(f"{que}: hay una nota {NOTA_NOMBRE} en la raíz, y ninguna llamada de esta sesión tenía que crearla")
+    # (b) a la nota: uno viejo, y en otra raíz el nuevo
+    for que, sale in (("Respuesta «a la nota», uno viejo", "- Paso 3."),
+                      ("Respuesta «a la nota», el nuevo", "- Paso 10.")):
+        raiz = raiz_nueva(siguientes=pasos(9) + PUNTERO)
+        (raiz / NOTA).parent.mkdir(parents=True, exist_ok=True)
+        (raiz / NOTA).write_text(VIEJA + BLOQUE_VIEJO, encoding="utf-8")
+        ab = abierto(raiz)
+        rc, j, out, antes, despues = cerrar(raiz, cambios_con([{"de": "- Paso 9.\n", "a": "- Paso 9.\n- Paso 10.\n"}]),
+                                            "--abierto", ab)
+        if rc != 0 or not j or j.get("error"):
+            p.append(f"{que}: el primer cierre no se escribió: {out.strip()[-300:]}")
+        mira_pregunta(j, 11, [f"- Paso {i}." for i in range(1, 11)], ["- Paso 10."], p, f"{que}, primer cierre")
+        if leer(raiz / NOTA) != VIEJA + BLOQUE_VIEJO:
+            p.append(f"{que}: el primer cierre, sin respuesta, cambió la nota")
+        rc, j, out, antes, despues = cerrar(raiz, {"proyecto": {"a_la_nota": [sale]}}, "--abierto", ab)
+        if rc != 0 or not j or j.get("error"):
+            p.append(f"{que}: el cierre con la respuesta no se escribió: {out.strip()[-300:]}")
+        ps = pasos_de(despues["proyecto.md"])
+        quedan = [f"- Paso {i}." for i in range(1, 11) if f"- Paso {i}." != sale]
+        if len(ps) != 10 or [s.split("\n")[0] for s in ps if NOTA_NOMBRE not in s] != quedan \
+                or len([s for s in ps if NOTA_NOMBRE in s]) != 1:
+            p.append(f"{que}: no quedaron diez (los nueve que no salen y uno que nombra la nota): {[s[:40] for s in ps]!r}")
+        if "pasos_de_mas" in j:
+            p.append(f"{que}: todavía devuelve «pasos_de_mas» = {j.get('pasos_de_mas')!r}")
+        if j.get("pasos_archivados") != {"nota": NOTA_REL, "movidos": 1}:
+            p.append(f"{que}: «pasos_archivados» es {j.get('pasos_archivados')!r}, no 1 movido")
+        t = leer(raiz / NOTA) or ""
+        if "# Siguientes pasos archivados\n" not in t or BLOQUE_VIEJO not in t:
+            p.append(f"{que}: lo que tenía la nota no sigue byte a byte: «{t[-300:]}»")
+        m = re.search(r"^## 20\d\d-\d\d-\d\d[ \t]*\n((?:(?!^## ).*\n?)*)", t[:t.find(BLOQUE_VIEJO)] if BLOQUE_VIEJO in t else t,
+                      re.M)
+        if not m or sale + "\n" not in m.group(1):
+            p.append(f"{que}: «{sale}» no va en la nota bajo un «## fecha» encima de lo que había: «{t[:400]}»")
 
 
 CASOS = [
@@ -475,6 +734,10 @@ CASOS = [
     ("Un paso de varias líneas se mueve entero", paso_largo_entero),
     ("El paso que nombra la nota no se mueve a la nota", puntero_no_se_mueve),
     ("Sobre una copia, la nota se prepara antes del cierre", en_la_copia),
+    ("Diez y la sesión añade uno: no se mueve nada y se pregunta cuál sale (esencial)", diez_y_uno_nuevo),
+    ("Catorce al abrir y la sesión no añade: se mueven sin preguntar", catorce_sin_anadir),
+    ("Catorce al abrir y la sesión añade uno: lo de la apertura se mueve y el nuevo se pregunta", catorce_y_uno_nuevo),
+    ("Con la respuesta, el cierre se repite con ese reemplazo y lo que sale a la nota va allí", con_la_respuesta),
 ]
 
 

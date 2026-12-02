@@ -138,9 +138,17 @@ def comprobar_rechaza(p):
 
 def doce_hay_que_recortar(p):
     rechaza(12, cambios_con(), p, "Doce y solo el Estatus", 12)
+    # Cambiada por P70 (segunda ronda, decisionbits-product/method#2026-12-02-9): con diez y uno añadido no se mueve
+    # nada; el cierre se escribe y el paso numerado cuenta como paso: once, que dice «pasos_de_mas».
     rc, j, out, antes, despues = cerrar(10, cambios_con(reemplazos=[{"de": "- Paso 10.\n", "a": "- Paso 10.\n1. Paso 11.\n"}]))
-    if (j.get("pasos_archivados") or {}).get("movidos") != 2:
-        p.append(f"Una lista numerada no cuenta como la apertura: con once, pasos_archivados = {j.get('pasos_archivados')!r}, no dos movidos")
+    if rc != 0 or j.get("error") or despues["proyecto.md"] == antes["proyecto.md"]:
+        p.append(f"Diez y un paso numerado: el cierre no se escribió (código {rc}): {out.strip()[-300:]}")
+    elif "1. Paso 11." not in despues["proyecto.md"]:
+        p.append("Diez y un paso numerado: el paso numerado no quedó en proyecto.md")
+    if (j.get("pasos_de_mas") or {}).get("hay") != 11:
+        p.append(f"Una lista numerada no cuenta como la apertura: con once, pasos_de_mas = {j.get('pasos_de_mas')!r}, no hay = 11")
+    if j.get("pasos_archivados"):
+        p.append(f"Diez y un paso numerado: movió pasos solo, pasos_archivados = {j.get('pasos_archivados')!r}")
     escribe(12, cambios_con(reemplazos=[{"de": "- Paso 11.\n- Paso 12.\n", "a": ""}]), p, "Doce recortados a diez")
 
 
