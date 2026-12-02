@@ -166,7 +166,7 @@ _r = s11.get("respuesta") or []
 ok(list(s11)[0] == "respuesta" and len(_r) >= 3 and _r[0].startswith("1. La marca del tablero") and "«Tablero Organización de prueba»" in _r[0] and "completo" in _r[0], "la respuesta va primero y empieza por la marca del tablero, con el nombre del tablero y el de antes de la 1.18")
 _op = json.loads(_r[0].split("con ops: ", 1)[1].split(" (un documento nuevo", 1)[0])
 ok(_op == [{"op": "set", "path": f"cierres/{s11['documento']}", "data": {"proyecto": "ventas--cuentas", "nombre": "Cuentas", "hora": s11["hora"], "cuenta": "ana@ejemplo.test"}}], f"la marca lleva el documento, el proyecto, su título, la hora y la cuenta ({_op})")
-ok("sesión cerrada · 4 archivos" in _r[1] and "Tablero: avisado" in _r[1] and "no se pudo avisar" in _r[1] and "sin el conector" in _r[1] and "esta cuenta no tiene" in _r[1], "el recuadro lleva una fila para el tablero, con sus cuatro formas")
+ok("sesión cerrada · 4 archivos" in _r[1] and "Tablero:" not in _r[1] and "ninguna para el tablero" in _r[1], "el recuadro no lleva fila para el tablero: su marca es interna (2.0.0, P55)")
 ok(any("alguien más escribió ventas/cuentas/proyecto.md a las " in x and "sumé lo de hoy encima" in x for x in _r), "el archivo ajeno sale en llano, con su hora")
 ok(s.get("respuesta") and not any("alguien más escribió" in x for x in s["respuesta"]) and s["respuesta"][-1].endswith("Nada más: el resumen largo ya está en los archivos."), "sin ajenos no hay línea de ajenos, y la respuesta termina con lo de cerrar.md y «Nada más»")
 # con un sin_match, la marca se pide después de resolverlo, y la llamada que repite no la vuelve a pedir

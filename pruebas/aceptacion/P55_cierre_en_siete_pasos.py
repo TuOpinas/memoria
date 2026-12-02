@@ -21,6 +21,8 @@ simplificación, decisiones shared-memory/plugin-memoria#2026-12-01-4 y #2026-12
 - The close goes back with device_commit_files. Dado a copy with proyecto.md registered with espejo.py, Cuando cerrar.py
   writes over it, Entonces its «respuesta» puts the return first and `espejo.py devolver` lists the files with their
   expectedMtimeMs.
+- The board's mark is internal. Dado a close, Cuando cerrar.py writes, Entonces its «respuesta» still asks to write the
+  mark in the board's «cierres», and the closing box has no row about the board (Juanjo, 2026-12-02).
 
 Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P55_cierre_en_siete_pasos.py (0 pasa, 1 falla, 2 no se montó).
 """
@@ -226,6 +228,23 @@ def devuelve(p):
             p.append(f"{r_} se devuelve sin expectedMtimeMs: pisaría lo que otro escribió")
 
 
+def marca_interna(p):
+    raiz = raiz_nueva()
+    f = raiz.parent / "cambios.json"
+    f.write_text(json.dumps({"sesion": "## 2026-12-01\nTema: el plan.\nAvances: escrito.\nSesión de: Ana Pérez · plugin 2.0.0"},
+                            ensure_ascii=False), encoding="utf-8")
+    rc, out = corre(CERRAR, raiz, PROYECTO, f, "--cuenta", ANA, "--cualquier-fecha")
+    resp = " ".join(ultimo_json(out).get("respuesta") or [])
+    if rc != 0:
+        p.append(f"cerrar.py salió con {rc}: {out.strip()[-300:]}")
+    if "cierres/" not in resp or "db_write" not in resp:
+        p.append("la «respuesta» ya no pide escribir la marca en «cierres» del tablero")
+    if "Tablero:" in resp:
+        p.append("el recuadro del cierre todavía lleva una fila «Tablero: …»")
+    if not re.search(r"Tablero: avisado", texto("session/cerrar.md")) is None:
+        p.append("cerrar.md todavía enseña la fila «Tablero: avisado»")
+
+
 CASOS = [
     ("El cierre tiene siete pasos", siete_pasos),
     ("Sin pregunta por las notas sueltas", sin_notas_sueltas),
@@ -234,6 +253,7 @@ CASOS = [
     ("abrir.py no manda trabajo a la computadora", abrir_sin_computadora),
     ("La apertura no ofrece revisar los permisos", sin_permisos),
     ("El cierre vuelve con device_commit_files", devuelve),
+    ("La marca del tablero es interna", marca_interna),
 ]
 
 

@@ -893,3 +893,4 @@ Al escribirse pasan «Una regla para las preguntas complejas» y «El cierre vue
 | abrir.py no manda trabajo a la computadora | Una raíz que la consola no ve, y una apertura completa sobre una copia con la raíz atrasada | No nombra el anexo que se fue; pone al día el método con `device_commit_files` y nada en la computadora | P55 |
 | La apertura no ofrece revisar los permisos | El administrador de una raíz en Google Drive abre | Ni la línea PERMISOS ni la pregunta | P55 |
 | El cierre vuelve con device_commit_files | `cerrar.py` sobre una copia registrada | Su «respuesta» pone primero la devolución, y `espejo.py devolver` lista lo escrito con su `expectedMtimeMs` | — (ya pasa) |
+| **Añadido:** La marca del tablero es interna | Un cierre | La «respuesta» sigue pidiendo la marca en «cierres», y el recuadro no lleva fila del tablero (Juanjo, 2026-12-02) | P55 |
