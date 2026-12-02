@@ -66,7 +66,9 @@
 # - Esto cierra la configuración, no el código: lo que importan las pruebas corre en su proceso y puede hacer trampa (salir
 #   con 0, tocar el corredor). Eso lo ven la verificación sobre Release y quien revisa.
 # - It does not close either: «red first» is checked only while the pull request is a draft (one opened ready, or a
-#   push that brings tests and code at once, shows only green), and the review and whoever merges see the rest.
+#   push that brings tests and code at once, shows only green), and the «Review:» line is checked only for being there,
+#   not for what it says (accepted, tecnologia/metodologia-desarrollo#2026-12-01-4); the review and whoever merges see
+#   the rest.
 # Whoever accepts merges the pull requests that touch the tests, the list or the kit; if that is another person, a
 # CODEOWNERS enforces it (configuration, R2).
 name: pruebas de aceptación
