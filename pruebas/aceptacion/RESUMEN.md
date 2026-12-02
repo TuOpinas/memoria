@@ -904,7 +904,7 @@ Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-01, en la sesión de 
 |---|---|---|---|
 | Whoever builds connects to read when the request only reads | Ana abre el portal | El paso que nombra `muestra/portal` dice «solo para leer», nombra «seguimiento» y «estado», y deja «con escritura» para «construir» | P65 |
 | A refusal leaves the follow-up honest | Lo mismo | Ese paso dice que con el no se dice lo que «no pudo leer» y que lo de la carpeta no se da como «estado actual» | P65 |
-| The follow-up asks to read | El párrafo «On request only» del seguimiento | Dice «to read», «never with write» y, con el rechazo, lo que «could not read» | P65 |
+| The follow-up asks to read | El párrafo «On request only» del seguimiento | Dice «with write» y «only reads» (desde P69, #2026-12-02-3: antes «to read» y «never with write») y, con el rechazo, lo que «could not read» | P65, P69 |
 
 Hoy fallan las tres, y deben: el paso pide escritura para todo y el párrafo no habla de escritura ni del rechazo.
 

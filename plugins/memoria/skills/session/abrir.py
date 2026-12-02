@@ -881,12 +881,15 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
                      "herramienta que añade repositorios a la sesión, y clónalo como diga su resultado; no cambies nada en él ni abras pull requests: lo que haga "
                      "falta cambiar se prepara en la conversación para quien construye.")
     elif completa and not sin_proyecto and kit_ is not None and kit_.found and kit_.repositories:
-        # P65: lo que solo lee (el seguimiento, una pregunta de estado, una consulta) conecta solo para leer; pedir escritura
-        # para leer es lo que el control de permisos frena, y la sesión se quedaba sin seguimiento
+        # P65: lo que solo lee (una pregunta de estado, una consulta) conecta solo para leer; pedir escritura para leer es lo
+        # que el control de permisos frena. P69 (#2026-12-02-3): el seguimiento y la auditoría leen la API REST de GitHub,
+        # que en una sesión en la nube solo responde con el repositorio conectado con credenciales: conectan con escritura,
+        # y lo dicen en una línea para que el sí se dé sabiendo que solo se lee
         pasos.append("Conecta antes de trabajar cada repositorio de «Repositorios:» de este proyecto ("
                      + " · ".join(kit_.repositories) + "), con la herramienta que añade repositorios a la sesión, y después clónalo como diga su resultado: "
-                     "con escritura solo si lo que se pide es construir, unir o cambiar el código; si solo lee (el seguimiento, una pregunta de estado, una "
-                     "consulta), solo para leer. Todo el desarrollo se hace en remoto, ahí, nunca en la computadora de la persona. Si el control de permisos "
+                     "con escritura si lo que se pide es construir, unir o cambiar el código, y también para el seguimiento y la auditoría, que leen la API de "
+                     "GitHub y con la conexión de lectura no la alcanzan: entonces di en una línea que se conecta con escritura pero solo lee. Si lo que se "
+                     "pide es una pregunta de estado o una consulta del código, solo para leer. Todo el desarrollo se hace en remoto, ahí, nunca en la computadora de la persona. Si el control de permisos "
                      "rechaza la herramienta, pregunta en una línea «¿Conecto el repositorio?» con su nombre: con el sí, llámala una vez más, y con el no, "
                      "sigue sin él: si había que construir, di que construir espera a que se conecte, nunca en la computadora de la persona; si había que "
                      "leer, di qué no pudo leer y no des lo que dice la carpeta como estado actual de las piezas. Si uno no se puede conectar por otro "
