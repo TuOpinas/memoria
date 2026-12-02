@@ -10,7 +10,7 @@ Anexo de la skill `session` (1.26.6; el rastro de los arreglos, 1.26.8). Siete t
 - «programa el mantenimiento», «pasa el mantenimiento a mensual» (o a semanal): «Programarlo».
 - Desde su tarea programada, que carga esta skill con `mantenimiento-prompt.md`.
 
-**Quién y qué mira.** Lo decide `mantenimiento.py` con `--cuenta`, sin que la conversación lo juzgue. La cuenta del responsable de contexto, que administra la carpeta y lo lee todo (`conventions`, «Permisos en la carpeta compartida»), mira la raíz entera, también las áreas y los proyectos restringidos: la respuesta es solo para ella, como su tablero. Cualquier otra cuenta hace «el mantenimiento de lo mío»: las áreas y proyectos donde es responsable o colabora, que es donde escribe (`escribir.md`, prohibición 5), y de lo restringido solo lo que ella lleva; lo demás ni se nombra. Necesita la consola de la computadora: sin consola (`sin-consola-sesion.md`) se dice en una línea que se hace desde una computadora con la carpeta montada.
+**Quién y qué mira.** Lo decide `mantenimiento.py` con `--cuenta`, sin que la conversación lo juzgue. La cuenta del responsable de contexto, que administra la carpeta y lo lee todo (`conventions`, «Permisos en la carpeta compartida»), mira la raíz entera, también las áreas y los proyectos restringidos: la respuesta es solo para ella, como su tablero. Cualquier otra cuenta hace «el mantenimiento de lo mío»: las áreas y proyectos donde es responsable o colabora, que es donde escribe (`escribir.md`, prohibición 5), y de lo restringido solo lo que ella lleva; lo demás ni se nombra. Necesita la consola de la computadora: sin consola (`conventions`, `sin-consola.md`) se dice en una línea que se hace desde una computadora con la carpeta montada.
 
 ## Los siete temas
 

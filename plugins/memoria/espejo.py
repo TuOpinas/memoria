@@ -55,6 +55,16 @@ lo que se declaró nuevo, y nunca un .md vacío, que pierde su cabecera o que en
       Lo que device_commit_files escribió (su lista «written», en rutas relativas). Deja de estar registrado: antes de volver a
       escribir en él hay que traerlo y registrarlo otra vez. Cuando no queda nada pendiente, borra sus carpetas de salidas.
 
+  espejo.py listado <copia> <carpeta relativa a la raíz, o «.»> <device_list_dir de esa carpeta, guardado en un archivo>
+      Apunta lo que la carpeta tiene en la computadora (2.0.0, P55). Sobre una copia, que una ruta exista se contesta con
+      este listado, nunca con lo que se copió: abrir.py, cerrar.py y seguimiento.py preguntan a existe(), que mira los
+      listados apuntados, lo traído y registrado, lo declarado nuevo y lo ya devuelto. Una ruta que ningún listado cubre
+      (o que cae en uno truncado o por debajo de su profundidad) no se sabe, y los scripts lo dicen así.
+
+  espejo.py carpetas <copia> <area>/<proyecto>
+      Qué carpetas listar con device_list_dir (recursivo) para que existe() cubra lo que la apertura comprueba: la del
+      proyecto y, en un proyecto de desarrollo, la de cada ruta de su sección «Desarrollo» que cae fuera de él.
+
   espejo.py marcadores <copia> <archivo con una ruta por línea>
       Crea vacíos, con su nombre, los archivos que no se traen pero el tablero tiene que listar (los entregables que no son
       .md). Nunca toca uno que ya esté. Se corre antes de la instantánea; como no se registran, nunca se devuelven.
@@ -147,7 +157,7 @@ def ruta_estado(copia):
 def estado(copia):
     p = ruta_estado(copia)
     e = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
-    for k, v in (("faltan", []), ("registrados", {}), ("nuevos", []), ("pendientes", {}), ("salidas", [])):
+    for k, v in (("faltan", []), ("registrados", {}), ("nuevos", []), ("pendientes", {}), ("salidas", []), ("listados", {}), ("devueltos", [])):
         e.setdefault(k, v)
     return e
 
@@ -290,6 +300,76 @@ def permisos(copia):
     return 0
 
 
+def es_copia(raiz):
+    """Si la raíz es una copia de espejo.py: tiene su estado al lado."""
+    return ruta_estado(raiz).is_file()
+
+
+def apuntar_listado(copia, carpeta, archivo):
+    """Apunta el device_list_dir de una carpeta (relativa a la raíz; «.» para la raíz) en el estado de la copia."""
+    carpeta = "" if carpeta.strip() in (".", "", "/") else limpia(carpeta)
+    try:
+        d = json.loads(pathlib.Path(archivo).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as ex:
+        print(f"No se lee el listado {archivo}: {ex}", file=sys.stderr)
+        return 2
+    if isinstance(d, dict) and d.get("skeleton"):
+        print("Ese listado es solo de nombres (la carpeta no está conectada): no dice qué archivos hay.", file=sys.stderr)
+        return 2
+    ents = [x for x in ((d.get("entries") if isinstance(d, dict) else d) or []) if isinstance(x, dict) and x.get("name")]
+    pre = carpeta + "/" if carpeta else ""
+    nombre = lambda x: pre + str(x["name"]).replace("\\", "/").strip("/")
+    e = estado(copia)
+    e["listados"][carpeta] = {
+        "archivos": sorted(nombre(x) for x in ents if x.get("type") != "dir"),
+        "dirs": sorted(nombre(x) for x in ents if x.get("type") == "dir"),
+        "capados": sorted(nombre(x) for x in ents if x.get("type") == "dir" and (x.get("depthCapped") or x.get("protected"))),
+        "recursivo": any("/" in str(x["name"]).replace("\\", "/") or x.get("depth") for x in ents),
+        "completo": not (isinstance(d, dict) and d.get("truncated")),
+        "cuando": time.time(),
+    }
+    guarda(copia, e)
+    print(f"{carpeta or '.'}: {len(e['listados'][carpeta]['archivos'])} archivos")
+    return 0
+
+
+def existe(copia, rel):
+    """True o False según la computadora, sin mirar la copia: lo traído y registrado, lo declarado nuevo o ya devuelto, y
+    los listados apuntados. None si ninguno lo cubre: entonces no se sabe."""
+    try:
+        rel = limpia(rel)
+    except SystemExit:
+        return False
+    e = estado(copia)
+    if rel in e["registrados"] or rel in e["nuevos"] or rel in e["devueltos"]:
+        return True
+    cubre = [(c, l) for c, l in e["listados"].items() if not c or rel.startswith(c + "/")]
+    if not cubre:
+        return None
+    c, l = max(cubre, key=lambda x: len(x[0]))
+    if rel in l["archivos"] or rel in l["dirs"]:
+        return True
+    resto = rel[len(c) + 1:] if c else rel
+    if not l["completo"] or any(rel.startswith(x + "/") for x in l["capados"]):
+        return None
+    if not l["recursivo"] and "/" in resto:
+        # un listado sin recursive solo dice el primer nivel: si la carpeta de encima está, lo de dentro no se sabe
+        return None if (c + "/" if c else "") + resto.split("/")[0] in l["dirs"] else False
+    return False
+
+
+def carpetas(copia, activo):
+    """Las carpetas que listar para que existe() cubra lo que abrir.py comprueba del proyecto."""
+    activo = limpia(activo)
+    out = [activo]
+    for r in rutas_del_kit(leer(pathlib.Path(copia) / activo / "proyecto.md") or ""):
+        d = r.rsplit("/", 1)[0] if "/" in r else ""
+        if d and d != activo and not d.startswith(activo + "/") and d not in out:
+            out.append(d)
+    print("\n".join(out))
+    return 0
+
+
 def falta(copia, rs):
     e = estado(copia)
     e["faltan"] = sorted(set(e["faltan"]) | {limpia(r) for r in rs})
@@ -422,6 +502,8 @@ def hecho(copia, rs):
             e["instantanea"][r] = huella(p)
         if r in e["nuevos"]:
             e["nuevos"].remove(r)
+        if r not in e["devueltos"]:
+            e["devueltos"].append(r)   # ya está en la computadora: existe() lo da por existente
     if not e["pendientes"]:
         for s in e["salidas"]:
             shutil.rmtree(s, ignore_errors=True)
@@ -486,6 +568,10 @@ def main(argv):
         return instantanea(copia)
     if orden == "hecho":
         return hecho(copia, resto)
+    if orden == "listado" and len(resto) == 2:
+        return apuntar_listado(copia, resto[0], resto[1])
+    if orden == "carpetas" and len(resto) == 1:
+        return carpetas(copia, resto[0].strip("/"))
     if orden == "marcadores" and len(resto) == 1:
         return marcadores(copia, resto[0])
     if orden == "subcopia" and len(resto) == 2:

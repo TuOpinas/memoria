@@ -161,7 +161,7 @@ r_ = o.split("=== RESPUESTA")[1] if "=== RESPUESTA" in o else ""
 ok(r_.startswith(" (la apertura mínima") and o.rindex("=== RESPUESTA") > o.rindex("=== CLAUDE OUTPUTS"), "la mínima termina con su RESPUESTA")
 ok("| Memoria de trabajo · Organización de prueba · v99.0.0 |\n|---|" in r_, "el recuadro con la organización y la versión que quedará tras copiar metodo.md")
 ok("**Claude outputs:** 2 archivos sueltos" in r_ and "uno parece confidencial" in r_, "la fila de «Claude outputs», con lo que parece confidencial por su nombre")
-ok("--metodo-para-subir" in r_ and "device_commit_files" in r_ and "METODO_DESCARGA" not in r_ and "Permisos de Drive" in r_ and "¿Coloco ahora lo que hay en Claude outputs?" in r_, "los pasos: copiar el método sin descargar nada (1.25.1), los permisos y la pregunta del final")
+ok("--metodo-para-subir" in r_ and "device_commit_files" in r_ and "METODO_DESCARGA" not in r_ and "Permisos de Drive" not in r_ and "¿Coloco ahora lo que hay en Claude outputs?" in r_, "los pasos: copiar el método sin descargar nada (1.25.1), sin ofrecer los permisos (2.0.0) y la pregunta del final")
 ok(r_.index("--metodo-para-subir") < r_.index("Responde a lo que se pidió") < r_.index("¿Coloco ahora"), "en orden: antes de responder, responder, y al final")
 ok("ventas/cuentas" not in r_, "la respuesta no repite la lista de proyectos")
 _, o = abrir("--minima", "--cuenta", "beto@ejemplo.test", "--plugin", "# Método de trabajo · versión 1.0.0 · huella abc1234")
@@ -178,22 +178,14 @@ nr_ = tmp / "no-raiz"; nr_.mkdir()
 r_ = subprocess.run([sys.executable, str(ABRIR), str(nr_), "--minima"], capture_output=True, text=True)
 ok(r_.returncode == 0 and r_.stdout.startswith("NO ES RAIZ:"), "una carpeta sin guia.md ni metodo.md: «NO ES RAIZ», sin error")
 r_ = subprocess.run([sys.executable, str(ABRIR), "/Users/nadie/Documents/Otra", "--minima"], capture_output=True, text=True, env={**os.environ, "HOME": str(tmp / "casa-sin-mnt")})
-ok(r_.returncode == 0 and r_.stdout.startswith("SIN CONSOLA:") and "sin-consola-sesion.md" in r_.stdout, "una carpeta que la consola no ve: «SIN CONSOLA» y a qué anexo ir")
+ok(r_.returncode == 0 and r_.stdout.startswith("SIN CONSOLA:") and "contenedor" in r_.stdout and "sin-consola-sesion" not in r_.stdout, "una carpeta que la consola no ve: «SIN CONSOLA» y que la sesión se abre en el contenedor (2.0.0)")
 _, o = abrir("ventas/cuentas", "--cuenta", "ana@ejemplo.test")
 ok("la cola del tablero" in o.split("=== RESPUESTA")[1] and "cola.md" in o.split("=== RESPUESTA")[1], "la apertura completa pide mirar la cola del tablero")
 
-print("La revisión de permisos al abrir (1.24.2)")
+print("La apertura en el contenedor")
 G = "/Users/ana/Library/CloudStorage/GoogleDrive-ana@ejemplo.test/Shared drives/Prueba"
 _, o = abrir("--minima", "--cuenta", "ana@ejemplo.test", "--origen", G)
-ok("PERMISOS:" in o.split("=== CUENTA")[1], "al administrador principal de una raíz en Google Drive le dice que mire la última revisión")
-_, o = abrir("--minima", "--cuenta", "ana@ejemplo.test", "--origen", "G:\\Unidades compartidas\\Prueba")
-ok("PERMISOS:" in o, "también con la unidad G: de Windows")
-_, o = abrir("--minima", "--cuenta", "ana@ejemplo.test", "--origen", "/Users/ana/Library/Mobile Documents/com~apple~CloudDocs/Prueba")
-ok("PERMISOS:" not in o, "una raíz en iCloud no lo pide")
-_, o = abrir("--minima", "--cuenta", "ana@ejemplo.test", "--origen", "D:\\Trabajo\\Prueba")
-ok("PERMISOS:" not in o, "una letra de unidad sola (un disco, un USB) no lo pide")
-_, o = abrir("--minima", "--cuenta", "ana@ejemplo.test", "--sin-fechas", "--origen", "/Users/ana/Library/Mobile Documents/com~apple~CloudDocs/Prueba")
-ok("PERMISOS:" not in o, "sin consola tampoco, si la raíz no está en Drive")
+ok("PERMISOS:" not in o, "la apertura ya no ofrece revisar los permisos (2.0.0, P55)")
 # la apertura mínima en el contenedor (1.24.9): con el listado de «Claude outputs» da su fila con fecha, y con la raíz
 # atrasada deja el metodo.md del plugin en una carpeta de salidas y pide escribirlo con device_commit_files
 import json as _json, tempfile as _tf
@@ -217,12 +209,6 @@ ok(_c == 1 and not _o3.strip(), "y con otra primera línea no imprime nada y sal
 if _m:
     shutil.rmtree(pathlib.Path(_m.group(1)).parent, ignore_errors=True)
 os.environ.pop("MEMORIA_SALIDAS", None); shutil.rmtree(_d, ignore_errors=True)
-_, o = abrir("--minima", "--cuenta", "ana@ejemplo.test", "--origen", "C:\\Users\\ana\\Meine Ablage\\Prueba")
-ok("PERMISOS:" in o, "Drive en otro idioma, sí")
-_, o = abrir("--minima", "--cuenta", "ana@ejemplo.test")
-ok("PERMISOS:" not in o, "sin --origen, como antes de la 1.24.2, no lo pide")
-_, o = abrir("--minima", "--cuenta", "beto@ejemplo.test", "--origen", G)
-ok("PERMISOS:" not in o, "a quien no administra la carpeta no se le ofrece")
 
 print("Avisos entre áreas y responsable de contexto (1.16)")
 c, os_ = abrir("operacion/soporte", "--cuenta", "ana@ejemplo.test")

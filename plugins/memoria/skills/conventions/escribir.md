@@ -53,11 +53,11 @@ AAAA-MM-DD · **[Lo último que se completó, y lo que sigue y cuándo.]**
 [Dos frases. Qué problema resuelve y para quién; y cuándo termina, concreto y comprobable, o cada cuánto se revisa si no termina.]
 
 ## Alcance
-Entra: [lo que entra]
+Entra: [para qué es el proyecto, en pocas líneas]
 No entra: [lo que queda fuera]
 
 ## Siguientes pasos
-- [Lista corta]
+- [Diez tareas como mucho]
 
 ## Quién participa
 Responsable: [nombre] ([área])
@@ -69,11 +69,15 @@ Los nombres son los de «Quién es quién» de `guia.md` (contrato, sección 1).
 
 Las secciones van en este orden, el mismo patrón que el área (sección 2): cómo va, qué es, qué contiene, quién.
 
+**The scope is short and fixed** (shared-memory/plugin-memoria#2026-12-01-4). «Alcance» says what the project is for, in a few lines, and everything else is checked against it: a piece, a suggestion or a review finding says which line of the scope it serves, and what serves none is «outside the scope». It changes only by a decision that says it extends it, shown before going on (section 4).
+
+**«Siguientes pasos» holds at most ten tasks**: the next ones, not every idea. What is done leaves, two that are one become one, and what is not for the next sessions goes to a note in `taller/` that one task names. `cerrar.py` refuses a close that would leave more than ten, and says so.
+
 Cada línea de `Siguientes pasos` es una **tarea**: así se la llama al hablar con la persona, en el tablero y en lo que se escribe fuera de esa sección (1.24); la sección conserva su nombre.
 
 `Estatus` y `Siguientes pasos` son las dos únicas secciones que reescribe el cierre de sesión. El resto cambia poco y solo a petición del responsable.
 
-`Estatus` es el estatus para quien no va a leer más: lo primero que ve el tablero y lo que responde Claude cuando alguien pregunta cómo va. Lo escribe el cierre de sesión desde lo que pasó en ella, y se sustituye entero cada vez. Si el cierre pide el sí (porque trae decisiones o preguntas), lo enseña con su frase en negrita, y entero si se pide; si no, lo escribe sin preguntar (`session`, `cerrar.md`, «El cierre corto», 1.26.4). Responde cuatro preguntas: qué se completó, qué sigue, qué falta decidir y qué preocupa. Cinco líneas como mucho. La primera empieza por la fecha en que se escribe y sigue con la frase en negrita: lo último que se completó y lo próximo que pasa y cuándo, en lenguaje de persona, no de archivo. «Se completó» y «Siguiente» van siempre (si en la sesión no se completó nada, «Se completó» dice lo último terminado y cuándo; al arrancar un proyecto, solo «Siguiente»); «Falta decidir» y «Preocupa», solo si tienen algo. Cada línea, de una o dos frases, con nombres de personas y fechas absolutas («el 19 de octubre», nunca «el lunes»), sin rutas ni identificadores. Lo que no aplica se omite: no se escribe «nada». Lo lee todo el equipo, en la carpeta y en el tablero de cada uno: no lleva nada de `restringido/` ni datos personales, ni en «Preocupa». No es una historia: lo que pasó está en `sesiones.md` y en `decisiones.md`, y el contexto que dura (dónde vive algo, desde cuándo se trabaja así) va a `Alcance` o a un archivo de `taller/`. Un proyecto sin `Estatus` sigue siendo válido: lo escribe su siguiente cierre.
+`Estatus` es el estatus para quien no va a leer más: lo primero que ve el tablero y lo que responde Claude cuando alguien pregunta cómo va. Lo escribe el cierre de sesión desde lo que pasó en ella, y se sustituye entero cada vez. Si el cierre pide el sí (porque trae decisiones o preguntas), lo enseña con su frase en negrita, y entero si se pide; si no, lo escribe sin preguntar (`session`, `cerrar.md`, «The short close», 1.26.4). Responde cuatro preguntas: qué se completó, qué sigue, qué falta decidir y qué preocupa. Cinco líneas como mucho. La primera empieza por la fecha en que se escribe y sigue con la frase en negrita: lo último que se completó y lo próximo que pasa y cuándo, en lenguaje de persona, no de archivo. «Se completó» y «Siguiente» van siempre (si en la sesión no se completó nada, «Se completó» dice lo último terminado y cuándo; al arrancar un proyecto, solo «Siguiente»); «Falta decidir» y «Preocupa», solo si tienen algo. Cada línea, de una o dos frases, con nombres de personas y fechas absolutas («el 19 de octubre», nunca «el lunes»), sin rutas ni identificadores. Lo que no aplica se omite: no se escribe «nada». Lo lee todo el equipo, en la carpeta y en el tablero de cada uno: no lleva nada de `restringido/` ni datos personales, ni en «Preocupa». No es una historia: lo que pasó está en `sesiones.md` y en `decisiones.md`, y el contexto que dura (dónde vive algo, desde cuándo se trabaja así) va a `Alcance` o a un archivo de `taller/`. Un proyecto sin `Estatus` sigue siendo válido: lo escribe su siguiente cierre.
 
 `Responsable`, en `Quién participa`, responde por todo el proyecto: por sus entregables y sus decisiones, y es quien pide publicar. Quien colabora registra las decisiones de su propio trabajo, y el responsable puede reemplazarlas (sección 1, «Quién colabora»). Si un documento concreto tiene otro responsable, se dice en la primera línea del cuerpo de ese documento, no en la cabecera.
 
@@ -164,6 +168,8 @@ Reemplaza: area/proyecto#AAAA-MM-DD · su título
 Afecta a: entregables/x.md · otra-area/proyecto (qué le cambia, en media línea)
 ```
 
+**What is registered as a decision** (shared-memory/plugin-memoria#2026-12-01-4). A decision is registered only when it changes the scope, is hard to reverse, affects another project or person, or replaces an earlier one. The rest of what is chosen while working (how a text is worded, which of two equivalent fixes, the order of today's tasks) goes in «Avances» of the day's log entry, in one line, and is not shown for a yes. A decision that extends the scope says so in its title, and the same close rewrites «Alcance» with it.
+
 Las líneas van en este orden y solo están las que tienen algo que decir: `Descartado`, `Reemplaza` y `Afecta a` son opcionales. `Afecta a` va siempre la última, porque es la que avisa a otros proyectos.
 
 Una decisión que sustituye a otra anterior añade `Reemplaza: <identificador de la sustituida> · <su título>` (la anterior no se edita: sigue en el registro). To disagree with another project's decision, its responsible is told and, if they change it, they register a decision that replaces it. Entries of older roots with `Cuestiona a:`, `Responde a:` or `Planteó:` stay as they are and are read as plain text.
@@ -189,7 +195,7 @@ Publicó: entregables/mapa-epicas.md
 Sesión de: Nombre Apellido · plugin 1.23.0
 ```
 
-`Tema` dice en qué se trabajó, en una línea: es la cabecera pública de la entrada (contrato, sección 7). «Escribió:» lista los documentos de `entregables/` y `taller/` que la sesión creó o cambió en su contenido, y «Publicó:» los que pasó a `vigente` (skill `revisar`), con su ruta dentro del proyecto y separados por comas; cada línea, solo si trae algo. Las escribe `cerrar.py` desde lo que la sesión le dice, y nadie las teclea: el tablero cuenta cada documento como escrito para quien lo escribió y como publicado para quien lo publicó, aunque sean dos personas. Las entradas anteriores a la 1.23 no las llevan y se quedan así: lo que escribieron o publicaron no se atribuye a nadie. Publicado es solo lo que una entrada dice en «Publicó:»; un entregable vigente que cambió sin que ninguna entrada lo nombre se cuenta aparte, sin suponer quién. La última línea dice quién trabajó y con qué versión del plugin; el nombre es el de la línea NOMBRE de `abrir.py`, que lo toma de «Quién es quién», y solo se pregunta si no la da. Es del cuerpo, como «Avances», y no sale fuera del área. Lo que sigue no va en la entrada: lo dice «Siguiente» del `Estatus`, que el mismo cierre reescribe. Las entradas anteriores a la 1.16 no llevan «Sesión de:»; se quedan así. Una sesión sin consola (`sin-consola.md`) termina la línea con « · sin consola».
+`Tema` dice en qué se trabajó, en una línea: es la cabecera pública de la entrada (contrato, sección 7). «Escribió:» lista los documentos de `entregables/` y `taller/` que la sesión creó o cambió en su contenido, y «Publicó:» los que pasó a `vigente` (skill `revisar`), con su ruta dentro del proyecto y separados por comas; cada línea, solo si trae algo. Las escribe `cerrar.py` desde lo que la sesión le dice, y nadie las teclea: el tablero cuenta cada documento como escrito para quien lo escribió y como publicado para quien lo publicó, aunque sean dos personas. Las entradas anteriores a la 1.23 no las llevan y se quedan así: lo que escribieron o publicaron no se atribuye a nadie. Publicado es solo lo que una entrada dice en «Publicó:»; un entregable vigente que cambió sin que ninguna entrada lo nombre se cuenta aparte, sin suponer quién. La última línea dice quién trabajó y con qué versión del plugin; el nombre es el de la línea NOMBRE de `abrir.py`, que lo toma de «Quién es quién», y solo se pregunta si no la da. Es del cuerpo, como «Avances», y no sale fuera del área. Lo que sigue no va en la entrada: lo dice «Siguiente» del `Estatus`, que el mismo cierre reescribe. Las entradas anteriores a la 1.16 no llevan «Sesión de:»; se quedan así.
 
 Entradas nuevas arriba. Cuatro clases de entrada cuentan lo que hicieron, pero no son sesiones, y nadie las cuenta como tales ni las pone en lugar de la última sesión: `## AAAA-MM-DD (tarea)` (una tarea programada que escribe en la carpeta), `(tablero)`, `(migracion)` (la migración de estructura) y `(mantenimiento)` (lo que el mantenimiento de la carpeta arregla dentro de un proyecto, 1.26.8; la escribe solo `cerrar.py`, anexo `mantenimiento.md` de `session`). Ninguna sesión lleva una de estas etiquetas en su cabecera.
 
