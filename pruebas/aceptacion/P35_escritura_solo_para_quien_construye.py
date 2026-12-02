@@ -5,7 +5,8 @@
   Cuando the session opens, Entonces the opening asks to connect each repository with write access, as today.
 - Anyone else gets nothing at opening. Dado an account named only in «Acepta» or «Audita», or in no role, Cuando the
   session opens, Entonces the opening connects no repository, and says that if what is asked needs the code it connects
-  it read-only.
+  it read-only. Changed by P69: whoever accepts or audits is told to connect with write for a follow-up or an audit,
+  only when asked and saying that it only reads; nothing is still connected at opening.
 - Several builders. Dado «Construye» with two people, Cuando either of them opens the session, Entonces that account
   gets write access.
 - A builder without an account is found by name. Dado «Construye» with a name and no account, and that name with its
@@ -31,6 +32,8 @@ PROYECTO_MD, GUIA = "ventas/portal/proyecto.md", "guia.md"
 REPOSITORIO = "muestra/portal"
 ESCRITURA, LECTURA = "con escritura", "solo para leer"
 PALABRA = "escritura"   # para quien no construye, la RESPUESTA no la dice en ninguna forma
+# P69: quien acepta o audita en la raíz de muestra (Marta y Pablo); el seguimiento y la auditoría conectan con escritura
+SEGUIMIENTO_CON_ESCRITURA = {"marta@muestra.mx", "pablo@muestra.mx"}
 
 ANA, MARTA, PABLO, LUIS = "ana@muestra.mx", "marta@muestra.mx", "pablo@muestra.mx", "luis@muestra.mx"
 OTRA = "otra@muestra.mx"   # en «Quién es quién» de nadie y en ningún rol
@@ -132,6 +135,11 @@ def sin_escritura(cuenta, cambios, problemas):
     if not pasos(texto):
         problemas.append(f"con {cuenta}, la RESPUESTA no tiene pasos numerados: no hay apertura que juzgar")
     for l in texto.splitlines():
+        # P69 (the decision of 2026-12-02 that widens #2026-12-02-3): whoever accepts or audits connects with write for a
+        # follow-up or an audit, only when asked and saying that it only reads. That one sentence is set aside; the
+        # word anywhere else, and with an account in no role anywhere at all, still fails
+        if cuenta.lower() in SEGUIMIENTO_CON_ESCRITURA:
+            l = re.sub(r"Si lo que se pide es el seguimiento o la auditoría[^.]*?solo lee:[^.]*\.", "", l)
         if PALABRA in l.lower():
             problemas.append(f"con {cuenta}, que no construye, la RESPUESTA dice «{PALABRA}»: {l.strip()[:300]}")
     return texto

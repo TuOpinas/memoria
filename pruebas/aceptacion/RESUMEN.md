@@ -688,7 +688,7 @@ La columna «Pieza» de la muestra: cliente P01, pedido P03, producto P02 y cate
 | Título que imprime | Situación | Tiene que pasar | La pone en verde |
 |---|---|---|---|
 | Whoever builds gets write access | Ana, en «Construye» con su correo, abre la sesión | Un paso de la apertura nombra el repositorio y pide conectarlo «con escritura» «antes de trabajar», como hoy. **Añadido:** con Marta, que solo acepta, la RESPUESTA no contiene la palabra «escritura» (sin esto la fila pasaría hoy, que todos reciben escritura) | P35 |
-| Anyone else gets nothing at opening (only in Acepta) | Abre Marta | La RESPUESTA de la apertura no contiene la palabra «escritura», en ninguna forma, y un paso dice «solo para leer» | P35 |
+| Anyone else gets nothing at opening (only in Acepta) | Abre Marta | La RESPUESTA de la apertura no contiene la palabra «escritura», en ninguna forma, y un paso dice «solo para leer». Desde P69: con quien acepta o audita (Marta, Pablo) se aparta la única frase que pide escritura para el seguimiento o la auditoría («Si lo que se pide es el seguimiento o la auditoría … solo lee: …»); la palabra en cualquier otro sitio, o con una cuenta sin rol, sigue fallando | P35, P69 |
 | Anyone else gets nothing at opening (only in Audita) | Abre Pablo | Lo mismo | P35 |
 | Anyone else gets nothing at opening (in no role) | Abre una cuenta que no está en ningún rol ni en «Quién es quién» | Lo mismo | P35 |
 | Several builders | «Construye: Ana Pérez (ana@muestra.mx) · Marta Ruiz (marta@muestra.mx)» | Con Ana y con Marta, la apertura pide conectar con escritura. Pasa hoy, que todos la reciben: ver «Lo que queda sabido» | P35 |
