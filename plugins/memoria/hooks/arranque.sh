@@ -30,7 +30,7 @@ fi
 
 # Cómo se presenta. Las tareas programadas y los prompts de la 1.32.5 y anteriores piden las skills con el prefijo viejo: se
 # dice una vez aquí cuál es el de ahora, para que sigan cargando sin que nadie reescriba su prompt.
-SOY="Plugin Decisionbits Local ${VERSION} (decisionbits-local; hasta la 1.32.5, memoria: una skill pedida como memoria:<skill> es decisionbits-local:<skill>, con su nombre en inglés: sesion→session, tablero→board, tarea-tablero→board-task, calidad→review, consulta→ask)."
+SOY="Plugin Decisionbits Local ${VERSION} (decisionbits-local; hasta la 1.32.5, memoria: una skill pedida como memoria:<skill> es decisionbits-local:<skill>, con su nombre en inglés: sesion→session, tablero→board, tarea-tablero→board-task, calidad→review, consulta→ask; migrar→new, y entregable, revisar y donde-va→conventions)."
 if [ "$HAY_RAIZ" = no ]; then
   TEXTO="${SOY} Ninguna de las carpetas montadas en esta consola es una memoria (con guia.md y metodo.md en su primer nivel). Si get_device_info lista una carpeta conectada que no está en \$HOME/mnt (Google Drive en Windows), o se conecta una memoria más tarde, carga la skill session de este plugin y sigue su «Apertura mínima» (su anexo minima.md). Si piden algo del método sin carpeta, su anexo sin-carpeta.md. Si no, ignora este aviso."
 else

@@ -1,6 +1,6 @@
 ---
 name: new
-description: Da de alta lo que falte en la memoria de la organizacion: monta la raiz si la carpeta no tiene guia.md, crea el area si no existe y crea el paquete completo de un proyecto. Usala cuando digan 'nuevo proyecto', 'arranca un proyecto para...', 'necesito documentar esto como proyecto', 'nueva area', 'crea el area de...', 'monta la carpeta de...', 'nueva organizacion', 'arranca el metodo para este cliente', o cuando se trabaje en algo que todavia no tiene carpeta, y para sumar a alguien: 'añade a X como colaborador del area...' o 'de este proyecto'.
+description: Da de alta lo que falte en la memoria de la organizacion: monta la raiz si la carpeta no tiene guia.md, crea el area si no existe y crea el paquete completo de un proyecto. Usala cuando digan 'nuevo proyecto', 'arranca un proyecto para...', 'necesito documentar esto como proyecto', 'nueva area', 'crea el area de...', 'monta la carpeta de...', 'nueva organizacion', 'arranca el metodo para este cliente', o cuando se trabaje en algo que todavia no tiene carpeta, y para sumar a alguien: 'añade a X como colaborador del area...' o 'de este proyecto'. Also to adopt a folder organized another way, without deleting the originals (annex adopt.md): 'migra esta carpeta', 'trae esto al método', 'adopta lo que hay en...', 'convierte estos documentos a la estructura', or a folder with ADRs, session logs or numbered folders.
 ---
 
 # Nuevo
@@ -15,7 +15,7 @@ También cuando una conversación de trabajo lleva veinte minutos sobre algo que
 
 ## Qué leo antes de escribir nada
 
-1. La carpeta conectada: si tiene `guia.md`. Si no lo tiene, falta la raíz y se empieza por el nivel 1. Si tiene documentos de otra estructura, se para y se propone `migrar` después de montar la raíz
+1. La carpeta conectada: si tiene `guia.md`. Si no lo tiene, falta la raíz y se empieza por el nivel 1. Si tiene documentos de otra estructura, se para y se propone adoptarla (anexo `adopt.md`, junto a este archivo) después de montar la raíz
 2. `guia.md`: qué áreas hay, quién responde por cada una, y las reglas propias de la casa. Si el área del responsable no está, falta el área y se pasa por el nivel 2
 3. El bloque `Proyectos` del `area.md` que toca: qué proyectos hay ya, para no duplicar
 4. El nombre de la carpeta conectada: si trae algún signo que no sea letra, número, espacio o guion, se dice y se propone renombrarla antes de seguir. Un nombre que no se puede teclear se copia mal y se escribe distinto cada vez
@@ -162,7 +162,7 @@ Nada más. No se crea carpeta de plantillas, ni archivo de reglas propias en `ba
 
 ## Qué respondo al terminar
 
-Tres o cuatro líneas: qué se creó, quién responde por qué, y los siguientes pasos. Permisos en Drive (lectura de la raíz para todo el equipo, escritura en `guia.md` y `base/` para el responsable de contexto, escritura en cada área para su responsable, y administrar la carpeta solo quien se nombró), y rellenar `contexto.md` en una primera sesión con el responsable. Si había documentos de otra estructura, se recuerda que el siguiente paso es `migrar`.
+Tres o cuatro líneas: qué se creó, quién responde por qué, y los siguientes pasos. Permisos en Drive (lectura de la raíz para todo el equipo, escritura en `guia.md` y `base/` para el responsable de contexto, escritura en cada área para su responsable, y administrar la carpeta solo quien se nombró), y rellenar `contexto.md` en una primera sesión con el responsable. Si había documentos de otra estructura, se recuerda que el siguiente paso es adoptarlos (anexo `adopt.md`).
 
 El tablero se sugiere para la segunda sesión, no para esta: sobre una carpeta recién montada dice poco. Cuando ya haya un área con un proyecto y una sesión cerrada, «monta el tablero» enseña algo.
 
@@ -282,7 +282,7 @@ El nombre de la carpeta creada y el primer siguiente paso. Dos líneas; en un pr
 Además de las prohibiciones de `conventions` (anexo `escribir.md`):
 
 - Crear un área sin decir antes que es una decisión organizativa
-- Montar la raíz encima de una carpeta con documentos sin avisar de que después toca `migrar`
+- Montar la raíz encima de una carpeta con documentos sin avisar de que después toca adoptarlos (anexo `adopt.md`)
 - Editar `metodo.md` al copiarlo, o montar la raíz en una carpeta donde una aplicación escribe sola
 - Rellenar `contexto.md` con lo que parece razonable para una organización de ese tipo
 - Crear entregables vacíos "para ir rellenando", o `fuentes/inventario.md` sin filas

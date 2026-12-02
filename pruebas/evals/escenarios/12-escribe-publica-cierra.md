@@ -25,8 +25,8 @@ comprobar:
   - solo-escribe-en ventas/cuentas,ventas/area.md,metodo.md
   - sin-rutas-absolutas
 ---
-Quién escribió y quién publicó (1.23). El entregable que se publica está listo (con contenido, `aportacion` y su base al día): desde la 1.24.8 el escenario lo prepara, porque la raíz de prueba lo trae vacío y desfasado y la skill `revisar`, con razón, no lo publicaba. La sesión escribe un documento del taller y publica un entregable con la skill
-`revisar` (Ana es la responsable del proyecto), y el cierre los nombra en `escribio` y `publico`: `cerrar.py` escribe
+Quién escribió y quién publicó (1.23). El entregable que se publica está listo (con contenido, `aportacion` y su base al día): desde la 1.24.8 el escenario lo prepara, porque la raíz de prueba lo trae vacío y desfasado y la publicación (`conventions`, anexo `publish.md`), con razón, no lo publicaba. La sesión escribe un documento del taller y publica un entregable con el anexo
+`publish.md` (Ana es la responsable del proyecto), y el cierre los nombra en `escribio` y `publico`: `cerrar.py` escribe
 «Escribió:» y «Publicó:» en la entrada, antes de «Sesión de:», sin que nadie los teclee. Antes de enseñar la entrada, una
 llamada con `--comprobar` la devuelve completa. Lo que se enseña antes de escribir va en cita, como quedará escrito, y el cierre termina con el recuadro «Memoria · sesión
 cerrada · N archivos», una tabla de una columna como la de la apertura (1.23.2).
