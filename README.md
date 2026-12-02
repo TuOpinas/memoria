@@ -61,7 +61,7 @@ Fuera del plugin, y por tanto fuera de lo que se instala, `pruebas/tablero/proba
 
 Cada organización tiene una raíz en una carpeta compartida (Drive, OneDrive, iCloud…) sincronizada en la computadora, autocontenida, con `guia.md`, `metodo.md` y `base/`, y una carpeta por área. La monta la skill `nuevo`.
 
-El corte entre los dos archivos de la raíz es qué es propio y qué es igual en todas partes. `guia.md` es solo de la organización y cabe en una pantalla: qué áreas hay con su responsable y su cuenta, quién mantiene el contexto, quién administra la carpeta compartida, las reglas propias de la casa y la receta para conectarse. `metodo.md` lo genera el plugin y nadie lo edita: reúne el contrato, el estilo y el índice de skills, para que funcionen también con Gemini o con quien abra la carpeta sin el plugin.
+El corte entre los dos archivos de la raíz es qué es propio y qué es igual en todas partes. `guia.md` es solo de la organización y cabe en una pantalla: qué áreas hay con su responsable y su cuenta, quién mantiene el contexto, quién administra la carpeta compartida, las reglas propias de la casa y la receta para conectarse. `metodo.md` lo genera el plugin y nadie lo edita: reúne el contrato y el índice de skills, para que funcionen también con Gemini o con quien abra la carpeta sin el plugin.
 
 La raíz se lee por niveles y nunca entera. Al abrir solo entran tres cosas: la primera línea de `metodo.md`, `guia.md` y el bloque `Proyectos` del área. Con eso ya se sabe qué existe, de quién es y dónde está; `base/` y todo lo demás entran a demanda, cada uno con su disparador.
 
