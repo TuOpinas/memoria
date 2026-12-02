@@ -420,6 +420,28 @@ def con_linea_proyecto(t, slug, linea, entregables):
     return t[:m.start(1)] + "\n".join(bloque) + t[m.end(1):], True
 
 
+def _espejo():
+    """espejo.py del plugin (dos carpetas arriba de la de la skill); None si no está, como cuando el script se descargó suelto."""
+    try:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+        import espejo
+        return espejo
+    except Exception:
+        return None
+    finally:
+        sys.path.pop(0)
+
+
+def existe_en_la_carpeta(pd, r):
+    """Sobre una copia de espejo.py, si la ruta r del proyecto existe en la computadora (True/False), o None si no se sabe;
+    fuera de una copia, None (manda el disco)."""
+    raiz = pd.parent.parent
+    es = _espejo()
+    if es is None or not es.es_copia(raiz):
+        return None
+    return es.existe(raiz, f"{pd.parent.name}/{pd.name}/{r}")
+
+
 def rutas_documento(lista, pd, que, malos, publicar=False, otros_de=None):
     """Normaliza las rutas de «escribio» o «publico»: relativas al proyecto, dentro de entregables/ o taller/, existentes.
     Lo publicado, en entregables/ y con `estado: vigente`, mirado sobre el texto que dejarán los reemplazos de «otros» de
@@ -437,8 +459,13 @@ def rutas_documento(lista, pd, que, malos, publicar=False, otros_de=None):
         if publicar and partes[0] != "entregables":
             malos.append(f"«{que}» lleva «{r}»: solo se publica lo de entregables/"); continue
         p = pd / r
-        if not p.is_file():
-            malos.append(f"«{que}» lleva «{r}», que no existe en el proyecto"); continue
+        # sobre una copia (2.0.0, P55) lo dice la computadora: lo registrado, lo nuevo, lo devuelto y el listado de la
+        # carpeta, nunca lo que se copió; sin nada que lo cubra, la copia (la sesión lo escribió ahí)
+        v = existe_en_la_carpeta(pd, r)
+        if v is False or (v is None and not p.is_file()):
+            malos.append(f"«{que}» lleva «{r}», que no existe en el proyecto" + (" (según el listado de la carpeta en la computadora)" if v is False else "")); continue
+        if publicar and not p.is_file():
+            malos.append(f"«{que}» lleva «{r}», que existe en la carpeta pero no en la copia: tráelo con device_stage_files y repite"); continue
         if publicar and r.endswith(".md"):
             try:
                 texto_ = p.read_text(encoding="utf-8-sig").replace("\r\n", "\n")

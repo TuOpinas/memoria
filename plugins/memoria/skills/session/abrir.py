@@ -1305,6 +1305,19 @@ def citada(rr, activo, textos):
     return any(patron.search(nfc(t)) for t in textos)
 
 
+def _espejo():
+    """espejo.py del plugin (dos carpetas arriba de la de la skill), para preguntar si una ruta existe en la computadora
+    sobre una copia (2.0.0, P55); None si no está, como cuando el script se descargó suelto."""
+    try:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+        import espejo
+        return espejo
+    except Exception:
+        return None
+    finally:
+        sys.path.pop(0)
+
+
 # el kit de desarrollo (1.27): solo en un proyecto con la sección «## Desarrollo», una línea por motivo con las piezas que
 # le faltan (su línea, «por crear» o un archivo que no existe). No lee GitHub ni el contenido de esos archivos: el
 # seguimiento lo pide una persona (skill development). Lo que está en un área restringida ajena, en restringido/, fuentes/ o
@@ -1312,6 +1325,10 @@ def citada(rr, activo, textos):
 KIT = seccion_desarrollo(tp)
 if KIT.found:
     _no_comprobadas, _faltan = [], {}
+    # sobre una copia, que una ruta exista lo dice el listado de la carpeta en la computadora, nunca lo que se copió
+    # (2.0.0, P55): espejo.existe() mira los listados apuntados con «espejo.py listado»; lo que no cubren no se sabe
+    _ESPEJO = _espejo() if SIN_FECHAS else None
+    _sin_listado = []
 
     def _existe(r):
         partes = pathlib.PurePosixPath(r).parts
@@ -1323,6 +1340,12 @@ if KIT.found:
                 not propio and {"restringido", "fuentes", "taller"} & set(partes[1:])) or (propio and "restringido" in partes[2:]):
             _no_comprobadas.append(r)
             return True        # no se puede mirar: ni se da por que falta ni se abre
+        if SIN_FECHAS:
+            v = _ESPEJO.existe(RAIZ, r) if _ESPEJO is not None and _ESPEJO.es_copia(RAIZ) else None
+            if v is None:
+                _sin_listado.append(r)
+                return True    # sin listado que la cubra no se sabe: no se da por que falta
+            return v
         return (RAIZ / r).is_file()
 
     for m in piezas_faltantes(KIT, _existe):
@@ -1339,6 +1362,9 @@ if KIT.found:
                          if motivo in ("por crear", "sin línea") and any(c.split(" (")[0] in CLAVES_RUTA for c in claves) else "."))
     if _no_comprobadas:
         avisos.append("Desarrollo: no se pudo comprobar, porque está donde este proyecto no lee: " + ", ".join(_no_comprobadas) + ".")
+    if _sin_listado:
+        avisos.append("Desarrollo: no se pudo comprobar si existe, porque ningún listado de la carpeta lo cubre: " + ", ".join(_sin_listado)
+                      + ". Se lista su carpeta con device_list_dir, se apunta con «espejo.py listado» y se vuelve a abrir; lo copiado no cuenta.")
     if KIT.warnings:
         # lo que la sección dice y no se entiende (un repositorio que no es organización/repositorio, una persona mal escrita)
         avisos.append("Desarrollo: en la sección, " + "; ".join(KIT.warnings[:3]) + (f"; y {len(KIT.warnings) - 3} más" if len(KIT.warnings) > 3 else "") + ".")

@@ -21,6 +21,13 @@ simplificación, decisiones shared-memory/plugin-memoria#2026-12-01-4 y #2026-12
 - The close goes back with device_commit_files. Dado a copy with proyecto.md registered with espejo.py, Cuando cerrar.py
   writes over it, Entonces its «respuesta» puts the return first and `espejo.py devolver` lists the files with their
   expectedMtimeMs.
+- On a copy, whether a path exists is answered by the folder's listing, never by what was copied (Juanjo,
+  2026-12-02). Dado a development project whose «Prototipos» was not copied, Cuando its folder's listing (noted with
+  `espejo.py listado`) has it, Entonces the opening does not say it is missing; Cuando the listing lacks it, Entonces it
+  says so; Cuando no listing covers it, Entonces it says it could not be checked, never that it is missing. Dado a
+  document in the copy that the listing lacks and the session did not create, Cuando the close names it in «escribio»,
+  Entonces it is refused, and one declared new with `espejo.py nuevo` is accepted. Dado the follow-up file in the
+  listing and not in the copy, Cuando `seguimiento.py` runs, Entonces it stops and asks to stage it.
 - The board's mark is internal. Dado a close, Cuando cerrar.py writes, Entonces its «respuesta» still asks to write the
   mark in the board's «cierres», and the closing box has no row about the board (Juanjo, 2026-12-02).
 
@@ -228,6 +235,83 @@ def devuelve(p):
             p.append(f"{r_} se devuelve sin expectedMtimeMs: pisaría lo que otro escribió")
 
 
+SEGUIMIENTO = PLUGIN / "skills" / "development" / "seguimiento.py"
+DESARROLLO = ("\n## Desarrollo\nRepositorios: muestra/campana\n\nDiseño: ventas/campana/entregables/diseno.md\n\n"
+              "Prototipos: ventas/campana/entregables/proto.html\n\nPlan: ventas/campana/entregables/plan.md\n\n"
+              "Seguimiento: ventas/campana/entregables/seguimiento.md\n\n"
+              "Acepta: Ana Pérez (ana@muestra.mx)\n\nConstruye: Ana Pérez (ana@muestra.mx)\n")
+
+
+def copia_de_desarrollo():
+    """Una raíz con un proyecto de desarrollo y su copia, sin proto.html ni seguimiento.md, como la deja una apertura."""
+    raiz = raiz_nueva()
+    pm = raiz / PROYECTO / "proyecto.md"
+    pm.write_text(pm.read_text(encoding="utf-8") + DESARROLLO, encoding="utf-8")
+    for n, txt in (("diseno.md", "# Diseño\n"), ("proto.html", "<html></html>\n"), ("seguimiento.md", "# Seguimiento\n"),
+                   ("plan.md", "# Plan\n\n## Piezas\n\n| Pieza | Qué entrega |\n|---|---|\n| P1 · Algo | algo |\n")):
+        (raiz / PROYECTO / "entregables" / n).parent.mkdir(parents=True, exist_ok=True)
+        (raiz / PROYECTO / "entregables" / n).write_text(CABECERA + txt, encoding="utf-8")
+    copia = raiz.parent / "copia" / "Muestra"
+    shutil.copytree(raiz, copia)
+    for n in ("proto.html", "seguimiento.md"):
+        (copia / PROYECTO / "entregables" / n).unlink()
+    return raiz, copia
+
+
+def listar(raiz, copia, carpeta, quitar=()):
+    """El device_list_dir recursivo de una carpeta de la raíz, sin las rutas de «quitar», apuntado en la copia."""
+    entradas = [{"name": f.relative_to(raiz / carpeta).as_posix(), "type": "file", "mtimeMs": 1764000000000}
+                for f in sorted((raiz / carpeta).rglob("*")) if f.is_file()
+                and f.relative_to(raiz).as_posix() not in quitar]
+    archivo = copia.parent / f"listado-{carpeta.replace('/', '-')}.json"
+    archivo.write_text(json.dumps({"entries": entradas}), encoding="utf-8")
+    rc, out = corre(ESPEJO, "listado", copia, carpeta, archivo)
+    if rc != 0:
+        raise Montaje(f"espejo.py listado salió con {rc}: {out.strip()[-200:]}")
+
+
+def abrir_copia(copia):
+    rc, out = corre(ABRIR, copia, PROYECTO, "--cuenta", ANA, "--sin-fechas")
+    avisos = [l for l in out.split("\n") if "Desarrollo:" in l]
+    return rc, out, " ".join(avisos)
+
+
+def existe_por_el_listado(p):
+    raiz, copia = copia_de_desarrollo()
+    rc, out, av = abrir_copia(copia)
+    if "proto.html" in av and "no existe" in av:
+        p.append(f"sin listado, la apertura da por que no existe lo que no se copió: «{av[:200]}»")
+    elif "proto.html" not in av:
+        p.append(f"sin listado, la apertura no dice que no pudo comprobar el prototipo: «{av[:200]}»")
+    listar(raiz, copia, PROYECTO)
+    rc, out, av = abrir_copia(copia)
+    if rc != 0:
+        p.append(f"abrir.py salió con {rc}: {out.strip()[-200:]}")
+    if "proto.html" in av:
+        p.append(f"con el listado que lo trae, la apertura todavía avisa del prototipo: «{av[:200]}»")
+    listar(raiz, copia, PROYECTO, quitar={f"{PROYECTO}/entregables/proto.html"})
+    rc, out, av = abrir_copia(copia)
+    if not ("proto.html" in av and "no existe" in av):
+        p.append(f"con un listado sin el prototipo, la apertura no dice que no existe: «{av[:200]}»")
+    # el cierre: un documento que está en la copia y no en la carpeta no se da por escrito; uno nuevo, sí
+    (copia / PROYECTO / "taller").mkdir(parents=True, exist_ok=True)
+    (copia / PROYECTO / "taller" / "solo-en-la-copia.md").write_text(CABECERA + "# x\n", encoding="utf-8")
+    f = copia.parent / "cambios.json"
+    f.write_text(json.dumps({"sesion": "## 2026-12-01\nTema: x.\nAvances: y.\nSesión de: Ana Pérez · plugin 2.0.0",
+                             "escribio": ["taller/solo-en-la-copia.md"]}, ensure_ascii=False), encoding="utf-8")
+    rc, out = corre(CERRAR, copia, PROYECTO, f, "--cuenta", ANA, "--cualquier-fecha", "--sin-fechas", "--comprobar")
+    if rc != 1 or "solo-en-la-copia.md" not in (ultimo_json(out).get("error") or ""):
+        p.append(f"el cierre da por existente un documento que solo está en la copia: código {rc}, {out.strip()[-200:]}")
+    corre(ESPEJO, "nuevo", copia, f"{PROYECTO}/taller/solo-en-la-copia.md")
+    rc, out = corre(CERRAR, copia, PROYECTO, f, "--cuenta", ANA, "--cualquier-fecha", "--sin-fechas", "--comprobar")
+    if rc != 0:
+        p.append(f"el cierre rechaza un documento declarado nuevo: código {rc}, {out.strip()[-200:]}")
+    # el seguimiento: el archivo existe en la carpeta y no en la copia
+    rc, out = corre(SEGUIMIENTO, copia, PROYECTO, "--json")
+    if rc != 2 or "seguimiento.md" not in out or "device_stage_files" not in out:
+        p.append(f"el seguimiento no pide traer el archivo que existe en la carpeta y no en la copia: código {rc}, {out.strip()[-200:]}")
+
+
 def marca_interna(p):
     raiz = raiz_nueva()
     f = raiz.parent / "cambios.json"
@@ -254,6 +338,7 @@ CASOS = [
     ("La apertura no ofrece revisar los permisos", sin_permisos),
     ("El cierre vuelve con device_commit_files", devuelve),
     ("La marca del tablero es interna", marca_interna),
+    ("Sobre una copia, existe lo que dice el listado", existe_por_el_listado),
 ]
 
 
