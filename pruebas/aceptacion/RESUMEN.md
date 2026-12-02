@@ -858,7 +858,7 @@ Al escribirse, las tres primeras filas y la última pasan (es lo de hoy, y no se
 
 ## P54 · Un alcance corto y fijo, y qué se registra
 
-Escenarios de la pieza, del encargo de P54 y P55 (2026-12-01) y de la decisión shared-memory/plugin-memoria#2026-12-01-4: «Alcance» es corto y fijo y solo cambia por una decisión que diga que lo amplía; una decisión se registra solo cuando cambia el alcance, es difícil de revertir, afecta a otro proyecto o persona, o reemplaza a otra, y lo demás va en «Avances»; una revisión entrega solo lo que bloquea; la apertura no propone focos; «Siguientes pasos» lleva diez como mucho y `cerrar.py` rechaza más.
+Escenarios de la pieza, del encargo de P54 y P55 (2026-12-01) y de la decisión shared-memory/plugin-memoria#2026-12-01-4: «Alcance» es corto y fijo y solo cambia por una decisión que diga que lo amplía; una decisión se registra solo cuando cambia el alcance, es difícil de revertir, afecta a otro proyecto o persona, o reemplaza a otra, y lo demás va en «Avances»; una revisión entrega solo lo que bloquea; la apertura no propone focos; «Siguientes pasos» lleva diez como mucho (lo de más lo mueve el cierre a una nota del taller desde P70).
 
 **Cómo están planteadas.** `P54_alcance_y_registro.py` escribe una raíz pequeña con el proyecto `ventas/campana` y tantas tareas como pide cada fila, corre `cerrar.py` con la cuenta de su responsable y mira el código de salida, el «error» y si algo cambió. Las cuatro últimas filas leen el texto de las skills, porque lo que cambian es lo que Claude hace al leerlas. El límite cuenta solo cuando el cierre escribe `proyecto.md`: una decisión a mitad de sesión no lo toca.
 
@@ -867,9 +867,9 @@ Al escribirse pasan la primera, la quinta y la última (lo de hoy, o lo que ya t
 | Título que imprime | Situación | Tiene que pasar | La pone en verde |
 |---|---|---|---|
 | Diez tareas se escriben | Un cierre deja diez tareas | Se escriben la entrada y `proyecto.md` | — (ya pasa) |
-| Once tareas se escriben y se preguntan | Un cierre deja once, con una decisión | Sale con 0, escribe la entrada, la decisión y `proyecto.md`, devuelve `pasos_de_mas` 11 y la respuesta dice el límite de diez y cuántas deja (#2026-12-02) | P54 |
-| La comprobación las cuenta sin escribir | Lo mismo con `--comprobar` | Sale con 0, no escribe nada y devuelve `pasos_de_mas` 11 | P54 |
-| Un proyecto con doce tiene que recortarlas | Un proyecto con doce; un cierre que solo reescribe el `Estatus`, otro que quita dos, y uno con diez que añade un paso numerado | El primero se escribe y devuelve `pasos_de_mas` 12; el segundo se escribe; el tercero cuenta 11, como la apertura | P54 |
+| Once tareas se escriben | Un cierre deja once, con una decisión | Sale con 0 y escribe la entrada, la decisión y `proyecto.md`. **Cambiada por P70** (#2026-12-02-4): ya no mira `pasos_de_mas` ni la pregunta, que se retiraron; qué pasa con los pasos de más lo prueba P70 | P54 |
+| La comprobación no escribe | Lo mismo con `--comprobar` | Sale con 0 y no escribe nada. **Cambiada por P70**: ya no mira `pasos_de_mas` | P54 |
+| Un proyecto con doce se escribe | Un proyecto con doce; un cierre que solo reescribe el `Estatus`, otro que quita dos, y uno con diez que añade un paso numerado | Los dos primeros se escriben; el tercero cuenta once, como la apertura, y mueve dos a la nota. **Cambiada por P70**: ya no mira `pasos_de_mas` | P54 |
 | Una decisión a mitad de sesión no la frena el límite | El proyecto con doce registra una decisión sola | Se escribe | — (ya pasa) |
 | La apertura no propone focos | La apertura completa y `session/SKILL.md` | Ni la RESPUESTA ni la skill piden focos ni «¿por cuál empezamos?»; la skill dice que no se propone ninguno | P54 |
 | Qué se registra como decisión | `escribir.md` sección 4 y `cerrar.md` | Dicen los cuatro casos y que lo demás va en «Avances» | P54 |

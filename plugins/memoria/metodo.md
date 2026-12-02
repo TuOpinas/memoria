@@ -1,4 +1,4 @@
-# Método de trabajo · versión 1.32.5 · huella 4390fba · generado desde el plugin memoria, no se edita a mano
+# Método de trabajo · versión 1.32.5 · huella 6bfdd62 · generado desde el plugin memoria, no se edita a mano
 
 Esta carpeta es una memoria de trabajo: cada área documenta aquí sus proyectos y la IA la lee antes de ayudar. Esta página basta para trabajar en ella sin el plugin, con Gemini, con otra IA o a mano. Lo propio de esta organización (áreas, responsables, quién es quién, reglas de la casa, zona horaria) está en `guia.md`. El método completo: https://decisionbits.com/docs/method
 
@@ -61,5 +61,5 @@ Una decisión se cita como `area/proyecto#AAAA-MM-DD`; si hay más de una ese d�
    Escribió: entregables/x.md, taller/y.md
    Sesión de: Nombre Apellido · sin plugin
    ```
-2. En `proyecto.md`, el `Estatus` se reescribe: una línea `AAAA-MM-DD · **lo último que se completó y lo que sigue**` y debajo `Se completó`, `Siguiente`, `Falta decidir` y `Preocupa`. Se ponen al día los `Siguientes pasos`, diez como mucho (lo hecho sale, y lo que no es de las próximas sesiones va a una nota de `taller/` que un paso nombra), y la `actualizado` de la cabecera.
+2. En `proyecto.md`, el `Estatus` se reescribe: una línea `AAAA-MM-DD · **lo último que se completó y lo que sigue**` y debajo `Se completó`, `Siguiente`, `Falta decidir` y `Preocupa`. Se ponen al día los `Siguientes pasos`, diez como mucho y por orden de prioridad (lo hecho sale; lo que pasa de diez va, por el orden de la lista, arriba de `taller/siguientes-pasos-archivados.md` bajo la fecha del día, y el décimo paso nombra esa nota), y la `actualizado` de la cabecera.
 3. Relee cada archivo justo antes de escribirlo: otra persona puede haberlo cambiado.

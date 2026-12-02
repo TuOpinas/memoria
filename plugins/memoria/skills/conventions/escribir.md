@@ -71,7 +71,7 @@ Las secciones van en este orden, el mismo patrón que el área (sección 2): có
 
 **The scope is short and fixed** (shared-memory/plugin-memoria#2026-12-01-4). «Alcance» says what the project is for, in a few lines, and everything else is checked against it: a piece, a suggestion or a review finding says which line of the scope it serves, and what serves none is «outside the scope». It changes only by a decision that says it extends it, shown before going on (section 4).
 
-**«Siguientes pasos» holds at most ten tasks**: the next ones, not every idea. What is done leaves, two that are one become one, and what is not for the next sessions goes to a note in `taller/` that one task names. The cap never blocks a close (shared-memory/plugin-memoria#2026-12-02): a close that leaves more is written and comes back with `pasos_de_mas`, and the session asks once which leave.
+**«Siguientes pasos» holds at most ten tasks**: the next ones, not every idea, in order of priority. What is done leaves and two that are one become one. The cap never blocks a close: when more than ten remain, the close keeps the first nine and moves the rest, without asking, to `taller/siguientes-pasos-archivados.md`, a workshop note with its header where each close adds its steps on top under its date, and the tenth task names that note (decisionbits-product/plugin#2026-12-02-4). A task taken back from the note goes up to the list by hand.
 
 Cada línea de `Siguientes pasos` es una **tarea**: así se la llama al hablar con la persona, en el tablero y en lo que se escribe fuera de esa sección (1.24); la sección conserva su nombre.
 
