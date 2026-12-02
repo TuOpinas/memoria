@@ -37,6 +37,8 @@ The light path: a piece or a version travels by one pull request, one reviewer a
 
 **Done** means: the piece's acceptance tests pass and the suite of «How it is tested» stays green. A piece with tests is on the list of active pieces before its pull request is ready for review; from then on CI requires its tests to pass. A technical piece, without scenarios, has no tests and is not on the list. **Stop** also if a test fails for a reason you cannot explain or fix without changing it, or if the scenarios contradict the design.
 
+**A change to a gate** (a check, a review, an approval, a test the kit requires) says what guarantee it gave and what gives it now, or that the gap is accepted and by whom, looking at what is already measured; a gate is kept for the guarantee it gives, not for its form (decisionbits-product/method#2026-12-02-6).
+
 **What the check does not close** (accepted, tecnologia/metodologia-desarrollo#2026-12-01-4): «red first» is checked only while the pull request is a draft (one opened ready, or a push that brings tests and code at once, shows only green); the «Review:» line is checked only for being there, not for what it says; the code the tests import runs in their process and could cheat. The review, whoever merges and the verification see the rest.
 
 **Every claim of progress** («done», «passes», «fixed») comes with a tool's evidence: the tests' output, the commit, the link.
