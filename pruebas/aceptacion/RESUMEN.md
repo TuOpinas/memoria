@@ -836,3 +836,22 @@ Hoy fallan todas las filas, y deben: la pieza aún no existe (`verificar.sh` no 
 
 - Ninguna necesita pytest ni node; la de `verificar.sh` necesita bash. Importan de `flujo.py` solo el informe y la carpeta temporal, sin cambiarlo.
 - Partes que ya pasan hoy: sin la receta o con la dirección actual no sale ningún hallazgo de la receta (por eso las filas 2 y 3 llevan el control añadido).
+
+## P57 · Un cierre de una cuenta de fuera del proyecto se rechaza
+
+Escenarios de la pieza, del encargo de P57 (2026-12-01): `cerrar.py` rechaza la escritura de una cuenta que ni responde por el proyecto ni colabora en él, según la tabla de áreas de `guia.md` y la línea «Colabora:» del proyecto; la lectura sigue abierta.
+
+**Cómo están planteadas.** `P57_cierre_de_fuera.py` escribe una raíz pequeña en una carpeta temporal: dos áreas, ventas (responsable Ana Pérez, colabora Rosa Díaz) y compras (responsable Pedro Gil), y el proyecto `ventas/campana` con «Colabora: Marta Ruiz». Cada fila corre `cerrar.py` con `--cuenta` en una raíz nueva y mira el código de salida, el «error» del JSON y si el registro cambió. La última fila corre `abrir.py`. Sin `--cuenta`, `cerrar.py` no sabe quién escribe y sigue como hoy: la skill siempre la pasa.
+
+Al escribirse, las tres primeras filas y la última pasan (es lo de hoy, y no se debe romper) y las otras cuatro fallan, y deben: la pieza aún no existe.
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| La responsable del área cierra | Ana cierra una sesión | Se escribe la entrada | — (ya pasa) |
+| Quien colabora en el área cierra | Rosa, en la columna «Colabora» de ventas | Se escribe | — (ya pasa) |
+| Quien colabora en el proyecto cierra | Marta, solo en «Colabora:» del proyecto | Se escribe | — (ya pasa) |
+| El responsable de otra área no cierra aquí | Pedro, responsable de compras | Sale con 1, no escribe nada, y el error nombra su cuenta, dice que escribe Ana Pérez y que se pide entrar en «Colabora:» | P57 |
+| Una cuenta que no está en la raíz no cierra | Una cuenta en ninguna fila de `guia.md` | Lo mismo | P57 |
+| Una decisión de una cuenta de fuera no se registra | Esa cuenta registra una decisión a mitad de sesión | `decisiones.md` no cambia; el mismo error | P57 |
+| La comprobación de una cuenta de fuera se rechaza | Esa cuenta llama con `--comprobar` | Sale con 1 y el mismo error, para no preparar el cierre en balde | P57 |
+| Una cuenta de fuera sigue pudiendo leer | Esa cuenta abre la sesión | `abrir.py` corre e imprime el proyecto | — (ya pasa) |
