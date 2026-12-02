@@ -110,8 +110,6 @@ python3 "$AQUI/../sesion/probar_preparar.py"
 python3 "$AQUI/../sesion/probar_permisos.py"
 # el cierre escribe con cerrar.py, archivo por archivo y sin pisar a nadie (1.20)
 python3 "$AQUI/../sesion/probar_cerrar.py"
-# la migración a la estructura de la 1.22 (migrar_estructura.py), solo en las áreas de la cuenta
-python3 "$AQUI/../sesion/probar_migrar.py"
 # la página con el detalle de cada proyecto aparte (1.19): cuántos textos se traen y cuándo
 python3 "$AQUI/probar_textos.py"
 # «Por persona» (1.23): sesiones del mismo día, «Escribió:» y «Publicó:», quien colabora en un área
@@ -127,7 +125,7 @@ python3 "$AQUI/montar.py" "$TABLERO/vista.html" "$OUT/completo" "$OUT/completo-c
 python3 "$AQUI/montar.py" "$TABLERO/vista.html" "$OUT/migrado" "$OUT/migrado.html"
 # la misma raíz migrada a la estructura de la 1.22 por la cuenta de Ana (raíz mezclada: lo de Beto sigue como estaba)
 rm -rf "$OUT/raiz-122"; cp -R "$OUT/raiz" "$OUT/raiz-122"
-python3 "$TABLERO/../sesion/migrar_estructura.py" "$OUT/raiz-122" --cuenta ana@ejemplo.test >/dev/null
+python3 "$AQUI/../herramientas/migrar_estructura.py" "$OUT/raiz-122" --cuenta ana@ejemplo.test >/dev/null
 python3 "$TABLERO/generar_vista.py" "$OUT/raiz-122" "$OUT/estructura" --version "${VERSION:-prueba}" >/dev/null
 python3 "$AQUI/comprobar_122.py" "$OUT/completo" "$OUT/estructura"
 python3 "$AQUI/montar.py" "$TABLERO/vista.html" "$OUT/estructura" "$OUT/estructura.html"

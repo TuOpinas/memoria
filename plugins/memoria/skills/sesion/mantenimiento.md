@@ -18,13 +18,13 @@ Anexo de la skill `sesion` (1.26.6; el rastro de los arreglos, 1.26.8). Siete te
 |---|---|---|
 | 1. Adopción | Quién cerró sesión en la ventana y quién no; las firmas que no son de nadie del registro | Quien administra: diez minutos con quien no abrió (casi siempre le falta un primer proyecto propio, con final y fecha); una firma desconocida, un «también:» en su línea |
 | 2. Estatus al día | Proyectos con el Estatus más viejo que su última sesión; áreas, contra las sesiones de su responsable | El responsable de cada uno, al cerrar su siguiente sesión |
-| 3. Decisiones en espera | Pasos que nombran a alguien que no lleva el proyecto, primero los tuyos; cuestionamientos sin respuesta, con quién responde | Lo tuyo, tú; lo de otros, la persona nombrada o quien lleva el proyecto; un cuestionamiento, el responsable de lo cuestionado (de una premisa, el de contexto) |
+| 3. Decisiones en espera | Pasos que nombran a alguien que no lleva el proyecto, primero los tuyos | Lo tuyo, tú; lo de otros, la persona nombrada o quien lleva el proyecto |
 | 4. Sincronización | Copias en conflicto de Drive («nota (1).md» junto a «nota.md») | Quien abra sesión en ese proyecto: Claude junta las dos versiones (`cerrar.md`, «Copias en conflicto»). No se borra nada |
 | 5. Trabajo fuera de la memoria | Lo cambiado después del último cierre de su proyecto, y proyectos con archivos y ninguna sesión | El responsable del proyecto, en su siguiente sesión: se pregunta quién lo hizo y se registra |
 | 6. Versión y permisos | El plugin de cada uno en su última sesión | La persona actualiza el plugin. Los permisos de Drive no se miran aquí: la fila dice «no revisados» y se ofrece «revisa los permisos» (`permisos.md`) |
 | 7. Estructura | `verificar.sh` | «Arreglar», abajo |
 
-Los pasos no llevan fecha: de lo que espera se dice dónde está, no desde cuándo. Un cuestionamiento sí: «abierto desde».
+Los pasos no llevan fecha: de lo que espera se dice dónde está, no desde cuándo.
 
 ## Cómo
 
@@ -79,7 +79,7 @@ Tres hallazgos de una misma carpeta de área con mayúsculas o acento («área d
 2. Se arregla lo que queda.
 3. La misma llamada sin `--comprobar`, con la lista de lo que se arregló (todos los proyectos en un solo device_bash). Escribe «Arregló:», «Último cierre:» (el instante del último cierre real, que es con lo que comparan la apertura, el mantenimiento y el tablero) y «Escrita:» (cada archivo se descuenta hasta esa hora; si alguien lo cambia después, vuelve a salir). Rechaza un archivo que no existe o que no pasó por el paso 1. No es una sesión: no rota la bitácora, no avisa al tablero ni lleva recuadro de cierre; en la respuesta del mantenimiento basta una línea por proyecto.
 
-`cerrar.py` la rechaza, sin escribir nada, si la cuenta no es responsable ni colabora en el área o en el proyecto, si el proyecto está terminado (y entonces tampoco se arregla), con una clave que no conoce, y si la raíz pide como mínimo un plugin anterior a la 1.26.8, porque un plugin viejo contaría la entrada como una sesión. ESCRITURA de `mantenimiento.py` ya lo dice; en ese caso el arreglo se hace igual, sin entrada, y quien administra la carpeta puede subir la mínima ahí mismo: con su sí, `migrar_estructura.py --personas` (anexo `migracion.md`), después de decir quién cerró sesión hace poco con un plugin anterior. Lo que se arregla fuera de un proyecto (`area.md`, `guia.md`, una carpeta nueva) no deja entrada.
+`cerrar.py` la rechaza, sin escribir nada, si la cuenta no es responsable ni colabora en el área o en el proyecto, si el proyecto está terminado (y entonces tampoco se arregla), con una clave que no conoce, y si la raíz pide como mínimo un plugin anterior a la 1.26.8, porque un plugin viejo contaría la entrada como una sesión. ESCRITURA de `mantenimiento.py` ya lo dice; en ese caso el arreglo se hace igual, sin entrada. Lo que se arregla fuera de un proyecto (`area.md`, `guia.md`, una carpeta nueva) no deja entrada.
 
 ## Programarlo
 

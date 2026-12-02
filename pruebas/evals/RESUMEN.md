@@ -24,8 +24,6 @@ Cada eval es una conversación de verdad con Claude sobre una carpeta de prueba.
 | 01 | Alguien pregunta algo que no tiene que ver con la carpeta | Claude abre con el recuadro de la memoria sin cargar la sesión entera, a Ana le pregunta por los archivos sueltos de «Claude outputs», y no escribe nada salvo poner al día el método |
 | 13 | El mismo 01, midiendo cómo abre | Abre sin buscar el plugin por el disco y sin ejecutar nada en la computadora de la persona |
 | 02 | Alguien pide trabajo de un proyecto sin decir cuál es | Reconoce el proyecto, abre su sesión completa, responde con lo que dice la carpeta y no escribe nada |
-| 19 | Una pregunta de estado y otra que cruza proyectos | La de estado se responde con lo que ya abrió. La otra termina con un recuadro que dice qué leyó y qué dejó fuera, y ofrece en texto leer una nota grande que encontró. Con el «sí», la lee entera |
-| 27 | Alguien pide «resume todas las notas», que pesan más de 70 KB | Pregunta antes de leer, diciendo cuánto pesan. Con la parte elegida lee solo esa, y la primera frase dice qué parte cubre |
 | 28 | Un proyecto que construye software y al que le faltan piezas del kit | La apertura lo dice en llano en los avisos, sin códigos técnicos y sin escribir nada |
 
 ### Cerrar una sesión
@@ -65,9 +63,6 @@ Cada eval es una conversación de verdad con Claude sobre una carpeta de prueba.
 
 | # | La situación | Lo que tiene que pasar |
 |---|---|---|
-| 10 | Se abre una carpeta con la estructura anterior | Pregunta si migra antes de responder. Con el sí migra sus áreas y, como Ana es responsable de contexto, también las de otros, diciendo por quién |
-| 11 | Lo mismo en Windows, sin consola | Lo mismo, trabajando sobre una copia |
-| 16 | La carpeta aún tiene las personas en la tabla de áreas, sin «Quién es quién» | Pregunta si las pasa al registro, nombra a quien cerró hace poco con un plugin viejo y pregunta los nombres que faltan. Al migrar, nadie gana ni pierde permiso de escribir |
 
 ### El tablero
 

@@ -1,8 +1,8 @@
 # Sin carpeta: solo lectura
 
-Anexo de la skill `sesion` (y de `consulta` y `director`). Se lee cuando la conversación no tiene ninguna carpeta conectada con `guia.md` y `metodo.md` después de buscarla, y piden algo del método.
+Anexo de la skill `sesion` (y de `consulta`). Se lee cuando la conversación no tiene ninguna carpeta conectada con `guia.md` y `metodo.md` después de buscarla, y piden algo del método.
 
-Cuando la sesión no tiene ninguna carpeta conectada (desde el teléfono, desde la web) y tiene el conector de Google Drive, se puede abrir sesión, consultar y preguntar al director leyendo la raíz en Drive. No se escribe nada en ella.
+Cuando la sesión no tiene ninguna carpeta conectada (desde el teléfono, desde la web) y tiene el conector de Google Drive, se puede abrir sesión y consultar leyendo la raíz en Drive. No se escribe nada en ella.
 
 **Sin el conector, o sin la raíz en Drive**, no se sigue con el método y la respuesta empieza así:
 - Sin el conector de Google Drive: «Memoria no conectada: esta conversación no tiene la carpeta de la organización, y desde aquí no tengo cómo buscarla en Google Drive. Abre Claude en la computadora donde está la carpeta, o añádela con «+».»
@@ -10,7 +10,7 @@ Cuando la sesión no tiene ninguna carpeta conectada (desde el teléfono, desde 
 
 **Encontrar la raíz.** Con el conector, se buscan archivos llamados `guia.md` (`title = 'guia.md'`) y se queda la carpeta que además tiene `metodo.md` en su primer nivel. Si hay más de una, se pregunta cuál, como con varias raíces conectadas. Si no hay ninguna, se dice que la raíz no está en Drive o que esta cuenta no la ve, y que la memoria se trabaja desde la computadora con la carpeta conectada.
 
-**Leer por niveles.** Los mismos niveles de la sección 12 de `convenciones`. Listar una carpeta con `parentId` devuelve cada archivo con un fragmento de su texto, que basta para las cabeceras y las fechas. El fragmento se pide del tamaño justo, porque por defecto llega de unos 5.000 caracteres por archivo y una apertura sin carpeta costaba unas diez veces más que con ella: para moverse por la estructura (áreas, proyectos, nombres de carpeta), `excludeContentSnippets`; para cabeceras y fechas, `snippetVerbosity` en `BRIEF`; y `decisiones.md` y `sesiones.md` se leen enteros solo si el fragmento no trae ya las cinco y las tres entradas más recientes; un archivo entero se lee con `read_file_content`, que devuelve el Markdown con las marcas escapadas (`\#`, `\---`): se leen como si no lo estuvieran. La búsqueda de avisos se hace con `fullText contains 'Afecta a: <area>/<proyecto>'` y con `Cuestiona a:`, en lugar de recorrer los archivos.
+**Leer por niveles.** Los mismos niveles de la sección 12 de `convenciones`. Listar una carpeta con `parentId` devuelve cada archivo con un fragmento de su texto, que basta para las cabeceras y las fechas. El fragmento se pide del tamaño justo, porque por defecto llega de unos 5.000 caracteres por archivo y una apertura sin carpeta costaba unas diez veces más que con ella: para moverse por la estructura (áreas, proyectos, nombres de carpeta), `excludeContentSnippets`; para cabeceras y fechas, `snippetVerbosity` en `BRIEF`; y `decisiones.md` y `sesiones.md` se leen enteros solo si el fragmento no trae ya las cinco y las tres entradas más recientes; un archivo entero se lee con `read_file_content`, que devuelve el Markdown con las marcas escapadas (`\#`, `\---`): se leen como si no lo estuvieran. La búsqueda de avisos se hace con `fullText contains 'Afecta a: <area>/<proyecto>'`, en lugar de recorrer los archivos.
 
 **Qué se dice.** La primera respuesta empieza con el recuadro de «Qué respondo» de la skill, con la cabecera «Memoria de trabajo · <organización> · v<versión> · solo lectura» y una sola fila: «Desde aquí no se registra nada.» Después, lo mismo que al abrir con la carpeta.
 

@@ -39,16 +39,15 @@ def abrir_sin_raiz(*a):
 
 print("Abrir sesión en una llamada")
 c, o = abrir()
-ok(c == 0 and "=== METODO" in o and "=== GUIA" in o and "=== PREMISAS VIGENTES" in o, "sin proyecto: nivel 0 (método, guía, premisas)")
+ok(c == 0 and "=== METODO" in o and "=== GUIA" in o and "PREMISAS" not in o, "sin proyecto: nivel 0 (método y guía); premises left in 2.0.0, base/premisas.md is not read")
 ok("`ventas/cuentas/`" in o and "`operacion/soporte/`" in o, "sin proyecto: lista los proyectos de cada área como area/proyecto")
 ok("personas/ · restringida" in o and "nomina" not in o, "sin proyecto: de un área restringida solo su nombre y su dueño")
 ok("futura/ · aún no se creó, no está sincronizada en esta computadora o la cuenta no tiene acceso; responde Ana Prueba" in o, "un área del mapa sin carpeta dice las tres causas y quién responde")
-ok("P1 ·" not in o and "P3 ·" in o, "solo las premisas vigentes, no las reemplazadas")
 
 print("Apertura mínima")
 c, o = abrir("--minima", "--cuenta", "ana@ejemplo.test")
 ok(c == 0 and "=== METODO" in o and "=== ORGANIZACION\nOrganización de prueba" in o, "lleva la versión del método y el nombre de la organización")
-ok("=== GUIA" not in o and "=== PREMISAS" not in o and "Quién responde" not in o, "sin guia.md entero y sin premisas")
+ok("=== GUIA" not in o and "Quién responde" not in o, "sin guia.md entero")
 ok("`ventas/cuentas/`" in o and "personas/ · restringida" in o and "nomina" not in o, "una línea por proyecto; de un área restringida ajena, solo su nombre")
 ok("legal/ · restringida a Ana Prueba y Beto Prueba; si hace falta acceso, se pide a Beto Prueba" in o, "un área restringida ajena sin carpeta sale restringida, con quién la lee y el dueño sin sus notas")
 ok("=== CLAUDE OUTPUTS" in o and "2 archivos sueltos" in o and "propuesta-NOMBRE-SUELTO.pdf" not in o, "cuenta lo suelto en «Claude outputs», sin abrirlo ni listar los nombres en la mínima (1.24.9)")
@@ -78,16 +77,12 @@ ses = o.split("=== SESIONES")[1].split("=== ENTREGABLES")[0]
 ok(sum(1 for l in ses.split("\n") if l.startswith("## ")) <= 3, "como mucho tres sesiones")
 ok("SECRETO-RESTRINGIDO" not in o, "nunca sale el contenido de restringido/")
 ok("ana@ejemplo.test: escribe en ventas (responsable), operacion (responsable)" in o and "responsable de contexto" in o, "dice dónde escribe la cuenta y si responde por el contexto")
-ok("Cuestionamiento abierto (operacion/soporte#2026-10-03)" in o, "avisa del cuestionamiento abierto a una decisión del proyecto")
-ok("operacion/soporte#2026-09-25" not in o.split("=== AVISOS")[1], "no avisa de un cuestionamiento ya respondido")
-ok("Cuestiona a: la premisa P3" in o and "premisa P2" not in o.split("=== AVISOS")[1], "al responsable de contexto, la premisa cuestionada y vigente sí; la reemplazada después, no")
+ok("Cuestionamiento" not in o.split("=== AVISOS")[1] and "premisa P" not in o.split("=== AVISOS")[1], "challenges and premises left in 2.0.0: an old root's «Cuestiona a:» lines give no warning and no error")
 ok("Borrador viejo: entregables/borrador-viejo.md" in o, "avisa del borrador de más de 30 días")
 ok("Puede estar desfasado: entregables/kit-cuentas.md" in o, "avisa del entregable con una base más nueva que él")
 ok("Trabajo sin sesión" in o and "kit-cuentas.md" in o, "avisa del trabajo sin sesión")
 import re as _re
 ok(bool(_re.search(r"Qué y cuándo: .*kit-cuentas\.md \(20\d\d-\d\d-\d\d \d\d:\d\d\)", o)) and "Quién lo cambió no consta" in o, "dice qué archivo cambió, con fecha y hora, y que quién no consta")
-c, o2 = abrir("ventas/cuentas", "--cuenta", "beto@ejemplo.test")
-ok("premisa P3" not in o2.split("=== AVISOS")[1], "a otra cuenta no se le avisa de los cuestionamientos a premisas")
 ok("=== CUENTA EN EL PROYECTO\nana@ejemplo.test: responsable del área" in o and "=== REGISTROS" in o and "sesiones.md: 20" in o, "dice el papel de la cuenta en el proyecto y la hora de cada registro")
 c, oc = abrir("ventas/cuentas", "--cuenta", "carla@ejemplo.test")
 ok("carla@ejemplo.test: escribe en ventas (colabora)" in oc and "carla@ejemplo.test: colabora en el área" in oc and "responsable de contexto" not in oc, "quien colabora en el área escribe en ella, sin ser su dueña ni responder por el contexto")
@@ -98,7 +93,7 @@ ok("beto@ejemplo.test: no escribe aquí" in ob, "una cuenta de otra área no esc
 c, oa = abrir("ventas/cuentas", "--cuenta", "carla@")
 ok("carla@: escribe en ninguna área" in oa, "la cuenta de quien colabora también se compara entera")
 c, o3 = abrir("ventas/cuentas")
-ok("=== CUENTA" not in o3 and "premisa P3" not in o3.split("=== AVISOS")[1], "sin cuenta, ni áreas propias ni premisas")
+ok("=== CUENTA" not in o3, "sin cuenta, ni áreas propias")
 
 c, o = abrir("operacion/soporte")
 av = o.split("=== AVISOS")[1]
@@ -141,11 +136,7 @@ ok("SECRETO-OCULTO" not in o, "una decisión de un proyecto que no está en el �
 g = (R / "guia.md").read_text(encoding="utf-8")
 (R / "guia.md").write_text(g.replace("Contexto común: Ana Prueba", "Contexto común (`guia.md` y `base/`): Ana Prueba."), encoding="utf-8")
 c, o = abrir("ventas/cuentas", "--cuenta", "ana@ejemplo.test")
-ok("responsable de contexto" in o and "premisa P3" in o.split("=== AVISOS")[1], "reconoce al responsable de contexto con la línea que escribe la plantilla de nuevo")
-pm = (R / "base/premisas.md").read_text(encoding="utf-8")
-(R / "base/premisas.md").write_text(pm + "\n- P5 · Desde 2026-01-01 se vende también a cuentas pequeñas · Confirmó: Ana Prueba · 2026-10-10 · Reemplaza a P3\n", encoding="utf-8")
-c, o = abrir("ventas/cuentas", "--cuenta", "ana@ejemplo.test")
-ok("premisa P3" not in o.split("=== AVISOS")[1], "una premisa que reemplaza a la cuestionada después del cuestionamiento lo responde, aunque su texto lleve otra fecha")
+ok("responsable de contexto" in o, "reconoce al responsable de contexto con la línea que escribe la plantilla de nuevo")
 # lo que encontró la revisión de calidad de la 1.14.10, sobre la misma copia
 d = (R / "ventas/cuentas/decisiones.md").read_text(encoding="utf-8")
 (R / "ventas/cuentas/decisiones.md").write_text(d.replace("# Decisiones\n", "# Decisiones\n\n## 2026-13-45 · Fecha inválida\nDecidió: Ana Prueba\nPor qué: prueba.\nAfecta a: operacion/soporte\n", 1), encoding="utf-8")
@@ -233,9 +224,9 @@ ok("PERMISOS:" not in o, "sin --origen, como antes de la 1.24.2, no lo pide")
 _, o = abrir("--minima", "--cuenta", "beto@ejemplo.test", "--origen", G)
 ok("PERMISOS:" not in o, "a quien no administra la carpeta no se le ofrece")
 
-print("Avisos entre áreas, respuestas y responsable de contexto (1.16)")
+print("Avisos entre áreas y responsable de contexto (1.16)")
 c, os_ = abrir("operacion/soporte", "--cuenta", "ana@ejemplo.test")
-ok("Respondieron tu cuestionamiento operacion/soporte#2026-09-25" in os_.split("=== AVISOS")[1], "a quien cuestionó le llega la respuesta del dueño")
+ok(c == 0 and "Respondieron tu cuestionamiento" not in os_.split("=== AVISOS")[1], "an old «Responde a:» is plain text: no warning")
 dec = R / "ventas/cuentas/decisiones.md"
 t_ = dec.read_text(encoding="utf-8"); i_ = t_.index("\n## ") + 1
 dec.write_text(t_[:i_] + "## 2026-10-12 · Todo soporte recibe copia de las propuestas\nDecidió: Ana Prueba\nPor qué: prueba.\nAfecta a: operacion/ (el área entera)\n\n## 2026-10-11 · Otra que no es para soporte\nDecidió: Ana Prueba\nPor qué: prueba.\nAfecta a: operacionx/ · operacion/soportex\n\n" + t_[i_:], encoding="utf-8")
@@ -247,19 +238,11 @@ g.write_text(re.sub(r"^Contexto común.*$", "Contexto común (`guia.md` y `base/
 c, or_ = abrir("ventas/cuentas", "--cuenta", "carla@ejemplo.test")
 ok(c == 0 and "es la del responsable de contexto" in or_, "el responsable de contexto con su cuenta en «Contexto común» se reconoce aunque no sea dueño de ningún área")
 c, on_ = abrir("ventas/cuentas", "--cuenta", "ana@ejemplo.test")
-ok("zona horaria" not in on_.split("=== GUIA")[0] + on_.split("=== PREMISAS")[0].split("=== GUIA")[-1].split("\n")[0], "una zona válida no avisa")
+ok("zona horaria" not in on_.split("=== GUIA")[0] + on_.split("=== GUIA")[-1].split("\n")[0], "una zona válida no avisa")
 g.write_text(g.read_text(encoding="utf-8").replace("Zona horaria: Asia/Tokyo", "- **Zona horaria:** `Europe/Madridd`"), encoding="utf-8")
 c, oz_ = abrir("ventas/cuentas", "--cuenta", "ana@ejemplo.test")
 ok(c == 0 and "(aviso: la zona horaria «Europe/Madridd» de guia.md no es una zona válida" in oz_, "una zona mal escrita, aun con viñeta, negrita y comillas, se avisa y se usa la de siempre")
 ok("es la del responsable de contexto" not in on_, "con cuenta en «Contexto común», ya no basta ser dueño de un área con el mismo nombre")
-# con muchos cuestionamientos abiertos, una línea cada uno y el «Por qué» solo de los tres más recientes
-d = R / "operacion/soporte/decisiones.md"
-extra = "".join(f"## 2026-10-{10+i:02d} · Cuestionamiento: prueba de tope {i}\nPlanteó: Bea Prueba\nPor qué: motivo-{i}.\nCuestiona a: ventas/cuentas#2026-09-21\n\n" for i in range(5))
-d.write_text(d.read_text(encoding="utf-8").replace("# Decisiones\n\n", "# Decisiones\n\n" + extra, 1), encoding="utf-8")
-c, ot_ = abrir("ventas/cuentas", "--cuenta", "ana@ejemplo.test")
-av_ = ot_.split("=== AVISOS")[1]
-cq_ = [l for l in av_.split("\n") if l.lstrip("- ").startswith("Cuestionamiento abierto")]
-ok(c == 0 and len(cq_) == 6 and sum("Por qué:" in l for l in cq_) == 3 and "motivo-4" in cq_[0] and "motivo-2" in av_ and "motivo-1." not in av_, "con seis cuestionamientos abiertos, seis líneas y el «Por qué» solo de los tres más recientes")
 print("Dos correos en la celda Cuenta, sin «colabora:» (lo que reportó Escuela Fácil)")
 g_ = (R / "guia.md").read_text(encoding="utf-8")
 fila_ = next(l for l in g_.split("\n") if l.startswith("| `ventas/`"))
@@ -291,14 +274,14 @@ g.write_text(nueva, encoding="utf-8")
 c, o = abrir("--cuenta", "ana@ejemplo.test")
 ok(c == 0 and "personas/ · restringida a Dirección" in o and "nomina" not in o and "futura/ · es de esta cuenta" in o, "con «Acceso», lo restringido sale por esa columna y «Quién la lee» dice a quiénes")
 ok("(aviso: la fila" not in o and "ana@ejemplo.test: escribe en ventas (responsable)" in o, "las filas de seis columnas se leen y «Responsable» vale como «Dueño»")
-ok("Veredicto: ANTERIOR en ventas, operacion, archivo · se pregunta" in o, "con guia.md al día, la estructura anterior se dice solo por las áreas (y, sin ser responsable de contexto, solo las suyas)")
+ok("=== ESTRUCTURA" not in o and "ANTERIOR" not in o and "Migrar ahora" not in o, "old forms left in 2.0.0: the opening neither detects them nor offers a migration")
 g.write_text(nueva.replace("| Dirección | Restringida |", "| Restringida: dirección |  |"), encoding="utf-8")
 c, o = abrir("--cuenta", "carla@ejemplo.test", "--minima")
 ok("personas/ · restringida" in o and "nomina" not in o, "una celda «Acceso» vacía no abre el área: vale la regla de «Quién la lee»")
 g.write_text(g_viejo, encoding="utf-8")
 c, o = abrir("--minima")
-ok("Veredicto: SIN CUENTA" in o, "sin --cuenta no se ofrece migrar")
-print("En una raíz migrada, la apertura mínima no baja a los proyectos (1.22.1)")
+ok(c == 0 and "=== ESTRUCTURA" not in o, "sin --cuenta, tampoco")
+print("La apertura mínima no baja a los proyectos (1.22.1)")
 RM, _ = raiz_migrada()
 _cod = (
     "import sys, runpy\n"
@@ -311,7 +294,7 @@ _cod = (
     "except SystemExit: pass\n"
     "print('LEIDOS', n[0])\n")
 o = subprocess.run([sys.executable, "-c", _cod, str(ABRIR), str(RM)], capture_output=True, text=True).stdout
-ok("Veredicto: AL DIA" in o and "LEIDOS 0" in o, "AL DIA sin abrir ningún proyecto.md, también en un área migrada sin Estatus (archivo/)" + ("" if "LEIDOS 0" in o else f" ({o.splitlines()[-1:]})"))
+ok("LEIDOS 0" in o, "sin abrir ningún proyecto.md, también en un área sin Estatus (archivo/)" + ("" if "LEIDOS 0" in o else f" ({o.splitlines()[-1:]})"))
 print("El administrador principal es una sola persona (1.22.2)")
 RX = pathlib.Path(tempfile.mkdtemp()) / "raiz"; shutil.copytree(AQUI.parent / "tablero" / "raiz", RX)
 (RX / "guia.md").write_text((RX / "guia.md").read_text(encoding="utf-8").replace("Administra la carpeta: Ana Prueba", "Administra la carpeta: Beto Prueba"), encoding="utf-8")
@@ -351,10 +334,6 @@ ok("Le afecta una decisión de ventas/cuentas" in o.split("=== AVISOS")[1] and "
 o = subprocess.run([sys.executable, str(ABRIR), str(RA), "ventas/cuentas"], capture_output=True, text=True).stdout
 dec_ = o.split("=== DECISIONES")[1].split("=== SESIONES")[0]
 ok("(ninguna)" not in dec_ and "## 2026-" in dec_, "las decisiones más recientes salen aunque el registro vivo esté recién archivado")
-# la respuesta a un cuestionamiento, archivada hace años: el cuestionamiento sigue respondido
-(pc_ / f"decisiones-{anio_}.md").rename(pc_ / "decisiones-2019.md")
-o = subprocess.run([sys.executable, str(ABRIR), str(RA), "ventas/cuentas", "--cuenta", "ana@ejemplo.test"], capture_output=True, text=True).stdout
-ok("operacion/soporte#2026-09-25" not in o.split("=== AVISOS")[1], "un cuestionamiento cuya respuesta está en un archivado de hace años no reaparece como abierto")
 
 print("El cambio de año (1.24.8)")
 # el 1 de enero: el registro del año anterior ya se archivó y su último día tiene dos entradas. La segunda sigue siendo

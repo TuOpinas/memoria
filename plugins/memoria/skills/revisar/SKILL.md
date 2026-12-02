@@ -24,8 +24,7 @@ Tres trabajos distintos sobre el mismo material: revisar un entregable, detectar
 1. El entregable completo, con su cabecera
 2. `decisiones.md` con sus archivados de este año y del anterior (`decisiones-<año>.md`) completo del proyecto
 3. Cada archivo listado en `basado_en`, con su fecha `actualizado`
-4. La skill `estilo`
-5. Si el documento sigue el brief o el comparativo, esa plantilla, que está en `plantillas/` dentro de la skill `nuevo`
+4. Si el documento sigue el brief o el comparativo, esa plantilla, que está en `plantillas/` dentro de la skill `nuevo`
 
 ## Las cinco comprobaciones
 
@@ -37,7 +36,7 @@ Tres trabajos distintos sobre el mismo material: revisar un entregable, detectar
 
 **4. Huecos.** Los huecos declarados en el documento siguen abiertos, o ya hay material para cerrarlos.
 
-**5. Estilo.** Los siete patrones de la skill `estilo`. Se cuentan los guiones largos y se comparan con el umbral: más de uno cada 500 palabras es muletilla. Las cifras sin fecha ni fuente se buscan aquí, pero no son estilo: son bloqueantes, porque el contrato las prohíbe.
+**5. Style.** The first sentence states the fact without announcing it, and every word that can be deleted without losing information goes. Las cifras sin fecha ni fuente se buscan aquí, pero no son estilo: son bloqueantes, porque el contrato las prohíbe.
 
 ## Qué respondo
 
@@ -95,7 +94,7 @@ Pasar de `borrador` a `vigente`. Es el único momento en que un documento se vue
 1. La revisión se pasó y no quedan hallazgos bloqueantes
 2. No hay huecos abiertos, o el responsable del proyecto los acepta de forma explícita y quedan escritos en el documento
 3. `basado_en` no está vacía y la cabecera lleva `aportacion` (si falta, se escribe ahora, con el responsable, porque es la línea del índice del área). Si el documento es material adoptado y no hay forma de reconstruir sus fuentes, el responsable del proyecto acepta el hueco de forma explícita y queda escrito en el documento, en una línea bajo el título: de quién venía el material, con qué fecha y por qué no hay trazabilidad. Esa línea no nombra rutas ni carpetas del sistema del que se migró
-4. **Lo pide el responsable del proyecto, y se comprueba.** El responsable es quien figura en `Quién participa` de `proyecto.md`, y su cuenta es la de su línea en «Quién es quién» de `guia.md` (en una raíz de hasta la 1.24, la primera de la celda Cuenta, antes de «colabora:»). Quien colabora en el área o en el proyecto no publica: su cuenta no cuenta como la del responsable. Se contrasta contra la cuenta desde la que se abrió esta sesión. Si no coinciden, no se publica, y se dice quién tiene que pedirlo. Si la identidad de la cuenta no está disponible, se pregunta quién lo pide y se anota en `sesiones.md` de quién vino la petición
+4. **Lo pide el responsable del proyecto, y se comprueba.** El responsable es quien figura en `Quién participa` de `proyecto.md`, y su cuenta es la de su línea en «Quién es quién» de `guia.md`. Quien colabora en el área o en el proyecto no publica: su cuenta no cuenta como la del responsable. Se contrasta contra la cuenta desde la que se abrió esta sesión. Si no coinciden, no se publica, y se dice quién tiene que pedirlo. Si la identidad de la cuenta no está disponible, se pregunta quién lo pide y se anota en `sesiones.md` de quién vino la petición
 
 Si falta cualquiera de los cuatro, se dice cuál falta y no se publica.
 
@@ -110,7 +109,7 @@ Publicar no es una decisión y no entra en `decisiones.md`. Lo que se decidió y
 
 ## Después de publicar
 
-Se avisa de quién consume este entregable, según las líneas `Afecta a:` y `basado_en` de otros proyectos que nombran este (y, en un proyecto sin migrar, «Consumen esto» de su `proyecto.md`), para que el responsable se lo comunique. El sistema no notifica a nadie, y no fingir que lo hace es parte del método.
+Se avisa de quién consume este entregable, según las líneas `Afecta a:` y `basado_en` de otros proyectos que nombran este, para que el responsable se lo comunique. El sistema no notifica a nadie, y no fingir que lo hace es parte del método.
 
 ---
 

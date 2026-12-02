@@ -5,7 +5,7 @@ description: Contrato base del metodo de trabajo: estructura de carpetas, cabece
 
 # Convenciones
 
-Contrato base del método. Si una skill contradice algo de aquí o de sus anexos, manda el contrato. Cuatro anexos viven junto a este archivo. `escribir.md` reúne lo que hace falta para escribir (estructura de `area.md` y `proyecto.md`, formatos de los registros, cabecera, rotación y prohibiciones) y se carga antes de cualquier escritura en la carpeta; para cerrar sesión, registrar una premisa o escribir el `Estatus` de un área basta con él, y para crear, guardar o publicar un documento, mover, migrar o montar se carga además este archivo. Los otros tres se leen solo cuando hacen falta: `raices.md` (varias raíces, traspasos, registro de una migración), `montaje.md` (montaje, publicación, bloque de instrucciones, programadores) y `sin-consola.md` (cómo se lee y se escribe cuando la raíz está conectada pero el shell de la computadora no la ve).
+Contrato base del método. Si una skill contradice algo de aquí o de sus anexos, manda el contrato. Cuatro anexos viven junto a este archivo. `escribir.md` reúne lo que hace falta para escribir (estructura de `area.md` y `proyecto.md`, formatos de los registros, cabecera, rotación y prohibiciones) y se carga antes de cualquier escritura en la carpeta; para cerrar sesión o escribir el `Estatus` de un área basta con él, y para crear, guardar o publicar un documento, mover, migrar o montar se carga además este archivo. Los otros tres se leen solo cuando hacen falta: `raices.md` (varias raíces, traspasos, registro de una migración), `montaje.md` (montaje, publicación, bloque de instrucciones, programadores) y `sin-consola.md` (cómo se lee y se escribe cuando la raíz está conectada pero el shell de la computadora no la ve).
 
 Versión del método: **1.32**
 
@@ -65,7 +65,7 @@ Si quien va a colaborar en un proyecto todavía no está en «Quién es quién»
 | Escribir el `Estatus` del área | sí | no |
 | Crear o cerrar un proyecto, o declarar quién colabora en él | sí | no |
 
-Una decisión de quien colabora vale como cualquier otra. Si el responsable no está de acuerdo, la reemplaza con una decisión suya o la cuestiona (sección 4), nunca la edita. En Drive, quien colabora en el área tiene escritura en la carpeta del área; quien colabora en un proyecto, solo en la carpeta de ese proyecto.
+Una decisión de quien colabora vale como cualquier otra. Si el responsable no está de acuerdo, la reemplaza con una decisión suya, nunca la edita. En Drive, quien colabora en el área tiene escritura en la carpeta del área; quien colabora en un proyecto, solo en la carpeta de ese proyecto.
 
 **Dos personas en el mismo proyecto no cierran sesión a la vez.** La carpeta no bloquea a nadie: si dos cierres escriben a la vez, el segundo puede pisar al primero. Por eso el cierre compara, antes de escribir, la hora de la última escritura de `proyecto.md`, `decisiones.md` y `sesiones.md` con la que vio al abrir, y si cambió, relee y suma lo suyo a lo que encontró (skill `sesion`, anexo `cerrar.md`). Reduce el riesgo, no lo elimina: lo que otra persona escribió y la carpeta compartida aún no bajó a esta computadora no se ve.
 
@@ -90,7 +90,7 @@ Una línea puede llevar, detrás, separados por «·»:
 
 `? · cuenta@` es una cuenta de la que no se sabe el nombre: escribe donde la tabla pone su correo, en Responsable o en Colabora, y `verificar` lo señala hasta que se complete. Cualquier otro correo suelto en la tabla no da escritura: solo cuenta lo que está en «Quién es quién», y un nombre o una cuenta escrita en dos líneas no es de nadie hasta que se corrija. Una cuenta va en una sola línea. Dos personas con el mismo nombre se distinguen con el segundo apellido o una inicial, y la marca la lleva quien llega después. Las personas de fuera que no trabajan con Claude en la raíz no van aquí: se escriben «Nombre Apellido (Organización)» (`escribir.md`, «Personas de fuera»).
 
-En los archivos vivos (la tabla de áreas, «Contexto común», «Quién participa» de los proyectos abiertos y la línea de un proyecto restringido en `area.md`) un nombre que no está en «Quién es quién» es un error que `verificar` señala, y no da acceso a nada. En los registros (`decisiones.md`, `sesiones.md`, premisas) no se comprueba: no se editan, y nombran también a quien ya se fue.
+En los archivos vivos (la tabla de áreas, «Contexto común», «Quién participa» de los proyectos abiertos y la línea de un proyecto restringido en `area.md`) un nombre que no está en «Quién es quién» es un error que `verificar` señala, y no da acceso a nada. En los registros (`decisiones.md`, `sesiones.md`) no se comprueba: no se editan, y nombran también a quien ya se fue.
 
 ### Independencia entre raíces
 
@@ -103,7 +103,7 @@ Valen para cualquier sistema de carpetas (Drive, OneDrive, iCloud…); el ejempl
 - Lectura de toda la raíz para todo el equipo, salvo lo restringido.
 - Escritura en la carpeta de un área solo para su responsable y quienes colaboran en ella, y en la de un proyecto, además, para quienes colaboran en ese proyecto (sección 1, «Quién colabora»).
 - Escritura en `guia.md` y en `base/` solo para el responsable de contexto. La IA escribe los dos, y solo puede hacerlo en la sesión de esa persona; desde la sesión de otra área prepara el texto y se lo pasa.
-- Administrar la carpeta compartida es de quien dirige la organización, o de una persona de su total confianza, y de nadie más. Es una sola persona, el administrador principal: administra la carpeta, responde por el contexto y es su dueña en Drive (propietaria en «Mi unidad», administradora en una unidad compartida). Lo lee todo, también lo restringido, y es quien migra la raíz entera cuando cambia la estructura (sección 11). Quien administra puede quitar cualquier restricción, así que todo lo que sigue se apoya en esa lista. `permisos.py` (skill `sesion`, «revisa los permisos») avisa si `guia.md` nombra a dos personas, si no es la dueña en Drive o si no lee un área restringida.
+- Administrar la carpeta compartida es de quien dirige la organización, o de una persona de su total confianza, y de nadie más. Es una sola persona, el administrador principal: administra la carpeta, responde por el contexto y es su dueña en Drive (propietaria en «Mi unidad», administradora en una unidad compartida). Lo lee todo, también lo restringido. Quien administra puede quitar cualquier restricción, así que todo lo que sigue se apoya en esa lista. `permisos.py` (skill `sesion`, «revisa los permisos») avisa si `guia.md` nombra a dos personas, si no es la dueña en Drive o si no lee un área restringida.
 
 ### Lo restringido
 
@@ -125,7 +125,7 @@ En el `fuentes/inventario.md` público queda la fila que dice que ese material e
 
 **Dónde escala.** En `restringido/` no entran nunca `proyecto.md`, `decisiones.md` ni `sesiones.md`. Si lo que hay que esconder es una decisión, el estado o el objetivo, el proyecto no se puede partir: se restringe entero.
 
-**El nombre se ve.** Quien no tiene acceso ve la carpeta en gris, con su nombre, y un botón para solicitarlo que llega a quien administra. Por eso la carpeta de dentro de un proyecto se llama siempre `restringido` y no dice de qué trata. Las áreas y los proyectos se siguen listando en `guia.md` y en `area.md` con su nombre y su responsable, estén restringidos o no: el equipo tiene que poder saber que existen y a quién pedir acceso; lo que no puede es leerlos. Y lo dicen: un área restringida lleva «Restringida» en su columna «Acceso» de `guia.md`, y una que lee todo el equipo, «Abierta»; la columna «Quién la lee» dice, con nombres de «Quién es quién», quién la lee sin escribir en ella (su responsable, quienes colaboran y quien administra la leen siempre), o «Todo el equipo» si está abierta. Quién lee un proyecto restringido y su `restringido/` lo dice una línea `Lo lee: Nombre, Nombre` en `Quién participa` de su `proyecto.md`; sin ella, su responsable, quienes colaboran y quien administra. En una `guia.md` sin migrar, que no tiene «Acceso» (sección 11, «Los nombres de antes de la 1.22»), vale la regla de hasta la 1.21: «Restringida» al inicio de «Quién la lee» (si la palabra aparece en otra parte de la celda sin negarla, también cuenta: ante la duda, se trata como restringida). Un proyecto restringido empieza su línea del bloque `Proyectos` de su `area.md` por esa palabra: `` - `slug/` — restringido: … ``. Decir en la línea que una parte del proyecto está en `restringido/` no lo declara restringido. Es lo único que deja ver que algo está restringido a quien sí puede leerlo, por ejemplo a la herramienta que genera un tablero con la cuenta de quien administra la carpeta.
+**El nombre se ve.** Quien no tiene acceso ve la carpeta en gris, con su nombre, y un botón para solicitarlo que llega a quien administra. Por eso la carpeta de dentro de un proyecto se llama siempre `restringido` y no dice de qué trata. Las áreas y los proyectos se siguen listando en `guia.md` y en `area.md` con su nombre y su responsable, estén restringidos o no: el equipo tiene que poder saber que existen y a quién pedir acceso; lo que no puede es leerlos. Y lo dicen: un área restringida lleva «Restringida» en su columna «Acceso» de `guia.md`, y una que lee todo el equipo, «Abierta»; la columna «Quién la lee» dice, con nombres de «Quién es quién», quién la lee sin escribir en ella (su responsable, quienes colaboran y quien administra la leen siempre), o «Todo el equipo» si está abierta. Quién lee un proyecto restringido y su `restringido/` lo dice una línea `Lo lee: Nombre, Nombre` en `Quién participa` de su `proyecto.md`; sin ella, su responsable, quienes colaboran y quien administra. Un proyecto restringido empieza su línea del bloque `Proyectos` de su `area.md` por esa palabra: `` - `slug/` — restringido: … ``. Decir en la línea que una parte del proyecto está en `restringido/` no lo declara restringido. Es lo único que deja ver que algo está restringido a quien sí puede leerlo, por ejemplo a la herramienta que genera un tablero con la cuenta de quien administra la carpeta.
 
 Si una organización necesita que ni el nombre de un área se vea, o que quien administra la carpeta compartida no pueda ver algo, ese caso se resuelve con una carpeta compartida aparte y se escribe en las reglas propias de `guia.md`.
 
@@ -149,7 +149,6 @@ RAIZ/
     contexto.md
     glosario.md
     sistemas.md
-    premisas.md       (opcional: las premisas que confirmó la dirección)
   <area>/
     area.md
     <proyecto>/
@@ -166,7 +165,7 @@ RAIZ/
 
 Tres niveles: área, proyecto, carpeta del proyecto. Un cuarto nivel significa que ahí había dos proyectos, con una excepción: dentro de `entregables/`, `taller/` y `fuentes/` se permite **un** nivel de agrupación cuando hay material suficiente para que la lista deje de leerse; el nombre de la subcarpeta sigue la convención de nombres y no lleva número de fase. Antes de crearla vale la pena probar con el asunto por delante del nombre del archivo, que agrupa igual en el listado y no añade nivel. `restringido/` no admite ninguno: es plano.
 
-`guia.md` es de la organización y solo de ella: qué es la carpeta, qué áreas hay con su responsable, quienes colaboran, quién las lee y su acceso, quién responde por el contexto, quién administra la carpeta compartida, quién es quién (el nombre y la cuenta de cada persona), las reglas propias de la casa y la receta para conectarse, y su zona horaria en una línea «Zona horaria:» si no es la de Ciudad de México, la que usan las fechas de la sesión y del tablero. Su título es «<Organización> · esta carpeta», y **el nombre de la organización**, el que usan el aviso de arranque y el tablero, es lo que va antes del «·». Nada de lo que es igual en cualquier organización entra ahí: eso vive en `metodo.md`, que genera el plugin y nadie edita, y que lleva este contrato, el estilo y el índice de skills para que funcionen también con otro modelo o con quien abra la carpeta sin el plugin.
+`guia.md` es de la organización y solo de ella: qué es la carpeta, qué áreas hay con su responsable, quienes colaboran, quién las lee y su acceso, quién responde por el contexto, quién administra la carpeta compartida, quién es quién (el nombre y la cuenta de cada persona), las reglas propias de la casa y la receta para conectarse, y su zona horaria en una línea «Zona horaria:» si no es la de Ciudad de México, la que usan las fechas de la sesión y del tablero. Su título es «<Organización> · esta carpeta», y **el nombre de la organización**, el que usan el aviso de arranque y el tablero, es lo que va antes del «·». Nada de lo que es igual en cualquier organización entra ahí: eso vive en `metodo.md`, que genera el plugin y nadie edita, y que lleva este contrato y el índice de skills para que funcionen también con otro modelo o con quien abra la carpeta sin el plugin.
 
 ### Los archivos de `base/`
 
@@ -175,23 +174,8 @@ Tres niveles: área, proyecto, carpeta del proyecto. Un cuarto nivel significa q
 | `contexto.md` | Quién es la organización, criterios transversales, qué datos son sensibles |
 | `glosario.md` | Vocabulario de la casa: siglas, nombres internos, qué significa cada cosa |
 | `sistemas.md` | Una tabla con cuatro columnas: sistema, para qué, quién da acceso, antes de usarlo |
-| `premisas.md` | Las premisas que la dirección dio por confirmadas: sobre qué apuesta la organización y qué no está en discusión ahora. Solo existe si hay alguna |
 
-Los tres primeros se leen a demanda, no al abrir sesión: `glosario.md` cuando aparece vocabulario de la casa, `sistemas.md` cuando el trabajo toca un sistema, `contexto.md` cuando la pregunta es sobre la organización. `premisas.md` se lee siempre al abrir, porque todo el trabajo se ancla en ella. La sección 12 lo fija.
-
-### Las premisas
-
-Una premisa es algo que la dirección confirmó y sobre lo que todos construyen: «este año vendemos solo en México», «el producto se construye en inglés». Las decide quien dirige la organización, las escribe el responsable de contexto en su sesión («registra como premisa que…», skill `sesion`), y viven en `base/premisas.md`, que es un registro: se añaden líneas y las que hay no se editan.
-
-```markdown
-## Premisas
-
-- P1 · Este año se vende solo en México · Confirmó: Nombre Apellido · 2026-10-15
-- P2 · El producto se construye en inglés · Confirmó: Nombre Apellido · 2026-10-11
-- P3 · Se vende en México y en Estados Unidos · Confirmó: Nombre Apellido · 2027-01-10 · Reemplaza P1
-```
-
-El identificador `P<n>` es correlativo y no se reutiliza. Una premisa que cambia no se corrige: se añade otra con `Reemplaza P<n>`, y la anterior queda como historia. Una premisa se cita como `premisa P<n>` desde una decisión, un entregable o un cuestionamiento (sección 4).
+Se leen a demanda, no al abrir sesión: `glosario.md` cuando aparece vocabulario de la casa, `sistemas.md` cuando el trabajo toca un sistema, `contexto.md` cuando la pregunta es sobre la organización.
 
 Las reglas propias de una organización no llevan archivo: van en `guia.md`, que es donde vive todo lo suyo. Son las que este contrato no puede prever, como un tipo de dato adicional que cuenta como confidencial, una convención de nombres para las áreas o vocabulario que conviene fijar antes de que cada quien lo escriba distinto. No pueden cambiar ni contradecir nada de lo que dice este documento; si alguna lo hace, manda este documento y se avisa al responsable de contexto.
 
@@ -243,8 +227,6 @@ El caso que más lo pide es un proyecto que se pliega dentro de otro, cuando dos
 
 ### Estructura de `fuentes/inventario.md`
 
-Si un proyecto tiene todavía `enlaces.md`, su nombre de antes de la 1.22 (sección 11), y hay que añadirle una fila, primero se renombra a `inventario.md` (está en la carpeta donde la cuenta escribe) y la fila va ahí: nunca un segundo archivo al lado.
-
 ```markdown
 | Qué es | Enlace | Qué tener presente |
 |---|---|---|
@@ -254,7 +236,7 @@ Si un proyecto tiene todavía `enlaces.md`, su nombre de antes de la 1.22 (secci
 
 ## 4. Vivo o registro, nunca las dos cosas
 
-Un archivo vivo se reescribe y refleja el presente; un registro solo crece, con las entradas nuevas arriba, y las anteriores no se editan jamás. Los formatos de `decisiones.md` y `sesiones.md`, el identificador de una entrada, los cuestionamientos y el aviso entre áreas están en `escribir.md`.
+Un archivo vivo se reescribe y refleja el presente; un registro solo crece, con las entradas nuevas arriba, y las anteriores no se editan jamás. Los formatos de `decisiones.md` y `sesiones.md`, el identificador de una entrada, y el aviso entre áreas están en `escribir.md`.
 
 ### Estructura de `guia.md`
 
@@ -303,7 +285,7 @@ Minúsculas, guiones en vez de espacios, sin acentos ni eñes, sin fechas ni nú
 
 El nombre de un archivo es estable durante toda su vida. El historial de versiones lo lleva la carpeta compartida (Drive, OneDrive…), el estado lo lleva la cabecera y el orden de las fases lo cuenta `proyecto.md`.
 
-Las carpetas de área y de proyecto siguen la misma regla, y por una razón más: una referencia `area/proyecto#AAAA-MM-DD` en `Afecta a`, `Cuestiona a` o `Responde a` solo se resuelve con nombres así. `Ventas Norte/cuentas` no la encuentra nadie, y sin dar error.
+Las carpetas de área y de proyecto siguen la misma regla, y por una razón más: una referencia `area/proyecto#AAAA-MM-DD` en `Afecta a` o `Reemplaza` solo se resuelve con nombres así. `Ventas Norte/cuentas` no la encuentra nadie, y sin dar error.
 
 ### El nombre de una carpeta compartida
 
@@ -319,7 +301,7 @@ El cuerpo de `sesiones.md`, `taller/`, `fuentes/` y todo lo que está restringid
 
 Del `taller/` también hay una parte pública: **su inventario**, que es la cabecera de cada archivo (`estado`, `actualizado`, `aportacion`, `basado_en`, `reemplazado_por`) y su título. Dice qué hay, en qué estado y qué sostiene cada pieza, sin contar cómo se llegó, y es lo que el tablero enseña en «Qué hay» a quien lee el área (decisión 2026-10-23). El cuerpo sigue siendo privado: nadie de fuera del área lo lee, lo cita ni lo copia. Por eso la línea `aportacion` de un archivo del taller, como su título, no lleva nada restringido ni personal.
 
-De `sesiones.md` hay una parte pública: la cabecera de cada entrada, que es la fecha, el título y la línea «Tema». Dice qué está moviendo el proyecto sin contar cómo, y es lo que otra área, `consulta` y el director pueden leer de una bitácora ajena. El resto de la entrada es el cuerpo y sigue siendo taller privado. Lo que otra área necesita saber de un proyecto está pensado para leerse sin la bitácora: su `Estatus`, sus decisiones y sus entregables vigentes, y el `Estatus` de su área.
+De `sesiones.md` hay una parte pública: la cabecera de cada entrada, que es la fecha, el título y la línea «Tema». Dice qué está moviendo el proyecto sin contar cómo, y es lo que otra área y `consulta` pueden leer de una bitácora ajena. El resto de la entrada es el cuerpo y sigue siendo taller privado. Lo que otra área necesita saber de un proyecto está pensado para leerse sin la bitácora: su `Estatus`, sus decisiones y sus entregables vigentes, y el `Estatus` de su área.
 
 Dentro de la misma área, un entregable puede citar en `basado_en` una fuente de otro proyecto del área, siempre la original y nunca una copia: un export vive en un solo `fuentes/` y los demás lo citan por su ruta. Entre áreas no se citan fuentes, solo entregables vigentes y decisiones.
 
@@ -357,34 +339,25 @@ Valen para todas las skills, no se repiten en ninguna y están en `escribir.md`,
 
 El método se actualiza publicando una versión nueva del plugin, y cada raíz recibe su `metodo.md` sola, de la primera cuenta con el plugin más nuevo que abre sesión o pone al día un tablero. Nadie edita `metodo.md` dentro de la carpeta de una organización. La regla completa (cuándo se copia, quién, qué pasa sin permiso), cómo se publica una versión y cómo se verifica una raíz están en `montaje.md`, junto a este archivo.
 
-**Cuando una versión cambia la estructura**, como la 1.22 (`Estatus`, `Responsable`, `aportacion`, `Descartado`, `Tema`, «Acceso», `inventario.md`), cada raíz se migra sola, por partes: la apertura detecta la estructura anterior en las áreas de la cuenta y, antes de responder a lo que se pidió, pregunta si se migra; con el sí, un script (`migrar_estructura.py`, skill `sesion`) renombra secciones, claves y archivos en las áreas donde la cuenta es responsable y deja una entrada `(migracion)` en el `sesiones.md` de cada proyecto migrado. El responsable de contexto, que administra la carpeta y es su dueño en Drive, migra además `guia.md` y las áreas de los demás responsables, restringidas incluidas, para que nada se quede sin migrar; la entrada de esos proyectos dice por quién. Los registros no se editan: sus entradas viejas conservan sus nombres. Lo que nadie ha migrado todavía espera a la apertura de su responsable o del de contexto; mientras, una raíz mezclada funciona, porque durante esa versión los scripts y las skills leen los nombres viejos y los nuevos y escriben solo los nuevos. La skill `migrar` no interviene: es para adoptar estructuras ajenas.
+**When a version changes the structure**, its notes say how each root is brought up to date. Since 2.0.0 the plugin carries no migration of earlier forms, because every root is on today's: old entries of the records keep their names and are read as they are. The `migrar` skill is for adopting a folder with another structure.
 
-**La versión mínima del plugin** (1.26). Una migración que cambia la estructura escribe en `guia.md` la sección «Versión mínima del plugin»: su primer párrafo empieza por la versión más antigua del plugin que puede escribir en la raíz y sigue con qué pasa con una anterior y cómo actualizar. Con un plugin anterior la carpeta se lee y se consulta, pero no se escribe nada: ni sesiones, ni decisiones, ni documentos, ni el tablero. Desde la 1.26 lo hacen cumplir los scripts (la apertura abre en solo lectura y dice cómo actualizar; el cierre, la migración y la puesta al día del tablero se niegan); hasta la 1.25.8, que no conocen la sección, la leen en `guia.md` en la apertura completa y la siguen como regla de la casa. Ese segundo camino es blando: no llega a la apertura mínima ni a la puesta al día programada del tablero de un plugin anterior, que sigue aplicando su cola hasta que se actualice, y depende de que el modelo la obedezca. Un error en la sección cierra la escritura, nunca la abre: un título mal escrito sigue contando como la sección, y si su primer párrafo no empieza por la versión, nadie escribe hasta que el responsable de contexto lo corrija (su sesión puede hacerlo con un solo cambio). La escribe solo la migración, en la sesión del responsable de contexto, y cada cambio de estructura posterior sube el número con la suya; una versión que solo añade comportamiento no la toca. La 1.26.8 la sube a la 1.26.8: las entradas «(mantenimiento)» de la bitácora son una forma nueva, y un plugin anterior las contaría como sesiones. La apertura del responsable de contexto pregunta si se sube, y `cerrar.py` no escribe esas entradas en una raíz que pida una versión anterior.
-
-### Las personas antes de la 1.25
-
-Es la segunda nota de compatibilidad, y se mantiene mientras haya raíces sin «Quién es quién». Hasta la 1.24 la tabla de áreas tenía una columna «Cuenta» con los correos (`responsable@… · colabora: a@…, b@…`) donde hoy va «Colabora» con nombres; «Contexto común» llevaba la cuenta entre paréntesis; «En Drive: cuenta@claude es cuenta@drive» iba en «Quién responde por qué»; las líneas `Colabora:` de los proyectos llevaban «Nombre (correo)» para todos; `area.md` repetía en `Quién participa` el `Responsable:` y el `Colabora:` de la tabla; y «Quién la lee» llevaba «Restringida:» y grupos («dirección»). Una raíz con la columna «Cuenta» se lee así, entera; una con «Colabora», por «Quién es quién»; las herramientas reconocen cada una por el encabezado de la tabla, nunca por la posición de la columna. En la forma vieja solo se lee lo exacto (los correos de la celda y «Nombre (correo)» tal cual), y desde la 1.25 `verificar` ya no compara el `Responsable:` del `area.md` con la tabla. La 1.25 lee las dos formas y no convierte ninguna. La 1.26 migra: la apertura del responsable de contexto ofrece «Migrar ahora» mientras `guia.md` no tenga «Quién es quién», dice quién cerró sesión en los últimos 60 días con un plugin anterior a la 1.26, y la migración (`migrar_estructura.py --personas`, anexo `migracion.md` de `sesion`) escribe el registro, pasa «Cuenta» a «Colabora» con nombres, quita los correos de los proyectos y el responsable repetido de los `area.md`, y pone la versión mínima de la estructura (la 1.26.0 entonces; la 1.26.8 desde que la bitácora lleva el rastro del mantenimiento), sin que nadie pierda escritura ni lectura; una cuenta sin nombre conocido se pregunta antes, y la migración dice quién cerró sesión hace poco con un plugin anterior. «Quién la lee» se queda como estaba hasta la 1.27, porque un plugin 1.19–1.21 lee ahí lo restringido. Quien tenga un plugin anterior lee pero no escribe hasta actualizar, en lugar de leer los nombres de «Colabora» como correos y quedarse sin escritura sin saber por qué. Las herramientas siguen leyendo la forma vieja hasta la 1.27, que la retira cuando las cinco raíces conocidas hayan migrado. Una raíz nueva se monta ya con «Quién es quién»; en una sin migrar, `nuevo` sigue escribiendo la forma vieja.
-
-### Los nombres de antes de la 1.22
-
-Es la nota de compatibilidad del contrato, y se mantiene mientras haya raíces sin migrar. Hasta la 1.21 `Dueño` (columna de `guia.md` y línea de `Quién participa`) es `Responsable`; en `area.md`, `Panorama` y `Prioridades ahora` son `Estatus`; en `proyecto.md`, `En corto` es `Estatus`, `Terminado significa` es la segunda frase de `Objetivo`, `Estado actual` salió al taller (`taller/estado-anterior.md`), `Consumen esto` desapareció (lo dicen `Afecta a:` y `basado_en`) y el alcance «Sí / No» es «Entra / No entra»; `afirma` es `aportacion`; `fuentes/enlaces.md` es `fuentes/inventario.md`; en `guia.md`, lo restringido se leía al inicio de «Quién la lee» y hoy lo dice la columna «Acceso»; en los registros, `Descartamos:` es `Descartado:`, «Trabajamos en:» es «Tema:», «Pendiente:» ya no se escribe y `Reemplaza a P<n>` es `Reemplaza P<n>`. Las raíces sin migrar los llevan todavía y las entradas viejas de los registros los conservan: desde la 1.22 los scripts y las skills leen las dos formas y escriben solo la nueva, y el contrato habla solo de la nueva.
+**La versión mínima del plugin** (1.26). `guia.md` lleva la sección «Versión mínima del plugin»: su primer párrafo empieza por la versión más antigua del plugin que puede escribir en la raíz y sigue con qué pasa con una anterior y cómo actualizar. Con un plugin anterior la carpeta se lee y se consulta, pero no se escribe nada: ni sesiones, ni decisiones, ni documentos, ni el tablero. Desde la 1.26 lo hacen cumplir los scripts (la apertura abre en solo lectura y dice cómo actualizar; el cierre y la puesta al día del tablero se niegan); hasta la 1.25.8, que no conocen la sección, la leen en `guia.md` en la apertura completa y la siguen como regla de la casa. Ese segundo camino es blando: no llega a la apertura mínima ni a la puesta al día programada del tablero de un plugin anterior, que sigue aplicando su cola hasta que se actualice, y depende de que el modelo la obedezca. Un error en la sección cierra la escritura, nunca la abre: un título mal escrito sigue contando como la sección, y si su primer párrafo no empieza por la versión, nadie escribe hasta que el responsable de contexto lo corrija (su sesión puede hacerlo con un solo cambio). Cada cambio de estructura sube el número; una versión que solo añade comportamiento no la toca. La 1.26.8 la sube a la 1.26.8: las entradas «(mantenimiento)» de la bitácora son una forma nueva, y un plugin anterior las contaría como sesiones. `cerrar.py` no escribe esas entradas en una raíz que pida una versión anterior.
 
 ## 12. Cómo se lee
 
 Nunca se lee todo, y casi nunca se lee `base/`. Al abrir, se carga lo justo para saber qué existe y dónde está cada cosa; el resto entra cuando el trabajo del día lo pide, y por su nombre.
 
-**Nivel 0, siempre, y nada más que esto.** Cuatro lecturas cortas:
+**Nivel 0, siempre, y nada más que esto.** Tres lecturas cortas:
 
 1. La primera línea de `metodo.md`, para la versión y la huella de la raíz.
 2. `guia.md` entero, salvo «Quién es quién», que leen los scripts. Es el mapa: qué áreas hay, quién responde por cada una y quién colabora, quién mantiene el contexto, quién administra la carpeta y las reglas propias de la casa. Cabe en una pantalla.
 3. El bloque `Proyectos` del `area.md` que toca. Dice qué proyectos hay y qué entregables vigentes tiene cada uno.
-4. `base/premisas.md`, si existe: las premisas vigentes, las que ninguna otra reemplaza. Es corta y todo se ancla en ella.
 
 Con eso ya se sabe qué existe, de quién es y dónde está. Todo lo demás se pide por su nombre. Una excepción (1.32.3): para listar los proyectos sin saber cuál se abre, o encontrar uno por su título, la apertura completa lee el primer «# » de cada `proyecto.md` legible; la mínima no abre ninguno.
 
-**La apertura mínima**, en la primera respuesta de cualquier conversación con la carpeta conectada aunque no se trabaje en ningún proyecto, lee menos que el nivel 0: la primera línea de `metodo.md`, el título y la tabla de áreas de `guia.md` (sin imprimirla), una línea por proyecto de cada área y cuántos archivos hay sueltos en «Claude outputs» y de cuándo es el último. Sin premisas ni `guia.md` entero: entran con el nivel 0 en cuanto se abre un proyecto (skill `sesion`).
+**La apertura mínima**, en la primera respuesta de cualquier conversación con la carpeta conectada aunque no se trabaje en ningún proyecto, lee menos que el nivel 0: la primera línea de `metodo.md`, el título y la tabla de áreas de `guia.md` (sin imprimirla), una línea por proyecto de cada área y cuántos archivos hay sueltos en «Claude outputs» y de cuándo es el último. Sin `guia.md` entero: entra con el nivel 0 en cuanto se abre un proyecto (skill `sesion`).
 
-**Nivel 1, del proyecto activo, una vez que se sabe cuál es.** `proyecto.md`, con sus diez primeros siguientes pasos; las cinco entradas más recientes de `decisiones.md`; las tres más recientes de `sesiones.md`; las cabeceras de `entregables/`, nunca su cuerpo; y el inventario de lo que no se imprimió, con su tamaño: cuántas entradas más tienen los registros, las notas de `taller/` por su cabecera y las filas de `fuentes/inventario.md`. Con él la sesión decide cuánto más lee (skill `sesion`, «Cuánto se lee después»). Para los avisos de apertura se miran además, sin abrirlos, la fecha `actualizado` de `base/contexto.md` y las cabeceras de lo que citan los entregables en `basado_en`. Si la cuenta tiene tablero (un artifact llamado «Tablero <organización>» o «Tablero <organización> completo», con la organización del título de `guia.md`; se busca listando los artifacts de la cuenta), también la cola de ese proyecto en ese tablero: lo que se fechó, marcó hecho, anotó o corrigió desde él, las decisiones de otros que se aceptaron o cuestionaron, las prioridades del área y las sugerencias de su puesta al día, que la carpeta todavía no refleja (skill `sesion`, anexo `cola.md`). Es lo primero que se resuelve en la sesión, antes de proponer en qué trabajar.
+**Nivel 1, del proyecto activo, una vez que se sabe cuál es.** `proyecto.md`, con sus diez primeros siguientes pasos; las cinco entradas más recientes de `decisiones.md`; las tres más recientes de `sesiones.md`; las cabeceras de `entregables/`, nunca su cuerpo; y el inventario de lo que no se imprimió, con su tamaño: cuántas entradas más tienen los registros, las notas de `taller/` por su cabecera y las filas de `fuentes/inventario.md`. Para los avisos de apertura se miran además, sin abrirlos, la fecha `actualizado` de `base/contexto.md` y las cabeceras de lo que citan los entregables en `basado_en`. Si la cuenta tiene tablero (un artifact llamado «Tablero <organización>» o «Tablero <organización> completo», con la organización del título de `guia.md`; se busca listando los artifacts de la cuenta), también la cola de ese proyecto en ese tablero: lo que se fechó, marcó hecho, anotó o corrigió desde él, las decisiones de otros que se aceptaron, las prioridades del área y las sugerencias de su puesta al día, que la carpeta todavía no refleja (skill `sesion`, anexo `cola.md`). Es lo primero que se resuelve en la sesión, antes de proponer en qué trabajar.
 
 **Nivel 2, a demanda, cada uno con su disparador.**
 
@@ -399,11 +372,11 @@ Con eso ya se sabe qué existe, de quién es y dónde está. Todo lo demás se p
 | Un archivo de `taller/` | hace falta cómo se llegó al entregable, y el entregable no basta |
 | Un archivo de `fuentes/` | el trabajo del día lo pide, por su nombre |
 
-En una sesión, la skill `sesion` agrupa estas lecturas por lo que pide cada pregunta, en tres niveles (básico, de proyecto y a fondo) con un tope de unos 50 KB sin preguntar («Cuánto se lee después»); los disparadores de esta tabla siguen valiendo dentro de ellos. Los niveles son el criterio de Claude: lo que ve la persona es el recuadro «Memoria · lectura» al final de la respuesta, con lo que se leyó y lo que se dejó fuera (1.26.10).
+On a complex question the session considers other areas and projects, and says what it did not read.
 
 Ningún nivel se salta: no se abre el cuerpo de un entregable sin haber visto su cabecera, ni un proyecto sin haber visto el bloque `Proyectos` de su área. Y se para en el primer nivel que responde: si `guia.md` ya dice quién lleva algo, ahí termina la lectura.
 
-La única operación que recorre la raíz entera es la búsqueda de las líneas `Afecta a:`, `Cuestiona a:` y `Responde a:` que nombran el proyecto activo, al abrir sesión. Busca un patrón de línea, no lee archivos, y las carpetas restringidas sin acceso fallan y se saltan.
+La única operación que recorre la raíz entera es la búsqueda de las líneas `Afecta a:` que nombran el proyecto activo, al abrir sesión. Busca un patrón de línea, no lee archivos, y las carpetas restringidas sin acceso fallan y se saltan.
 
 Si el camino lleva a una carpeta restringida sin acceso, la lectura falla. Eso no es un error ni un hueco: se dice qué área o qué proyecto es y quién es su responsable, y ahí se para. No se deduce lo que hay dentro por los nombres de las carpetas ni se da por hecho que no hay nada.
 

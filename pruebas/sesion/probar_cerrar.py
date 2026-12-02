@@ -509,7 +509,7 @@ c, s = corre(RA, {"decisiones": [DEC + "\nAfecta a: operacion/soporte (abre las 
 ok(c == 0 and s.get("registradas") and s["registradas"][0].get("afecta", "").startswith("operacion/soporte") and any("a quién avisar" in x for x in s["respuesta"]),
    f"la decisión registrada lleva su «Afecta a» y la respuesta pide el aviso ({s.get('registradas') if c == 0 else s})")
 c, s = corre(raiz_nueva(), {"decisiones": [DEC2]}, "--abierto", ABIERTO_)
-ok(c == 0 and not any("a quién avisar" in x for x in s["respuesta"]), "sin «Afecta a» ni cuestionamiento, no pide aviso")
+ok(c == 0 and not any("a quién avisar" in x for x in s["respuesta"]), "sin «Afecta a», no pide aviso")
 
 print("cerrar.py: el rastro del mantenimiento (1.26.8)")
 # un cerrar.py que se dice 9.9.9: la raíz de prueba pide la versión mínima de esta estructura

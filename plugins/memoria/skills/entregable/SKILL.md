@@ -5,7 +5,7 @@ description: Crea o actualiza un entregable de un proyecto. Usala cuando pidan '
 
 # Entregable
 
-Crear o actualizar un entregable. Antes de nada se cargan `convenciones` y su anexo `escribir.md`, cuyas prohibiciones aplican a todo lo que sigue, y `estilo`, sin excepciones, porque un entregable sale del proyecto.
+Crear o actualizar un entregable. Antes de nada se cargan `convenciones` y su anexo `escribir.md`, cuyas prohibiciones aplican a todo lo que sigue.
 
 ## Cuándo
 
@@ -33,7 +33,7 @@ Tres comprobaciones, resueltas con el usuario en dos o tres líneas, no con un i
 
 **¿Ya existe algo que cubra esto?** Si hay un entregable vigente sobre el mismo tema, en este proyecto o en otro del área según el bloque `Proyectos`, se actualiza ese o se construye encima. No se crea uno nuevo. Una sola verdad por tema.
 
-**¿Quién lo va a leer?** Un documento para el equipo del proyecto y uno para el comité de dirección no se escriben igual. Si es para fuera del proyecto, el estilo se aplica con más rigor y se asume que el lector no conoce el contexto.
+**¿Quién lo va a leer?** Un documento para el equipo del proyecto y uno para el comité de dirección no se escriben igual. Si es para fuera del proyecto, se asume que el lector no conoce el contexto.
 
 **¿De dónde sale cada cosa?** Toda afirmación no obvia tiene que poder rastrearse a un archivo de `basado_en`. Si algo importante viene solo de la conversación de hoy, se guarda primero en `taller/` como nota (es trabajo del proyecto, no material de fuera) y luego se cita. Lo que solo existe en el chat se pierde. Toda cifra lleva fecha o fuente en el mismo párrafo.
 
