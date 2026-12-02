@@ -801,6 +801,84 @@ def con_la_respuesta(p):
         if LINEA.strip() in t:
             p.append(f"{que}: la línea que nombra la nota se movió a la nota")
 
+# --- arreglos de la revisión de F12 (encargo-arreglos-revision-F12-P69-P71, 2026-12-02) ------------------------------
+# E. Con proyecto.md rechazado, los pasos se quedan en él, la nota no recibe nada y la respuesta lo dice. Antes la nota se
+#    escribía primero y nadie la deshacía: los pasos quedaban en los dos sitios, la respuesta decía «moví» y, repetido el
+#    cierre con --forzar, la nota los llevaba dos veces.
+# F. Los pasos que el mismo cierre mueve a la nota no cuentan para la comprobación de que proyecto.md no encoja a menos
+#    de la mitad: con 40 pasos largos (el caso de Platform), quedan diez, la nota lleva los 30 una sola vez.
+
+OBJETIVO_LARGO = "Lanzar la campaña de fin de año. " + "Con mucho detalle que una sesión quita de golpe. " * 120
+
+
+def raiz_con_objetivo_largo(n_pasos):
+    raiz = raiz_nueva(n_pasos)
+    f = raiz / PROYECTO / "proyecto.md"
+    f.write_text(f.read_text(encoding="utf-8").replace("Lanzar la campaña de fin de año.\n", OBJETIVO_LARGO + "\n"),
+                 encoding="utf-8")
+    return raiz
+
+
+def proyecto_rechazado(p):
+    quita = [{"de": OBJETIVO_LARGO, "a": "Lanzar la campaña."}]   # encoge proyecto.md a menos de la mitad por sí solo
+    for con_nota in (False, True):
+        que = "Con proyecto.md rechazado" + (" y la nota ya escrita" if con_nota else "")
+        raiz = raiz_con_objetivo_largo(14)
+        if con_nota:
+            (raiz / NOTA).parent.mkdir(parents=True, exist_ok=True)
+            (raiz / NOTA).write_text(VIEJA + BLOQUE_VIEJO, encoding="utf-8")
+        nota_antes = leer(raiz / NOTA)
+        rc, j, out, antes, despues = cerrar(raiz, cambios_con(quita))
+        if rc != 0:
+            p.append(f"{que}: cerrar.py salió con {rc}: {out.strip()[-300:]}")
+        if not j:
+            p.append(f"{que}: cerrar.py no devolvió JSON: {out.strip()[-300:]}")
+            continue
+        if "proyecto.md" not in json.dumps(j.get("rechazados"), ensure_ascii=False):
+            p.append(f"{que}: proyecto.md no salió rechazado, la prueba no prueba nada: {j.get('rechazados')!r}")
+        if despues["proyecto.md"] != antes["proyecto.md"]:
+            p.append(f"{que}: proyecto.md cambió aunque se rechazó")
+        if leer(raiz / NOTA) != nota_antes:
+            p.append(f"{que}: la nota recibió algo aunque proyecto.md no se escribió: «{(leer(raiz / NOTA) or '')[:300]}»")
+        if "pasos_archivados" in j:
+            p.append(f"{que}: devuelve «pasos_archivados» = {j.get('pasos_archivados')!r} aunque no movió nada")
+        for l in respuesta(j):
+            if re.search(r"(?<!no )\bmov[ií]\b", l):
+                p.append(f"{que}: la «respuesta» dice que movió pasos: «{l[:200]}»")
+        lineas = [l for l in linea_de_la_nota(j) if re.search(r"qued|\bstay", l, re.I)]
+        if len(lineas) != 1:
+            p.append(f"{que}: la «respuesta» no tiene una línea que diga que los pasos se quedan y nombre {NOTA_NOMBRE}: "
+                     f"{breve(j)}")
+        if NOTA in json.dumps(j.get("fallidos"), ensure_ascii=False):
+            p.append(f"{que}: «fallidos» trae la nota, que no falló: {j.get('fallidos')!r}")
+        # repetido con --forzar, como pide el rechazo: la nota lleva los cuatro una sola vez
+        rc, j, out, antes, despues = cerrar(raiz, {"proyecto": {"estatus": ESTATUS, "reemplazos": quita}},
+                                            "--forzar", f"{PROYECTO}/proyecto.md")
+        t = leer(raiz / NOTA) or ""
+        for i in range(11, 15):
+            if t.count(f"- Paso {i}.\n") != 1:
+                p.append(f"{que}, repetido con --forzar: «- Paso {i}.» va {t.count(f'- Paso {i}.' + chr(10))} veces en la nota")
+        mira_diez(despues, p, que + ", repetido con --forzar")
+
+
+LARGO_N = "- Paso {i}, " + "con una explicación larga de lo que hay que hacer y de quién espera, " * 4 + "\n"
+
+
+def cuarenta_largos(p):
+    que = "Con 40 pasos largos"
+    raiz = raiz_nueva(siguientes="".join(LARGO_N.format(i=i) for i in range(1, 41)))
+    rc, j, out, antes, despues = cerrar(raiz, cambios_con())
+    if rc != 0:
+        p.append(f"{que}: cerrar.py salió con {rc}: {out.strip()[-300:]}")
+    if "proyecto.md" in json.dumps(j.get("rechazados"), ensure_ascii=False):
+        p.append(f"{que}: proyecto.md se rechazó por encoger, contando los pasos que van a la nota: {j.get('rechazados')!r}")
+    mira_archivado(raiz, j, out, antes, despues, 30, p, que)
+    mira_diez(despues, p, que, [LARGO_N.format(i=i).rstrip("\n") for i in range(1, 11)])
+    t = leer(raiz / NOTA) or ""
+    for i in range(11, 41):
+        if t.count(LARGO_N.format(i=i)) != 1:
+            p.append(f"{que}: el paso {i} va {t.count(LARGO_N.format(i=i))} veces en la nota, no una")
+
 
 CASOS = [
     ("Catorce pasos: quedan los diez primeros, cuatro van a la nota y una línea la nombra, sin preguntar (esencial)",
@@ -817,6 +895,9 @@ CASOS = [
     ("Catorce al abrir y la sesión no añade: se mueven sin preguntar", catorce_sin_anadir),
     ("Catorce al abrir y la sesión añade uno: lo de la apertura se mueve y el nuevo se pregunta", catorce_y_uno_nuevo),
     ("Con la respuesta, el cierre se repite con ese reemplazo y lo que sale a la nota va allí", con_la_respuesta),
+    ("Con proyecto.md rechazado, los pasos se quedan, la nota no recibe nada y la respuesta lo dice (esencial)",
+     proyecto_rechazado),
+    ("Los pasos que van a la nota no cuentan para que proyecto.md encoja: con 40 largos, quedan diez", cuarenta_largos),
 ]
 
 
