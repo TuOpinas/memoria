@@ -150,7 +150,7 @@ from context_core.compat import (registro_personas, fila_cuentas, con_archivados
 from context_core.minimum import puerta_de_escritura, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
 # lo cerrado fuera de la vista (2.0.0, P68): un proyecto cerrado va a <area>/_ARCHIVO/, un entregable reemplazado a
 # entregables/_ARCHIVO/, y nada de eso cambia su ruta lógica ni sus identificadores
-from context_core.archive import (resolver, destino_archivo, destino_vuelta, tipo_de_cierre, en_archivo,  # noqa: E402
+from context_core.archive import (resolver, conflictos, destino_archivo, destino_vuelta, tipo_de_cierre, en_archivo,  # noqa: E402
                                   mover, MovimientoRechazado, ARCHIVO, con_minima, minima_para_archivo)
 from context_core.compat import cuentas_de_nombres  # noqa: E402
 from context_core.rules import with_archives  # noqa: E402
@@ -968,6 +968,18 @@ def main(argv):
         if "mantenimiento" not in cambios else None
     if _fuera:
         print(json.dumps({"error": _fuera, "fuera_del_proyecto": True, **s}, ensure_ascii=False)); return 1
+    # un proyecto en su sitio y en _ARCHIVO a la vez (una carpeta suelta): la apertura lee uno y este script escribiría en
+    # el otro; no se escribe nada hasta que su responsable decida cuál se queda (arreglo 11 de la revisión de F13)
+    _dos = conflictos(raiz, activo)
+    if _dos:
+        _con_p = next((raiz / d for d in _dos if (raiz / d / "proyecto.md").is_file()), raiz / _dos[0])
+        _reg = registro_personas(_guia) or {}
+        _de = ", ".join(((_reg.get("cuenta") or {}).get(x) or {}).get("nombre") or x
+                        for x in sorted(responsables_del_proyecto(raiz, area, _con_p, _guia))) or "su responsable"
+        print(json.dumps({"error": f"{activo} está en dos sitios, {' y '.join(_dos)}: la apertura lee uno y el cierre "
+                                   f"escribiría en el otro, así que no se escribió nada. Lo resuelve {_de}, que responde "
+                                   "por él: decide cuál se queda, y el otro se junta o se renombra; después se cierra",
+                          "en_dos_sitios": _dos, **s}, ensure_ascii=False)); return 1
     if "mantenimiento" in cambios:
         return rastro(raiz, activo, cambios, c, tz, _guia, _minima, (opciones["--cuenta"] or "").strip().lower(), comprobar, sin_fechas)
     malos = []
@@ -1288,7 +1300,8 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, l
     (dos con el mismo nombre se quedarían con las citas del otro); archivar sin terminar pide la cuenta de su responsable
     y una decisión en la llamada. Un proyecto lo mueve quien responde por él y un entregable quien responde por su área,
     como en el mantenimiento (arreglo 8 de la revisión de F13): con otra cuenta, lo escrito se escribe y el traslado va a
-    «sin_mover», y el mantenimiento se lo propone a su responsable."""
+    «sin_mover», y el mantenimiento se lo propone a su responsable. Reabrir es la excepción: solo trae algo a la vista, y
+    el proyecto vuelve con cualquier cuenta que escribe en él (arreglo 11)."""
     out = []
     sin_mover = sin_mover if sin_mover is not None else []
     area = activo.split("/", 1)[0]
@@ -1355,9 +1368,9 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, l
                          f"device_list_dir sin recursive de {lista} y espejo.py listado; no se escribió nada")
         elif ocupado(dest):
             malos.append(f"{activo} se reabre y su sitio, {dest}, ya está ocupado: no se escribió nada")
-        elif not cuenta or cuenta not in de_proyecto:
-            sin_mover.append({"ruta": rel_pd, "de_quien": nombre_de(de_proyecto)})
         else:
+            # reabrir solo trae algo a la vista: vuelve con cualquier cuenta que escribe en el proyecto, porque un proyecto
+            # abierto en _ARCHIVO no lo propone el mantenimiento (arreglo 11 de la revisión de F13)
             out.append((rel_pd, dest, "proyecto"))
     return out
 
@@ -1583,7 +1596,10 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
         # no pregunta ni mueve nada; se ordena una vez con la persona, cuando quiera
         llano.append(f"Siguientes pasos queda con {s['pasos_de_mas']} tareas y lleva diez como mucho; se ordena una vez con la persona, cuando quiera")
     for m in s.get("movidos") or []:
-        llano.append(f"{m['de']} pasó a {m['a']}, fuera de la vista; su ruta y sus identificadores no cambian")
+        if en_archivo(m["a"]):
+            llano.append(f"{m['de']} pasó a {m['a']}, fuera de la vista; su ruta y sus identificadores no cambian")
+        else:
+            llano.append(f"{m['de']} vuelve a la vista, en {m['a']}: se reabrió; su ruta y sus identificadores no cambian")
     for m in s.get("sin_mover") or []:
         llano.append(f"{m['ruta']} queda a la vista: lo mueve {m['de_quien']}, que responde por él, y el mantenimiento se lo propone")
     if s.get("mover"):

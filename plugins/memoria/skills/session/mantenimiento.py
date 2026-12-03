@@ -483,6 +483,9 @@ def main(argv):
                                            "no se mueve desde esta cuenta: es de %s" % (x["de_quien"] or "su responsable")))
     else:
         print("(nada: lo cerrado, lo archivado y lo reemplazado ya está fuera de la vista)")
+    for slug_v, hoy_v, nueva_v in filas_en_forma_vieja(raiz, areas, cuenta, es_resp):
+        print("fila de guia.md · %s · dice «%s» y el tablero solo lee «Archivada el AAAA-MM-DD.»: se propone «%s», con el sí "
+              "de %s, que responde por el contexto común" % (slug_v, hoy_v, nueva_v, nombre_ctx or "quien responde por el contexto común"))
     for dos in en_dos_sitios(raiz, areas, cuenta, es_resp):
         print("en dos sitios · %s · se lee de uno y se escribe en otro: decide su responsable cuál se queda y el otro se "
               "junta o se renombra; no se mueve nada" % " y ".join(dos))
@@ -614,6 +617,37 @@ def a_la_vista(raiz, areas, cuenta, es_resp, REG, quien_es):
                         rel_d = d.relative_to(raiz).as_posix()
                         out.append({"que": "entregable reemplazado", "ruta": ruta_logica(rel_d), "fisica": rel_d,
                                     "destino": destino_archivo(rel_d), "movible": movible, "de_quien": de_quien})
+    return out
+
+
+def filas_en_forma_vieja(raiz, areas, cuenta, es_resp):
+    """Las áreas archivadas cuya fila de guia.md no dice «Archivada el AAAA-MM-DD.», la única forma que leen el tablero y
+    los lectores: una fila de antes («Archivada: …») o un área que solo su Estatus archiva («Área archivada el …»). Por
+    cada una, [(slug, la celda de hoy, la celda propuesta)]; la fecha sale de la fila, si no del Estatus del área, y si
+    no hay, queda «AAAA-MM-DD» por llenar. Se propone, con el sí de quien responde por el contexto común; nada se
+    escribe aquí (arreglo 11 de la revisión de F13)."""
+    out = []
+    fecha = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
+    for a in areas:
+        que = (a.get("que") or "").strip()
+        if fila_archivada(que):
+            continue
+        if a["restringida"] and not es_resp and cuenta not in a["de"] | a["co"]:
+            continue
+        ta = leer(resolver(raiz, a["slug"]) / "area.md") or ""
+        m_est = re.search(r"Área archivada el\s*(20\d\d-\d\d-\d\d)", ta) if estatus_archivada(ta) else None
+        vieja = re.match(r"^[\s*_`«\"]*Archivada\b[\s*_`»\"]*[:,;.\u2013\u2014-]?\s*(.*)$", que, re.I | re.S)
+        if vieja:
+            resto = vieja.group(1)
+            m_f = fecha.match(resto.strip())
+            f = m_f.group(1) if m_f else (m_est.group(1) if m_est else "AAAA-MM-DD")
+            resto = resto.strip()[m_f.end():] if m_f else resto
+            resto = re.sub(r"^[\s.,;:\u2013\u2014-]+", "", resto).strip()
+        elif m_est:
+            f, resto = m_est.group(1), que
+        else:
+            continue
+        out.append((a["slug"], que, ("Archivada el %s. %s" % (f, resto)).strip()))
     return out
 
 
