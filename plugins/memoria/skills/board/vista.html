@@ -63,6 +63,24 @@ section{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 .card-a em{font:12px var(--mono);color:var(--soft);font-style:normal;margin-top:auto}
 .row{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
 .row.dos{grid-template-columns:minmax(0,1fr) auto}
+/* «Carpeta» (P60) */
+.tw{overflow-x:auto}
+.tw table{border-collapse:collapse;width:100%;font-size:14px}
+.tw th,.tw td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.tw th{font-weight:600;border-top:0;color:var(--soft);font-size:12px}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}
+.act{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}
+.act .w{font-size:13px;color:var(--soft)}
+.num{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+.num b{font-variant-numeric:tabular-nums}
+.tira{display:flex;gap:2px;flex-wrap:wrap}
+.tira i{width:7px;height:14px;border-radius:2px;background:var(--paper)}
+.tira i.on{background:var(--accent)}
+.barra{display:flex;height:9px;border-radius:5px;background:var(--paper);overflow:hidden;margin:6px 0}
+.barra i{display:block;height:100%}
+.barra .s{background:var(--accent)} .barra .d{background:var(--accent);opacity:.45} .barra .p{background:var(--warn)}
+.ley{font-size:12px;color:var(--soft);margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+.ley i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .row:first-of-type{border-top:0}
 .row .w{font-size:12px;color:var(--soft);margin-top:2px}
 .row .w button{border:0;background:none;padding:0;color:var(--accent);font-size:12px}
@@ -209,7 +227,8 @@ h1 .dev-m svg{width:15px;height:15px}
 // >>> paginas
 // 2.0.0 (P59, decisionbits-product/plugin#2026-12-01-6): inicio, área y proyecto, una página cada uno, sin pestañas; desde
 // el tablero solo se marca «hecho» o una fecha nueva. Corre solo, sin DOM ni nada de fuera de este bloque: recibe
-// D = {meta, areas, proyectos, enfoque, cambios, hoy} (los objetos que deja generar_vista.py y la cola de la base) y
+// D = {meta, areas, proyectos, enfoque, cambios, hoy, owner, permisos} (los objetos que deja generar_vista.py, la cola de la base,
+// si quien mira es el dueño del tablero y el documento meta/permisos de su base) y
 // devuelve HTML. La página lo pinta; las pruebas de P59 lo corren con node.
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function inline(s){
@@ -272,6 +291,7 @@ const frasePaso = p => `abre sesión en ${p.area}/${p.slug || String(p.id).split
 // adónde lleva una dirección: las de antes (Agenda, Decisiones, Entregables, la Ayuda, una pestaña) caen en su nivel
 function destino(hash, D){
   const h = String(hash || "").replace(/^#/, "");
+  if(h === "carpeta") return veCarpeta(D) ? {nivel: "carpeta", id: null} : {nivel: "inicio", id: null};
   let m = h.match(/^p-(.+?)(?:-t-.*)?$/);
   if(m && proyDe(D, m[1])) return {nivel: "proyecto", id: m[1]};
   m = h.match(/^a-(.+?)(?:-t-.*)?$/);
@@ -432,7 +452,7 @@ function menuArchivado(areas, proyectos, ver){
 }
 // <<< archivado
 // el índice: inicio, cada área con sus proyectos, lo archivado tras su botón y, al pie, la ayuda en decisionbits.com.
-// «Carpeta», para quien administra, llega con P60 entre el separador y la ayuda.
+// «Carpeta», solo para quien administra (P60), va entre el separador y la ayuda.
 function indice(D, filtro){
   const q = String(filtro || "").trim().toLowerCase(), m = D.meta || {};
   const ps = (D.proyectos || []).map(p => ({...p, cerrado: !!p.cerrado && legible(p)}));
@@ -448,8 +468,107 @@ function indice(D, filtro){
     for(const p of lista) h += `<li><button type="button" class="nv pr${p.cerrado ? " cerr" : ""}" data-go="p-${esc(p.id)}"${p.cerrado ? " data-archivado" : ""}><span class="side-nombre">${esc(p.nombre)}</span>${p.desarrollo ? ICONO_CODIGO : ""}</button></li>`;
   }
   if(boton && !q) h += `<li><button type="button" class="lnk" data-arch>${esc(boton)}</button></li>`;
-  h += `<li class="sep"></li><li><a class="nv" href="${AYUDA}" target="_blank" rel="noopener">Cómo funciona ↗</a></li>`;
+  h += `<li class="sep"></li>${veCarpeta(D) && !q ? `<li><button type="button" class="nv" data-go="carpeta">Carpeta</button></li>` : ""}<li><a class="nv" href="${AYUDA}" target="_blank" rel="noopener">Cómo funciona ↗</a></li>`;
   return `<ul>${h}</ul>`;
+}
+// «Carpeta» (2.0.0, P60, decisionbits-product/plugin#2026-12-01-6): solo la ve quien administra la carpeta, en su propio
+// tablero. La puesta al día deja meta.carpeta solo si la cuenta del tablero es la de «Administra» en guia.md; la página la
+// enseña solo a su dueño. Lee lo que ya trae: nunca Drive.
+const veCarpeta = D => !!(D && D.owner && D.meta && D.meta.carpeta);
+const VENCIDA = 14;        // lo vencido hace más de dos semanas, que «Te toca» ya no enseña
+const A_LA_VISTA_C = 5;
+const DIAS_ACT = 28;
+const masDias = (f, n) => { const [y, m, d] = String(f).slice(0, 10).split("-").map(Number); return new Date(Date.UTC(y, m - 1, d) + n * DIA).toISOString().slice(0, 10); };
+// el área de un cambio de permisos, por de quién es: «del área clientes/ (responde …)» → clientes; lo de la raíz, ninguna
+const areaDeCambio = q => { const m = String(q || "").match(/^del área ([^/\s]+)\//); return m ? m[1] : ""; };
+const frasePermisos = q => areaDeCambio(q) ? `revisa los permisos de ${areaDeCambio(q)}` : "revisa los permisos";
+function vencidas(D){
+  const out = [];
+  for(const p of (D.proyectos || [])){
+    if(!activo(p)) continue;
+    (p.pasos || []).forEach((s, i) => {
+      if(esEncabezado(s.texto) || hecho(D, p, s)) return;
+      const f = fechaDe(D, p, s);
+      if(f && D.hoy && diasEntre(f, D.hoy) > VENCIDA) out.push({tipo: "vence", proyecto: p.id, texto: sinFechaDelante(s.texto), fecha: f, paso: i, dias: diasEntre(D.hoy, f)});
+    });
+  }
+  return out.sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+// la actividad de los últimos 28 días, contando hoy: por persona y por área
+function actividad(D){
+  const hasta = String(D.hoy || "").slice(0, 10), desde = hasta ? masDias(hasta, -(DIAS_ACT - 1)) : "";
+  const nom = x => String(x || "");   // ya llega con su nombre de «Quién es quién»: la puesta al día lo resuelve
+  const dentro = f => !!hasta && String(f || "").slice(0, 10) >= desde && String(f || "").slice(0, 10) <= hasta;
+  const per = {}, ars = {};
+  const persona = n => per[n] || (per[n] = {nombre: n, ses: 0, dec: 0, esc: 0, pub: 0, dias: new Set()});
+  for(const a of (D.areas || [])) if(legible(a)) ars[a.slug] = {slug: a.slug, nombre: a.nombre, ses: 0, dec: 0, pub: 0, mov: new Set()};
+  for(const p of (D.proyectos || [])){
+    if(!legible(p)) continue;
+    const ar = ars[p.area];
+    // las cinco últimas viajan en «sesiones» y las demás de los 28 días en «sesiones_recientes», sin repetirse
+    for(const s of [...(p.sesiones || []), ...(p.sesiones_recientes || [])]){
+      if(!esSesion(s.titulo) || !dentro(s.fecha)) continue;
+      const e = (s.escribio || []).length, u = (s.publico || []).length;
+      if(s.quien){ const q = persona(nom(s.quien)); q.ses++; q.esc += e; q.pub += u; q.dias.add(String(s.fecha).slice(0, 10)); }
+      if(ar){ ar.ses++; ar.pub += u; ar.mov.add(p.id); }
+    }
+    for(const d of (p.decisiones || [])){
+      if(!dentro(d.fecha)) continue;
+      if(d.decidio) persona(nom(d.decidio)).dec++;
+      if(ar){ ar.dec++; ar.mov.add(p.id); }
+    }
+  }
+  const personas = Object.values(per).sort((a, b) => (b.ses + b.dec) - (a.ses + a.dec) || a.nombre.localeCompare(b.nombre));
+  return {desde, hasta, personas, areas: Object.values(ars)};
+}
+function paginaCarpeta(D){
+  const m = D.meta || {}, c = m.carpeta || {}, fuera = m.fuera || [];
+  let h = `<div class="crumb"><button type="button" data-go="">${esc(m.organizacion || "Inicio")}</button> / Carpeta</div><h2>Carpeta</h2><div class="meta">Solo la ve quien administra la carpeta${m.administra ? `: <b>${esc(m.administra)}</b>` : ""}.</div>`;
+  // 1. personas y acceso, como lo declara guia.md
+  h += `<section><div class="sh"><h3>Personas y acceso</h3><small>lo declarado en la guía</small></div><div class="tw"><table><thead><tr><th>Área</th><th>Responde</th><th>Colabora</th><th>La lee</th><th>Acceso</th></tr></thead><tbody>`;
+  for(const a of (c.areas || [])){
+    const r = a.acceso === "Restringida";
+    h += a.detalle === false ? `<tr data-acceso-area="${esc(a.slug)}"><td><b>${esc(a.nombre || a.slug)}</b></td><td colspan="3" class="w">Tu cuenta no la lee.</td><td><span class="pill late">Restringida</span></td></tr>`
+      : `<tr data-acceso-area="${esc(a.slug)}"><td><b>${esc(a.nombre || a.slug)}</b></td><td>${esc(a.responde || "—")}</td><td>${esc((a.colabora || []).join(", ") || "—")}</td><td>${esc(a.lee || "Todo el equipo")}</td><td>${r ? `<span class="pill late">Restringida</span>` : `<span class="pill ok">Abierta</span>`}</td></tr>`;
+  }
+  h += `</tbody></table></div>`;
+  const avP = fuera.filter(f => f && f.personas);
+  if(avP.length) h += `<p class="sub-h">En «Quién es quién»</p>` + avP.map(f => `<div class="row dos" data-aviso-persona><div><div class="t">${inline(f.guia || "")}</div></div><div></div></div>`).join("");
+  h += `</section>`;
+  // 2. permisos en Drive: la última comprobación que guardó la sesión, tal cual
+  const pm = D.permisos;
+  if(pm){
+    const cs = pm.cambios || [], dq = pm.de_quien || [], cp = pm.comprobar || [];
+    h += `<section data-revisado="${esc(pm.revisado || "")}"><div class="sh"><h3>Permisos en Drive</h3><small>revisados el ${esc(fmtD(pm.revisado) || "—")}</small></div>`;
+    h += cs.length ? cs.map((x, i) => `<div class="row" data-permiso><div><span class="pill late">Cambiar</span></div><div><div class="t">${esc(x)}</div>${dq[i] ? `<div class="w">${esc(dq[i])}</div>` : ""}</div><div class="acts"><button type="button" class="chip" data-copia="${esc(frasePermisos(dq[i]))}">Arreglar con Claude</button></div></div>`).join("")
+      : `<p class="vacio">Drive coincide con lo declarado.</p>`;
+    if(cp.length) h += `<p class="sub-h">Para comprobar</p>` + cp.map(x => `<div class="row dos" data-comprobar><div><div class="t">${esc(x)}</div></div><div></div></div>`).join("");
+    h += `</section>`;
+  } else {
+    h += `<section><div class="sh"><h3>Permisos en Drive</h3></div><div class="row dos"><div><div class="t">Aún no hay una revisión de los permisos de Drive contra lo declarado.</div></div><div class="acts"><button type="button" class="chip" data-copia="revisa los permisos">Revisar con Claude</button></div></div></section>`;
+  }
+  // 3. por poner al día: lo vencido hace más de dos semanas, y los avisos del mantenimiento
+  const v = vencidas(D);
+  h += `<section><div class="sh"><h3>Por poner al día</h3><small>${v.length} ${v.length === 1 ? "tarea vencida" : "tareas vencidas"} hace más de dos semanas</small></div>`;
+  h += v.slice(0, A_LA_VISTA_C).map(x => filaToca(D, x).replace("data-toca", "data-vencida")).join("");
+  if(v.length > A_LA_VISTA_C) h += `<p class="meta" data-mas="${v.length - A_LA_VISTA_C}">y ${v.length - A_LA_VISTA_C} más.</p>`;
+  const avM = fuera.filter(f => f && !f.personas);
+  if(avM.length) h += `<p class="sub-h">Mantenimiento</p>` + avM.map(f => `<div class="row dos" data-aviso-mant><div><div class="t">${inline(f.guia || f.que_es || (f.carpeta ? `${f.carpeta}${f.archivos ? ` · ${f.archivos} archivos` : ""}` : ""))}</div></div><div></div></div>`).join("");
+  if(!v.length && !avM.length) h += `<p class="vacio">Nada vencido ni por arreglar.</p>`;
+  h += `</section>`;
+  // 4 y 5. la actividad, siempre los últimos 28 días
+  const A = actividad(D);
+  h += `<section><div class="sh"><h3>Por persona</h3><small>últimos 28 días · del ${fmtD(A.desde)} al ${fmtD(A.hasta)}</small></div>`;
+  for(const q of A.personas){
+    const tira = Array.from({length: DIAS_ACT}, (_, i) => `<i data-dia="${masDias(A.desde, i)}" class="${q.dias.has(masDias(A.desde, i)) ? "on" : ""}"></i>`).join("");
+    h += `<div class="act" data-persona="${esc(q.nombre)}" data-ses="${q.ses}" data-dec="${q.dec}" data-esc="${q.esc}" data-pub="${q.pub}" data-dias="${q.dias.size}" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(q.nombre)}</b><div class="num"><span><b>${q.ses}</b> sesiones</span><span><b>${q.dec}</b> decisiones</span><span><b>${q.esc}</b> escritos · <b>${q.pub}</b> publicados</span></div></div><div class="tira" aria-label="Días con sesión en los últimos 28">${tira}</div></div>`;
+  }
+  if(!A.personas.length) h += `<p class="vacio">Nadie trabajó en estos 28 días.</p>`;
+  h += `</section><section><div class="sh"><h3>Por área</h3><small>en los mismos 28 días</small></div>`;
+  const mx = Math.max(1, ...A.areas.map(a => a.ses + a.dec + a.pub)), pc = n => (100 * n / mx).toFixed(1) + "%";
+  for(const a of A.areas){ const t = a.ses + a.dec + a.pub, n = a.mov.size;
+    h += `<div class="act" data-act-area="${esc(a.slug)}" data-ses="${a.ses}" data-dec="${a.dec}" data-pub="${a.pub}" data-mov="${n}"><div><b>${esc(a.nombre)}</b><div class="w">${n} ${n === 1 ? "proyecto" : "proyectos"} con movimiento</div></div><div><div class="barra"><i class="s" style="width:${pc(a.ses)}"></i><i class="d" style="width:${pc(a.dec)}"></i><i class="p" style="width:${pc(a.pub)}"></i></div><div class="w">${t ? `${a.ses} sesiones · ${a.dec} decisiones${a.pub ? " · " + a.pub + " publicados" : ""}` : "sin movimiento"}</div></div></div>`; }
+  return h + `<p class="ley"><span><i style="background:var(--accent)"></i>sesiones</span><span><i style="background:var(--accent);opacity:.45"></i>decisiones</span><span><i style="background:var(--warn)"></i>publicados</span></p></section>`;
 }
 // <<< paginas
 
@@ -988,13 +1107,13 @@ const sinDetalle = p => !!(TEXTOS[p.id] && TEXTOS[p.id].falta);
 // lo que se marca aquí («cambios»: «hecho» y «fecha»), las marcas de los cierres («cierres») y la de cada publicación
 // («publicado»). La carpeta manda: lo marcado se escribe en ella en la siguiente sincronización.
 const VERSION_TABLERO = "1.32.5"; // la misma que el plugin; la sube release.sh
-let META = null, AREAS = [], PROJ = [], ENFOQUE = null, CAMBIOS = [], CIERRES = [], MCP = null, DB = null, CAN = false, OWNER = false;
+let META = null, AREAS = [], PROJ = [], ENFOQUE = null, CAMBIOS = [], CIERRES = [], MCP = null, DB = null, CAN = false, OWNER = false, PERMISOS = null;
 let byId = {}, areaBy = {}, VER = {todo: false, docs: "vigentes"}, FILTRO = "", VER_ARCH = false, FECHA_ABIERTA = "", SIN_DATOS = false, HAY_NUEVO = false, DATA_SEQ = 0;
 try{ VER_ARCH = localStorage.getItem("ver-archivadas") === "1"; }catch(e){}
 const today = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const nowISO = () => new Date().toISOString();
 const $ = s => document.querySelector(s);
-const D = () => ({meta: META, areas: AREAS, proyectos: PROJ, enfoque: ENFOQUE, cambios: CAMBIOS, hoy: (META && META.snapshot && META.snapshot > today()) ? META.snapshot : today(), verArchivado: VER_ARCH});
+const D = () => ({meta: META, areas: AREAS, proyectos: PROJ, enfoque: ENFOQUE, cambios: CAMBIOS, owner: OWNER, permisos: PERMISOS, hoy: (META && META.snapshot && META.snapshot > today()) ? META.snapshot : today(), verArchivado: VER_ARCH});
 function flash(msg){ const f = $("#flash"); f.textContent = msg; f.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { f.hidden = true; }, 4200); }
 
 // ---- marcar: solo «hecho» y una fecha nueva ----
@@ -1076,11 +1195,11 @@ function _render(){
   const d = D(), v = destino(location.hash.slice(1), d);
   const org = (META && META.organizacion) || "Tablero";
   $("#idx").innerHTML = `<h1><span>${esc(org)}</span>${syncBtn()}</h1><div class="sync">${META && META.snapshot ? "al día del " + fmtD(META.snapshot) : ""}</div><label for="q" style="position:absolute;left:-9999px">Buscar</label><input id="q" type="search" placeholder="Buscar área o proyecto" value="${esc(FILTRO)}">${META ? indice(d, FILTRO) : ""}`;
-  const cur = v.nivel === "area" ? "a-" + v.id : v.nivel === "proyecto" ? "p-" + v.id : "";
+  const cur = v.nivel === "area" ? "a-" + v.id : v.nivel === "proyecto" ? "p-" + v.id : v.nivel === "carpeta" ? "carpeta" : "";
   document.querySelectorAll("#idx [data-go]").forEach(b => b.setAttribute("aria-current", b.dataset.go === cur ? "page" : "false"));
   const q = $("#q"); if(q && document.activeElement !== q && FILTRO){ /* conserva lo escrito */ }
   if(!META){ $("#main").innerHTML = SIN_DATOS ? sinDatosTxt() : `<p class="vacio">Cargando…</p>`; $("#foot").innerHTML = ""; return; }
-  $("#main").innerHTML = v.nivel === "proyecto" ? paginaProyecto(d, v.id, VER) : v.nivel === "area" ? paginaArea(d, v.id) : paginaInicio(d, VER);
+  $("#main").innerHTML = v.nivel === "carpeta" ? paginaCarpeta(d) : v.nivel === "proyecto" ? paginaProyecto(d, v.id, VER) : v.nivel === "area" ? paginaArea(d, v.id) : paginaInicio(d, VER);
   if(FECHA_ABIERTA){ const [pid, i] = FECHA_ABIERTA.split("|"); const r = document.querySelector(`[data-marca="fecha"][data-k="${CSS.escape(FECHA_ABIERTA)}"]`); if(r){ r.closest(".acts").insertAdjacentHTML("afterend", formFecha(FECHA_ABIERTA)); const inp = $("#fecha-in"); if(inp) inp.focus(); } else FECHA_ABIERTA = ""; void pid; void i; }
   const ds = $("#dev-sec"); if(ds && byId[ds.dataset.devDe]) ds.innerHTML = desarrolloTab(byId[ds.dataset.devDe]);
   $("#foot").innerHTML = esc(`Al día del ${fmtL(META.snapshot)}${META.sincronizado ? ` · puesto al día desde la carpeta el ${new Date(META.sincronizado).toLocaleString("es-MX", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}).replace(/\.$/, "")}` : ""}. La carpeta manda: lo que marcas aquí, una tarea hecha o una fecha nueva, se escribe en ella en la siguiente sincronización.`);
@@ -1130,6 +1249,8 @@ async function cargarArchivos(){
   render();
   // de la cola solo cuentan aquí «hecho» y «fecha»: lo de antes de otros tipos lo dice y lo quita la siguiente sincronización
   db.collection("cambios").onSnapshot(snap => { CAMBIOS = snap.docs.map(s => ({id: s.id, ...s.data()})).filter(c => c.tipo === "hecho" || c.tipo === "fecha"); DATA_SEQ++; render(); }, () => {});
+  // la última comprobación de permisos que guardó la sesión (session/permisos.md, paso 4): solo para «Carpeta»
+  if(OWNER && META && META.carpeta) db.collection("meta").onSnapshot(snap => { const d = snap.docs.find(s => s.id === "permisos"); PERMISOS = d ? d.data() : null; render(); }, () => {});
   db.collection("cierres").onSnapshot(snap => { CIERRES = snap.docs.map(s => ({id: s.id, ...s.data()})); render(); }, () => {});
   // la puesta al día apunta cuándo publicó: con la página abierta, los archivos nuevos no llegan hasta recargar
   db.collection("publicado").onSnapshot(snap => { const t = x => { const v = new Date(x).getTime(); return isNaN(v) ? 0 : v; };
