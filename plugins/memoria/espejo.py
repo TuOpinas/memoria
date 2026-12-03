@@ -44,7 +44,9 @@ lo que se declaró nuevo, y nunca un .md vacío, que pierde su cabecera o que en
       salidas (nunca una ruta ya usada) e imprime un JSON con «lotes» (de 50 como mucho, cada entrada con stagedPath,
       devicePath y, si no es nuevo, expectedMtimeMs; los nuevos van primero y en lotes propios, para que lo que depende de
       ellos se devuelva solo si llegaron), «retenidos» (lo que no pasa la comprobación de contenido, con el motivo)
-      y «sin_registrar» (lo que cambió en la copia sin registrar: no se devuelve). Las salidas son /mnt/project-files/ si
+      y «sin_registrar» (lo que cambió en la copia sin registrar: no se devuelve). Lo que cerrar.py movió de proyecto.md a
+      la nota de los pasos archivados no cuenta como encoger, y la nota y su proyecto.md se devuelven los dos o ninguno:
+      si uno se retiene, el otro va en «retenidos» con él. Las salidas son /mnt/project-files/ si
       existe y si no /mnt/user-data/outputs/.
 
   espejo.py instantanea <copia>
@@ -435,7 +437,7 @@ def devolver(copia, raiz_dispositivo, forzar, salidas):
     destino = pathlib.Path(salidas) / f"espejo-{time.strftime('%Y%m%d%H%M%S')}-{os.getpid()}"
     sep = "\\" if "\\" in raiz_dispositivo and "/" not in raiz_dispositivo else "/"
     base = raiz_dispositivo.rstrip("/\\")
-    entradas, retenidos = [], []
+    nuevos, notas, resto, retenidos = [], [], [], []
     for r in sorted(e["nuevos"]):
         p = copia / r
         if not p.is_file():
@@ -444,23 +446,43 @@ def devolver(copia, raiz_dispositivo, forzar, salidas):
         if motivo:
             retenidos.append({"rel": r, "motivo": motivo})
             continue
-        entradas.append((r, None))
-    n_nuevos = len(entradas)
+        nuevos.append((r, None))
     # la nota de los pasos archivados vuelve en su propio lote, antes que proyecto.md: si el guardián del mtime la
     # rechaza, proyecto.md no se ha escrito todavía sin esos pasos (arreglos de la revisión de F12; cerrar.md)
-    registrados = sorted(e["registrados"].items(), key=lambda x: (not x[0].endswith("/" + NOTA_PASOS), x[0]))
-    n_notas = n_nuevos
-    for r, reg in registrados:
+    for r, reg in sorted(e["registrados"].items()):
         p = copia / r
         if not p.is_file() or huella(p) == reg["huella"]:
             continue
-        motivo = None if r in forzar else motivo_retenido(reg["bytes"], p, reg.get("cabecera", False))
+        # lo que cerrar.py movió de proyecto.md a la nota no es encoger: lo apuntó en «a_la_nota» (segunda ronda)
+        try:
+            a_la_nota = max(0, int(reg.get("a_la_nota") or 0))
+        except (TypeError, ValueError):
+            a_la_nota = 0
+        motivo = None if r in forzar else motivo_retenido(max(0, reg["bytes"] - a_la_nota), p, reg.get("cabecera", False))
         if motivo:
+            if a_la_nota and motivo.startswith("encoge"):
+                motivo += f" (sin contar los {a_la_nota} de los pasos que fueron a la nota)"
             retenidos.append({"rel": r, "motivo": motivo})
             continue
-        entradas.append((r, reg["mtimeMs"]))
-        if r.endswith("/" + NOTA_PASOS):
-            n_notas = len(entradas)
+        (notas if r.endswith("/" + NOTA_PASOS) else resto).append((r, reg["mtimeMs"]))
+    # la nota y el proyecto.md de un proyecto vuelven los dos o ninguno: si uno se retiene, el otro espera con él, para
+    # que los pasos que el cierre movió no queden en los dos sitios de la computadora ni en ninguno (segunda ronda)
+    motivos = {x["rel"]: x["motivo"] for x in retenidos}
+    for lista in (nuevos, notas):
+        for r, mt in list(lista):
+            pro = r[:-len(NOTA_PASOS)] + "proyecto.md"
+            if r.endswith("/" + NOTA_PASOS) and pro in motivos:
+                lista.remove((r, mt))
+                retenidos.append({"rel": r, "motivo": f"proyecto.md no se devuelve ({motivos[pro]}): la nota de los pasos "
+                                  "archivados espera con él, para que los pasos no queden en los dos sitios"})
+    for r, mt in list(resto):
+        nota = r[:-len("proyecto.md")] + NOTA_PASOS
+        if r.endswith("/proyecto.md") and nota in motivos and (e["registrados"][r].get("a_la_nota") or 0):
+            resto.remove((r, mt))
+            retenidos.append({"rel": r, "motivo": f"la nota de los pasos archivados no se devuelve ({motivos[nota]}): "
+                              "proyecto.md espera con ella, para que los pasos que salieron de él no se pierdan"})
+    entradas = nuevos + notas + resto
+    n_nuevos, n_notas = len(nuevos), len(nuevos) + len(notas)
     # lo que cambió en la copia desde la instantánea sin estar registrado ni declarado nuevo: no se devuelve, se avisa
     conocidos = set(e["registrados"]) | set(e["nuevos"])
     sin_registrar = []
