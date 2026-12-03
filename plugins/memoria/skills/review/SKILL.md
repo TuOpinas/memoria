@@ -9,7 +9,7 @@ Review something being built against its objective, not against what it already 
 
 It is not the review before publishing, which checks that a deliverable can be published and publishes it (`conventions`, annex `publish.md`).
 
-The light path (tecnologia/metodologia-desarrollo#2026-12-01): one reviewer by default, the full review only for what is delicate or hard to reverse, and no report file.
+The light path (tecnologia/metodologia-desarrollo#2026-12-01), sized to the risk (decisionbits-product/method#2026-12-02-12): one reviewer for a piece or a fix, three lenses for a version, a phase or what is delicate or hard to reverse, and no report file.
 
 ## When
 
@@ -21,11 +21,11 @@ Before reading anything, in one question (with `AskUserQuestion` if it is there)
 
 | What is reviewed | Reviewers |
 |---|---|
-| Anything, by default, also a version or a phase | one, with the errors lens; it also asks what is left over against the objective |
-| What is delicate or hard to reverse: a schema, a public contract (such as the kit's templates), permissions, access, personal data, a dependency, a migration; or when the person asks for it («a fondo») | errors, risks and objective, one reviewer each, and efficiency when what changes is what every conversation loads or the topic is cost |
+| A piece or a fix, and anything else by default | one, with the errors lens; it also asks what is left over against the objective |
+| A version or a phase; what is delicate or hard to reverse: a schema, a public contract (such as the kit's templates), permissions, access, personal data, a dependency, a migration; or when the person asks for it («a fondo») | errors, risks (security, personal data, new dependencies) and objective, one reviewer each; efficiency only when the person asks for it or the topic is cost |
 | The fixes of an earlier review | none, unless a fix changes the mechanism: then one, with the errors lens |
 
-Say in one line, before launching, the reviewers' model: the latest Opus, which the kit pins (`desarrollo/plantillas/seccion-desarrollo.md`); if the person asks for another, that one. If a model is not available, say so and ask; never switch in silence.
+Say in one line, before launching, the reviewers' model: the latest Opus, which the kit pins (`development/plantillas/seccion-desarrollo.md`); if the person asks for another, that one. If it is not available, the most capable that is, said in that line and in the «Review:» line; never waited for, never switched in silence (decisionbits-product/method#2026-12-02-22).
 
 ## Step 2 · Start from the objective
 
@@ -85,4 +85,4 @@ Besides the prohibitions of `conventions` (annex `escribir.md`):
 
 **Answer:**
 
-> F11 changes the kit's templates, which other projects copy: that is a public contract, so it gets errors, risks and objective, one reviewer each, in Opus 5.5, the model the kit pins for reviews. Shall I launch them?
+> F11 is a phase, and it changes the kit's templates, which other projects copy: it gets errors, risks and objective, one reviewer each, in Opus 5.5, the model the kit pins for reviews. Shall I launch them?

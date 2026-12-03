@@ -31,6 +31,14 @@ The business rules the product has to keep.
 |---|---|
 | [One sentence] | [When it does not apply] |
 
+What applies of these, one line each, with its rule or «no aplica»:
+- Seguridad: [the rule, or «no aplica»]
+- Datos personales: [which, where they live and who sees them, or «no aplica»]
+- Carga esperada: [how many people or calls, and when, or «no aplica»]
+- Accesibilidad: [what is met, or «no aplica»]
+- Costo de operación: [what it costs a month to run, and the ceiling, or «no aplica»]
+- Un fallo en Prod: [how it is noticed and how it is undone]
+
 ## Lo que está abierto
 - [What is not decided yet, and who decides it]
 
