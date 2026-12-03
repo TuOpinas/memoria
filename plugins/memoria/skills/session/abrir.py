@@ -1264,12 +1264,12 @@ if not cerrado:
         _dec_sin_sesion = aviso_decisiones_sin_sesion(segundos_del_listado(LISTADO, "decisiones.md"), REF_BITACORA)
 if _dec_sin_sesion:
     avisos.append(_dec_sin_sesion)
-# «Siguientes pasos» lleva diez como mucho (P54) y el cierre mueve lo de más a una nota del taller (P70): la apertura lo avisa
-# para que la sesión lo recorte con la persona, no al final del cierre
+# «Siguientes pasos» lleva diez como mucho (P54) y el límite no bloquea el cierre (#2026-12-02): la apertura lo dice en una
+# línea, sin mover nada ni preguntar; se ordena una vez con la persona, cuando quiera (decisionbits-product/plugin#2026-12-02-8)
 _m_pasos = re.search(r"^## Siguientes pasos[ \t]*\n(.*?)(?=^## |\Z)", tp or "", re.M | re.S)
 _n_pasos = len(re.findall(r"^(?:[-*+]|\d+[.)])\s", _m_pasos.group(1), re.M)) if _m_pasos else 0
 if _n_pasos > 10:
-    avisos.append(f"«Siguientes pasos» tiene {_n_pasos} pasos y lleva diez como mucho: el cierre se queda con los primeros por su orden y moverá el resto a taller/siguientes-pasos-archivados.md, con una línea que la nombra; lo que importa va arriba, y lo hecho sale.")
+    avisos.append(f"«Siguientes pasos» tiene {_n_pasos} pasos y lleva diez como mucho: se ordena una vez con la persona, cuando ella quiera; ni la apertura ni el cierre mueven nada.")
 
 if SIN_FECHAS and ultima_ses and not cerrado:
     # sin consola las fechas de verdad solo están en el listado de la computadora (device_list_dir, en milisegundos):
