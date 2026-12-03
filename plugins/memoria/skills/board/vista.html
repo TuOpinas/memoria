@@ -497,7 +497,7 @@ function vencidas(D){
 // la actividad de los últimos 28 días, contando hoy: por persona y por área
 function actividad(D){
   const hasta = String(D.hoy || "").slice(0, 10), desde = hasta ? masDias(hasta, -(DIAS_ACT - 1)) : "";
-  const nombres = ((D.meta || {}).carpeta || {}).nombres || {}, nom = x => nombres[String(x || "").toLowerCase()] || nombres[x] || x;
+  const nom = x => String(x || "");   // ya llega con su nombre de «Quién es quién»: la puesta al día lo resuelve
   const dentro = f => !!hasta && String(f || "").slice(0, 10) >= desde && String(f || "").slice(0, 10) <= hasta;
   const per = {}, ars = {};
   const persona = n => per[n] || (per[n] = {nombre: n, ses: 0, dec: 0, esc: 0, pub: 0, dias: new Set()});
@@ -505,7 +505,8 @@ function actividad(D){
   for(const p of (D.proyectos || [])){
     if(!legible(p)) continue;
     const ar = ars[p.area];
-    for(const s of (p.sesiones_recientes || [])){
+    // las cinco últimas viajan en «sesiones» y las demás de los 28 días en «sesiones_recientes», sin repetirse
+    for(const s of [...(p.sesiones || []), ...(p.sesiones_recientes || [])]){
       if(!esSesion(s.titulo) || !dentro(s.fecha)) continue;
       const e = (s.escribio || []).length, u = (s.publico || []).length;
       if(s.quien){ const q = persona(nom(s.quien)); q.ses++; q.esc += e; q.pub += u; q.dias.add(String(s.fecha).slice(0, 10)); }

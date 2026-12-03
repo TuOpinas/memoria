@@ -1870,26 +1870,57 @@ def _cuentas_de(nombre):
         if re.sub(r"\s*\(.*$", "", a_["dueno"] or "").strip().lower() == n_:
             cs_ |= set(a_["cu"][0])
     return {c.lower() for c in cs_}
+# quién firmó cada sesión y cada decisión, con su nombre de «Quién es quién» (P60): «Juanjo», «juanjo@…» y «Juanjo
+# Jiménez-Alfaro» son la misma persona, y la página no recibe la cuenta. Lo que no se reconoce queda como se escribió.
+_conocidos = {}
+for p_ in REG["personas"]:
+    if p_.get("nombre") and p_["nombre"] != "?":
+        _conocidos.setdefault(p_["nombre"].strip().lower(), p_["nombre"].strip())
+for n_ in NOMBRE_DE_CUENTA.values():
+    if n_:
+        _conocidos.setdefault(n_.strip().lower(), n_.strip())
+_cuenta_a_nombre = {c_.lower(): n_ for c_, n_ in NOMBRE_DE_CUENTA.items() if n_}
+for a_ in areas_guia:
+    _n = CORREO.sub("", re.sub(r"\s*(\([^)]*\)|<[^>]*>)", "", a_["dueno"] or "")).strip(" .")
+    if _n:
+        _conocidos.setdefault(_n.lower(), _n)
+        for c_ in a_["cu"][0]:
+            _cuenta_a_nombre.setdefault(c_.lower(), _n)
+def nombre_de_firma(s):
+    s_ = (s or "").strip()
+    if not s_:
+        return s_
+    cs_ = [c.lower() for c in CORREO.findall(s_)]
+    if cs_ and _cuenta_a_nombre.get(cs_[0]):
+        return _cuenta_a_nombre[cs_[0]]
+    k_ = re.sub(r"\s+", " ", CORREO.sub("", re.sub(r"\s*(\([^)]*\)|<[^>]*>)", "", s_))).strip(" .").lower()
+    if not k_:
+        return s_
+    if k_ in _conocidos:
+        return _conocidos[k_]
+    pre_ = [n_ for kk_, n_ in _conocidos.items() if kk_.split()[:len(k_.split())] == k_.split()]   # «Juanjo» → «Juanjo Jiménez-Alfaro»
+    return pre_[0] if len(pre_) == 1 else s_
+for pdoc_ in docs["proyectos"].values():
+    for s_ in (pdoc_.get("sesiones_recientes") or []) + (pdoc_.get("sesiones") or []):
+        if isinstance(s_, dict) and s_.get("quien"):
+            s_["quien"] = nombre_de_firma(s_["quien"])
+    for d_ in (pdoc_.get("decisiones") or []):
+        if isinstance(d_, dict) and d_.get("decidio"):
+            d_["decidio"] = nombre_de_firma(d_["decidio"])
+
 _administra_tablero = bool(CUENTA_TABLERO) and bool(administra) and CUENTA_TABLERO in (administra_cuentas | _cuentas_de(administra))
 _carpeta = None
 if _administra_tablero:
-    _carpeta = {"areas": [], "nombres": {}}
+    _carpeta = {"areas": []}   # sin cuentas: el tablero no lleva correos
     for a_ in areas_guia:
         ad_ = docs["areas"].get(a_["slug"]) or {}
         _carpeta["areas"].append({"slug": a_["slug"], "nombre": ad_.get("nombre") or a_["slug"],
                                   "responde": CORREO.sub("", re.sub(r"\s*(\([^)]*\)|<[^>]*>)", "", a_["dueno"] or "")).strip(" .") or "",
-                                  "colabora": [NOMBRE_DE_CUENTA.get(c_, c_) for c_ in sorted(a_["cu"][1])],
+                                  "colabora": [_cuenta_a_nombre.get(c_.lower()) or "sin nombre en «Quién es quién»" for c_ in sorted(a_["cu"][1])],
                                   "lee": a_["lectores"] or "", "acceso": "Restringida" if a_["restringida"] else "Abierta",
                                   "detalle": not (a_["restringida"] and ad_.get("legible") is False and not ad_.get("mio"))})
         if not _carpeta["areas"][-1]["detalle"]:
             _carpeta["areas"][-1].update(responde="", colabora=[], lee="")
-    _nom = dict(NOMBRE_DE_CUENTA)
-    for a_ in areas_guia:   # y el responsable de cada área por su cuenta, donde «Quién es quién» no lo dice
-        _n = CORREO.sub("", re.sub(r"\s*(\([^)]*\)|<[^>]*>)", "", a_["dueno"] or "")).strip(" .")
-        for c_ in a_["cu"][0]:
-            if _n:
-                _nom.setdefault(c_.lower(), _n)
-    _carpeta["nombres"] = {c_: n_ for c_, n_ in sorted(_nom.items()) if n_}
 
 docs["meta"]["estado"] = {
     "organizacion": org, "snapshot": HOY, "sincronizado": (INV or {}).get("instante") or datetime.datetime.now(TZ).isoformat(timespec="minutes"), "zona": str(TZ),
