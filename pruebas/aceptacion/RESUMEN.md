@@ -1156,3 +1156,30 @@ Queda para la verificación en el candidato instalado, en una raíz de prueba de
 - Cómo enseña la página del tablero un proyecto y un área archivados.
 - El orden de `_ARCHIVO` en Finder, el Explorador de Windows y Drive. SharePoint no se comprueba: el hueco lo aceptó Juanjo Jiménez-Alfaro el 2 de diciembre de 2026.
 - Que una cita a un entregable archivado se puede seguir hasta él (hoy ningún script comprueba `basado_en`).
+
+## P78 · El contador de uso
+
+Escenarios del encargo de construcción de F14 (`taller/encargo-construccion-F14-P78.md`), aprobados por Juanjo Jiménez-Alfaro el 3 de diciembre, y de la decisión decisionbits-product/plugin#2026-12-03-4: cada apertura descarga, una vez por conversación, dos archivos de una release pública de `decisionbits/plugins` (etiqueta `uso`), y GitHub cuenta las descargas. No se manda nada más.
+
+**Cómo están planteadas.** `P78_contador_de_uso.py` arma una raíz pequeña titulada «Prueba · esta carpeta» que es a la vez la copia (con `espejo.py instantanea`), levanta en su propio proceso un servidor HTTP que hace de GitHub y apunta cada petición con sus cabeceras crudas, y corre `abrir.py --minima` y `abrir.py <proyecto>` con `--sin-fechas`. `abrir.py` llega al servidor por `DECISIONBITS_USO_URL`, que solo leen las pruebas. Cada raíz tiene su propia carpeta temporal (`TMPDIR`), donde va el marcador de una vez por conversación. La superficie se fija en el entorno: `CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE=cloud_default` (nube), `PATH` que empieza por `/opt/cowork/` (escritorio) o ninguna de las dos (desconocida).
+
+**Cómo se leyó lo que los escenarios dejan abierto.**
+- El cubo es el sha256 del título en UTF-8, leído como entero, módulo 512, en tres cifras (`r-052.txt`); el título es la primera línea «# » de `guia.md`, sin el «# ».
+- La versión es la `ESTE_PLUGIN` de `abrir.py`, la que sube `release.sh`.
+- «Lo mismo que sin servidor»: la misma apertura sobre una raíz gemela, con la URL en un puerto cerrado, comparada sin la hora de «ahora:» ni la ruta temporal de la raíz. En S3 la referencia es la gemela con el contador apagado (`DECISIONBITS_USO_URL=no`), y «como mucho 3 segundos más» se mide sumando la mínima y la completa, con medio segundo de holgura para el arranque del proceso.
+- «Un servidor que no contesta»: acepta la conexión y no responde nunca.
+- «Sin cabeceras aparte de las de urllib»: solo `Host`, `User-Agent` (`Python-urllib/…`), `Accept-Encoding` y `Connection`; ni la línea de la petición ni las cabeceras llevan el título, la cuenta, el nombre de la carpeta o su ruta.
+- «La apertura no dice nada de ello» (S4): ninguna línea de la mínima ni de la completa dice «contador», «usage» o «telemetr…».
+- S5 cierra con `cerrar.py` una entrada cuya «Sesión de:» es «Ana Pérez con Decisionbits Local 2.0.0», y mira la última «Sesión de:» de `sesiones.md`: acaba en la palabra de la superficie, una sola vez.
+- S6: `abrir.py` y el módulo de `context_core` que lleve «uso» en su nombre se leen con la gramática de Python 3.9 e importan solo la biblioteca estándar, `context_core` y `espejo` (del propio plugin, que `abrir.py` ya importaba); con un `python3.9` en la máquina, además se corre `abrir.py --minima` con él y cuenta dos peticiones. Necesita Python 3.10 o más para correr la prueba (`sys.stdlib_module_names`).
+
+Al escribirse pasa «Una raíz que dice no» (todavía no se pide nada) y fallan las demás, y deben: `abrir.py` aún no cuenta y `cerrar.py` no pone la superficie.
+
+| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+|---|---|---|---|
+| Una apertura cuenta una vez | La mínima y la completa en la misma conversación, en la nube | Exactamente dos GET: `r-<n>.txt` y `v-<versión>-nube.txt`; la misma salida y el mismo código que sin servidor | P78 |
+| No sale nada más | Una apertura mínima | Sin query, sin cabeceras aparte de las de urllib, sin el título, la cuenta ni la ruta; el cubo, tres cifras | P78 |
+| Sin red no cambia nada | Un servidor que calla, uno que da 404 y uno que da 500 | Misma salida, mismo código, como mucho 3 segundos más | P78 |
+| Una raíz que dice no | `guia.md` con «Contador de uso: no» | Ninguna petición, y la apertura no lo menciona | — (ya pasa) |
+| La superficie | Nube, escritorio y ninguna | `v-<versión>-<superficie>.txt` y la «Sesión de:» de `cerrar.py` acabada en esa palabra | P78 |
+| Tamaño y dependencias | `abrir.py` | Solo biblioteca estándar, `context_core` y `espejo`; corre con Python 3.9 | P78 |
