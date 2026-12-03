@@ -65,8 +65,9 @@ del _cc_os, _cc_sys
 from context_core.compat import (CORREO, registro_personas, persona, nombres_de, fila_cuentas,  # noqa: E402
                                  cuentas_contexto, colaboran_en, area_restringida, con_archivados,
                                  clave_nombre, es_sesion, rastro_mantenimiento,
-                                 descontado, proyecto_terminado)
-from context_core.archive import (resolver, carpetas_de_proyectos, destino_archivo, ruta_logica, en_archivo,  # noqa: E402
+                                 descontado, proyecto_terminado, cuentas_de_nombres)
+from context_core.archive import (resolver, conflictos as dos_sitios, carpetas_de_proyectos, destino_archivo,  # noqa: E402
+                                  ruta_logica, en_archivo,
                                   fila_archivada, estatus_archivada, mover, MovimientoRechazado, con_minima,
                                   minima_para_archivo, ARCHIVO)
 
@@ -473,10 +474,18 @@ def main(argv):
     print("\n=== A_LA_VISTA")
     if vista:
         for x in vista:
+            if x.get("espera"):
+                print("%s · %s · espera: %s sigue%s abierto%s, y un área se archiva con todos sus proyectos cerrados o "
+                      "movidos; no se mueve" % (x["que"], x["ruta"], ", ".join("%s/%s" % (x["ruta"], s) for s in x["espera"]),
+                                                "n" if len(x["espera"]) > 1 else "", "s" if len(x["espera"]) > 1 else ""))
+                continue
             print("%s · %s -> %s · %s" % (x["que"], x["ruta"], x["destino"], "lo mueves tú, con tu sí" if x["movible"] else
                                            "no se mueve desde esta cuenta: es de %s" % (x["de_quien"] or "su responsable")))
     else:
         print("(nada: lo cerrado, lo archivado y lo reemplazado ya está fuera de la vista)")
+    for dos in en_dos_sitios(raiz, areas, cuenta, es_resp):
+        print("en dos sitios · %s · se lee de uno y se escribe en otro: decide su responsable cuál se queda y el otro se "
+              "junta o se renombra; no se mueve nada" % " y ".join(dos))
     rechazos = 0
     if a_mover:
         print("\n=== MOVER")
@@ -495,6 +504,10 @@ def main(argv):
             x = por_ruta.get(ruta_logica(r))
             if x is None:
                 print("RECHAZADO %s · no está cerrado, archivado ni reemplazado a la vista (o no existe): no se mueve" % r); rechazos += 1
+                continue
+            if x.get("espera"):
+                print("RECHAZADO %s · tiene proyectos abiertos (%s): un área se archiva con todos cerrados o movidos" % (
+                    r, ", ".join(x["espera"]))); rechazos += 1
                 continue
             if not x["movible"]:
                 print("RECHAZADO %s · es de %s: lo mueve su responsable" % (r, x["de_quien"] or "otra cuenta")); rechazos += 1
@@ -526,11 +539,27 @@ def main(argv):
     return 1 if rechazos else 0
 
 
+def responsables_de_proyecto(tp, REG, de_area):
+    """Las cuentas que responden por un proyecto: las de su línea «Responsable:» de «Quién participa» y, si no tiene, las
+    del responsable de su área. Las mismas que usa cerrar.py: un proyecto lo mueve quien responde por él, en el cierre y
+    aquí (arreglo 8 de la revisión de F13)."""
+    q = re.search(r"^## Qui[eé]n participa\s*$(.*?)(?=^## |\Z)", cuerpo(tp or ""), re.M | re.S)
+    m = RESP_LINEA.search(q.group(1)) if q else None
+    if m:
+        cuentas_, _ = cuentas_de_nombres(m.group(1), REG)
+        if cuentas_:
+            nombre = re.sub(r"\s*\([^)]*\)", "", m.group(1)).strip(" *").split("·")[0].strip()
+            return set(c.lower() for c in cuentas_), nombre
+    return set(de_area), None
+
+
 def a_la_vista(raiz, areas, cuenta, es_resp, REG, quien_es):
     """Lo que ya no está en vigor y sigue a la vista (P68): [{que, ruta (lógica), fisica, destino, movible, de_quien}].
-    Un área archivada (su fila de guia.md dice «Archivada el …», o su Estatus «Área archivada el …») en la raíz; un
-    proyecto cerrado («Proyecto terminado el …» o «Proyecto archivado sin terminar el …») en su área; un entregable
-    «reemplazado» en entregables/ (o en su carpeta de agrupación). Lo mueve solo quien es responsable de su área."""
+    Un área archivada (su fila de guia.md dice «Archivada el …», o su Estatus «Área archivada el …») en la raíz, solo con
+    todos sus proyectos cerrados o ya movidos (con alguno abierto, «espera»: no se mueve); un proyecto cerrado («Proyecto
+    terminado el …» o «Proyecto archivado sin terminar el …») en su área; un entregable «reemplazado» en entregables/ (o
+    en su carpeta de agrupación). Un área o un entregable lo mueve quien responde por el área; un proyecto, quien responde
+    por el proyecto, como en cerrar.py (arreglos 4 y 8 de la revisión de F13)."""
     out = []
     for a in areas:
         if a["restringida"] and not es_resp and cuenta not in a["de"] | a["co"]:
@@ -544,17 +573,29 @@ def a_la_vista(raiz, areas, cuenta, es_resp, REG, quien_es):
         movible = cuenta in a["de"]
         rel_a = carpeta_a.relative_to(raiz).as_posix()
         ta = leer(carpeta_a / "area.md") or ""
-        if not en_archivo(rel_a) and (fila_archivada(a.get("que", "")) or estatus_archivada(ta)):
-            out.append({"que": "área archivada", "ruta": a["slug"], "fisica": rel_a, "destino": destino_archivo(rel_a),
-                        "movible": movible, "de_quien": de_quien})
+        abiertos = []
+        proyectos_a = []
         for slug, pc, archivado in carpetas_de_proyectos(carpeta_a):
             tp = leer(pc / "proyecto.md")
             if tp is None:
                 continue
+            proyectos_a.append((slug, pc, archivado, tp))
+            if not archivado and not proyecto_terminado(cuerpo(tp)):
+                abiertos.append(slug)
+        if not en_archivo(rel_a) and (fila_archivada(a.get("que", "")) or estatus_archivada(ta)):
+            if abiertos:
+                out.append({"que": "área archivada", "ruta": a["slug"], "fisica": rel_a, "destino": destino_archivo(rel_a),
+                            "movible": False, "de_quien": de_quien, "espera": sorted(abiertos)})
+            else:
+                out.append({"que": "área archivada", "ruta": a["slug"], "fisica": rel_a, "destino": destino_archivo(rel_a),
+                            "movible": movible, "de_quien": de_quien})
+        for slug, pc, archivado, tp in proyectos_a:
             rel_p = pc.relative_to(raiz).as_posix()
             if not archivado and proyecto_terminado(cuerpo(tp)):
+                de_p, nombre_p = responsables_de_proyecto(tp, REG, a["de"])
                 out.append({"que": "proyecto cerrado", "ruta": "%s/%s" % (a["slug"], slug), "fisica": rel_p,
-                            "destino": destino_archivo(rel_p), "movible": movible, "de_quien": de_quien})
+                            "destino": destino_archivo(rel_p), "movible": cuenta in de_p,
+                            "de_quien": nombre_p or de_quien})
             ent = pc / "entregables"
             try:
                 cands = sorted(os.listdir(ent))
@@ -573,6 +614,25 @@ def a_la_vista(raiz, areas, cuenta, es_resp, REG, quien_es):
                         rel_d = d.relative_to(raiz).as_posix()
                         out.append({"que": "entregable reemplazado", "ruta": ruta_logica(rel_d), "fisica": rel_d,
                                     "destino": destino_archivo(rel_d), "movible": movible, "de_quien": de_quien})
+    return out
+
+
+def en_dos_sitios(raiz, areas, cuenta, es_resp):
+    """Lo que está en su sitio y en _ARCHIVO a la vez (arreglo 5 de la revisión de F13): un área en la raíz y en
+    _ARCHIVO/, o un proyecto en su área y en su _ARCHIVO/. Una carpeta suelta, devuelta por una sesión después de que otra
+    movió el proyecto, haría que un proyecto se leyera de dos sitios: se dice con las dos rutas y decide su responsable."""
+    out = []
+    for a in areas:
+        if a["restringida"] and not es_resp and cuenta not in a["de"] | a["co"]:
+            continue
+        dos = dos_sitios(raiz, a["slug"])
+        if dos:
+            out.append(dos)
+        vistos = {}
+        for c in dos or [resolver(raiz, a["slug"]).relative_to(raiz).as_posix()]:
+            for slug, pc, _ in carpetas_de_proyectos(raiz / c):
+                vistos.setdefault(slug, []).append(pc.relative_to(raiz).as_posix())
+        out += [v for v in vistos.values() if len(v) > 1]
     return out
 
 

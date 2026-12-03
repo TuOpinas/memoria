@@ -232,6 +232,8 @@ if guia_txt:
                     h("nombre que no está en «Quién es quién»", slug, "«%s», en «Quién la lee»" % _n)
         if not NUEVA and PALABRA_COLABORA.search(celdas[col["cuenta"]]) and not _co:
             h("«colabora:» sin cuentas en guia.md", slug, "detrás de «colabora:» van los correos de quienes colaboran, separados por comas")
+        if os.path.isdir(os.path.join(raiz, slug)) and os.path.isdir(os.path.join(raiz, ARCHIVO, slug)):   # arreglo 5 de F13
+            h("en su sitio y en _ARCHIVO/ a la vez", slug, "y %s/%s: decide su responsable cuál se queda; el otro se junta o se renombra" % (ARCHIVO, slug))
         if not os.path.isdir(os.path.join(raiz, slug)) and not os.path.isdir(os.path.join(raiz, ARCHIVO, slug)):   # archivada (P68)
             if area_restringida(celdas, cab_guia):
                 # restringida: en Drive, a quien no la lee ni le llega la carpeta; no se propone crearla ni quitarla (1.26.6)
@@ -319,6 +321,14 @@ for area, aruta in areas:
     _proyectos = [(p_, os.path.join(aruta, p_), False) for p_ in ls(aruta) if p_ != ARCHIVO]
     if os.path.isdir(os.path.join(aruta, ARCHIVO)):
         _proyectos += [(p_, os.path.join(aruta, ARCHIVO, p_), True) for p_ in ls(os.path.join(aruta, ARCHIVO))]
+    # en su sitio y en _ARCHIVO/ a la vez (arreglo 5 de la revisión de F13): uno tapa al otro y el proyecto se lee de dos sitios
+    _vistos = {}
+    for p_, r_, _ in _proyectos:
+        if os.path.isdir(r_) and not p_.startswith("."):
+            _vistos.setdefault(p_, []).append(rel(r_))
+    for p_, _rs in sorted(_vistos.items()):
+        if len(_rs) > 1:
+            h("en su sitio y en _ARCHIVO/ a la vez", _rs[0], "y %s: decide su responsable cuál se queda; el otro se junta o se renombra" % " y ".join(_rs[1:]))
     for proj, pruta, _cerrado_aqui in _proyectos:
         if not os.path.isdir(pruta) or proj.startswith("."):
             continue

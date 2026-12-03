@@ -39,6 +39,7 @@ del _cc_os, _cc_sys
 # --- end of context_core ---
 from context_core.development import development_section, ARCHITECTURE  # noqa: E402
 from context_core.dev_view import drawings_view, drawing_pages  # noqa: E402
+from context_core.archive import resolver  # noqa: E402
 
 TEMPLATE = pathlib.Path(__file__).resolve().parent / "dibujo.html"
 DATA_PARTS = ("entidades", "conceptos", "grupos", "datos_disposicion")
@@ -48,8 +49,11 @@ DATA_WARNINGS = ("datos",)
 
 def _read(root):
     def read(rel):
-        p = root / rel
-        if not rel or ".." in pathlib.PurePosixPath(rel).parts or not p.is_file():
+        # in its place or in `_ARCHIVO` (P68; fix 9 of F13's review)
+        if not rel or ".." in pathlib.PurePosixPath(rel).parts:
+            return None
+        p = resolver(root, rel)
+        if not p.is_file():
             return None
         try:
             return p.read_text(encoding="utf-8")
@@ -65,7 +69,7 @@ def _name(text, fallback):
 
 def pages(root, project):
     """{file: data} of the two pages, or (None, why)."""
-    pmd = root / project / "proyecto.md"
+    pmd = resolver(root, f"{project}/proyecto.md")   # a closed project is found in `_ARCHIVO` (fix 9 of F13's review)
     if not pmd.is_file():
         return None, f"no está {project}/proyecto.md en la raíz"
     text = pmd.read_text(encoding="utf-8")
@@ -112,7 +116,7 @@ def main(argv=None):
         print(json.dumps({pathlib.PurePosixPath(p).stem: d for p, d in out.items()}, ensure_ascii=False, indent=1))
         return 0
     for p, d in out.items():
-        dest = root / p
+        dest = resolver(root, p)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(html(d), encoding="utf-8")
         print(p)

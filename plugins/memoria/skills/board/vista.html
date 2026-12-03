@@ -249,7 +249,7 @@ function filaToca(D, x){
 
 function paginaInicio(D, ver){
   ver = ver || {};
-  const m = D.meta || {}, areas = (D.areas || []).filter(a => { const ps = proysDeArea(D, a); return legible(a) && !(ps.length && ps.every(p => p.cerrado)); });   // las archivadas, con todo cerrado, no
+  const m = D.meta || {}, areas = (D.areas || []).filter(a => legible(a) && !a.archivada);   // las archivadas (su fila de guia.md), no
   const nProy = (D.proyectos || []).filter(activo).length;
   let h = `<h2>${esc(m.organizacion || "Tablero")}</h2><div class="meta">${m.administra ? `Administra <b>${esc(m.administra)}</b> · ` : ""}${areas.length} áreas · ${nProy} proyectos activos${m.snapshot ? ` · al día del ${fmtD(m.snapshot)}` : ""}</div>`;
   h += `<section><div class="sh"><h3>Cómo va cada área</h3><small>el estatus de cada una</small></div><div class="cards">`;
@@ -378,13 +378,14 @@ const ICONO_CODIGO = `<span class="dev-m" role="img" aria-label="Proyecto de des
 // >>> archivado
 // 1.31.3 (P41): qué sale en el lateral y qué dice el botón de lo archivado. Corre solo, sin nada de la página: recibe las áreas
 // en el orden de la guía ({slug, nombre, proyectos: [ids]}) y los proyectos ({id, area, nombre, cerrado}); lo que no se lee y lo
-// restringido lo decide la página antes de llamarla. Un área está archivada si tiene proyectos y todos están cerrados.
+// restringido lo decide la página antes de llamarla. Un área está archivada si lo dice su fila de guia.md («archivada», que da
+// el generador); con todos sus proyectos cerrados y sin esa fila sigue vigente (arreglo 9 de la revisión de F13).
 function menuArchivado(areas, proyectos, ver){
   const porId = {}; (proyectos||[]).forEach(p=>{ porId[p.id] = p; });
   const vigentes = [], archivadas = []; let n = 0;
   for(const a of (areas||[])){
     const ps = (a.proyectos||[]).map(i=>porId[i]).filter(Boolean);
-    if(ps.length && ps.every(p=>p.cerrado)){ n++; archivadas.push({slug:a.slug, archivada:true, proyectos:ps.map(p=>({id:p.id, cerrado:true}))}); continue; }
+    if(a.archivada){ n++; archivadas.push({slug:a.slug, archivada:true, proyectos:ps.map(p=>({id:p.id, cerrado:true}))}); continue; }
     const cerrados = ps.filter(p=>p.cerrado); n += cerrados.length;
     vigentes.push({slug:a.slug, archivada:false, proyectos:ps.filter(p=>!p.cerrado).map(p=>({id:p.id, cerrado:false})).concat(ver ? cerrados.map(p=>({id:p.id, cerrado:true})) : [])});
   }

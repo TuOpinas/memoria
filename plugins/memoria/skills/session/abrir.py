@@ -340,7 +340,8 @@ from context_core.compat import (CORREO, registro_personas, persona, nombres_de,
 from context_core.minimum import puerta_de_escritura, RECETA_ACTUALIZAR, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
 from context_core.development import seccion_desarrollo, piezas_faltantes, PATH_KEYS as CLAVES_RUTA  # noqa: E402
 # lo cerrado fuera de la vista (2.0.0, P68): una ruta se busca en su sitio y después en _ARCHIVO, sin que cambie su nombre
-from context_core.archive import resolver, ruta_logica, carpetas_de_proyectos, tipo_de_cierre, fila_archivada  # noqa: E402
+from context_core.archive import (resolver, conflictos, ruta_logica, carpetas_de_proyectos, tipo_de_cierre,  # noqa: E402
+                                  fila_archivada)
 
 
 def _F(rel):
@@ -1003,6 +1004,10 @@ area_activa = ACTIVO.split("/")[0]
 
 # ---------- nivel 1 ----------
 pc = _F(ACTIVO)
+# en dos sitios (arreglo 5 de la revisión de F13): se lee el que tiene proyecto.md, y AVISOS lo dice con las dos rutas
+_dos_p = conflictos(RAIZ, ACTIVO)
+if _dos_p and not (pc / "proyecto.md").is_file():
+    pc = next((RAIZ / c for c in _dos_p if (RAIZ / c / "proyecto.md").is_file()), pc)
 area_txt = leer(_F(f"{area_activa}/area.md"))
 titulo(f"AREA {area_activa} · bloque Proyectos")
 print(seccion(cabecera(area_txt)[1], "Proyectos") if area_txt is not None else f"(no se pudo leer area.md: {motivo_area(area_activa)})")
@@ -1169,6 +1174,13 @@ cerrado = tipo_de_cierre(cabecera(tp)[1] or "") is not None
 
 titulo("ENTREGABLES (cabeceras)")
 avisos = []
+# lo que está en su sitio y en _ARCHIVO a la vez (arreglo 5 de la revisión de F13): se lee de uno y no se dice en silencio
+for _rel in (area_activa, ACTIVO):
+    _dos = conflictos(RAIZ, _rel)
+    if _dos:
+        _leida = pc.relative_to(RAIZ).as_posix() if _rel == ACTIVO else _dos[0]
+        avisos.append(f"En dos sitios: {' y '.join(_dos)}. Esta apertura lee {_leida}; decide su responsable cuál se queda, "
+                      "y el otro se junta o se renombra antes de escribir.")
 ents = []
 d = pc / "entregables"
 try:
@@ -1285,15 +1297,23 @@ if _n_pasos > 10:
 # salidas y las elige su responsable; archivarlo sin terminar va con su decisión, que dice qué pasos se dejan y cuáles pasan
 # a otro proyecto (decisionbits-product/method#2026-12-02-7)
 _est_p = seccion(cabecera(tp)[1], "Estatus") if tp else ""
+# una pausa calla el aviso solo hasta su fecha de revisión, la primera fecha que el Estatus da después de «en pausa»; sin
+# fecha, el aviso lo dice (arreglo 6 de la revisión de F13)
+_m_pausa = re.search(r"\ben pausa\b", _est_p, re.I)
+_rev = re.search(r"\b(20\d\d-\d\d-\d\d)\b", _est_p[_m_pausa.end():]) if _m_pausa else None
+_rev = _rev.group(1) if _rev and fecha_ok(_rev.group(1)) else None
+_pausa_viva = bool(_m_pausa and _rev and datetime.date.fromisoformat(_rev) > HOY)
 if not cerrado and _n_pasos and fecha_ok(ultima_ses) and (HOY - datetime.date.fromisoformat(ultima_ses)).days >= 30 \
-        and not re.search(r"\ben pausa\b", _est_p, re.I):
+        and not _pausa_viva:
     _m_resp = re.search(r"^\s*[-*]?\s*\**\s*(?:responsable|due[ñn][oa])\s*\**\s*:\s*\**\s*([^(\n·]+)", seccion(cabecera(tp)[1], "Quién participa"), re.I | re.M)
     _a_act = next((x for x in areas if x["slug"] == area_activa), None)
     _resp = (_m_resp.group(1).strip(" *") if _m_resp else "") or (solo_nombre(_a_act["dueno"]) if _a_act else "su responsable")
+    _pausa = ("" if not _m_pausa else f" Está en pausa y su fecha de revisión, el {_rev}, ya pasó." if _rev else
+              " Está en pausa sin fecha de revisión: la pausa calla este aviso solo hasta la fecha que su Estatus dé.")
     avisos.append(f"Proyecto parado: {(HOY - datetime.date.fromisoformat(ultima_ses)).days} días sin sesión (la última, el {ultima_ses}) y "
                   f"{_n_pasos} {'paso abierto' if _n_pasos == 1 else 'pasos abiertos'}. Tiene tres salidas y las elige {_resp}, su responsable: "
                   "retomar el proyecto; ponerlo en pausa con una fecha de revisión en su Estatus; o archivar sin terminar, con su decisión, "
-                  "que dice qué pasos se dejan y cuáles pasan a otro proyecto.")
+                  "que dice qué pasos se dejan y cuáles pasan a otro proyecto." + _pausa)
 
 if SIN_FECHAS and ultima_ses and not cerrado:
     # sin consola las fechas de verdad solo están en el listado de la computadora (device_list_dir, en milisegundos):

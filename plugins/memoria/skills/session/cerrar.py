@@ -1058,7 +1058,10 @@ def main(argv):
             s["pasos_de_mas"] = _n
     # lo cerrado fuera de la vista (P68): qué se mueve al escribir, comprobado antes de escribir nada
     _cuenta = (opciones["--cuenta"] or "").strip().lower()
-    movimientos = [] if malos else planear_movimientos(raiz, activo, pd, cambios, otros, _guia, _cuenta, malos, listado)
+    _sin_mover = []
+    movimientos = [] if malos else planear_movimientos(raiz, activo, pd, cambios, otros, _guia, _cuenta, malos, listado, _sin_mover)
+    if _sin_mover:
+        s["sin_mover"] = _sin_mover
     if malos:
         print(json.dumps({"error": "; ".join(malos), **s}, ensure_ascii=False)); return 1
     if ya_estaban:
@@ -1261,12 +1264,21 @@ def destino_ocupado(raiz, rel_pd, dest, listado=None):
     return False
 
 
-def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, listado=None):
+def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, listado=None, sin_mover=None):
     """Los traslados que dejará esta llamada, comprobados antes de escribir: [(de, a, qué)] en rutas físicas relativas a
     la raíz, los entregables antes que el proyecto. Un destino que ya existe, en la copia o en la computadora, es un error
     (dos con el mismo nombre se quedarían con las citas del otro); archivar sin terminar pide la cuenta de su responsable
-    y una decisión en la llamada."""
+    y una decisión en la llamada. Un proyecto lo mueve quien responde por él y un entregable quien responde por su área,
+    como en el mantenimiento (arreglo 8 de la revisión de F13): con otra cuenta, lo escrito se escribe y el traslado va a
+    «sin_mover», y el mantenimiento se lo propone a su responsable."""
     out = []
+    sin_mover = sin_mover if sin_mover is not None else []
+    area = activo.split("/", 1)[0]
+    reg = registro_personas(guia)
+
+    def nombre_de(cuentas_):
+        ns = [((reg or {}).get("cuenta", {}).get(c) or {}).get("nombre") or c for c in sorted(cuentas_)]
+        return ", ".join(ns) or "su responsable"
     rel_pd = pd.relative_to(raiz).as_posix()
     ocupado = lambda d: destino_ocupado(raiz, rel_pd, d, listado)
     # un entregable que esta llamada deja «reemplazado» va a su entregables/_ARCHIVO/
@@ -1284,14 +1296,21 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, l
             malos.append(f"{r} se reemplaza y su sitio en el archivo, {dest}, ya está ocupado: dos con el mismo nombre se quedarían "
                          "con las citas del otro; se renombra uno antes (lo decide su responsable)")
             continue
+        de_area = celda_cuenta(raiz, area)[0]
+        if not cuenta or cuenta not in de_area:
+            sin_mover.append({"ruta": rel, "de_quien": nombre_de(de_area)})
+            continue
         out.append((rel, dest, "entregable"))
     estatus = (cambios.get("proyecto") or {}).get("estatus")
     if not estatus:
         return out
     tipo = tipo_de_cierre("## Estatus\n" + estatus.strip() + "\n")
-    archivado = en_archivo(rel_pd)
+    # archivado es el proyecto con su propio _ARCHIVO delante, como en destino_archivo: uno abierto dentro de un área
+    # archivada (_ARCHIVO/<área>/<p>) no se reabre al cerrar una sesión (arreglo 4 de la revisión de F13)
+    archivado = rel_pd.split("/")[-2:-1] == [ARCHIVO]
+    de_proyecto = responsables_del_proyecto(raiz, area, pd, guia)
     if tipo == "archived":
-        if not cuenta or cuenta not in responsables_del_proyecto(raiz, activo.split("/", 1)[0], pd, guia):
+        if not cuenta or cuenta not in de_proyecto:
             malos.append("archivar un proyecto sin terminar es de su responsable: hace falta --cuenta con la suya")
         if not [d for d in cambios.get("decisiones") or [] if isinstance(d, str) and d.strip()]:
             malos.append("archivar un proyecto sin terminar va con la decisión de su responsable en la misma llamada, que dice "
@@ -1301,12 +1320,16 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, l
         if ocupado(dest):
             malos.append(f"{activo} se cierra y su sitio en el archivo, {dest}, ya está ocupado: dos proyectos con el mismo nombre "
                          "en un área se quedarían con las citas y los identificadores del otro; no se escribió nada")
+        elif not cuenta or cuenta not in de_proyecto:
+            sin_mover.append({"ruta": rel_pd, "de_quien": nombre_de(de_proyecto)})
         else:
             out.append((rel_pd, dest, "proyecto"))
     elif not tipo and archivado:
         dest = destino_vuelta(rel_pd)
         if ocupado(dest):
             malos.append(f"{activo} se reabre y su sitio, {dest}, ya está ocupado: no se escribió nada")
+        elif not cuenta or cuenta not in de_proyecto:
+            sin_mover.append({"ruta": rel_pd, "de_quien": nombre_de(de_proyecto)})
         else:
             out.append((rel_pd, dest, "proyecto"))
     return out
@@ -1330,7 +1353,8 @@ def hacer_movimientos(raiz, movimientos, s, sin_fechas, c):
         s["movidos"] = hechos
     if pendientes:
         s["mover"] = pendientes
-    if (hechos or pendientes) and any(a.split("/")[-2:-1] == [ARCHIVO] for a in [x["a"] for x in hechos + pendientes]):
+    # cualquier traslado a un _ARCHIVO, también el de un entregable agrupado (entregables/_ARCHIVO/<grupo>/x.md)
+    if (hechos or pendientes) and any(en_archivo(a) for a in [x["a"] for x in hechos + pendientes]):
         def f_guia(t, sm):
             n = con_minima(t, minima_para_archivo(ESTE_PLUGIN))
             return n, n != t
@@ -1533,6 +1557,8 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
         llano.append(f"Siguientes pasos queda con {s['pasos_de_mas']} tareas y lleva diez como mucho; se ordena una vez con la persona, cuando quiera")
     for m in s.get("movidos") or []:
         llano.append(f"{m['de']} pasó a {m['a']}, fuera de la vista; su ruta y sus identificadores no cambian")
+    for m in s.get("sin_mover") or []:
+        llano.append(f"{m['ruta']} queda a la vista: lo mueve {m['de_quien']}, que responde por él, y el mantenimiento se lo propone")
     if s.get("mover"):
         # sobre la copia (P68): primero se devuelve lo escrito, en su sitio; después se mueve en la computadora y en la copia
         pasos.append("Después de devolver lo escrito (con todo en «written»), mueve en la computadora, por este orden: "

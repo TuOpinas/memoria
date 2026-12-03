@@ -1578,8 +1578,6 @@ for a in areas_guia:
             _l0 = pdoc["en_corto"].strip().split("\n")[0]
             pdoc["estado_resumen"] = re.sub(r"\*\*(.+?)\*\*", r"\1", re.sub(r"^20\d\d-\d\d-\d\d\s*[·:—-]\s*", "", _l0).strip())
         pdoc["cerrado"] = es_cerrado(cuerpo)
-        if tipo_de_cierre(cuerpo or "") == "archived":
-            pdoc["sin_terminar"] = True   # archivado sin terminar (P68): cerrado, pero no terminado
         sec_, rutas_ = rutas_desarrollo(tp, rel(pc))
         if sec_ is not None:
             # un proyecto de desarrollo lleva la marca y su pestaña; lo que pinta va al detalle, que se trae al entrar (1.28.0)
