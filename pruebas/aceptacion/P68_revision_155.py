@@ -18,7 +18,7 @@ Por cerrar.py, abrir.py y mantenimiento.py (plugins/memoria/skills/session/), co
 raíces pequeñas escritas aquí, con las piezas de P68_cerrar_mueve.py. Cómo se lee cada caso está en RESUMEN.md, sección P68.
 Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P68_revision_155.py (0 pasa, 1 falla, 2 no se montó).
 """
-import pathlib, re, sys
+import json, pathlib, re, sys
 
 sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
 AQUI = pathlib.Path(__file__).resolve().parent
@@ -26,7 +26,7 @@ sys.path.insert(0, str(AQUI))
 import flujo  # noqa: E402
 from P68_cerrar_mueve import (CERRAR, ABRIR, MANTENIMIENTO, ANA, ROSA, CABECERA, VENTAS, COMPRAS,  # noqa: E402
                               hoy, guia, area_md, paquete, raiz_nueva, foto, distinto, corre, cerrar, sesion, bloque,
-                              corto)
+                              corto, ultimo_json)
 
 
 # ---------- reabrir desde otra cuenta ----------
@@ -69,6 +69,33 @@ def reabrir_otra_cuenta(p):
     reabre(p, ROSA, "Rosa Díaz")   # responde por el proyecto
 
 
+def reabrir_sin_cuenta_o_desde_fuera(p):
+    """Review of #158: without --cuenta the reopening writes but leaves the move in «sin_mover»; from an account that
+    does not write in the project it is refused, with nothing moved or written."""
+    raiz = raiz_nueva(archivado_de_rosa(), CERRAR)
+    h = hoy()
+    f = raiz.parent / "cambios-sin-cuenta.json"
+    f.write_text(json.dumps({"sesion": sesion(h, "la reapertura", "Ana Pérez"),
+                             "proyecto": {"estatus": f"{h} · **En marcha.** Se retoma."}}, ensure_ascii=False), encoding="utf-8")
+    rc, out = corre(CERRAR, raiz, "ventas/campana", f, "--cualquier-fecha", "--sin-rotar")
+    j = ultimo_json(out)
+    if rc != 0:
+        p.append(f"la reapertura sin --cuenta salió con {rc}: {corto(out)}")
+    if not (raiz / "ventas/_ARCHIVO/campana/proyecto.md").is_file() or (raiz / "ventas/campana").exists():
+        p.append("la reapertura sin --cuenta movió el proyecto fuera de ventas/_ARCHIVO")
+    if rc == 0 and not j.get("sin_mover"):
+        p.append(f"la reapertura sin --cuenta no deja el traslado en «sin_mover»: {corto(out)}")
+    raiz = raiz_nueva(archivado_de_rosa(), CERRAR)
+    antes = foto(raiz)
+    rc, out, j = cerrar(raiz, "ventas/campana", {"sesion": sesion(h, "la reapertura", "Fuera"),
+                                                 "proyecto": {"estatus": f"{h} · **En marcha.** Se retoma."}}, "fuera@ejemplo.com")
+    if rc == 0:
+        p.append("la reapertura desde una cuenta que no escribe en el proyecto salió con 0")
+    cambios = distinto(antes, foto(raiz))
+    if cambios:
+        p.append(f"la reapertura desde una cuenta que no escribe en el proyecto escribió o movió algo: {', '.join(cambios[:4])}")
+
+
 # ---------- el cierre y una carpeta suelta ----------
 def suelta():
     a = {"guia.md": guia(), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
@@ -94,6 +121,14 @@ def cierre_con_suelta(p):
     cambios = distinto(antes, foto(raiz))
     if cambios:
         p.append(f"con la carpeta suelta, el cierre escribió o movió algo: {', '.join(cambios[:4])}")
+    # review of #158: the maintenance's trail entry is refused too, writing nothing
+    rc, out, j = cerrar(raiz, "ventas/campana", {"mantenimiento": {"nombre": "Ana Pérez",
+                                                                   "arreglos": [{"ruta": "taller/a.md", "que": "cabecera"}]}})
+    if rc == 0:
+        p.append("el rastro del mantenimiento con una carpeta suelta junto a la archivada salió con 0")
+    cambios = distinto(antes, foto(raiz))
+    if cambios:
+        p.append(f"con la carpeta suelta, el rastro del mantenimiento escribió o movió algo: {', '.join(cambios[:4])}")
 
 
 # ---------- la fecha de la pausa ----------
@@ -103,12 +138,22 @@ PASOS = "- Paso A: diseñar las pantallas.\n- Paso B: elegir el proveedor del po
 def pausas():
     hace = hoy(60)
     a = {"guia.md": guia(), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
-         "ventas/area.md": area_md("Ventas", [("revisa", "el catálogo"), ("tramo", "el folleto"), ("vencida", "el cartel")]),
+         "ventas/area.md": area_md("Ventas", [("revisa", "el catálogo"), ("tramo", "el folleto"), ("vencida", "el cartel"),
+                                              ("abrev", "el volante"), ("sigue", "la lona"),
+                                              ("lineas", "el póster"), ("otra", "la manta")]),
          "compras/area.md": area_md("Compras", [])}
     a.update(paquete("ventas/revisa", "Catálogo", pasos=PASOS, fecha=hace,
                      estatus=f"{hace} · **En pausa** desde el {hace}; se revisa el 2099-01-15."))
     a.update(paquete("ventas/tramo", "Folleto", pasos=PASOS, fecha=hace,
                      estatus=f"{hace} · **En pausa** del {hace} al 2099-01-15."))
+    a.update(paquete("ventas/abrev", "Volante", pasos=PASOS, fecha=hace,
+                     estatus=f"{hace} · **En pausa** p. ej. por vacaciones del equipo; se revisa el 2099-01-15."))
+    a.update(paquete("ventas/sigue", "Lona", pasos=PASOS, fecha=hace,
+                     estatus=f"{hace} · **En pausa** desde el {hace}. Se revisa el 2099-01-15."))
+    a.update(paquete("ventas/lineas", "Póster", pasos=PASOS, fecha=hace,
+                     estatus=f"{hace} · **En pausa** desde el {hace}.\nSe revisa el 2099-01-15."))
+    a.update(paquete("ventas/otra", "Manta", pasos=PASOS, fecha=hace,
+                     estatus=f"{hace} · **En pausa** desde el {hace}. La revisión del contrato vence el 2099-06-30."))
     a.update(paquete("ventas/vencida", "Cartel", pasos=PASOS, fecha=hace,
                      estatus=f"{hace} · **En pausa** desde el {hace}; se revisa el {hoy(5)}."))
     return a
@@ -116,12 +161,19 @@ def pausas():
 
 def fecha_de_la_pausa(p):
     raiz = raiz_nueva(pausas(), ABRIR)
-    for proyecto, que in (("ventas/revisa", "se revisa el 2099-01-15"), ("ventas/tramo", "va del hace 60 días al 2099-01-15")):
+    for proyecto, que in (("ventas/revisa", "se revisa el 2099-01-15"), ("ventas/tramo", "va del hace 60 días al 2099-01-15"),
+                          ("ventas/abrev", "lleva «p. ej.» y se revisa el 2099-01-15"),
+                          ("ventas/sigue", "dice en la frase siguiente que se revisa el 2099-01-15"),
+                          ("ventas/lineas", "dice en la línea de abajo que se revisa el 2099-01-15")):
         rc, out = corre(ABRIR, raiz, proyecto, "--cuenta", ANA, "--sin-fechas")
         if not bloque(out, "AVISOS") and rc != 0:
             p.append(f"abrir.py {proyecto} salió con {rc}: {corto(out)}")
         if any("parado" in l.lower() for l in bloque(out, "AVISOS").splitlines()):
             p.append(f"{proyecto}, en pausa que {que}, recibe el aviso de proyecto parado")
+    # una frase siguiente que habla de otra cosa no da la fecha de la pausa (revisión de #160)
+    rc, out = corre(ABRIR, raiz, "ventas/otra", "--cuenta", ANA, "--sin-fechas")
+    if not [l for l in bloque(out, "AVISOS").splitlines() if "parado" in l.lower()]:
+        p.append("ventas/otra, en pausa sin fecha de revisión (la frase siguiente habla del contrato), no recibe el aviso de proyecto parado")
     rc, out = corre(ABRIR, raiz, "ventas/vencida", "--cuenta", ANA, "--sin-fechas")
     av = [l for l in bloque(out, "AVISOS").splitlines() if "parado" in l.lower()]
     if not av:
@@ -162,6 +214,8 @@ def forma_vieja(p):
 def escenarios(inf):
     for titulo, f in (
             ("Fix 11 of F13's review: a reopening moves back whatever the account", (reabrir_otra_cuenta,)),
+            ("Review of #158: a reopening without an account or from outside the project does not move it",
+             (reabrir_sin_cuenta_o_desde_fuera,)),
             ("Fix 11 of F13's review: the close refuses beside a stray folder", (cierre_con_suelta,)),
             ("Fix 11 of F13's review: the pause's review date", (fecha_de_la_pausa,)),
             ("Fix 11 of F13's review: the maintenance proposes the new form of an archived area's row", (forma_vieja,))):
