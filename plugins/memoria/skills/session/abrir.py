@@ -1299,11 +1299,15 @@ if _n_pasos > 10:
 # salidas y las elige su responsable; archivarlo sin terminar va con su decisión, que dice qué pasos se dejan y cuáles pasan
 # a otro proyecto (decisionbits-product/method#2026-12-02-7)
 _est_p = seccion(cabecera(tp)[1], "Estatus") if tp else ""
-# una pausa calla el aviso solo hasta su fecha de revisión, la primera fecha que el Estatus da después de «en pausa»; sin
-# fecha, el aviso lo dice (arreglo 6 de la revisión de F13)
+# una pausa calla el aviso solo hasta su fecha de revisión; sin fecha, el aviso lo dice (arreglo 6 de la revisión de F13).
+# La fecha sale de la frase de «en pausa», desde ahí hasta su punto: la que va tras «revis…» o «hasta» si la hay, y si no,
+# la más tardía de la frase («En pausa desde el 2026-10-01; se revisa el 2027-01-15» se revisa el 15 de enero, arreglo 11)
 _m_pausa = re.search(r"\ben pausa\b", _est_p, re.I)
-_rev = re.search(r"\b(20\d\d-\d\d-\d\d)\b", _est_p[_m_pausa.end():]) if _m_pausa else None
-_rev = _rev.group(1) if _rev and fecha_ok(_rev.group(1)) else None
+_frase_p = re.split(r"\.(?:\s|\*|$)", _est_p[_m_pausa.end():], maxsplit=1)[0] if _m_pausa else ""
+_rev = re.search(r"\b(?:revis\w*|hasta)\b\D{0,40}?\b(20\d\d-\d\d-\d\d)\b", _frase_p, re.I)
+_rev = _rev.group(1) if _rev else max(re.findall(r"\b(20\d\d-\d\d-\d\d)\b", _frase_p) or [None],
+                                      key=lambda f: f or "")
+_rev = _rev if _rev and fecha_ok(_rev) else None
 _pausa_viva = bool(_m_pausa and _rev and datetime.date.fromisoformat(_rev) > HOY)
 if not cerrado and _n_pasos and fecha_ok(ultima_ses) and (HOY - datetime.date.fromisoformat(ultima_ses)).days >= 30 \
         and not _pausa_viva:
