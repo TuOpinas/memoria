@@ -23,14 +23,18 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P05_lectores import *  # noqa: E402,F401,F403  (REPO, flujo: una sola copia)
 
 VISTA = REPO / "plugins" / "memoria" / "skills" / "board" / "vista.html"
+# 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): en el tablero una pieza ya no abre ventana (es una marca con su
+# estado); la ventana del detalle se queda en las páginas del modelo de datos y de la arquitectura, para sus cajas, y los
+# escenarios 1 a 3 la buscan ahí. El icono (4) sigue en el tablero.
+DIBUJO = REPO / "plugins" / "memoria" / "skills" / "development" / "dibujo.html"
 VENTANA, MARCA, NADA = "<dialog", 'aria-label="Proyecto de desarrollo"', "Sin detalle"
 
 
-def pagina():
-    """El texto de la página del tablero, tal cual está en el repositorio."""
-    if not VISTA.is_file():
-        raise flujo.Montaje(f"no está la página del tablero en {VISTA}")
-    return VISTA.read_text(encoding="utf-8", errors="replace")
+def pagina(ruta=VISTA):
+    """El texto de la página del tablero (o de la de los dibujos), tal cual está en el repositorio."""
+    if not ruta.is_file():
+        raise flujo.Montaje(f"no está la página en {ruta}")
+    return ruta.read_text(encoding="utf-8", errors="replace")
 
 
 def tiene(texto, que, para, problemas):
@@ -41,17 +45,17 @@ def tiene(texto, que, para, problemas):
 def escenarios(inf):
     # 1 · Una pieza se abre en una ventana: la página tiene un elemento <dialog> donde abrir el detalle
     problemas = []
-    tiene(pagina(), VENTANA, "no hay ventana donde abrir el detalle de una pieza", problemas)
+    tiene(pagina(DIBUJO), VENTANA, "no hay ventana donde abrir el detalle de una caja", problemas)
     inf.escenario("Una pieza se abre en una ventana", problemas)
 
     # 2 · La ventana se cierra y devuelve el foco: sin abrir la página solo se ve que la ventana existe
     problemas = []
-    tiene(pagina(), VENTANA, "no hay ventana que cerrar", problemas)
+    tiene(pagina(DIBUJO), VENTANA, "no hay ventana que cerrar", problemas)
     inf.escenario("La ventana se cierra y devuelve el foco", problemas)
 
     # 3 · Lo que no tiene nada que mostrar se dice: la ventana existe y la página tiene «Sin detalle»
     problemas = []
-    texto = pagina()
+    texto = pagina(DIBUJO)
     tiene(texto, VENTANA, "no hay ventana que diga «Sin detalle»", problemas)
     tiene(texto, NADA, "un elemento sin detalle abriría la ventana vacía", problemas)
     inf.escenario("Lo que no tiene nada que mostrar se dice", problemas)

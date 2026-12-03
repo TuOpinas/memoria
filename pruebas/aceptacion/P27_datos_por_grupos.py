@@ -318,9 +318,10 @@ def escenarios(inf):
 
 
 def pagina_texto():
-    if not VISTA.is_file():
-        raise flujo.Montaje(f"no está la página del tablero en {VISTA}")
-    return VISTA.read_text(encoding="utf-8", errors="replace")
+    # 2.0.0 (P61): el botón va con el dibujo, en la página del modelo de datos (dibujo.html), no en el tablero
+    if not DIBUJO.is_file():
+        raise flujo.Montaje(f"no está la página de los dibujos en {DIBUJO}")
+    return DIBUJO.read_text(encoding="utf-8", errors="replace")
 
 
 flujo.principal("P27", escenarios)

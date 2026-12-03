@@ -146,8 +146,9 @@ def escenarios(inf):
     if plan is not None:
         marcas(plan, problemas, {"P01": [(T01[0], True), (T01[1], False)], "P02": [(A_MITAD, False)],
                                  "P03": [(T03[0], False)]})
-    if MARCA not in pagina():
-        problemas.append(f"la página del tablero no tiene «{MARCA}»: la ventana de la pieza no marca el escenario esencial")
+    # 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): el tablero ya no abre la ventana de una pieza con sus
+    # escenarios; el esencial se marca en el plan (aquí, read_plan) y en el RESUMEN.md de las pruebas, donde lo busca la
+    # verificación de las fases siguientes
     inf.escenario("An essential scenario is marked", problemas)
 
     # 2 · La verificación recibe aparte los esenciales de fases anteriores: F1 cerrada con los dos escenarios de P01

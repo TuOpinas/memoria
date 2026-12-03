@@ -72,7 +72,7 @@ def leer(sal, coleccion, ident):
         return {"avisos": [], "_roto": f"{coleccion}/{ident}.json no es un JSON que se pueda leer: {e}"}
 
 
-def pestana(rc, salida, sal, problemas):
+def pestana(rc, salida, sal, problemas, dibujos_tambien=True):
     """El JSON que carga la pestaña Desarrollo del portal (desarrollo/ventas--portal.json), o None con el porqué."""
     if rc != 0:
         ultimas = [l for l in (salida or "").splitlines() if l.strip()][-3:]
@@ -84,7 +84,36 @@ def pestana(rc, salida, sal, problemas):
     elif not isinstance(d, dict) or "_roto" in d:
         problemas.append(d["_roto"] if isinstance(d, dict) else f"desarrollo/{PORTAL}.json no es un objeto")
         return None
+    elif dibujos_tambien:
+        dibujos(sal.parent / "raiz", d)
     return d
+
+
+DIBUJOS = REPO / "plugins" / "memoria" / "skills" / "development" / "dibujos.py"
+
+
+def dibujos(raiz, d):
+    """2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): el modelo de datos y la arquitectura dejan el tablero y son
+    dos páginas que escribe dibujos.py de la skill development. Lo que estas pruebas miraban de los dibujos en
+    desarrollo/<proyecto>.json se mira ahora en los datos de esas páginas (dibujos.py --datos), juntados aquí con lo del
+    tablero en la misma forma de antes: las cajas, sus relaciones y sus avisos. Las pruebas de P61, que miran lo que el
+    tablero lleva solo, piden pestana(..., dibujos_tambien=False). Sin tablas técnicas no hay páginas, y el
+    diseño queda como lo deja el tablero."""
+    r = subprocess.run([sys.executable, "-I", str(DIBUJOS), str(raiz), "ventas/portal", "--datos"], cwd=str(REPO),
+                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                       timeout=120)
+    if r.returncode != 0:
+        return
+    paginas = json.loads(r.stdout)
+    vistos = {json.dumps(a, sort_keys=True, ensure_ascii=False) for a in d.get("avisos") or []}
+    for pg in paginas.values():
+        if isinstance(d.get("diseno"), dict):
+            d["diseno"].update(pg.get("diseno") or {})
+        for a in pg.get("avisos") or []:
+            k = json.dumps(a, sort_keys=True, ensure_ascii=False)
+            if k not in vistos:
+                vistos.add(k)
+                d.setdefault("avisos", []).append(a)
 
 
 def saca(d, *claves):

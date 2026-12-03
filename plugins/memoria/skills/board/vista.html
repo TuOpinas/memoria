@@ -8,19 +8,16 @@
   --paper:#F4F5F3; --card:#FFFFFF; --ink:#17201C; --soft:#5D6964; --line:#DFE3DF;
   --accent:#0F6B4F; --accent-soft:#E3F1EA; --warn:#8A5A00; --warn-soft:#FBF0D6; --late:#B3261E; --late-soft:#FBE6E3;
   --display:"Zilla Slab",Rockwell,Georgia,serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  /* los nombres de antes, que usa la sección de desarrollo hasta P61 */
-  --ground:var(--paper); --surface:var(--card); --ink-soft:#40474A; --muted:var(--soft); --rule:var(--line); --rule-soft:#E9EBEC;
-  --signal:var(--accent); --signal-dim:var(--accent-soft); --on-signal:#FFFFFF; --warn-dim:var(--warn-soft); --warn-fill:#E8A317;
-  --alert:var(--late); --alert-dim:var(--late-soft); --code:#EEF0F1; --f-display:var(--display); --f-body:var(--body); --f-mono:var(--mono);
+  --code:#EEF0F1;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
   --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --soft:#9AA8A1; --line:#2C3833;
   --accent:#5FC49F; --accent-soft:#1D3A2F; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
-  --ink-soft:#B0B6B8; --rule-soft:#1D2122; --on-signal:#0E1112; --code:#1F2425}}
+  --code:#1F2425}}
 :root[data-theme="dark"]{color-scheme:dark;
   --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --soft:#9AA8A1; --line:#2C3833;
   --accent:#5FC49F; --accent-soft:#1D3A2F; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
-  --ink-soft:#B0B6B8; --rule-soft:#1D2122; --on-signal:#0E1112; --code:#1F2425}
+  --code:#1F2425}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body)}
@@ -90,110 +87,21 @@ ul.plain{margin:6px 0 0;padding-left:18px} ul.plain li{margin:4px 0}
 .flash{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:6px;font-size:13px;max-width:min(560px,90vw);z-index:9}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #tip{position:fixed;z-index:20;background:var(--ink);color:var(--paper);font-size:12.5px;line-height:1.4;padding:6px 9px;border-radius:6px;pointer-events:none}
-/* la sección de desarrollo, como estaba, hasta que P61 la rehaga */
-.dev-sec{display:grid;gap:16px;margin-bottom:16px}
-.dev-sec .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;display:grid;gap:10px}
-.dev-sec h2{font:600 21px var(--display);margin:0}
-.dev-sec h3{font:600 16px var(--display);margin:6px 0 0}
-.dev-sec h4{margin:8px 0 2px;font:500 11.5px/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-.dev-sec p{margin:0}
-.dev-sec .more,.dev-dlg .more{color:var(--soft);font-size:13.5px;padding:0;border:0;background:none}
-.dev-sec ul,.dev-sec ol{margin:0;padding-left:20px}
 @media (max-width:760px){.app{grid-template-columns:1fr} .idx{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)} main{padding:18px 16px 24px} footer{padding:0 16px 40px} .row{grid-template-columns:1fr} dl.est{grid-template-columns:1fr}}
 
 .side-nombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side-i .dev-m{flex-shrink:0;margin-left:0}
-.frase{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
-.frase-t{flex:1 1 280px;min-width:0;font:13px/1.5 var(--f-mono);background:var(--code);padding:8px 10px;border-radius:6px;white-space:normal;overflow-wrap:anywhere}
-.aviso{background:var(--warn-dim);color:var(--warn);border-radius:6px;padding:10px 12px;font-size:13.5px}
-.aviso.suave{background:var(--rule-soft);color:var(--ink-soft)}
-.hc-tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:8px}
-.hc-tbl table{border-collapse:collapse;width:100%;font-size:14px;min-width:460px}
-.hc-tbl th,.hc-tbl td{text-align:left;vertical-align:top;padding:9px 12px;border-top:1px solid var(--rule-soft);color:var(--ink-soft)}
-.hc-tbl thead th{border-top:none;font:500 11.5px/1.4 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--ground)}
-.hc-tbl td:first-child{color:var(--ink);font-weight:500}
-@media (max-width:760px){
-.hc-tbl table{min-width:0}
-.hc-tbl thead{display:none}
-.hc-tbl tr{display:grid;gap:4px;padding:10px 12px;border-top:1px solid var(--rule-soft)}
-.hc-tbl tbody tr:first-child{border-top:none}
-.hc-tbl td{border:none;padding:0}
-}
-.dev-m{display:inline-flex;align-items:center;justify-content:center;color:var(--signal);border:1px solid currentColor;border-radius:4px;width:18px;height:16px;margin-left:6px;vertical-align:middle}
+.dev-m{display:inline-flex;align-items:center;justify-content:center;color:var(--accent);border:1px solid currentColor;border-radius:4px;width:18px;height:16px;margin-left:6px;vertical-align:middle}
 h1 .dev-m{width:22px;height:20px;vertical-align:.25em}
 h1 .dev-m svg{width:15px;height:15px}
-.dev-dlg{border:1px solid var(--rule);border-radius:12px;padding:0;max-width:min(720px,92vw);max-height:84vh;background:var(--surface);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.18)}
-.dev-dlg::backdrop{background:rgba(20,20,20,.35)}
-.dev-dlg-b{padding:20px 24px;overflow:auto;max-height:84vh}
-.dev-dlg-b h3{margin:0 32px 8px 0}
-.dev-dlg-b pre{white-space:pre-wrap;font:13px/1.5 var(--f-body);margin:4px 0 8px}
-.dev-dlg-x{all:unset;position:absolute;top:10px;right:12px;cursor:pointer;font-size:22px;line-height:1;padding:4px 8px;border-radius:6px;color:var(--muted)}
-.dev-dlg-x:focus-visible{outline:2px solid var(--signal)}
-.dev-flujo{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;counter-reset:paso}
-.dev-flujo li{counter-increment:paso;flex:1 1 160px;background:var(--ground);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;position:relative}
-.dev-flujo li::before{content:counter(paso);font:600 11px var(--f-mono);color:var(--signal);display:block}
-.dev-plan{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
-.dev-col{flex:0 0 220px;background:var(--ground);border:1px solid var(--rule);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
-.dev-col>button,.dev-col details>button,.dev-pz{all:unset;cursor:pointer;display:block;border-radius:6px;padding:6px 8px}
-.dev-col>button,.dev-col details>button{font-weight:600}
-.dev-pz{background:var(--surface);border:1px solid var(--rule)}
-.dev-col>button:focus-visible,.dev-col details>button:focus-visible,.dev-pz:focus-visible,.dev-nodo:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-.dev-pz small{display:block;color:var(--muted);font:500 11px var(--f-mono)}
-.dev-dg{overflow-x:auto}
-.dev-svg{display:block;margin-top:8px;max-width:none}
-.dev-svg .ln{stroke:var(--muted);stroke-width:1.4;fill:none}
-.dev-svg .g{fill:none;stroke:var(--muted);stroke-dasharray:4 3}
-.dev-svg .gt{fill:var(--muted);font:600 13px var(--f-mono)}
-.dev-svg .rt{fill:var(--ink-soft);font:13px var(--f-mono);paint-order:stroke;stroke:var(--surface);stroke-width:5px}
-.dev-svg .banda{fill:var(--ground);stroke:var(--rule)}
-.dev-svg .nm{fill:var(--ink);font:600 14px var(--f-body)}
-.dev-svg .ec{fill:var(--ink-soft);font:13px var(--f-body)}
-.dev-svg .ln.fl{stroke:var(--signal);stroke-width:2}
-.dev-nodo.r-flujo rect,.dev-ley .r-flujo{fill:var(--signal-dim);background:var(--signal-dim);stroke:var(--signal);border-color:var(--signal)}
-.dev-nodo.r-destino rect,.dev-ley .r-destino{fill:var(--ground);background:var(--ground);stroke:var(--ink);border-color:var(--ink);stroke-width:2}
-.dev-nodo.ext rect{stroke-dasharray:5 3}
-.dev-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 0;font-size:13px;color:var(--ink-soft)}
-.dev-ley span{display:inline-flex;align-items:center;gap:6px}
-.dev-ley i{display:inline-block;width:16px;height:11px;border:1.2px solid var(--ink-soft);border-radius:3px;background:var(--surface)}
-.dev-ley i.ext{border-style:dashed}
-.dev-ley i.r-destino{border-width:2.4px;border-color:var(--ink)}
-.dev-svg .rtb{fill:var(--surface)}
-.dev-nota{margin-top:4px}
-.dev-pz .h{float:right;margin-left:8px;font:500 11px var(--f-mono);color:var(--muted)}
-.dev-pz.g-en_curso{border-color:var(--signal);box-shadow:inset 3px 0 0 var(--signal)}
-.dev-pz.g-hecha{opacity:.6}
-.dev-svg .g.gc{stroke:var(--gc)}
-.dev-svg .g.lleno{stroke-dasharray:none}
-.dev-svg .g.grueso{stroke-width:3}
-.dev-nodo.gc rect{stroke:var(--gc)}
-.dev-nodo.t-corre rect,.dev-ley i.t-corre{fill:var(--signal-dim);background:var(--signal-dim);stroke:var(--signal);border-color:var(--signal)}
-.dev-nodo.t-guarda rect,.dev-ley i.t-guarda{fill:var(--ground);background:var(--ground);stroke:var(--ink);border-color:var(--ink);stroke-width:2}
-.dev-nodo.t-externo rect,.dev-ley i.t-externo{stroke-dasharray:5 3;border-style:dashed}
-.dev-svg .cl{fill:var(--ink-soft);font:12.5px var(--f-mono)}
-.dev-ley i.gc{border-color:var(--gc);border-width:2px}
-.dev-todas{all:unset;cursor:pointer;font-size:13px;color:var(--signal);text-decoration:underline;margin-left:8px}
-.dev-todas:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-.dev-ok{color:var(--signal);font-weight:700;margin-right:4px}
-.dev-col details>summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:2px 4px}
-.dev-col details[open]{display:flex;flex-direction:column;gap:6px}
-.dev-cierre{font-size:12.5px;color:var(--ink-soft);border-top:1px dashed var(--rule);padding:6px 4px 0}
-.dev-tec{display:inline-block;margin-left:6px;font:600 10.5px var(--f-mono);color:var(--muted);border:1px solid currentColor;border-radius:4px;padding:0 4px}
-.dev-para{display:inline-block;margin-left:6px;font:600 10.5px var(--f-mono);color:var(--signal);border:1px solid currentColor;border-radius:4px;padding:0 4px}
-.dev-esencial{display:inline-block;margin-left:6px;font:600 10.5px var(--f-mono);color:var(--signal);border:1px solid currentColor;border-radius:4px;padding:0 4px;vertical-align:middle}
-.dev-nodo rect{fill:var(--surface);stroke:var(--ink-soft);stroke-width:1.2}
-.dev-nodo{cursor:pointer}
-.dev-nodo.s-hecha rect{stroke-width:2.6}
-.dev-nodo.s-en_curso rect{stroke-width:2.6;stroke-dasharray:2 3;stroke-linecap:round}
-.dev-nodo.ext.s-en_curso rect,.dev-nodo.t-externo.s-en_curso rect{stroke-dasharray:8 3 1.5 3}
-.dev-nodo.s-pendiente{opacity:.45}
-.dev-ley i.s-hecha{border-width:2.6px}
-.dev-ley i.s-en_curso{border-width:2.6px;border-style:dotted}
-.dev-ley i.s-pendiente{opacity:.45}
-.dev-construido{margin-top:10px}
-.dev-construido ul{margin:4px 0 0 18px}
-.dev-nodo:hover rect{stroke:var(--signal)}
-.dev-svg .pt{fill:none;stroke:var(--muted);stroke-width:1.5}
-.dev-av li{color:var(--warn)}</style>
+/* 2.0.0 (P61): las fases y piezas de un proyecto de desarrollo */
+.fase{padding:8px 0;border-top:1px solid var(--line)} .fase:first-of-type{border-top:0}
+.pz{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pz span,.ley span{display:inline-block;font:500 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:var(--card)}
+.pz-hecha{background:var(--accent-soft)!important;border-color:var(--accent)!important}
+.pz-curso{background:var(--warn-soft)!important;border-color:var(--warn)!important}
+.ley{margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+</style>
 
 <div class="app">
   <nav id="idx" class="idx" aria-label="Índice de áreas y proyectos"></nav>
@@ -202,7 +110,6 @@ h1 .dev-m svg{width:15px;height:15px}
     <footer id="foot"></footer>
   </div>
 </div>
-<dialog id="dev-dlg" class="dev-dlg" aria-labelledby="dev-dlg-t"></dialog>
 <div id="flash" class="flash" role="status" hidden></div>
 
 <script>
@@ -408,9 +315,42 @@ function paginaProyecto(D, id, ver){
   h += `${nTaller ? `<p class="vacio" style="margin-top:10px">En el taller: ${nTaller} notas de trabajo.</p>` : ""}</section>`;
   const ses = (p.sesiones || []).filter(s => esSesion(s.titulo)).slice().sort((x, y) => String(y.fecha || "").localeCompare(String(x.fecha || ""))).slice(0, 3);
   h += `<section><div class="sh"><h3>Últimas sesiones</h3></div>${ses.map(s => `<div class="doc"><b>${fmtD(s.fecha)}${s.quien ? " · " + esc(s.quien) : ""}</b><span>${[s.titulo && !/^\d{4}-\d{2}-\d{2}$/.test(s.titulo) ? esc(s.titulo) : "", inline(s.avances || s.trabajamos || "")].filter(Boolean).join(" · ")}</span></div>`).join("") || `<p class="vacio">Sin sesiones.</p>`}</section>`;
-  // un proyecto de desarrollo lleva debajo su sección de siempre hasta que P61 la rehaga; la pinta la página, fuera de este bloque
-  if(p.desarrollo) h += `<div class="dev-sec" id="dev-sec" data-dev-de="${esc(p.id)}"></div>`;
+  // 2.0.0 (P61): un proyecto de desarrollo sigue con lo que es, sus prototipos y sus fases, sin pestaña ni dibujos
+  if(p.desarrollo) h += seccionDesarrollo(p, (D.desarrollo || {})[p.id]);
   return h;
+}
+
+// 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): lo que muestra un proyecto de desarrollo, de su diseño, su plan y
+// su último seguimiento («dv», que deja generar_vista.py en el detalle): «Qué es», los prototipos (el modelo de datos y la
+// arquitectura entre ellos, si sus páginas existen) y las fases con el estado de cada pieza. Sin dv, «Cargando…».
+const EST_PIEZA = e => { e = String(e || "").trim().toLowerCase(); return /^(unida|entregada)/.test(e) ? "hecha" : /^(en curso|revertida)/.test(e) ? "curso" : "pendiente"; };
+function seccionDesarrollo(p, dv){
+  if(!dv) return `<section><div class="sh"><h3>Qué es</h3></div><p class="vacio">Cargando…</p></section>`;
+  if(dv.falta) return `<section><div class="sh"><h3>Qué es</h3></div><p class="vacio">No se pudo traer el detalle de este proyecto: sincroniza el tablero.</p></section>`;
+  const d = dv.diseno || {}, f = dv.fuentes || {}, seg = (f.seguimiento || {}).fecha || "";
+  const lista = xs => `<ul class="plain">${xs.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`, sub = t => `<p class="sub-h">${t}</p>`;
+  let h = `<section><div class="sh"><h3>Qué es</h3><small>del diseño${(f.diseno || {}).actualizado ? " del " + fmtD(f.diseno.actualizado) : ""}</small></div>`;
+  h += dv.diseno ? `<p class="lead">${inline(d.objetivo || p.objetivo || "")}</p>` : `<p class="vacio">Sin diseño que leer todavía.</p>`;
+  if((d.alcance || []).length) h += sub("Alcance") + lista(d.alcance) + (d.no_entra ? `<p class="w">No entra: ${inline(d.no_entra)}</p>` : "");
+  if((d.como_funciona || []).length) h += sub("Cómo funciona") + `<ol class="plain">${d.como_funciona.map(x => `<li>${inline(x)}</li>`).join("")}</ol>`;
+  if((d.reglas || []).length) h += sub("Reglas") + `<ul class="plain">${d.reglas.map(r => `<li>${inline(r.regla)}${r.excepcion && !/^ninguna\.?$/i.test(r.excepcion) ? ` <span class="w">· salvo: ${inline(r.excepcion)}</span>` : ""}</li>`).join("")}</ul>`;
+  if((d.abierto || []).length) h += sub("Lo que está abierto") + lista(d.abierto);
+  if((d.faltan || []).length) h += `<p class="vacio">El diseño no tiene ${d.faltan.map(x => `«${esc(x)}»`).join(" ni ")}.</p>`;
+  h += `</section>`;
+  const pr = dv.prototipos || [];
+  h += `<section><div class="sh"><h3>Prototipos</h3><small>${pr.length}</small></div>`;
+  h += pr.length ? pr.map(x => x.url ? `<div class="doc"><a data-proto="${esc(x.nombre)}" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.nombre)}</b> ↗</a></div>`
+    : `<div class="doc" data-proto="${esc(x.nombre)}"><b>${esc(x.nombre)}</b><span>en la carpeta: <code>${esc(x.ruta || "")}</code></span></div>`).join("") : `<p class="vacio">Sin prototipos.</p>`;
+  h += `</section>`;
+  const pl = dv.plan || {}, porId = {}; (pl.piezas || []).forEach(z => { porId[z.id] = z; });
+  const fases = pl.fases || [], vivas = fases.filter(x => x.estado !== "cerrada"), cerradas = fases.filter(x => x.estado === "cerrada");
+  h += `<section><div class="sh"><h3>Fases y piezas</h3><small>${seg ? `estado del último seguimiento, del <time datetime="${esc(seg)}">${fmtL(seg)}</time>` : "sin seguimiento todavía"}</small></div>`;
+  h += vivas.map(x => { const zs = (x.piezas || []).map(i => porId[i]).filter(Boolean), n = zs.filter(z => EST_PIEZA(z.estado) === "hecha").length;
+    return `<div class="fase" data-fase="${esc(x.id)}"><b>${esc(x.id)}${x.nombre ? " · " + esc(x.nombre) : ""}</b> <span class="w">${n} de ${zs.length} entregadas</span><div class="pz">${zs.map(z => `<span class="pz-${EST_PIEZA(z.estado)}" data-pieza="${esc(z.id)}" data-estado="${esc(z.estado || "")}" ${tip(`${z.id}${z.nombre ? " · " + z.nombre : ""} · ${z.estado || "sin estado"}${z.fecha_estado ? " (" + fmtD(z.fecha_estado) + ")" : ""}`)}>${esc(z.id)}</span>`).join("")}</div></div>`; }).join("");
+  if(cerradas.length) h += `<div class="fase" data-fases-cerradas="${cerradas.length}"><b>${cerradas.length} fase${cerradas.length === 1 ? " cerrada" : "s cerradas"}</b> <span class="w">${cerradas.reduce((n, x) => n + (x.piezas || []).length, 0)} piezas</span></div>`;
+  if(!fases.length) h += `<p class="vacio">${dv.plan ? "El plan no tiene fases." : "Sin plan todavía."}</p>`;
+  else h += `<p class="w ley"><span class="pz-hecha">P</span> unida o entregada <span class="pz-curso">P</span> en curso <span class="pz-pendiente">P</span> pendiente</p>`;
+  return h + `</section>`;
 }
 
 const AYUDA = "https://decisionbits.com/docs/method";
@@ -453,22 +393,9 @@ function indice(D, filtro){
 }
 // <<< paginas
 
-// >>> ultimo seguimiento (1.32.1, P45): la fecha del último seguimiento, los días hasta hoy (los de calendario, en
-// cualquier zona) y si el plan o el diseño cambiaron después; y la frase que lo pide. Sin DOM ni nada de fuera del bloque
-const ROT_ULTIMO = "Último seguimiento", ROT_PEDIR = "Pedir seguimiento";
-function ultimoSeguimiento(fuentes, hoy){
-  const f = fuentes || {}, s = f.seguimiento || {}, dia = x => (String(x || "").match(/^\d{4}-\d{2}-\d{2}/) || [""])[0];
-  const fecha = dia(s.fecha) || null;
-  if(!fecha) return {fecha: null, dias: null, cambiaron: []};
-  const utc = x => { const [a, m, d] = x.split("-").map(Number); return Date.UTC(a, m - 1, d); };
-  const dias = dia(hoy) ? Math.round((utc(dia(hoy)) - utc(fecha)) / 864e5) : null;
-  const cambiaron = ["plan", "diseno"].filter(k => f[k] && dia(f[k].actualizado) > fecha);
-  return {fecha, dias, cambiaron};
-}
-function fraseSeguimiento(proyecto){ return `haz el seguimiento de ${proyecto}`; }
-// <<< ultimo seguimiento
 
-// ===== la sección de desarrollo, como estaba en la pestaña Desarrollo, hasta que P61 la rehaga =====
+// el detalle de un proyecto (datos/detalle/<área>.json): lo que el tablero muestra de un proyecto de desarrollo llega en
+// él («desarrollo»), y se trae al entrar en su página (2.0.0, P61)
 const TEXTOS = {}, TEXTOS_PIDIENDO = new Set();
 function traerTextos(pid){
   if(TEXTOS[pid] || TEXTOS_PIDIENDO.has(pid) || !DB) return;
@@ -479,509 +406,6 @@ function traerTextos(pid){
   DETALLE_PROM[area] = DETALLE_PROM[area] || leerArchivo("detalle/" + area + ".json").catch(e => e && e.status === 404 ? (DETALLE_PROM[""] = DETALLE_PROM[""] || leerArchivo("detalle.json").catch(() => null)) : null);
   DETALLE_PROM[area].then(todo => { const d = todo && todo[pid]; TEXTOS[pid] = d && typeof d === "object" ? d : {falta:true}; TEXTOS_PIDIENDO.delete(pid); DATA_SEQ++; render(); });
 }
-function conTexto(d, p){ if(!d.texto_aparte) return d; const x = ((TEXTOS[p.id]||{}).decisiones||{})[d.texto_aparte]; return x ? {...d, ...x} : d; }
-const CARGANDO = `<p class="more">Cargando…</p>`;
-// ===================== 1.28.0: la marca y la pestaña Desarrollo de un proyecto que construye software =====================
-// Lo que pinta la pestaña llega en el detalle del proyecto («desarrollo»): lo leyó la puesta al día del diseño, el plan y el
-// último seguimiento. Aquí solo se dibuja; lo que no se pudo leer o no cuadra sale en «Lo que no cuadra».
-// 1.29.0 (P15): la marca es un icono, y el detalle de lo que se pulsa se abre en una ventana (<dialog>)
-const ICONO_DEV = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5 1.5 8 5 11.5M11 4.5 14.5 8 11 11.5M9.2 3 6.8 13"/></svg>`;
-// las horas de una pieza o de una fase (P22), con coma decimal; "" si no las hay
-const hDev = h => h===null || h===undefined ? "" : `${String(h).replace(".", ",")} h`;
-// 1.29.1 (P15): el tooltip propio del tablero, que sale al pasar, al enfocar y al tocar, no el del navegador
-const marcaDev = p => p && p.desarrollo ? ` <span class="dev-m" role="img" aria-label="Proyecto de desarrollo" data-tip="Proyecto de desarrollo" tabindex="0">${ICONO_DEV}</span>` : "";
-let DEV_ABRIO = null, DEV_CLAVE = "", DEV_ABAJO = null;
-const devDialogo = () => document.getElementById("dev-dlg");
-(() => { const d = devDialogo(); if(!d) return;
-  // un clic en el fondo la cierra, si también empezó en el fondo (seleccionar texto y soltar fuera no); Esc la cierra solo
-  d.addEventListener("mousedown", e => { DEV_ABAJO = e.target; });
-  d.addEventListener("click", e => { if(e.target===d && DEV_ABAJO===d) d.close(); });
-  // al cerrar, el foco vuelve a lo pulsado; si la página se repintó entre medias, a lo que tiene la misma clave
-  d.addEventListener("close", () => { const v = DEV_ABRIO && document.contains(DEV_ABRIO) ? DEV_ABRIO : DEV_CLAVE ? document.querySelector(`[data-dev="${CSS.escape(DEV_CLAVE)}"]`) : null;
-    if(v) v.focus(); DEV_ABRIO = null; DEV_CLAVE = ""; });
-  // Atrás o un enlace llevan a otra pantalla: la ventana no se queda abierta encima
-  window.addEventListener("hashchange", () => { if(d.open) d.close(); });
-})();
-function abrirDev(html, desde){
-  const d = devDialogo(); DEV_ABRIO = desde || null; DEV_CLAVE = desde && desde.dataset ? desde.dataset.dev || "" : "";
-  d.innerHTML = `<div class="dev-dlg-b">${html || `<h3 id="dev-dlg-t">Detalle</h3><p class="more">Sin detalle.</p>`}</div><button type="button" class="dev-dlg-x" data-dev-cerrar aria-label="Cerrar">×</button>`;
-  if(!d.open) d.showModal();
-  const x = d.querySelector(".dev-dlg-x"); if(x) x.focus();
-}
-document.addEventListener("click", e => {
-  if(e.target.closest && e.target.closest("[data-dev-cerrar]")){ const d = document.getElementById("dev-dlg"); if(d && d.open) d.close(); return; }
-  const b = e.target.closest && e.target.closest("[data-dev]"); if(!b) return;
-  const [pid, k] = b.dataset.dev.split("|"), p = byId[pid];
-  if(p) abrirDev(devDetalle(p, k), b);
-});
-document.addEventListener("keydown", e => { if(e.key!=="Enter" && e.key!==" ") return; const b = e.target.closest && e.target.closest("g[data-dev]"); if(!b) return; e.preventDefault(); b.dispatchEvent(new MouseEvent("click", {bubbles:true})); });
-// el detalle de una fase (f:), una pieza (p:), una entidad (e:), un componente (c:) o una pieza de infraestructura (i:)
-// 1.30.0 (P28): en la ventana de una pieza del sistema, las filas de «Componentes» de lo que corre en ella
-function devCorren(d, x){
-  const cs = (d.componentes||[]).filter(c=>(x.componentes||[]).includes(c.nombre)); if(!cs.length) return "";
-  return `<h4>Corren aquí</h4><div class="hc-tbl"><table><thead><tr><th>Componente</th><th>Qué hace</th><th>Dónde vive</th><th>Conecta con</th></tr></thead><tbody>${cs.map(c=>`<tr><td><b>${esc(c.nombre)}</b>${c.en_corto?`<br><span class="more">${inline(c.en_corto)}</span>`:""}</td><td>${inline(c.que_hace||"")}</td><td>${esc(c.donde||"")}</td><td>${esc((c.conecta_con||[]).join(", "))}</td></tr>`).join("")}</tbody></table></div>`;
-}
-function devDetalle(p, k){
-  const v = (TEXTOS[p.id]||{}).desarrollo || {}, d = v.diseno || {}, pl = v.plan || {}, f = v.fuentes || {};
-  const fecha = x => x ? fmtD(x) : "—", t = s => `<h3 id="dev-dlg-t">${s}</h3>`;
-  const [tipo, ...r] = k.split(":"), id = r.join(":");
-  const horas = hDev;
-  // 1.29.1 (P19): el papel de la caja en su dibujo, en palabras, y su «En corto»
-  const enLaBase = n => ((d.datos_disposicion||{}).flujo||[]).length && (d.datos_disposicion.abajo||[]).includes(n);
-  const papel = x => `${x.en_corto?`<p><i>${inline(x.en_corto)}</i></p>`:""}${x.rol?`<p class="more">En el dibujo: ${tipo==="e" && enLaBase(x.nombre) ? "la base que comparte el flujo" : esc(ROL_PALABRA[x.rol]||x.rol)}</p>`:""}${x.pieza==="base"?`<p class="more">Se construyó antes del plan · entregada</p>`:x.pieza?`<p class="more">La construye ${esc(x.pieza)}${x.estado?` · ${esc(x.estado)}`:(d.piezas_desconocidas||[]).includes(x.pieza)?" · el plan no tiene esa pieza":" · sin estado en el último seguimiento"}</p>`:""}`;
-  if(tipo==="f"){ const x = (pl.fases||[]).find(y=>y.id===id); if(!x) return "";
-    return `${t(`${esc(x.id)}${x.nombre?` · ${esc(x.nombre)}`:""}`)}${x.en_llano?`<p>${inline(x.en_llano)}</p>`:""}${(x.arregla||[]).length?`<ul>${x.arregla.map(a=>`<li><b>${esc(a.pieza)}</b> ${inline(a.que)}</li>`).join("")}</ul>`:""}<p><b>Qué podrá hacer quién:</b> ${inline(x.que_podra||"—")}</p><p><b>Versión:</b> ${esc(x.version||"—")}${x.horas!==null && x.horas!==undefined?` · <b>Horas de sus piezas:</b> ${horas(x.horas)} con IA`:""}${hDev(x.horas_cierre)?` · <b>Cierre de fase:</b> ${horas(x.horas_cierre)}`:""}${x.horas_faltan!==null && x.horas_faltan!==undefined && hDev(x.horas_total)?` · <b>Faltan:</b> ${horas(x.horas_faltan)} de ${horas(x.horas_total)}`:""} · <b>Listo cuando:</b> ${inline(x.listo_cuando||"—")}</p>`; }
-  if(tipo==="p"){ const x = (pl.piezas||[]).find(y=>y.id===id); if(!x) return "";
-    return `${t(`${esc(x.id)}${x.nombre?` · ${esc(x.nombre)}`:""}`)}<p>${inline(x.entrega||"")}</p>${x.horas!==null && x.horas!==undefined?`<p><b>Horas:</b> ${horas(x.horas)} de sesión con IA</p>`:""}${x.tecnica?`<p class="more">Pieza técnica: sin escenarios ni verificación.</p>`:""}${x.para_antes?`<p><b>Decisión pendiente antes de construirla:</b> ${inline(x.para_antes)}</p>`:""}<p class="more">${x.estado?`${esc(x.estado)} · seguimiento del ${fecha(x.fecha_estado)}`:f.seguimiento?"Sin estado en el último seguimiento":"Sin seguimiento todavía"}${x.aprobo?` · aprobó: ${esc(x.aprobo)}`:""}</p>${(x.escenarios||[]).length?x.escenarios.map(e=>e.esencial?`<h4 data-esencial="1">${esc(String(e.titulo||"").replace(/\s*\(\s*esencial\s*\)\s*$/i,""))}<span class="dev-esencial" ${tip("Escenario esencial: la verificación lo recorre otra vez antes de cada sí")}>esencial</span></h4><pre>${esc(e.texto||"")}</pre>`:`<h4>${esc(e.titulo)}</h4><pre>${esc(e.texto||"")}</pre>`).join(""):`<p class="more">Sin escenarios.</p>`}`; }
-  if(tipo==="e"){ const e = (d.entidades||[]).find(x=>x.nombre===id); if(!e) return ""; const conc = {}; (d.conceptos||[]).forEach(x=>conc[x.nombre]=x);
-    // 1.29.1 (P20): las relaciones con la base no tienen línea en el dibujo; aquí se dicen todas
-    const base = new Set(((d.datos_disposicion||{}).flujo||[]).length ? d.datos_disposicion.abajo||[] : []);
-    const rel = (e.relaciones||[]).map(x=>`<li>${esc(x.verbo||x.tipo||"se relaciona con")} <b>${esc(x.con)}</b>${x.verbo&&x.tipo?` <span class="more">(${esc(x.tipo)})</span>`:""}${x.base || base.has(e.nombre)?` <span class="more">· con la base, sin línea en el dibujo</span>`:""}</li>`).join("");
-    const grupoDe = {}; (d.entidades||[]).forEach(x=>grupoDe[x.nombre]=x.grupo||"");
-    const otros = (d.grupos||[]).length ? (e.relaciones||[]).filter(x=>grupoDe[x.con]!==grupoDe[e.nombre]).map(x=>`<li>${esc(x.verbo||x.tipo||"se relaciona con")} <b>${esc(x.con)}</b> <span class="more">(${esc(grupoDe[x.con]||"sin grupo")})</span></li>`)
-      .concat((d.entidades||[]).filter(x=>grupoDe[x.nombre]!==grupoDe[e.nombre]).flatMap(x=>(x.relaciones||[]).filter(r=>r.con===e.nombre).map(r=>`<li><b>${esc(x.nombre)}</b> <span class="more">(${esc(grupoDe[x.nombre]||"sin grupo")})</span> ${esc(r.verbo||r.tipo||"se relaciona con")} esta</li>`))).join("") : "";
-    return `${t(esc(e.nombre))}${e.grupo?`<p class="more">${esc(e.grupo)}</p>`:""}${papel(e)}${e.que_es?`<p>${inline(e.que_es)}</p>`:""}${rel?`<h4>Relaciones</h4><ul>${rel}</ul>`:""}${otros?`<h4>Con otros grupos</h4><p class="more">Sin línea en el dibujo por grupos.</p><ul>${otros}</ul>`:""}${e.detalle?`<dl>${Object.entries(e.detalle).map(([kk,val])=>`<dt>${esc(kk)}</dt><dd>${inline(String(val))}</dd>`).join("")}</dl>`:e.que_es||rel?"":`<p class="more">Sin detalle.</p>`}${(e.conceptos||[]).length?`<h4>Conceptos</h4><ul>${e.conceptos.map(n=>`<li><b>${esc(n)}</b>${conc[n]&&conc[n].significa?`: ${inline(conc[n].significa)}`:""}</li>`).join("")}</ul>`:""}`; }
-  if(tipo==="c" || tipo==="i"){ const x = (tipo==="c" ? d.componentes : d.infraestructura || []).find(y=>y.nombre===id); if(!x) return "";
-    const cuerpo = `${x.externo?`<p class="more">Externo</p>`:""}${x.que_hace||x.para_que?`<p>${inline(x.que_hace||x.para_que)}</p>`:""}${x.proveedor!==undefined && (x.proveedor||x.cuenta||x.ambiente)?`<dl><dt>Proveedor</dt><dd>${esc(x.proveedor||"—")}</dd><dt>Cuenta</dt><dd>${esc(x.cuenta||"—")}</dd><dt>Ambiente</dt><dd>${esc(x.ambiente||"—")}</dd></dl>`:x.donde?`<p class="more">${esc(x.donde)}</p>`:""}${(x.conecta_con||[]).length?`<p class="more">Conecta con ${esc(x.conecta_con.map(o=>(x.verbos||{})[o]?`${o} (${x.verbos[o]})`:o).join(", "))}</p>`:""}${tipo==="i" && x.tipo?`<p class="more">Tipo: ${esc(x.tipo)}</p>`:""}${tipo==="i" ? devCorren(d, x) : ""}`;
-    // lo que solo tiene nombre lo dice, como una entidad sin nada (P15)
-    return t(esc(x.nombre)) + ((cuerpo || x.en_corto) ? papel(x) + cuerpo : `<p class="more">Sin detalle.</p>${papel(x)}`); }
-  return "";
-}
-// >>> trazado (1.29.1, P19–P21): de un diseño a la geometría de sus tres dibujos, sin DOM ni nada de fuera de este bloque
-// Lo corre la página para dibujar y lo corren las pruebas de aceptación con node: una sola copia. Todo en píxeles del
-// dibujo, sin escalar: cajas en una rejilla con pasillos, líneas en ángulo recto que rodean las cajas, el verbo en un
-// tramo libre, rótulos partidos en dos líneas y la letra nunca por debajo de 13 px.
-const TZ = {W: 200, PAD: 40, GX: 80, GY: 80, CI: 20, GI: 30, PASO: 10, PXN: 14, PXC: 13, PXV: 13, PXR: 13, ANCHO_LETRA: 0.58, POR_FILA: 5, POR_FILA_CAJAS: 3};
-const TZ_ROLES = {flujo: "En el flujo", destino: "Destino: le llegan líneas y no sale ninguna", resto: "Lo demás"};
-const tzLetras = (px, ancho) => Math.max(4, Math.floor(ancho / (px * TZ.ANCHO_LETRA)));
-const tzArriba = (v, m) => Math.ceil(v / m) * m;
-function tzPartir(texto, n, max){
-  // en líneas de hasta n letras, por palabras, como mucho max; lo que no cabe se corta con «…» en la última
-  texto = String(texto || "").replace(/\s+/g, " ").trim(); if(!texto) return [];
-  const palabras = texto.split(" "), lineas = []; let cur = "";
-  // un nombre de código sin espacios se parte tras «_», «-», «.» o «/» antes que a media palabra
-  const corta = p => { const m = p.slice(0, n).search(/[_./-][^_./-]*$/); return m > n / 3 ? m + 1 : n; };
-  for(let i = 0; i < palabras.length; i++){
-    let p = palabras[i];
-    while(p.length > n){ if(cur){ lineas.push(cur); cur = ""; } const k = corta(p); lineas.push(p.slice(0, k)); p = p.slice(k); }
-    if(!cur) cur = p; else if((cur + " " + p).length <= n) cur += " " + p; else { lineas.push(cur); cur = p; }
-  }
-  if(cur) lineas.push(cur);
-  if(lineas.length <= max) return lineas;
-  const out = lineas.slice(0, max); let u = out[max - 1];
-  if(u.length >= n) u = u.slice(0, n - 1);
-  out[max - 1] = u.replace(/\s+$/, "") + "…";
-  return out;
-}
-function tzCajas(items, k){
-  // las cajas de una sección, con su texto partido y una altura común
-  const cs = items.map(x => ({id: x.nombre, rol: x.rol || "resto", externo: !!x.externo, titulo: x.nombre || "", corto_entero: x.en_corto || "",
-    nombre: tzPartir(x.nombre, tzLetras(TZ.PXN, TZ.W - 20), 2), corto: tzPartir(x.en_corto, tzLetras(TZ.PXC, TZ.W - 20), 2), k: k + x.nombre}));
-  const nn = Math.max(1, ...cs.map(c => c.nombre.length)), nc = Math.max(0, ...cs.map(c => c.corto.length));
-  const h = tzArriba(14 + nn * 18 + nc * 17 + 8, TZ.PASO);
-  cs.forEach(c => { c.w = TZ.W; c.h = h; });
-  return cs;
-}
-const tzAnchoVerbo = t => Math.ceil(String(t).length * TZ.PXV * TZ.ANCHO_LETRA) + 10;
-// el pasillo entre columnas: el de siempre, o lo que pide el verbo más largo, para que quepa en su propia línea
-const tzPasillo = aristas => Math.max(TZ.GX, tzArriba(Math.max(0, ...aristas.filter(r => r.t).map(r => tzAnchoVerbo(r.t))) + 30, TZ.PASO));
-function tzRejilla(cajas, celdas, y0, gx){
-  // celdas: {id: [fila, columna]}; la columna puede ser media; cada fila y columna a su paso de la rejilla
-  const h = cajas.length ? cajas[0].h : 40, por = {}, g = gx || TZ.GX;
-  cajas.forEach(c => por[c.id] = c);
-  for(const [id, [f, col]] of Object.entries(celdas)){ const c = por[id]; if(!c) continue;
-    c.x = TZ.PAD + tzArriba(col * (TZ.W + g), TZ.PASO); c.y = y0 + f * (h + TZ.GY); }
-}
-function tzFilas(filas, entera){
-  // filas de arriba abajo, cada una centrada; partidas si pasan de POR_FILA, salvo la del índice «entera» (el flujo)
-  filas = filas.flatMap((f, n) => { if(!f.length) return []; if(n === entera) return [f]; const out = []; for(let i = 0; i < f.length; i += TZ.POR_FILA) out.push(f.slice(i, i + TZ.POR_FILA)); return out; });
-  const ancho = Math.max(0, ...filas.map(f => f.length)), celdas = {};
-  filas.forEach((f, i) => { const x0 = (ancho - f.length) / 2; f.forEach((id, j) => celdas[id] = [i, x0 + j]); });
-  return celdas;
-}
-function tzColgados(flujo, todos, aristas){
-  // el recorrido en la fila de arriba; lo demás debajo del primero del recorrido con el que se conecta
-  const celdas = {}, ocupada = new Set();
-  flujo.forEach((id, j) => celdas[id] = [0, j]);
-  let libre = 0;
-  for(const id of todos.filter(n => !flujo.includes(n))){
-    const vec = aristas.filter(r => r.a === id || r.b === id).map(r => r.a === id ? r.b : r.a).find(n => celdas[n] !== undefined);
-    const ancho = Math.max(flujo.length, TZ.POR_FILA), ancla = vec !== undefined ? celdas[vec][1] : (libre++ % ancho);
-    let sitio = null;
-    for(let f = 1; !sitio; f++) for(const d of [0, 1, -1, 2, -2, 3, -3]){ const c = ancla + d; if(c >= 0 && c < ancho && !ocupada.has(f + "|" + c)){ sitio = [f, c]; break; } }
-    ocupada.add(sitio.join("|")); celdas[id] = sitio;
-  }
-  return celdas;
-}
-function tzContenedores(cajas, grupos){
-  // cada grupo es un contenedor con sus cajas una debajo de otra; POR_FILA_CAJAS contenedores por fila
-  const por = {}; cajas.forEach(c => por[c.id] = c);
-  const GW = TZ.W + 2 * TZ.CI, letras = tzLetras(TZ.PXR, GW - 16), h = cajas.length ? cajas[0].h : 40, out = [];
-  let y = TZ.PAD;
-  for(let i = 0; i < grupos.length; i += TZ.POR_FILA_CAJAS){
-    const fila = grupos.slice(i, i + TZ.POR_FILA_CAJAS).map(g => ({...g, rotulo: tzPartir(g.titulo, letras, 2)}));
-    const cab = Math.max(...fila.map(g => tzArriba(10 + g.rotulo.length * 16 + 4, TZ.PASO)));
-    const alto = Math.max(...fila.map(g => cab + g.ids.length * (h + TZ.GI) - TZ.GI + TZ.CI));
-    fila.forEach((g, j) => { const x = TZ.PAD + j * (GW + TZ.GX);
-      out.push({x, y, w: GW, h: alto, rotulo: g.rotulo, titulo: g.titulo, cab});
-      g.ids.forEach((id, n) => { const c = por[id]; if(c){ c.x = x + TZ.CI; c.y = y + cab + n * (h + TZ.GI); } }); });
-    y += alto + TZ.GY;
-  }
-  return out;
-}
-// ── el camino de una línea: A* en una rejilla de PASO px, con giros caros y sin pasar por dentro de ninguna caja ──
-function tzRutas(cajas, aristas, obst, ancho, alto){
-  const P = TZ.PASO, nx = Math.floor(ancho / P) + 1, ny = Math.floor(alto / P) + 1, M = 4;
-  const libre = new Uint8Array(nx * ny).fill(1), uso = new Uint8Array(nx * ny);   // uso: 1 horizontal, 2 vertical
-  const tapa = r => { for(let i = Math.max(0, Math.ceil((r.x - M) / P)); i < nx && i * P < r.x + r.w + M; i++) for(let j = Math.max(0, Math.ceil((r.y - M) / P)); j < ny && j * P < r.y + r.h + M; j++) if(i * P > r.x - M && j * P > r.y - M) libre[j * nx + i] = 0; };
-  cajas.forEach(tapa); obst.forEach(tapa);
-  const por = {}; cajas.forEach(c => por[c.id] = c);
-  const DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]], puertosUsados = {};
-  function puertos(c){
-    // los nodos de la rejilla justo fuera de cada lado, con el punto del borde del que salen y la dirección hacia fuera
-    const out = [], mx = c.x + c.w / 2, my = c.y + c.h / 2;
-    for(let y = tzArriba(c.y + 10, P); y <= c.y + c.h - 10; y += P){ out.push({i: (c.x + c.w + P) / P, j: y / P, bx: c.x + c.w, by: y, d: 0, off: Math.abs(y - my)}); out.push({i: (c.x - P) / P, j: y / P, bx: c.x, by: y, d: 2, off: Math.abs(y - my)}); }
-    for(let x = tzArriba(c.x + 20, P); x <= c.x + c.w - 20; x += P){ out.push({i: x / P, j: (c.y + c.h + P) / P, bx: x, by: c.y + c.h, d: 1, off: Math.abs(x - mx) * 0.6}); out.push({i: x / P, j: (c.y - P) / P, bx: x, by: c.y, d: 3, off: Math.abs(x - mx) * 0.6}); }
-    return out.filter(p => p.i >= 0 && p.j >= 0 && p.i < nx && p.j < ny && Number.isInteger(p.i) && Number.isInteger(p.j) && libre[p.j * nx + p.i]);
-  }
-  const rutas = [];
-  for(const r of aristas){
-    const a = por[r.a], b = por[r.b]; if(!a || !b || a === b) continue;
-    const ini = puertos(a), fin = puertos(b), meta = new Map();
-    fin.forEach(p => { const k = p.j * nx + p.i; const c0 = p.off * 0.15 + (puertosUsados[r.b + "|" + p.bx + "|" + p.by] ? 30 : 0); if(!meta.has(k) || meta.get(k).c > c0) meta.set(k, {p, c: c0}); });
-    // la cola: [coste estimado, coste, nodo, dirección]; un montículo binario
-    const H = [], push = e => { H.push(e); let i = H.length - 1; while(i > 0){ const q = (i - 1) >> 1; if(H[q][0] <= H[i][0]) break; [H[q], H[i]] = [H[i], H[q]]; i = q; } };
-    const pop = () => { const t = H[0], e = H.pop(); if(H.length){ H[0] = e; let i = 0; for(;;){ const l = 2 * i + 1, rr = l + 1; let m = i; if(l < H.length && H[l][0] < H[m][0]) m = l; if(rr < H.length && H[rr][0] < H[m][0]) m = rr; if(m === i) break; [H[m], H[i]] = [H[i], H[m]]; i = m; } } return t; };
-    const bx = (b.x + b.w / 2) / P, by = (b.y + b.h / 2) / P, est = (i, j) => Math.max(0, Math.abs(i - bx) - b.w / 2 / P - 1) + Math.max(0, Math.abs(j - by) - b.h / 2 / P - 1);
-    const mejor = new Float64Array(nx * ny * 4).fill(Infinity), de = new Int32Array(nx * ny * 4).fill(-1), inicio = {};
-    for(const p of ini){ const n = (p.j * nx + p.i) * 4 + p.d, c0 = 1 + p.off * 0.15 + (puertosUsados[r.a + "|" + p.bx + "|" + p.by] ? 30 : 0);
-      if(c0 < mejor[n]){ mejor[n] = c0; inicio[n] = p; push([c0 + est(p.i, p.j), c0, n]); } }
-    let llegada = -1, mejorFin = Infinity;
-    while(H.length){
-      const [f, g, n] = pop(); if(g > mejor[n]) continue; if(f >= mejorFin) break;
-      const cel = n >> 2, d = n & 3, i = cel % nx, j = (cel - i) / nx;
-      const m = meta.get(cel);
-      if(m){ const entra = (m.p.d + 2) % 4, tot = g + m.c + (d === entra ? 0 : 6) + 1; if(tot < mejorFin){ mejorFin = tot; llegada = n; } }
-      for(let nd = 0; nd < 4; nd++){
-        if(nd === (d + 2) % 4) continue;
-        const ii = i + DIR[nd][0], jj = j + DIR[nd][1]; if(ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue;
-        const cc = jj * nx + ii; if(!libre[cc]) continue;
-        const u = uso[cc], o = nd % 2 ? 2 : 1;
-        const coste = g + 1 + (nd === d ? 0 : 6) + (u & o ? 10 : u ? 2 : 0);
-        const nn = cc * 4 + nd; if(coste < mejor[nn]){ mejor[nn] = coste; de[nn] = n; push([coste + est(ii, jj), coste, nn]); }
-      }
-    }
-    if(llegada < 0){ rutas.push({a: r.a, b: r.b, t: r.t, f: r.f, puntos: [[a.x + a.w / 2, a.y + a.h / 2], [b.x + b.w / 2, b.y + b.h / 2]], sin_camino: true}); continue; }
-    const nodos = []; for(let n = llegada; n >= 0; n = de[n]){ nodos.push(n); if(inicio[n] && de[n] < 0) break; }
-    nodos.reverse();
-    const p0 = inicio[nodos[0]], pf = meta.get(llegada >> 2).p;
-    puertosUsados[r.a + "|" + p0.bx + "|" + p0.by] = 1; puertosUsados[r.b + "|" + pf.bx + "|" + pf.by] = 1;
-    const pts = [[p0.bx, p0.by]];
-    nodos.forEach((n, k) => { const cel = n >> 2, i = cel % nx, j = (cel - i) / nx; pts.push([i * P, j * P]);
-      const prev = k ? nodos[k - 1] >> 2 : -1; if(prev >= 0){ const pi = prev % nx; uso[cel] |= pi === i ? 2 : 1; uso[prev] |= pi === i ? 2 : 1; } });
-    pts.push([pf.bx, pf.by]);
-    // sin los puntos de en medio de un tramo recto
-    const lim = [pts[0]];
-    for(let k = 1; k < pts.length - 1; k++){ const [x0, y0] = lim[lim.length - 1], [x1, y1] = pts[k], [x2, y2] = pts[k + 1]; if(!((x0 === x1 && x1 === x2) || (y0 === y1 && y1 === y2))) lim.push(pts[k]); }
-    lim.push(pts[pts.length - 1]);
-    rutas.push({a: r.a, b: r.b, t: r.t, f: r.f, puntos: lim});
-  }
-  return rutas;
-}
-const tzSolapa = (p, q) => p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
-function tzVerbos(rutas, cajas, obst, ancho, alto){
-  // cada verbo en un tramo de su línea donde no pisa ninguna caja ni otro verbo; primero los tramos horizontales largos
-  const puestos = [], duros = cajas.map(c => ({x: c.x - 2, y: c.y - 2, w: c.w + 4, h: c.h + 4})).concat(obst);
-  // los tramos de cada línea, para que un verbo fuera de la suya no se ponga encima de la de otra
-  const tramos = rutas.flatMap((r, n) => r.puntos.slice(1).map((q, k) => { const p = r.puntos[k];
-    return {n, x: Math.min(p[0], q[0]) - 1, y: Math.min(p[1], q[1]) - 1, w: Math.abs(q[0] - p[0]) + 2, h: Math.abs(q[1] - p[1]) + 2}; }));
-  rutas.forEach((r, n) => { if(!r.t) return;
-    const w = tzAnchoVerbo(r.t), h = 18, cand = [];
-    for(let k = 0; k < r.puntos.length - 1; k++){ const [x1, y1] = r.puntos[k], [x2, y2] = r.puntos[k + 1], lar = Math.abs(x2 - x1) + Math.abs(y2 - y1);
-      if(y1 === y2){ const lo = Math.min(x1, x2), mid = (x1 + x2) / 2; for(let x = lo; x <= lo + lar; x += 5) cand.push({x: x - w / 2, y: y1 - h / 2, s: Math.abs(x - mid) + (lar < w + 10 ? 400 : 0)}); }
-      else { const lo = Math.min(y1, y2), mid = (y1 + y2) / 2; for(let y = lo; y <= lo + lar; y += 5){ cand.push({x: x1 + 5, y: y - h / 2, s: 150 + Math.abs(y - mid)}); cand.push({x: x1 - 5 - w, y: y - h / 2, s: 170 + Math.abs(y - mid)}); } }
-    }
-    // si ningún tramo tiene sitio, cerca de la línea, cada vez un poco más lejos
-    for(let k = 0; k < r.puntos.length - 1; k++){ const [x1, y1] = r.puntos[k], [x2, y2] = r.puntos[k + 1];
-      for(let t = 0; t <= 1; t += 0.25){ const cx = x1 + (x2 - x1) * t, cy = y1 + (y2 - y1) * t;
-        for(let dd = 10; dd <= 80; dd += 10) for(const [ox, oy] of [[0, -dd], [0, dd], [dd, 0], [-dd, 0]]) cand.push({x: cx + ox - (ox < 0 ? w : ox > 0 ? 0 : w / 2), y: cy + oy - h / 2, s: 1000 + dd * 10, fuera: true}); } }
-    cand.sort((p, q) => p.s - q.s);
-    const libre = (c, ajenas) => { const q = {x: c.x, y: c.y, w, h}; return q.x >= 0 && q.y >= 0 && q.x + w <= ancho && q.y + h <= alto && !duros.some(o => tzSolapa(q, o)) && !puestos.some(o => tzSolapa(q, o)) && (!ajenas || !tramos.some(t => t.n !== n && tzSolapa(q, t))); };
-    // fuera de su línea, primero donde no pisa otra; si no hay, lo más cerca posible
-    let sitio = cand.find(c => !c.fuera && libre(c, false)) || cand.find(c => c.fuera && libre(c, true)) || cand.find(c => libre(c, false));
-    if(!sitio) sitio = cand[0] || {x: 0, y: 0};
-    puestos.push({a: r.a, b: r.b, t: r.t, x: sitio.x, y: sitio.y, w, h});
-  });
-  return puestos;
-}
-function tzMontar(cajas, aristas, contenedores, banda, nota){
-  // el tamaño del dibujo, las líneas y los verbos, una vez puestas las cajas
-  const todo = cajas.concat(contenedores, banda ? [banda] : []);
-  const ancho = Math.max(TZ.W, ...todo.map(c => c.x + c.w)) + TZ.PAD, alto = Math.max(40, ...todo.map(c => c.y + c.h)) + TZ.PAD;
-  // el rótulo de cada contenedor no lo cruza ninguna línea ni lo tapa un verbo
-  const obst = contenedores.map(g => ({x: g.x, y: g.y, w: g.w, h: g.cab - 6}));
-  const rutas = tzRutas(cajas, aristas, obst, ancho, alto), verbos = tzVerbos(rutas, cajas, obst, ancho, alto);
-  const roles = [...new Set(cajas.map(c => c.rol))].filter(r => TZ_ROLES[r]);
-  return {ancho, alto, px_min: Math.min(TZ.PXN, TZ.PXC, TZ.PXV, TZ.PXR),
-    cajas: cajas.map(c => ({id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, rol: c.rol, externo: c.externo, nombre: c.nombre, corto: c.corto, titulo: c.titulo, corto_entero: c.corto_entero, k: c.k})),
-    contenedores: contenedores.map(g => ({x: g.x, y: g.y, w: g.w, h: g.h, rotulo: g.rotulo, titulo: g.titulo})),
-    banda: banda || null, lineas: rutas.map(r => ({a: r.a, b: r.b, puntos: r.puntos, f: !!r.f})), verbos,
-    leyenda: roles.length > 1 ? ["flujo", "destino", "resto"].filter(r => roles.includes(r)).map(r => ({rol: r, texto: TZ_ROLES[r]})) : [],
-    nota: nota || ""};
-}
-function tzGrupos(cajas, items){
-  // 1.28.0, para un diseño sin las líneas de 1.29.0: un contenedor por grupo, o filas de tres sin grupos
-  const grupos = [...new Set(items.map(x => x.grupo || ""))];
-  if(grupos.length === 1 && !grupos[0]){ const celdas = {}; items.forEach((x, i) => celdas[x.nombre] = [Math.floor(i / 3), i % 3]); tzRejilla(cajas, celdas, TZ.PAD); return []; }
-  return tzContenedores(cajas, grupos.map(g => ({titulo: g || "Sin grupo", ids: items.filter(x => (x.grupo || "") === g).map(x => x.nombre)})));
-}
-function tzDatos(d){
-  const ents = d.entidades || []; if(!ents.length) return null;
-  const cajas = tzCajas(ents, "e:"), ds = d.datos_disposicion;
-  // lo que va a la base, o sale de ella, no se dibuja: lo dice la ventana de cada entidad (P20)
-  const enBase = new Set(ds && (ds.flujo || []).length ? ds.abajo || [] : []);
-  const aristas = ents.flatMap(x => (x.relaciones || []).filter(r => !enBase.has(r.con) && !enBase.has(x.nombre)).map(r => ({a: x.nombre, b: r.con, t: r.verbo || r.tipo})));
-  if(!(ds && (ds.flujo || []).length)) return tzMontar(cajas, aristas, tzGrupos(cajas, ents), null, "");
-  // arriba lo que acompaña, en medio el flujo en una fila, y debajo, en una banda sin líneas, la base que comparten
-  const celdas = tzFilas([ds.arriba || [], ds.flujo], 1);
-  tzRejilla(cajas, celdas, TZ.PAD, tzPasillo(aristas));
-  const base = (ds.abajo || []).filter(n => cajas.some(c => c.id === n));
-  let banda = null, nota = "";
-  if(base.length){
-    const arriba = cajas.filter(c => !base.includes(c.id)), fondo = Math.max(...arriba.map(c => c.y + c.h)) + TZ.GY;
-    const izq = Math.min(...arriba.map(c => c.x)), der = Math.max(...arriba.map(c => c.x + c.w));
-    const anchoBase = base.length * TZ.W + (base.length - 1) * TZ.GX, x0 = Math.max(TZ.PAD + 20, tzArriba(izq + (der - izq - anchoBase) / 2, TZ.PASO));
-    base.forEach((n, i) => { const c = cajas.find(z => z.id === n); c.x = x0 + i * (TZ.W + TZ.GX); c.y = fondo + 20; });
-    const bc = cajas.filter(c => base.includes(c.id)), bx = Math.min(izq, x0) - 20, bw = Math.max(der, x0 + anchoBase) + 20 - bx;
-    banda = {x: bx, y: fondo, w: bw, h: bc[0].h + 40, ids: base};
-    nota = `${base.join(", ")} ${base.length > 1 ? "son la base que comparte" : "es la base que comparte"} el flujo: sus relaciones no se dibujan y están en la ventana de cada entidad.`;
-  }
-  return tzMontar(cajas, aristas, [], banda, nota);
-}
-function tzComponentes(d){
-  const comps = d.componentes || []; if(!comps.length) return null;
-  const cajas = tzCajas(comps, "c:"), aristas = comps.flatMap(x => (x.conecta_con || []).map(o => ({a: x.nombre, b: o})));
-  const fl = d.componentes_flujo || [];
-  // el recorrido lleva su flecha entre cada par seguido, aunque «Conecta con» no la escriba
-  fl.slice(1).forEach((b, i) => { const a = fl[i], x = aristas.find(r => r.a === a && r.b === b); if(x) x.f = true; else aristas.push({a, b, f: true}); });
-  if(!fl.length) return tzMontar(cajas, aristas, tzGrupos(cajas, comps), null, "");
-  tzRejilla(cajas, tzColgados(fl, comps.map(x => x.nombre), aristas), TZ.PAD);
-  return tzMontar(cajas, aristas, [], null, "");
-}
-function tzInfraestructura(d){
-  const inf = d.infraestructura || []; if(!inf.length) return null;
-  const cajas = tzCajas(inf, "i:"), aristas = inf.flatMap(x => (x.conecta_con || []).map(o => ({a: x.nombre, b: o})));
-  const cs = d.infraestructura_contenedores;
-  if(!(cs && cs.length)) return tzMontar(cajas, aristas, tzGrupos(cajas, inf), null, "");
-  const grupos = cs.map(c => ({titulo: [c.proveedor, c.cuenta, c.ambiente].filter(Boolean).join(" · ") || "Sin proveedor", ids: c.piezas || []}));
-  return tzMontar(cajas, aristas, tzContenedores(cajas, grupos), null, "");
-}
-// 1.30.0 (P27): los datos por grupos. Un contenedor por grupo de la tabla «Grupos», de arriba abajo en su orden, con sus
-// entidades dentro; una línea entre dos grupos que se relacionan y una entre dos entidades del mismo grupo; lo de un
-// grupo que no está en la tabla, debajo y aparte. El grupo de papel «aparte» no lleva ninguna línea
-const tzColor = i => `hsl(${(205 + i * 137) % 360} 55% 45%)`;
-function tzDatosGrupos(d){
-  const ents = d.entidades || [], gs = d.grupos || []; if(!ents.length) return null;
-  const cajas = tzCajas(ents, "e:"), por = {}, papel = {};
-  cajas.forEach(c => por[c.id] = c); gs.forEach(g => papel[g.nombre] = g.papel || "");
-  const grupoDe = {}; ents.forEach(x => grupoDe[x.nombre] = papel[x.grupo || ""] !== undefined ? x.grupo : "");
-  cajas.forEach(c => c.grupo = grupoDe[c.id]);
-  const dentro = ents.flatMap(x => grupoDe[x.nombre] && papel[grupoDe[x.nombre]] !== "aparte" ? (x.relaciones || []).filter(r => r.con !== x.nombre && grupoDe[r.con] === grupoDe[x.nombre]).map(r => ({a: x.nombre, b: r.con, t: r.verbo || r.tipo})) : []);
-  const vistos = new Set(), entre = gs.flatMap(g => papel[g.nombre] === "aparte" ? [] : (g.relaciones || []).filter(r => {
-    const k = [g.nombre, r.con].sort().join("|"); if(r.con === g.nombre || papel[r.con] === undefined || papel[r.con] === "aparte" || vistos.has(k)) return false; vistos.add(k); return true;
-  }).map(r => ({a: g.nombre, b: r.con, t: r.verbo})));
-  // las cajas de cada grupo en filas de POR_FILA, el contenedor tan ancho como el más ancho, todos centrados
-  const h = cajas[0].h, gx = tzPasillo(dentro), filas = g => Math.max(1, Math.ceil(ents.filter(x => grupoDe[x.nombre] === g).length / TZ.POR_FILA));
-  const enFila = g => Math.min(TZ.POR_FILA, Math.max(1, ents.filter(x => grupoDe[x.nombre] === g).length));
-  const ancho = Math.max(...gs.map(g => enFila(g.nombre)), 1) * (TZ.W + gx) - gx + 2 * TZ.CI, gy = TZ.GY;
-  const letras = tzLetras(TZ.PXR, ancho - 16), contenedores = [];
-  let y = TZ.PAD;
-  gs.forEach((g, i) => {
-    const rotulo = tzPartir(g.nombre, letras, 2), cab = tzArriba(10 + rotulo.length * 16 + 4, TZ.PASO), ids = ents.filter(x => grupoDe[x.nombre] === g.nombre).map(x => x.nombre);
-    const alto = cab + filas(g.nombre) * (h + TZ.GI) - TZ.GI + TZ.CI;
-    ids.forEach((id, n) => { const f = Math.floor(n / TZ.POR_FILA), en = Math.min(TZ.POR_FILA, ids.length - f * TZ.POR_FILA), x0 = TZ.PAD + (ancho - (en * (TZ.W + gx) - gx)) / 2;
-      por[id].x = tzArriba(x0 + (n % TZ.POR_FILA) * (TZ.W + gx), TZ.PASO); por[id].y = y + cab + f * (h + TZ.GI); });
-    contenedores.push({id: g.nombre, x: TZ.PAD, y, w: ancho, h: alto, rotulo, titulo: g.nombre, cab, papel: g.papel || "", grueso: g.papel === "centro", discontinuo: g.papel === "aparte", color: tzColor(i)});
-    y += alto + gy;
-  });
-  // lo que no tiene grupo en la tabla, en una fila debajo del último contenedor
-  cajas.filter(c => !c.grupo).forEach((c, n) => { c.x = TZ.PAD + (n % TZ.POR_FILA) * (TZ.W + TZ.GX); c.y = y + 20 + Math.floor(n / TZ.POR_FILA) * (h + TZ.GY); });
-  const todo = cajas.concat(contenedores), anchoT = Math.max(...todo.map(c => c.x + c.w)) + TZ.PAD, altoT = Math.max(...todo.map(c => c.y + c.h)) + TZ.PAD;
-  // dos pasadas: las líneas entre contenedores los rodean; las de dentro de un grupo, solo sus cajas
-  const sueltas = cajas.filter(c => !c.grupo), rotulos = contenedores.map(g => ({x: g.x, y: g.y, w: g.w, h: g.cab - 6}));
-  const rg = tzRutas(contenedores.concat(sueltas), entre, [], anchoT, altoT), rc = tzRutas(cajas, dentro, rotulos, anchoT, altoT);
-  const verbos = tzVerbos(rg, contenedores.concat(sueltas), [], anchoT, altoT).concat(tzVerbos(rc, cajas, rotulos, anchoT, altoT));
-  return {modo: "grupos", ancho: anchoT, alto: altoT, px_min: Math.min(TZ.PXN, TZ.PXC, TZ.PXV, TZ.PXR),
-    cajas: cajas.map(c => ({id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, rol: "resto", grupo: c.grupo, externo: false, nombre: c.nombre, corto: c.corto, titulo: c.titulo, corto_entero: c.corto_entero, k: c.k})),
-    contenedores: contenedores.map(g => ({id: g.id, x: g.x, y: g.y, w: g.w, h: g.h, rotulo: g.rotulo, titulo: g.titulo, papel: g.papel, grueso: g.grueso, discontinuo: g.discontinuo, color: g.color})),
-    banda: null, lineas: rg.map(r => ({a: r.a, b: r.b, puntos: r.puntos, f: false, entre: "grupos"})).concat(rc.map(r => ({a: r.a, b: r.b, puntos: r.puntos, f: false, entre: "cajas"}))),
-    verbos: verbos.filter(v => v.t), leyenda: gs.map(g => ({grupo: g.nombre, texto: g.en_corto || ""}))};   // la entidad sin grupo la dice «Lo que no cuadra»
-}
-// 1.30.0 (P28): el sistema, un solo dibujo en lugar de componentes e infraestructura. Una caja por pieza de
-// infraestructura, con el color de su tipo y los nombres de los componentes que corren en ella; un marco por proveedor,
-// cuenta y ambiente; arriba lo que solo llama, abajo lo que solo recibe, y en medio lo demás
-const TZ_TIPOS = {corre: "Corre: donde se ejecuta el código", guarda: "Guarda: donde viven los datos", externo: "Externo: un servicio de fuera"};
-function tzSistema(d){
-  const inf = d.infraestructura || []; if(!inf.length) return null;
-  const cajas = tzCajas(inf, "i:"), por = {}, letras = tzLetras(TZ.PXC, TZ.W - 20);
-  const ncomp = Math.max(0, ...inf.map(x => (x.componentes || []).length));
-  // 1.32.0: el estado de la pieza de cada componente, como marca junto a su nombre (la leyenda, bajo el dibujo)
-  const estadoDe = {}; (d.componentes || []).forEach(x => { if(x.estado) estadoDe[x.nombre] = x.estado; });
-  const marca = n => estadoDe[n] ? " " + DEV_MARCA[devGrupoEstado(estadoDe[n])] : "";
-  cajas.forEach((c, i) => { const x = inf[i]; por[c.id] = c; c.tipo = x.tipo || ""; c.componentes = (x.componentes || []).slice(); c.corren = c.componentes.map(n => n + (estadoDe[n] ? ` (${estadoDe[n]})` : ""));
-    c.lista = (x.componentes || []).map(n => { const m = marca(n); return tzPartir("· " + n, m ? letras - 2 : letras, 1)[0] + m; }); c.h += ncomp ? tzArriba(ncomp * 17 + 4, TZ.PASO) : 0; });
-  const aristas = inf.flatMap(x => (x.conecta_con || []).map(o => ({a: x.nombre, b: o, t: (x.verbos || {})[o] || ""})));
-  const sale = {}, llega = {}; aristas.forEach(r => { sale[r.a] = 1; llega[r.b] = 1; });
-  const capa = n => sale[n] && !llega[n] ? 0 : llega[n] && !sale[n] ? 2 : 1;
-  const capas = [0, 1, 2].filter(k => cajas.some(c => capa(c.id) === k)), fila = {}; capas.forEach((k, i) => fila[k] = i);
-  const cs = d.infraestructura_contenedores, grupos = cs && cs.length ? cs.map(c => ({titulo: [c.proveedor, c.cuenta, c.ambiente].filter(Boolean).join(" · ") || "Sin proveedor", ids: (c.piezas || []).filter(n => por[n])})) : [{titulo: "", ids: cajas.map(c => c.id)}];
-  const marcos = !!(cs && cs.length), gx = tzPasillo(aristas), h = cajas[0].h, GW = TZ.W + 2 * TZ.CI, rl = tzLetras(TZ.PXR, GW - 16);
-  grupos.forEach(g => { g.rotulo = marcos ? tzPartir(g.titulo, rl, 2) : []; });
-  const cab = marcos ? Math.max(...grupos.map(g => tzArriba(10 + g.rotulo.length * 16 + 4, TZ.PASO))) : 0, y0 = TZ.PAD + cab;
-  const yDe = k => y0 + fila[k] * (h + TZ.GY), contenedores = [];
-  let x = TZ.PAD;
-  grupos.forEach(g => {
-    const enCapa = k => g.ids.filter(n => capa(n) === k), ancho = Math.max(1, ...capas.map(k => enCapa(k).length)) * (TZ.W + gx) - gx;
-    capas.forEach(k => enCapa(k).forEach((n, j) => { por[n].x = x + (marcos ? TZ.CI : 0) + j * (TZ.W + gx); por[n].y = yDe(k); }));
-    const ks = capas.filter(k => enCapa(k).length);
-    if(marcos && ks.length){ const y = yDe(ks[0]) - cab; contenedores.push({x, y, w: ancho + 2 * TZ.CI, h: yDe(ks[ks.length - 1]) + h + TZ.CI - y, rotulo: g.rotulo, titulo: g.titulo, cab}); }
-    x += ancho + (marcos ? 2 * TZ.CI : 0) + gx;
-  });
-  const g = tzMontar(cajas, aristas, contenedores, null, "");
-  // el color es el del tipo, no el del papel
-  g.cajas.forEach(c => { const o = por[c.id]; c.rol = "resto"; c.tipo = o.tipo; c.componentes = o.componentes; c.corren = o.corren; c.lista = o.lista; });
-  g.verbos = g.verbos.filter(v => v.t);
-  g.leyenda = Object.keys(TZ_TIPOS).filter(t => cajas.some(c => c.tipo === t)).map(t => ({tipo: t, texto: TZ_TIPOS[t]}));
-  return g;
-}
-function trazarDesarrollo(d, opciones){
-  d = d || {}; opciones = opciones || {};
-  const grupos = (d.grupos || []).length && opciones.datos !== "todas", datos = grupos ? tzDatosGrupos(d) : tzDatos(d);
-  if(datos && !grupos) datos.modo = "flujo";
-  if(d.sistema === true) return {datos, componentes: null, infraestructura: null, sistema: tzSistema(d)};
-  return {datos, componentes: tzComponentes(d), infraestructura: tzInfraestructura(d), sistema: null};
-}
-// <<< trazado
-// el dibujo de una sección, desde su geometría: cajas con su color por papel, líneas en ángulo recto, verbos en un
-// tramo libre y, debajo, la leyenda; nada se escala, y un dibujo más ancho que la página se desplaza de lado (P21)
-const ROL_PALABRA = Object.fromEntries(Object.entries(TZ_ROLES).map(([k, v]) => [k, v.charAt(0).toLowerCase() + v.slice(1)]));
-let DEV_DIB = 0;
-const DEV_TRAZO = new WeakMap(), DEV_TODAS = new Set();
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-dev-todas]"); if(!b) return;
-  const id = b.dataset.devTodas; DEV_TODAS.has(id) ? DEV_TODAS.delete(id) : DEV_TODAS.add(id); render();
-  const otro = document.querySelector(`[data-dev-todas="${CSS.escape(id)}"]`); if(otro) otro.focus(); });
-// 1.32.0 (P34): el grupo de un estado del seguimiento (hecha cuando su pull request se unió); revertida, como pendiente:
-// lo que tenía se deshizo y vuelve a en curso con el siguiente pull request de su pieza
-function devGrupoEstado(e){
-  e = String(e||"").trim().toLowerCase(); if(!e) return "";
-  return /^(unida|entregada)/.test(e) ? "hecha" : /^en curso/.test(e) ? "en_curso" : "pendiente";
-}
-// la marca del estado de un componente junto a su nombre, dentro de su recurso, en «Arquitectura técnica»
-const DEV_MARCA = {hecha: "✓", en_curso: "◐", pendiente: "○"};
-// {k de la caja: estado} de las tres partes del diseño, con las k de tzCajas
-function devEstados(d){
-  const out = {};
-  [["entidades","e:"],["componentes","c:"],["infraestructura","i:"]].forEach(([parte, k]) => (d[parte]||[]).forEach(x => { if(x.estado) out[k + x.nombre] = x.estado; }));
-  return out;
-}
-// lo que va bajo los dibujos: qué dice el borde de cada caja, las piezas que el plan no tiene y lo unido fuera del diseño
-function devConstruido(d, estados, sistema){
-  // con «Arquitectura técnica», los componentes no son cajas: su estado va como marca junto a su nombre
-  const deCaja = Object.keys(estados).filter(k => !(sistema && k.startsWith("c:"))), hay = deCaja.map(k => devGrupoEstado(estados[k]));
-  const marcas = sistema ? (d.componentes||[]).filter(x => x.estado && (d.infraestructura||[]).some(i => (i.componentes||[]).includes(x.nombre))).map(x => devGrupoEstado(x.estado)) : [];
-  const desc = d.piezas_desconocidas || [], fuera = d.fuera_del_diseno || [], sinRevisar = !!d.punto4_pendiente;
-  const ley = [["hecha","Borde grueso: su pieza está unida o entregada, o se construyó antes del plan"],["en_curso","Borde punteado: su pieza va en curso (en una caja externa, raya y punto)"],["pendiente","Atenuada: su pieza está pendiente o revertida"]].filter(([g]) => hay.includes(g));
-  const mar = [["hecha","unida o entregada"],["en_curso","en curso"],["pendiente","pendiente o revertida"]].filter(([g]) => marcas.includes(g));
-  if(!ley.length && !mar.length && !desc.length && !fuera.length && !sinRevisar) return "";
-  return `<div class="dev-construido">${ley.length?`<p class="dev-ley">${ley.map(([g, t]) => `<span><i class="s-${g}"></i>${esc(t)}</span>`).join("")}</p>`:""}${mar.length?`<p class="more">Junto a cada componente, dentro de su recurso, el estado de su pieza: ${mar.map(([g, t]) => `${DEV_MARCA[g]} ${esc(t)}`).join(" · ")}.</p>`:""}${desc.length?`<p class="more">${desc.length > 1 ? "Estas piezas no están" : "Esta pieza no está"} en el plan, y ${desc.length > 1 ? "sus cajas salen" : "su caja sale"} sin estado: ${desc.map(x => `<b>${esc(x)}</b>`).join(", ")}.</p>`:""}${fuera.length?`<p class="more">Lo unido que el diseño no tiene, según el último seguimiento:</p><ul>${fuera.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`:""}${sinRevisar?`<p class="more">El punto 4 del último seguimiento está sin revisar: nadie ha mirado aún si lo unido trae algo que el diseño no tiene.</p>`:""}</div>`;
-}
-function dibujoDe(pid, g, flechas, estados){
-  if(!g) return "";
-  const mk = "dev-fl-" + (++DEV_DIB), punta = flechas ? ` marker-end="url(#${mk})"` : "";
-  const texto = (lineas, x, y, cls, alto) => lineas.map((l, i) => `<text class="${cls}" x="${x}" y="${y + i*alto}">${esc(l)}</text>`).join("");
-  const color = {}; (g.contenedores||[]).forEach(c => { if(c.color) color[c.id] = c.color; });
-  const gc = id => color[id] ? ` style="--gc:${esc(color[id])}"` : "";
-  const est = c => (estados||{})[c.k] || "", sg = c => devGrupoEstado(est(c));
-  const caja = c => `<g class="dev-nodo r-${esc(c.rol||"resto")}${c.externo?" ext":""}${c.grupo&&color[c.grupo]?" gc":""}${c.tipo?` t-${esc(c.tipo)}`:""}${sg(c)?` s-${sg(c)}`:""}"${gc(c.grupo)}${est(c)?` data-estado="${esc(est(c))}"`:""} tabindex="0" role="button" aria-haspopup="dialog" data-dev="${esc(pid)}|${esc(c.k)}"><rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="6"/>${texto(c.nombre, c.x + 10, c.y + 22, "nm", 18)}${texto(c.corto, c.x + 10, c.y + 22 + c.nombre.length*18 + 2, "ec", 17)}${texto(c.lista||[], c.x + 10, c.y + 22 + c.nombre.length*18 + c.corto.length*17 + 6, "cl", 17)}<title>${esc(c.titulo)}${c.corto_entero?` — ${esc(c.corto_entero)}`:""}${est(c)?` · ${esc(est(c))}`:""}${c.externo?" · externo":""}${c.tipo?` · ${esc(c.tipo)}`:` · ${esc(ROL_PALABRA[c.rol]||"")}`}${(c.componentes||[]).length?` · corren aquí: ${esc((c.corren||c.componentes).join(", "))}`:""}</title></g>`;
-  const ext = g.cajas.some(c=>c.externo);
-  const leyenda = g.leyenda.length || ext ? `<p class="dev-ley">${g.leyenda.map(l=>l.grupo!==undefined?`<span><i class="gc"${gc(l.grupo)}></i><b>${esc(l.grupo)}</b>${l.texto?` · ${esc(l.texto)}`:""}</span>`:l.tipo!==undefined?`<span><i class="t-${esc(l.tipo)}"></i>${esc(l.texto)}</span>`:`<span><i class="r-${esc(l.rol)}"></i>${esc(l.texto)}</span>`).join("")}${ext?`<span><i class="ext"></i>Borde discontinuo: externo</span>`:""}</p>` : "";
-  return `<div class="dev-dg"><svg class="dev-svg" width="${g.ancho}" height="${g.alto}" viewBox="0 0 ${g.ancho} ${g.alto}" role="group" aria-label="Diagrama">
-    ${flechas?`<defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pt" d="M1 1L9 5L1 9"/></marker></defs>`:""}
-    ${g.banda?`<rect class="banda" x="${g.banda.x}" y="${g.banda.y}" width="${g.banda.w}" height="${g.banda.h}" rx="10"/><text class="gt" x="${g.banda.x + 10}" y="${g.banda.y + 15}">Base que comparten</text>`:""}
-    ${g.contenedores.map(c=>`<g${gc(c.id)}><title>${esc(c.titulo)}</title><rect class="g${c.color?" gc":""}${c.grueso?" grueso":""}${c.color && !c.discontinuo?" lleno":""}" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="8"/>${texto(c.rotulo, c.x + 8, c.y + 18, "gt", 16)}</g>`).join("")}
-    ${g.lineas.map(l=>`<path class="ln${l.f?" fl":""}" d="M${l.puntos.map(q=>q.join(" ")).join(" L")}"${punta}/>`).join("")}
-    ${g.cajas.map(caja).join("")}
-    ${g.verbos.map(v=>`<rect class="rtb" x="${v.x + 3}" y="${v.y + 2}" width="${v.w - 6}" height="${v.h - 4}" rx="3"/><text class="rt" x="${v.x + v.w/2}" y="${v.y + v.h/2 + 4.5}" text-anchor="middle">${esc(v.t)}</text>`).join("")}
-  </svg></div>${leyenda}${g.nota?`<p class="more dev-nota">${esc(g.nota)}</p>`:""}`;
-}
-// 1.30.0 (P26): una columna por fase. Con seguimiento, lo que va en curso primero y resaltado, lo pendiente como antes y
-// lo hecho atenuado, con palomita y plegado al final; las cerradas, juntas en un bloque plegado al final (devFases). Al pie, «Cierre de fase» con sus horas
-function devPieza(pid, z){
-  const ok = z.grupo==="hecha" ? `<span class="dev-ok" aria-label="Hecha">✓</span>` : "";
-  return `<button type="button" class="dev-pz${z.grupo?` g-${esc(z.grupo)}`:""}" aria-haspopup="dialog" data-dev="${esc(pid)}|p:${esc(z.id)}"><small>${hDev(z.horas)?`<span class="h">${hDev(z.horas)}</span>`:""}${ok}${esc(z.id)}${z.estado?` · ${esc(z.estado)}`:""}${z.tecnica?`<span class="dev-tec" data-marca="tecnica" ${tip("Pieza técnica: sin escenarios ni verificación")}>técnica</span>`:""}${z.para_antes?`<span class="dev-para" role="img" aria-label="Decisión pendiente antes de construirla" ${tip("Decisión pendiente antes de construirla: "+z.para_antes)}>decisión pendiente</span>`:""}</small>${esc(z.nombre||z.entrega||"")}</button>`;
-}
-function devColumna(pid, x, piezas){
-  const suyas = (x.piezas||[]).map(i=>piezas[i]).filter(Boolean);
-  const orden = {en_curso: 0, pendiente: 1, hecha: 2}, vivas = suyas.filter(z=>z.grupo!=="hecha").sort((a, b) => (orden[a.grupo] ?? 1) - (orden[b.grupo] ?? 1)), hechas = suyas.filter(z=>z.grupo==="hecha");
-  const cuenta = [x.horas_faltan!==null && x.horas_faltan!==undefined && hDev(x.horas_total) ? `faltan ${hDev(x.horas_faltan)} de ${hDev(x.horas_total)}` : hDev(x.horas_total) ? `${hDev(x.horas_total)}` : "",
-    x.piezas_hechas!==null && x.piezas_hechas!==undefined ? `${x.piezas_hechas} de ${x.piezas_total} piezas hechas` : ""].filter(Boolean).join(" · ");
-  const cab = `<button type="button" aria-haspopup="dialog" data-dev="${esc(pid)}|f:${esc(x.id)}">${esc(x.id)}${x.nombre?` · ${esc(x.nombre)}`:""}<small class="more" style="display:block;font-weight:400">${esc(x.version||"")}${cuenta?` · ${esc(cuenta)}`:""}</small></button>`;
-  const cierre = hDev(x.horas_cierre) ? `<p class="dev-cierre">Cierre de fase · ${hDev(x.horas_cierre)}</p>` : "";
-  if(x.estado==="cerrada") return `${cab}${suyas.map(z=>devPieza(pid, z)).join("")}${cierre}`;
-  const plegadas = hechas.length ? `<details><summary>✓ ${hechas.length} hecha${hechas.length===1?"":"s"}</summary>${hechas.map(z=>devPieza(pid, z)).join("")}</details>` : "";
-  return `<div class="dev-col">${cab}${vivas.map(z=>devPieza(pid, z)).join("")}${plegadas}${cierre}</div>`;
-}
-// las fases cerradas, todas en un solo bloque plegado al final: lo abierto se ve primero
-function devFases(pid, fases, piezas){
-  const cerradas = fases.filter(x=>x.estado==="cerrada");
-  return fases.filter(x=>x.estado!=="cerrada").map(x=>devColumna(pid, x, piezas)).join("")
-    + (cerradas.length ? `<div class="dev-col"><details><summary>${cerradas.length} fase${cerradas.length===1?"":"s"} cerrada${cerradas.length===1?"":"s"}</summary>${cerradas.map(x=>devColumna(pid, x, piezas)).join("")}</details></div>` : "");
-}
-function desarrolloTab(p){
-  if(!TEXTOS[p.id]){ traerTextos(p.id); return CARGANDO; }
-  if(sinDetalle(p)) return SIN_DETALLE;
-  const v = TEXTOS[p.id].desarrollo || {}, d = v.diseno || {}, pl = v.plan || {}, f = v.fuentes || {};
-  const fecha = x => x ? fmtD(x) : "—";
-  // P45: arriba, cuándo fue el último seguimiento, contado hasta el día en que se generó el tablero, y el botón que copia
-  // la frase para pedir otro (la página no lo corre: necesita GitHub y un modelo)
-  const us = ultimoSeguimiento(f, (META && META.snapshot) || today()), pide = fraseSeguimiento(`${p.area}/${p.slug}`);
-  const hace = us.dias === null ? "" : us.dias <= 0 ? ", hoy" : us.dias === 1 ? ", hace 1 día" : `, hace ${us.dias} días`;
-  const cambio = us.cambiaron.map(k => k === "plan" ? "el plan" : "el diseño").join(" y ");
-  const seguimiento = `<section class="card"><p>${us.fecha ? `<b>${ROT_ULTIMO}:</b> ${fecha(us.fecha)}${hace}` : "Sin seguimiento todavía"}</p>${cambio ? `<p class="aviso">Después de él cambió ${cambio}: los estados de las piezas pueden no cuadrar.</p>` : ""}<div class="frase"><code class="frase-t">${esc(pide)}</code><button type="button" class="chip" data-copy="${esc(pide)}" data-copy-msg="Copiado. Pégalo en una conversación con la carpeta conectada.">${ROT_PEDIR}</button></div></section>`;
-  const fuentes = seguimiento + `<p class="more">Diseño del ${fecha((f.diseno||{}).actualizado)} · plan del ${fecha((f.plan||{}).actualizado)}</p>`;
-  const resumen = v.diseno ? `<section class="card"><h2>Qué es</h2>${d.objetivo?`<p>${inline(d.objetivo)}</p>`:""}
-    ${(d.como_funciona||[]).length?`<h3>Cómo funciona</h3><ol class="dev-flujo">${d.como_funciona.map(x=>`<li>${inline(x)}</li>`).join("")}</ol>`:""}
-    ${(d.reglas||[]).length?`<h3>Reglas</h3><ul>${d.reglas.map(r=>`<li>${inline(r.regla)}${r.excepcion && !/^ninguna$/i.test(r.excepcion)?` <span class="more">· salvo: ${inline(r.excepcion)}</span>`:""}</li>`).join("")}</ul>`:""}</section>` : "";
-  const piezas = {}; (pl.piezas||[]).forEach(x=>piezas[x.id]=x);
-  const avPlan = (v.avisos||[]).filter(a=>a.parte==="plan"), avOtros = (v.avisos||[]).filter(a=>a.parte!=="plan" && !(a.parte==="seguimiento" && !f.seguimiento));   // sin seguimiento ya lo dice la línea de las fechas
-  const avL = xs => xs.length ? `<ul class="dev-av">${xs.map(a=>`<li>${inline(a.texto||"")}</li>`).join("")}</ul>` : "";
-  const plan = !v.plan ? (avPlan.length ? `<section class="card"><h2>Plan</h2>${avL(avPlan)}</section>` : "") : `<section class="card"><h2>Plan</h2>${avL(avPlan)}<p class="more">Pulsa una fase o una pieza para ver su detalle.</p><div class="dev-plan">${devFases(p.id, pl.fases||[], piezas)}</div></section>`;
-  // la geometría, una vez por diseño: repintar la pestaña no la vuelve a calcular
-  // 1.30.0 (P27): con grupos, «Todas las relaciones» cambia al dibujo por flujo y vuelve
-  const todas = DEV_TODAS.has(p.id), clave = todas ? "todas" : "grupos";
-  let tzs = DEV_TRAZO.get(d); if(!tzs){ tzs = {}; DEV_TRAZO.set(d, tzs); }
-  let tz = tzs[clave]; if(!tz){ tz = tzs[clave] = trazarDesarrollo(d, todas ? {datos: "todas"} : undefined); }
-  const estados = devEstados(d), construido = devConstruido(d, estados, !!tz.sistema);
-  // lo de construido va bajo el último dibujo que sale
-  const ultimo = tz.infraestructura ? "infra" : tz.componentes ? "componentes" : tz.sistema ? "sistema" : tz.datos ? "datos" : "";
-  const pie = que => que === ultimo ? construido : "";
-  const seccion = (g, titulo, que, flechas, cual) => g ? `<section class="card"><h2>${titulo}</h2><p class="more">Pulsa ${que} para ver su detalle.</p>${dibujoDe(p.id, g, flechas, estados)}${pie(cual)}</section>` : "";
-  const ds = d.datos_disposicion, fl = d.componentes_flujo || [], cs = d.infraestructura_contenedores;
-  // sin las líneas de 1.29.0 se dibuja como en 1.28.0: sin sentido en las líneas, y «Lo que no cuadra» dice qué añadir
-  const porGrupos = !!(tz.datos && tz.datos.modo === "grupos");
-  const boton = (d.grupos||[]).length ? `<button type="button" class="dev-todas" data-accion="todas-las-relaciones" data-dev-todas="${esc(p.id)}" aria-pressed="${todas}">${todas ? "Por grupos" : "Todas las relaciones"}</button>` : "";
-  const datos = tz.datos ? `<section class="card"><h2>Modelo de datos</h2><p class="more">Pulsa una entidad para ver su detalle.${boton}</p>${dibujoDe(p.id, tz.datos, porGrupos || !!(ds && (ds.flujo||[]).length), estados)}${pie("datos")}</section>` : "";
-  const componentes = seccion(tz.componentes, "Componentes", "un componente", !!fl.length, "componentes");
-  const sistema = seccion(tz.sistema, "Arquitectura técnica", "un recurso", true, "sistema");
-  const infra = seccion(tz.infraestructura, "Infraestructura", "un recurso", !!(cs && cs.length), "infra");
-  const avisos = avOtros.length ? `<section class="card"><h2>Lo que no cuadra</h2>${avL(avOtros)}</section>` : "";
-  // sin ningún dibujo, lo de construido sale igual, antes de «Lo que no cuadra»
-  const solo = !ultimo && construido ? `<section class="card"><h2>Lo construido</h2>${construido}</section>` : "";
-  return fuentes + resumen + plan + datos + sistema + componentes + infra + solo + avisos;
-}
-// el detalle no llegó (la base lo rechazó o el lote falló): se dice, en vez de pintar el proyecto como vacío
-const SIN_DETALLE = `<p class="more">No se pudo traer el detalle de este proyecto: sincroniza el tablero.</p>`;
-const sinDetalle = p => !!(TEXTOS[p.id] && TEXTOS[p.id].falta);
 
 // El tablero (2.0.0, P59): lo que la puesta al día genera de la carpeta llega como archivos del propio artifact
 // (datos/estado.json, datos/tablero.json, datos/proyectos/<área>.json y datos/detalle/<área>.json); la base guarda solo
@@ -994,7 +418,8 @@ try{ VER_ARCH = localStorage.getItem("ver-archivadas") === "1"; }catch(e){}
 const today = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const nowISO = () => new Date().toISOString();
 const $ = s => document.querySelector(s);
-const D = () => ({meta: META, areas: AREAS, proyectos: PROJ, enfoque: ENFOQUE, cambios: CAMBIOS, hoy: (META && META.snapshot && META.snapshot > today()) ? META.snapshot : today(), verArchivado: VER_ARCH});
+const devDeTextos = () => Object.fromEntries(Object.entries(TEXTOS).map(([k, v]) => [k, v && v.falta ? v : (v || {}).desarrollo]).filter(([, v]) => v));
+const D = () => ({meta: META, areas: AREAS, proyectos: PROJ, enfoque: ENFOQUE, cambios: CAMBIOS, desarrollo: devDeTextos(), hoy: (META && META.snapshot && META.snapshot > today()) ? META.snapshot : today(), verArchivado: VER_ARCH});
 function flash(msg){ const f = $("#flash"); f.textContent = msg; f.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { f.hidden = true; }, 4200); }
 
 // ---- marcar: solo «hecho» y una fecha nueva ----
@@ -1082,13 +507,13 @@ function _render(){
   if(!META){ $("#main").innerHTML = SIN_DATOS ? sinDatosTxt() : `<p class="vacio">Cargando…</p>`; $("#foot").innerHTML = ""; return; }
   $("#main").innerHTML = v.nivel === "proyecto" ? paginaProyecto(d, v.id, VER) : v.nivel === "area" ? paginaArea(d, v.id) : paginaInicio(d, VER);
   if(FECHA_ABIERTA){ const [pid, i] = FECHA_ABIERTA.split("|"); const r = document.querySelector(`[data-marca="fecha"][data-k="${CSS.escape(FECHA_ABIERTA)}"]`); if(r){ r.closest(".acts").insertAdjacentHTML("afterend", formFecha(FECHA_ABIERTA)); const inp = $("#fecha-in"); if(inp) inp.focus(); } else FECHA_ABIERTA = ""; void pid; void i; }
-  const ds = $("#dev-sec"); if(ds && byId[ds.dataset.devDe]) ds.innerHTML = desarrolloTab(byId[ds.dataset.devDe]);
+  if(v.nivel === "proyecto" && byId[v.id] && byId[v.id].desarrollo) traerTextos(v.id);
   $("#foot").innerHTML = esc(`Al día del ${fmtL(META.snapshot)}${META.sincronizado ? ` · puesto al día desde la carpeta el ${new Date(META.sincronizado).toLocaleString("es-MX", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}).replace(/\.$/, "")}` : ""}. La carpeta manda: lo que marcas aquí, una tarea hecha o una fecha nueva, se escribe en ella en la siguiente sincronización.`);
   document.title = "Tablero " + org;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("button,[data-go]"); if(!b) return;
-  if(b.dataset.go !== undefined && !b.closest("#dev-sec")){ VER = {todo: false, docs: "vigentes"}; FECHA_ABIERTA = ""; if(location.hash.slice(1) === b.dataset.go) render(); else location.hash = b.dataset.go; if(b.closest("#idx") || b.closest(".crumb") || b.classList.contains("card-a")) window.scrollTo(0, 0); return; }
+  if(b.dataset.go !== undefined){ VER = {todo: false, docs: "vigentes"}; FECHA_ABIERTA = ""; if(location.hash.slice(1) === b.dataset.go) render(); else location.hash = b.dataset.go; if(b.closest("#idx") || b.closest(".crumb") || b.classList.contains("card-a")) window.scrollTo(0, 0); return; }
   if(b.dataset.todo){ VER = {...VER, todo: true}; render(); return; }
   if(b.dataset.docs){ VER = {...VER, docs: b.dataset.docs}; render(); return; }
   if(b.dataset.marca === "hecho"){ marcarHecho(b.dataset.k); return; }

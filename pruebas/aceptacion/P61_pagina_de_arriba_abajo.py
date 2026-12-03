@@ -130,7 +130,7 @@ def generar_en(r):
 
 def datos_de_desarrollo(rc, salida, sal, problemas):
     """El JSON de desarrollo/ventas--portal.json que dejó el generador, o None con el porqué."""
-    return P05.pestana(rc, salida, sal, problemas)
+    return P05.pestana(rc, salida, sal, problemas, dibujos_tambien=False)   # lo del tablero solo, sin las páginas de dibujo
 
 
 def hay_dibujos(problemas):
