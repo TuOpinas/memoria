@@ -79,7 +79,8 @@ pv = rv / "ventas" / "cuentas"
 subprocess.run([sys.executable, str(GV), str(rv), str(tmp / "vieja"), "--version", "prueba"], check=True, stdout=subprocess.DEVNULL)
 sop = json.loads((tmp / "vieja" / "proyectos" / "operacion--soporte.json").read_text(encoding="utf-8"))
 c925 = [d for d in sop.get("decisiones") or [] if d.get("id") == "2026-09-25"]
-ok(c925 and c925[0].get("abierto") is False, f"un cuestionamiento respondido en un archivado de hace años sigue respondido ({c925[:1]})")
+# 2.0.0 (P59): el tablero ya no sigue cuestionamientos; la decisión del archivado se sigue leyendo
+ok(bool(c925), f"una decisión de un archivado de hace años se sigue leyendo ({c925[:1]})")
 
 # el nombre de quien colabora escrito en la celda Responsable de guia.md (1.23.3): «Ana (colabora Carla Prueba)», con su
 # correo tras «colabora:» en la celda Cuenta; un nombre que ya es de otra cuenta no se le da a nadie

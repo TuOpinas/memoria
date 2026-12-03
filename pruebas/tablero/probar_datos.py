@@ -47,16 +47,15 @@ try:
     jl(t1 / "cierres.jsonl", [{"data": {"proyecto": "ventas--cuentas", "hora": "2000-01-01T09:00Z", "cuenta": "a@b.c"}, "id": "ventas--cuentas--200001010900", "version": 1}])
     rc, out, err = corre(DATOS, "base", t1, "--primera-vez", "--cola", t1 / "cola.jsonl", "--cierres", t1 / "cierres.jsonl", "--publicado", t1 / "no-hay.jsonl")
     ok(rc == 0 and out == "", f"el paso 1a no imprime nada: la tarea lee cinco líneas de los scripts que siguen ({out!r} {err[-200:]})")
-    ok((t1 / "cola" / "c1.json").exists() and not (t1 / "cola" / "prop-decision-sin-registrar-acep.json").exists(), "en 1a la cola lleva lo marcado; las marcas de sugerencias se guardan aparte")
+    ok((t1 / "cola" / "c1.json").exists() and (t1 / "cola" / "prop-decision-sin-registrar-acep.json").exists(), "en 1a la cola lo lleva todo, también las marcas de sugerencias de antes: salen y se borran (2.0.0)")
+    rc, out, err = corre(DATOS, "pendientes", t1)
+    ok(rc == 0 and out.strip() == "3", f"«pendientes» cuenta todo lo de la cola, de cualquier tipo ({out!r})")
     rc, out, err = corre(PLAN, "--guardada", t1 / "base", "--version", "prueba")
     ok(rc == 0 and out.splitlines()[0] == "-", "sin archivos hay que regenerar")
     rc, out, err = corre(DATOS, "base", t1, "--sin-archivos")
     ok(rc == 0 and out == "", f"el paso e sin archivos ({err[-200:]})")
     acep = lee(t1 / "cola" / "prop-decision-sin-registrar-acep.json")
-    ok(acep["version"] == 2 and acep["data"]["estado"] == "aceptada" and acep["data"]["texto"] == "T prop-decision-sin-registrar-acep",
-       "una sugerencia aceptada en la 1.24.0 llega a la cola con su texto y su marca")
-    pend = lee(t1 / "cola" / "prop-decision-sin-registrar-pend.json")
-    ok(pend["version"] is None and pend["data"]["estado"] == "pendiente", "una pendiente de la 1.24.0 pasa al archivo y su documento de la base sobra")
+    ok(acep["version"] == 2, "una marca de sugerencia de antes se queda en la cola con su versión, para borrarla (2.0.0)")
     rc, out, err = corre(PLAN, t1 / "salida", t1 / "base", "--cierres", t1 / "cierres")
     ok(rc == 0 and "ops" not in json.loads(out) and (t1 / "salida" / "plan.json").exists(), "el plan va a plan.json y por la conversación solo pasa el resumen")
     rc, out, err = corre(DATOS, "publicar", t1)
@@ -68,7 +67,7 @@ try:
     det_areas = sorted({p.stem.split("--")[0] for p in (t1 / "salida" / "detalle").glob("*.json")})
     pro_areas = sorted({p.stem.split("--")[0] for p in (t1 / "salida" / "proyectos").glob("*.json")})
     VER = __import__("re").search(r'VERSION_TABLERO = "([^"]+)"', VISTA.read_text(encoding="utf-8")).group(1)
-    ok(nombres == ["index.html", f"vista-{VER}.css", f"vista-{VER}.js", "datos/estado.json", "datos/tablero.json", "datos/propuestas.json"] + [f"datos/proyectos/{a}.json" for a in pro_areas] + [f"datos/detalle/{a}.json" for a in det_areas],
+    ok(nombres == ["index.html", f"vista-{VER}.css", f"vista-{VER}.js", "datos/estado.json", "datos/tablero.json"] + [f"datos/proyectos/{a}.json" for a in pro_areas] + [f"datos/detalle/{a}.json" for a in det_areas],
        f"la primera vez salen la página, los tres archivos, los proyectos (1.24.4) y el detalle (1.24.2) de cada área ({nombres})")
     ok(lee(t1 / "publicar" / "datos" / "estado.json").get("detalle_areas") == det_areas, "estado.json dice qué áreas tienen su archivo de detalle")
     pag = (t1 / "publicar" / "index.html").read_text(encoding="utf-8")
@@ -85,14 +84,11 @@ try:
     ok("proyectos" not in tab and lee(t1 / "publicar" / "datos" / "estado.json").get("proyectos_areas") == pro_areas, "tablero.json ya no lleva los proyectos, y estado.json dice qué áreas tienen su archivo (1.24.4)")
     ok(set(_pro) == gen_proys and set(tab["areas"]) == {p.stem for p in (t1 / "salida" / "areas").glob("*.json")}, "tablero.json trae todas las áreas y todos los proyectos generados")
     ok(est.get("huella_raiz") and est.get("publicado_id") and (est.get("pagina_actualizada") or {}).get("version") == "prueba", "estado.json trae la huella, la marca de la publicación y la versión de la página")
-    props1 = lee(t1 / "publicar" / "datos" / "propuestas.json")
-    ok("prop-decision-sin-registrar-acep" in props1 and "prop-decision-sin-registrar-pend" in props1, "las sugerencias de la 1.24.0 pasan al archivo")
-    ok("estado" not in props1.get("prop-decision-sin-registrar-acep", {}) or props1["prop-decision-sin-registrar-acep"]["estado"] == "pendiente", "en el archivo la sugerencia no lleva la marca: esa sigue en la base")
+    ok(not (t1 / "publicar" / "datos" / "propuestas.json").exists() and "datos/propuestas.json" in res.get("quitar", []), "ya no hay archivo de sugerencias, y la publicación quita el de antes (2.0.0)")
     lotes = res["base"]
     ok(lotes and lotes[0] == [{"op": "set", "path": f"publicado/{est['publicado_id']}", "data": {"sincronizado": est["sincronizado"]}}], f"la marca de la publicación va sola y primero ({lotes[:1]})")
     ops = [o for l in lotes for o in l]
-    ok({"op": "delete", "path": "cambios/prop-decision-sin-registrar-pend", "ifVersion": 1} in ops and not any(o["path"] == "cambios/prop-decision-sin-registrar-acep" for o in ops),
-       "el documento de una pendiente de la 1.24.0 se borra; la marca de la aceptada se queda")
+    ok(not any(o["path"].startswith("cambios/") for o in ops), "la publicación no toca la cola: lo que sale lo borra el paso 3 de cola.md")
     ok({"op": "delete", "path": "cierres/ventas--cuentas--200001010900", "ifVersion": 1} in ops, "los cierres ya recogidos se borran con su versión")
     ok(all(len(l) <= 50 for l in lotes), "las escrituras de la base van en lotes de 50 como mucho")
 
@@ -123,7 +119,7 @@ try:
     ok(ops and ops[-1]["path"].startswith("publicado/") and res["base"][0][0]["op"] == "set", "la marca nueva va primero y las viejas al final, en su propio lote")
     # una regeneración que no cambia ningún documento pero sí la huella de la raíz publica estado.json: si no, la siguiente regeneraría otra vez
     t4 = tmp / "t4"; shutil.copytree(t2, t4)
-    rc, out, err = corre(DATOS, "base", t4, f"tablero={pub / 'tablero.json'}", f"propuestas={pub / 'propuestas.json'}", *PRO, *DET)
+    rc, out, err = corre(DATOS, "base", t4, f"tablero={pub / 'tablero.json'}", *PRO, *DET)
     pl = {"ops": [{"op": "update", "collection": "meta", "doc_id": "estado", "file_path": str(t4 / "e.json")}]}
     (t4 / "e.json").write_text(json.dumps({"huella_raiz": "otra-huella", "sincronizado": "2026-10-31T10:00-06:00"}), encoding="utf-8")
     shutil.rmtree(t4 / "salida", ignore_errors=True); (t4 / "salida").mkdir(); (t4 / "salida" / "plan.json").write_text(json.dumps(pl), encoding="utf-8")
@@ -133,12 +129,9 @@ try:
        f"una regeneración con la huella nueva y los mismos documentos publica estado.json ({res.get('archivos')} {err[-200:]})")
     # una regeneración: el paso e trae los tres archivos; la aceptada que un cierre aplicó se retira
     for x in ("salida",): shutil.rmtree(t2 / x, ignore_errors=True)
-    rc, out, err = corre(DATOS, "base", t2, f"tablero={pub / 'tablero.json'}", f"propuestas={pub / 'propuestas.json'}", *PRO, *DET)
+    rc, out, err = corre(DATOS, "base", t2, f"tablero={pub / 'tablero.json'}", *PRO, *DET)
     ok(rc == 0, f"paso e con los archivos ({err[-200:]})")
-    c = lee(t2 / "cola" / "prop-decision-sin-registrar-acep.json")
-    ok(c["version"] == 3 and c["data"]["estado"] == "aplicada" and c["data"]["texto"], "una sugerencia del archivo lleva encima su marca de la base, con la versión de la marca")
     shutil.copytree(t2 / "salida-dia", t2 / "salida"); (t2 / "salida" / "plan.json").unlink(missing_ok=True)
-    (t2 / "salida" / "barrido.json").write_text(json.dumps({"anadir": [], "borrar": [{"id": "prop-decision-sin-registrar-acep", "if_version": 3}]}), encoding="utf-8")
     rc, out, err = corre(PLAN, t2 / "salida", t2 / "base")
     enf = t2 / "enfoque.json"; enf.write_text(json.dumps({"generado": "2026-10-02", "grupos": [{"titulo": "G"}]}), encoding="utf-8")
     (t2 / "salida" / "meta" / "estado-enfoque.json").write_text(json.dumps({"huella_candidatos": "hc-nueva"}), encoding="utf-8")
@@ -147,10 +140,6 @@ try:
     ok(rc == 0, f"se publica la regeneración ({err[-300:]})")
     nombres = [a["as"] for a in res["archivos"]]
     ok(not any(n.startswith("datos/detalle/") for n in nombres) and "index.html" not in nombres and "datos/estado.json" in nombres, f"lo que no cambió no se vuelve a publicar ({nombres})")
-    props2 = lee(t2 / "publicar" / "datos" / "propuestas.json")
-    ok("prop-decision-sin-registrar-acep" not in props2 and "prop-decision-sin-registrar-pend" in props2, "la sugerencia retirada sale del archivo; las demás se quedan")
-    ops = [o for l in res["base"] for o in l]
-    ok({"op": "delete", "path": "cambios/prop-decision-sin-registrar-acep", "ifVersion": 3} in ops, "y su marca se borra de la base con su versión")
     tab2 = lee(t2 / "publicar" / "datos" / "tablero.json"); est2 = lee(t2 / "publicar" / "datos" / "estado.json")
     ok(tab2["enfoque"]["grupos"][0]["titulo"] == "G" and est2.get("huella_candidatos") == "hc-nueva", "«Por dónde empezar» entra en tablero.json y su huella en estado.json")
     ok("proyectos" not in tab2 and not any(n.startswith("datos/proyectos") for n in nombres), "solo cambió «Por dónde empezar»: no se vuelve a publicar ningún archivo de proyectos")
@@ -208,7 +197,7 @@ try:
 
     print("El detalle, un archivo por área (1.24.2)")
     rc, out, err = corre(DATOS, "rutas", t4)
-    ok(rc == 0 and json.loads(out) == ["datos/tablero.json", "datos/propuestas.json"] + [f"datos/proyectos/{a}.json" for a in pro_areas] + [f"datos/detalle/{a}.json" for a in det_areas], f"«rutas» dice qué traer en el paso e ({out.strip()[:200]})")
+    ok(rc == 0 and json.loads(out) == ["datos/tablero.json"] + [f"datos/proyectos/{a}.json" for a in pro_areas] + [f"datos/detalle/{a}.json" for a in det_areas], f"«rutas» dice qué traer en el paso e ({out.strip()[:200]})")
     def con_plan(t, ops):
         shutil.rmtree(t / "salida", ignore_errors=True); (t / "salida").mkdir()
         lot = []
@@ -223,14 +212,14 @@ try:
     pid1 = next(p.stem for p in (t1 / "salida" / "detalle").glob("*.json"))
     a1 = pid1.split("--")[0]
     t5 = tmp / "t5"; shutil.copytree(t2, t5)
-    corre(DATOS, "base", t5, f"tablero={pub / 'tablero.json'}", f"propuestas={pub / 'propuestas.json'}", *PRO, *DET)
+    corre(DATOS, "base", t5, f"tablero={pub / 'tablero.json'}", *PRO, *DET)
     rc, res, err = con_plan(t5, [("set", "detalle", pid1, {"estado_actual": "CAMBIADO"})])
     nombres = [x["as"] for x in res["archivos"]]
-    ok(rc == 0 and [n for n in nombres if n.startswith("datos/detalle")] == [f"datos/detalle/{a1}.json"] and res.get("quitar") == ["datos/detalle.json"]
+    ok(rc == 0 and [n for n in nombres if n.startswith("datos/detalle")] == [f"datos/detalle/{a1}.json"] and [q for q in res.get("quitar", []) if q != "datos/propuestas.json"] == ["datos/detalle.json"]
        and [n for n in nombres if n.startswith("datos/proyectos")] == [],
        f"si cambia el detalle de un proyecto, solo se publica el archivo de su área ({nombres} {err[-200:]})")
     t5b = tmp / "t5b"; shutil.copytree(t2, t5b)
-    corre(DATOS, "base", t5b, f"tablero={pub / 'tablero.json'}", f"propuestas={pub / 'propuestas.json'}", *PRO, *DET)
+    corre(DATOS, "base", t5b, f"tablero={pub / 'tablero.json'}", *PRO, *DET)
     _pd = dict(_pro[pid1], nombre="CAMBIADO")
     rc, res, err = con_plan(t5b, [("set", "proyectos", pid1, _pd)])
     nombres = [x["as"] for x in res["archivos"]]
@@ -242,7 +231,7 @@ try:
     t5c = tmp / "t5c"; shutil.copytree(t2, t5c)
     tab_mixto = tmp / "tablero-mixto.json"; _pm = {k: dict(v, nombre="DE-TABLERO") for k, v in _pro.items()}
     tab_mixto.write_text(json.dumps({**lee(pub / "tablero.json"), "proyectos": _pm}), encoding="utf-8")
-    corre(DATOS, "base", t5c, f"tablero={tab_mixto}", f"propuestas={pub / 'propuestas.json'}", *PRO, *DET)
+    corre(DATOS, "base", t5c, f"tablero={tab_mixto}", *PRO, *DET)
     rc, res, err = con_plan(t5c, [])
     _f = lee(t5c / "publicar" / "datos" / "proyectos" / f"{a1}.json") if (t5c / "publicar" / "datos" / "proyectos" / f"{a1}.json").exists() else {}
     ok(rc == 0 and _f and all(v.get("nombre") == "DE-TABLERO" for v in _f.values()), f"si tablero.json trae los proyectos, mandan esos y no los archivos por área ({err[-200:]})")
@@ -250,9 +239,9 @@ try:
     if otras:
         quita = [p.stem for p in (t1 / "salida" / "detalle").glob("*.json") if p.stem.split("--")[0] == otras[0]]
         t6 = tmp / "t6"; shutil.copytree(t2, t6)
-        corre(DATOS, "base", t6, f"tablero={pub / 'tablero.json'}", f"propuestas={pub / 'propuestas.json'}", *PRO, *DET)
+        corre(DATOS, "base", t6, f"tablero={pub / 'tablero.json'}", *PRO, *DET)
         rc, res, err = con_plan(t6, [("delete", "detalle", x, None) for x in quita])
-        ok(rc == 0 and res.get("quitar") == [f"datos/detalle/{otras[0]}.json", "datos/detalle.json"] and otras[0] not in lee(t6 / "publicar" / "datos" / "estado.json").get("detalle_areas", []),
+        ok(rc == 0 and [q for q in res.get("quitar", []) if q != "datos/propuestas.json"] == [f"datos/detalle/{otras[0]}.json", "datos/detalle.json"] and otras[0] not in lee(t6 / "publicar" / "datos" / "estado.json").get("detalle_areas", []),
            f"el archivo de un área que se queda sin detalle se quita al publicar ({res.get('quitar')} {err[-200:]})")
     # un tablero de la 1.24.1: un solo datos/detalle.json
     uno = tmp / "detalle-uno.json"
@@ -263,25 +252,25 @@ try:
     rc, out, err = corre(DATOS, "rutas", t7)
     ok(rc == 0 and json.loads(out)[-1] == "datos/detalle.json", f"en un tablero de la 1.24.1, «rutas» pide el detalle.json único ({out.strip()})")
     tab_viejo = tmp / "tablero-viejo.json"; tab_viejo.write_text(json.dumps({**lee(pub / "tablero.json"), "proyectos": _pro}), encoding="utf-8")
-    rc, out, err = corre(DATOS, "base", t7, f"tablero={tab_viejo}", f"propuestas={pub / 'propuestas.json'}", f"detalle={uno}")
+    rc, out, err = corre(DATOS, "base", t7, f"tablero={tab_viejo}", f"detalle={uno}")
     ok(rc == 0, f"el paso e acepta el detalle.json de la 1.24.1 ({err[-200:]})")
     rc, res, err = con_plan(t7, [])
     nombres = [x["as"] for x in res["archivos"]]
-    ok(rc == 0 and [n for n in nombres if n.startswith("datos/detalle")] == [f"datos/detalle/{a}.json" for a in det_areas] and res.get("quitar") == ["datos/detalle.json"]
+    ok(rc == 0 and [n for n in nombres if n.startswith("datos/detalle")] == [f"datos/detalle/{a}.json" for a in det_areas] and [q for q in res.get("quitar", []) if q != "datos/propuestas.json"] == ["datos/detalle.json"]
        and [n for n in nombres if n.startswith("datos/proyectos")] == [f"datos/proyectos/{a}.json" for a in pro_areas] and "proyectos" not in lee(t7 / "publicar" / "datos" / "tablero.json")
        and lee(t7 / "publicar" / "datos" / "estado.json").get("detalle_areas") == det_areas and lee(t7 / "publicar" / "datos" / "estado.json").get("proyectos_areas") == pro_areas,
        f"en la primera regeneración se parten por áreas el detalle y los proyectos y se quita el detalle.json de la 1.24.1, aunque nada cambie ({nombres} {res.get('quitar')} {err[-200:]})")
     # el paso e tiene que traer todo el detalle que el tablero tiene
     t8 = tmp / "t8"; shutil.copytree(t2, t8)
-    rc, out, err = corre(DATOS, "base", t8, f"tablero={pub / 'tablero.json'}", f"propuestas={pub / 'propuestas.json'}", *PRO, *DET[1:])
+    rc, out, err = corre(DATOS, "base", t8, f"tablero={pub / 'tablero.json'}", *PRO, *DET[1:])
     ok(rc != 0 and "Faltan detalles" in err, f"si falta el detalle de un área que el tablero tiene, el paso e para ({err[-200:]})")
-    rc, out, err = corre(DATOS, "base", t8, f"tablero={pub / 'tablero.json'}", f"propuestas={pub / 'propuestas.json'}", *PRO, *DET[1:], DET[0].split("=")[0] + "=-")
+    rc, out, err = corre(DATOS, "base", t8, f"tablero={pub / 'tablero.json'}", *PRO, *DET[1:], DET[0].split("=")[0] + "=-")
     ok(rc == 0, f"uno que read_file dijo que no existe se pasa como detalle:<área>=- ({err[-200:]})")
     rc, res, err = con_plan(t8, [])
     ok(rc == 0 and "aviso_detalle" in res, f"y si sus proyectos se quedan sin detalle, publicar lo avisa ({res.get('aviso_detalle')} {err[-200:]})")
     t9 = tmp / "t9"; t9.mkdir()
     corre(DATOS, "base", t9, f"estado={e_viejo}", "--cola", t9 / "no.jsonl", "--cierres", t9 / "no.jsonl", "--publicado", t9 / "no.jsonl")
-    rc, out, err = corre(DATOS, "base", t9, f"tablero={pub / 'tablero.json'}", f"propuestas={pub / 'propuestas.json'}")
+    rc, out, err = corre(DATOS, "base", t9, f"tablero={pub / 'tablero.json'}")
     ok(rc != 0 and "detalle=" in err, f"un tablero de la 1.24.1 sin su detalle.json en el paso e, para ({err[-200:]})")
 
     print("Lo que no se puede hacer")
@@ -299,12 +288,6 @@ try:
     jl(t3 / "grande.jsonl", [{"id": "c9", "version": 1, "tooLarge": True}])
     rc, out, err = corre(DATOS, "base", t3, f"estado={pub / 'estado.json'}", "--cola", t3 / "grande.jsonl")
     ok(rc == 2 and not (t3 / "cola" / "c9.json").exists(), "un documento que la consulta trae sin cuerpo no entra como un cambio vacío (se borraría)")
-    rc, out, err = corre(DATOS, "propuestas", pub / "propuestas.json", "ventas--cuentas")
-    ok(rc == 0 and "prop-decision-sin-registrar-acep" in out, "la sesión ve las sugerencias de su proyecto")
-    rot = tmp / "rot.json"; rot.write_text(json.dumps({"r1": {"clase": "rotacion", "proyecto": "ventas--cuentas", "texto": "Archivar"},
-                                                    "a1": {"clase": "afirma", "proyecto": "ventas--cuentas", "texto": "Una frase"}}), encoding="utf-8")
-    rc, out, err = corre(DATOS, "propuestas", rot, "ventas--cuentas")
-    ok(rc == 0 and '"a1"' in out and '"r1"' not in out, "una sugerencia «rotacion» de antes de la 1.23 no sale en la apertura (1.24.9)")
 
     print("El prompt de la tarea, comparado por el script (1.25.4)")
     plantilla = TABLERO / "tarea-prompt.md"

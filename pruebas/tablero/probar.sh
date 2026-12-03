@@ -88,14 +88,11 @@ PY
 python3 "$AQUI/dos_tiempos.py" "$TABLERO/generar_vista.py" "$TABLERO/plan_subida.py" "$OUT/raiz" "$OUT/dos-tiempos"
 rm -rf "$OUT/raiz-cola"; cp -R "$OUT/raiz" "$OUT/raiz-cola"
 python3 "$AQUI/aplicar.py" "$TABLERO/aplicar_cambios.py" "$OUT/raiz-cola"
-# el barrido de lo que las sesiones olvidaron y las propuestas que deja en la cola
-python3 "$AQUI/probar_barrido.py"
 python3 "$AQUI/probar_plan.py"
 # los datos del tablero como archivos publicados (1.24.1)
 python3 "$AQUI/probar_datos.py"
 python3 "$AQUI/probar_que_hay.py"
 python3 "$AQUI/probar_que_es.py"
-python3 "$AQUI/probar_resumenes.py"
 # el cambio de año: registros archivados del año anterior (1.24.8)
 python3 "$AQUI/probar_anio.py"
 # la apertura de sesión en una llamada (skill session, abrir.py), contra la misma raíz inventada
@@ -130,7 +127,6 @@ python3 "$TABLERO/generar_vista.py" "$OUT/raiz-122" "$OUT/estructura" --version 
 python3 "$AQUI/comprobar_122.py" "$OUT/completo" "$OUT/estructura"
 python3 "$AQUI/montar.py" "$TABLERO/vista.html" "$OUT/estructura" "$OUT/estructura.html"
 if command -v node >/dev/null && node -e "require('playwright')" 2>/dev/null; then
-  node "$AQUI/qh_abierto.js" "$OUT/completo.html"
   node "$AQUI/recorrer.js" "$OUT" "$OUT/capturas"
   echo "Capturas en $OUT/capturas"
 else

@@ -2,7 +2,7 @@
 // Saca las funciones de vista.html y las corre solas. Uso: node textos.js <vista.html>. Sale con 1 si algo falla.
 const fs = require('fs');
 const h = fs.readFileSync(process.argv[2], 'utf8');
-const desde = h.indexOf('const soloNombre'), hasta = h.indexOf('function projStatus(p){');
+const desde = h.indexOf('const soloNombre'), hasta = h.indexOf('// fin de lo restringido');
 // la función de escape es la de la página, no una de la prueba: si la página dejara de escapar, la prueba lo vería
 const linEsc = h.slice(h.indexOf('const esc = '), h.indexOf('\n', h.indexOf('const esc = ')));
 const { noLeido, soloNombre } = new Function(linEsc + '\n' + h.slice(desde, hasta) + '; return { noLeido, soloNombre };')();

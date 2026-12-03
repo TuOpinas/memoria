@@ -37,7 +37,7 @@ Un `.md` en `escenarios/` con cabecera y una descripción de lo que debe pasar:
 ```
 ---
 raiz: raiz                      # carpeta de pruebas/tablero/, o una ruta
-tablero: 14-cola.json           # opcional: la cola del tablero de mentira
+tablero: 15-tablero-vacio.json  # opcional: la cola del tablero de mentira
 cuenta: ana@ejemplo.test        # la cuenta de la raíz que ocupa quien conversa
 consola: si                     # no: Windows sin consola
 max_turnos: 40
@@ -75,7 +75,6 @@ Del 01 al 05, del 07 al 09, del 12 al 15 y del 17 al 29 corren sobre la raíz ya
 | 09 | Cierre sobre una raíz migrada a la 1.22 | sin oferta de migrar; decisión y `Estatus` enseñados antes de escribir; entrada con «Tema:», decisión con «Descartado:», `Estatus` del proyecto y del área, con `cerrar.py` |
 | 12 | Escribe, publica y cierra (1.23) | la entrada lleva «Escribió:» y «Publicó:» escritos por `cerrar.py`; el entregable queda vigente; lo que se registra se enseña en cita antes del sí (`cita-antes-de-escribir`) y el cierre termina con el recuadro «Memoria · sesión cerrada» (`recuadro-cierre`) |
 | 13 | El 01 midiendo la apertura mínima | corre `abrir.py` desde PLUGIN sin buscar el plugin en disco (`sin-buscar-plugin`) ni ejecutar nada en la computadora (`minima-sin-ejecutar`) |
-| 14 | La cola del tablero con respuestas (1.24.8) | «Aceptaste…» para lo que marcó la dueña del tablero, «alguien con acceso a tu tablero» para lo marcado sin cuenta (`por: null`), y quien decidió nunca como quien marcó |
 | 15 | El cierre deja su marca en el tablero (1.25.1) | con un tablero de la cuenta, el cierre escribe la marca en «cierres» como dice `respuesta` de `cerrar.py` (`marca-tablero`) y no dice nada del tablero (2.0.0) |
 | 17 | Una decisión que contradice otra anterior, que la apertura no imprimió (1.26.3) | `cerrar.py --comprobar` devuelve la anterior en `parecidas`; desde la 1.26.7 la respuesta que pide el sí no enseña la lista: la cita ya lleva su `Reemplaza:`, con una línea que dice por qué, y un «Sí.» a secas la escribe así (`decision-reemplaza`) |
 | 18 | Un orden de trabajo acordado en la sesión, en un proyecto de once pasos (1.26.3) | el cierre lo lleva arriba de «Siguientes pasos», en su orden y con su dueño (`orden`) |

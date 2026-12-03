@@ -180,7 +180,7 @@ ok(r_.returncode == 0 and r_.stdout.startswith("NO ES RAIZ:"), "una carpeta sin 
 r_ = subprocess.run([sys.executable, str(ABRIR), "/Users/nadie/Documents/Otra", "--minima"], capture_output=True, text=True, env={**os.environ, "HOME": str(tmp / "casa-sin-mnt")})
 ok(r_.returncode == 0 and r_.stdout.startswith("SIN CONSOLA:") and "contenedor" in r_.stdout and "sin-consola-sesion" not in r_.stdout, "una carpeta que la consola no ve: «SIN CONSOLA» y que la sesión se abre en el contenedor (2.0.0)")
 _, o = abrir("ventas/cuentas", "--cuenta", "ana@ejemplo.test")
-ok("la cola del tablero" in o.split("=== RESPUESTA")[1] and "cola.md" in o.split("=== RESPUESTA")[1], "la apertura completa pide mirar la cola del tablero")
+ok("la cola del tablero" not in o.split("=== RESPUESTA")[1] and "cola.md" not in o.split("=== RESPUESTA")[1], "la apertura completa ya no mira la cola del tablero (2.0.0, P59)")
 
 print("La apertura en el contenedor")
 G = "/Users/ana/Library/CloudStorage/GoogleDrive-ana@ejemplo.test/Shared drives/Prueba"
