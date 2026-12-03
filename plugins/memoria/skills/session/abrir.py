@@ -1265,7 +1265,7 @@ if not cerrado:
 if _dec_sin_sesion:
     avisos.append(_dec_sin_sesion)
 # «Siguientes pasos» lleva diez como mucho (P54) y el límite no bloquea el cierre (#2026-12-02): la apertura lo dice en una
-# línea, sin mover nada ni preguntar; se ordena una vez con la persona, cuando quiera (decisionbits-product/plugin, 2026-12-02)
+# línea, sin mover nada ni preguntar; se ordena una vez con la persona, cuando quiera (decisionbits-product/plugin#2026-12-02-8)
 _m_pasos = re.search(r"^## Siguientes pasos[ \t]*\n(.*?)(?=^## |\Z)", tp or "", re.M | re.S)
 _n_pasos = len(re.findall(r"^(?:[-*+]|\d+[.)])\s", _m_pasos.group(1), re.M)) if _m_pasos else 0
 if _n_pasos > 10:

@@ -114,7 +114,7 @@ def escribe(n_pasos, cambios, p, que):
 
 def rechaza(n_pasos, cambios, p, que, quedan, *extra):
     """The cap never blocks (#2026-12-02): the close writes (nothing with --comprobar), counts in «pasos_de_mas» and
-    says it in one line without asking (the cap as a writing rule, decisionbits-product/plugin, 2026-12-02)."""
+    says it in one line without asking (the cap as a writing rule, decisionbits-product/plugin#2026-12-02-8)."""
     cambios = dict(cambios, **DECISION)
     rc, j, out, antes, despues = cerrar(n_pasos, cambios, *extra)
     if rc != 0 or j.get("error"):

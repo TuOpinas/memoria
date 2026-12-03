@@ -67,7 +67,7 @@ motivo, entradas). Una llamada sin «sesion» solo mira decisiones.md (1.26.4). 
 (shared-memory/plugin-memoria#2026-12-02): un cierre que deja más se escribe igual, con la entrada y las decisiones, y
 vuelve con «pasos_de_mas» (cuántas deja), que la respuesta dice en una línea, sin preguntar ni mover nada; --comprobar lo
 dice sin escribir. Pesar un paso nuevo contra los diez es de la sesión, antes del cierre (cerrar.md; el límite como regla
-de escritura, decisionbits-product/plugin, 2026-12-02). Se cuenta como la apertura: cada viñeta o número al principio de
+de escritura, decisionbits-product/plugin#2026-12-02-8). Se cuenta como la apertura: cada viñeta o número al principio de
 la línea. Una decisión a mitad de sesión no lo mira.
 
 Antes de escribir nada se comprueba todo: «sesion» empieza por «## AAAA-MM-DD» y cada decisión por «## AAAA-MM-DD · », y esa
@@ -1405,7 +1405,7 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
     pasos = []
     llano = []
     if s.get("pasos_de_mas"):
-        # el límite es una regla de escritura de la sesión (decisionbits-product/plugin, 2026-12-02): el cierre lo dice y
+        # el límite es una regla de escritura de la sesión (decisionbits-product/plugin#2026-12-02-8): el cierre lo dice y
         # no pregunta ni mueve nada; se ordena una vez con la persona, cuando quiera
         llano.append(f"Siguientes pasos queda con {s['pasos_de_mas']} tareas y lleva diez como mucho; se ordena una vez con la persona, cuando quiera")
     for a in s.get("ajenos") or []:
