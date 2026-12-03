@@ -432,6 +432,7 @@ for _a_ in areas_guia:
 # los nombres, sin la cuenta entre paréntesis: el tablero no lleva correos
 contexto_raw = contexto_comun
 contexto_comun = CORREO.sub("", re.sub(r"\s*(\([^)]*\)|<[^>]*>)", "", contexto_comun)).strip(" .")
+administra_cuentas = {c.lower() for c in CORREO.findall(administra)}   # las que la línea escriba junto al nombre (P60)
 administra = CORREO.sub("", re.sub(r"\s*(\([^)]*\)|<[^>]*>)", "", administra)).strip(" .")
 
 # ---------- proyectos ----------
@@ -1859,10 +1860,42 @@ enfoque_candidatos = {"generado": HOY, "huella": _huella_cand, "grupos": candida
 fuera = FUERA_PREVIO if (INV is not None and INV.get("fuera_reusar")) else fuera_de_la_memoria()
 
 
+# «Carpeta» (2.0.0, P60): solo en el tablero de quien administra la carpeta. Lo es la cuenta del tablero si «Administra»
+# la nombra, o nombra a la persona de esa cuenta en «Quién es quién», o al responsable de un área con esa cuenta.
+def _cuentas_de(nombre):
+    n_ = (nombre or "").strip().lower()
+    cs_ = {c for c, nn in NOMBRE_DE_CUENTA.items() if (nn or "").strip().lower() == n_}
+    cs_ |= {c for p_ in REG["personas"] if (p_.get("nombre") or "").strip().lower() == n_ for c in p_["cuentas"]}
+    for a_ in areas_guia:
+        if re.sub(r"\s*\(.*$", "", a_["dueno"] or "").strip().lower() == n_:
+            cs_ |= set(a_["cu"][0])
+    return {c.lower() for c in cs_}
+_administra_tablero = bool(CUENTA_TABLERO) and bool(administra) and CUENTA_TABLERO in (administra_cuentas | _cuentas_de(administra))
+_carpeta = None
+if _administra_tablero:
+    _carpeta = {"areas": [], "nombres": {}}
+    for a_ in areas_guia:
+        ad_ = docs["areas"].get(a_["slug"]) or {}
+        _carpeta["areas"].append({"slug": a_["slug"], "nombre": ad_.get("nombre") or a_["slug"],
+                                  "responde": CORREO.sub("", re.sub(r"\s*(\([^)]*\)|<[^>]*>)", "", a_["dueno"] or "")).strip(" .") or "",
+                                  "colabora": [NOMBRE_DE_CUENTA.get(c_, c_) for c_ in sorted(a_["cu"][1])],
+                                  "lee": a_["lectores"] or "", "acceso": "Restringida" if a_["restringida"] else "Abierta",
+                                  "detalle": not (a_["restringida"] and ad_.get("legible") is False and not ad_.get("mio"))})
+        if not _carpeta["areas"][-1]["detalle"]:
+            _carpeta["areas"][-1].update(responde="", colabora=[], lee="")
+    _nom = dict(NOMBRE_DE_CUENTA)
+    for a_ in areas_guia:   # y el responsable de cada área por su cuenta, donde «Quién es quién» no lo dice
+        _n = CORREO.sub("", re.sub(r"\s*(\([^)]*\)|<[^>]*>)", "", a_["dueno"] or "")).strip(" .")
+        for c_ in a_["cu"][0]:
+            if _n:
+                _nom.setdefault(c_.lower(), _n)
+    _carpeta["nombres"] = {c_: n_ for c_, n_ in sorted(_nom.items()) if n_}
+
 docs["meta"]["estado"] = {
     "organizacion": org, "snapshot": HOY, "sincronizado": (INV or {}).get("instante") or datetime.datetime.now(TZ).isoformat(timespec="minutes"), "zona": str(TZ),
     "huella_candidatos": _huella_cand,     # la de «Por dónde empezar» que esta corrida ofreció: si no cambia, no se renueva
     "version_metodo": version_metodo, "contexto_comun": contexto_comun, "administra": administra,
+    **({"carpeta": _carpeta} if _carpeta else {}),
     "areas": [a["slug"] for a in areas_guia], "tarea": TAREA, "tarea_manual": TAREA_MANUAL,
     "version_tablero": VERSION_PLUGIN, "formato_datos": FORMATO_DATOS, "modo": MODO,
     "fuera": [f for f in (fuera or []) if not f.get("guia") and not f.get("que_es")] + [{"carpeta": "guia.md", "archivos": 0, "de_claude": False, "guia": t} for t in guia_avisos]
