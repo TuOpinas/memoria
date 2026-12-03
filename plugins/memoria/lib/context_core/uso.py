@@ -63,7 +63,8 @@ def turned_off(guide_text):
 
 def base_url(env=None):
     """The release's address, or None when the counter is off for this process: DECISIONBITS_USO_URL, which only the tests
-    set («no» or empty turns it off), and otherwise GitHub, except in CI, so test runs are not counted."""
+    set («no» or empty turns it off), and otherwise GitHub, except in CI; outside CI, a test's root is left out by
+    `_in_temp`, so test runs are not counted."""
     env = os.environ if env is None else env
     if "DECISIONBITS_USO_URL" in env:
         v = env["DECISIONBITS_USO_URL"].strip()
@@ -71,6 +72,23 @@ def base_url(env=None):
     if (env.get("CI") or env.get("GITHUB_ACTIONS") or "").strip():
         return None
     return BASE
+
+
+def _explicit(env=None):
+    env = os.environ if env is None else env
+    return "DECISIONBITS_USO_URL" in env
+
+
+def _in_temp(root):
+    """A root inside the system's temp folder is a test's (every test builds its roots with mkdtemp): it is not counted,
+    so test runs outside CI, in a development session, do not reach GitHub. A real root is a copy under
+    /mnt/user-data/uploads or a connected folder, never there."""
+    try:
+        r = os.path.realpath(str(root))
+        tmps = {os.path.realpath(tempfile.gettempdir()), "/tmp", "/var/tmp", os.path.realpath("/tmp")}
+        return any(r.startswith(t.rstrip(os.sep) + os.sep) for t in tmps)
+    except Exception:
+        return False
 
 
 def files(version, root_title, env=None):
@@ -112,7 +130,7 @@ def count(root, version, env=None):
         except OSError:
             return
         base = base_url(env)
-        if not base or turned_off(guide) or not _marker(root):
+        if not base or turned_off(guide) or (not _explicit(env) and _in_temp(root)) or not _marker(root):
             return
         urls = [base + n for n in files(version, title(guide), env)]
         deadline = time.monotonic() + TIMEOUT

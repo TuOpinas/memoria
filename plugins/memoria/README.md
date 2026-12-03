@@ -21,7 +21,7 @@ If you installed it under its former name, `memoria`, install Decisionbits Local
 
 ## Usage counter
 
-Once per conversation, the opening of a session downloads two empty files from a public release of `decisionbits/plugins`, and GitHub counts the downloads. One file is picked by a number from 0 to 511 computed from your folder's title, which never leaves your computer; it lets us estimate how many organizations use the plugin. The other says the plugin's version and whether it runs in the cloud or on the desktop. Nothing else is sent: not the title, your account, your files or their paths, and nothing passes through Decisionbits. A failed download changes nothing. To turn it off for a folder, add the line `Contador de uso: no` to its `guia.md`, under «Versión mínima del plugin».
+Once per conversation, the opening of a session downloads two one-byte files from a public release of `decisionbits/plugins`, and GitHub counts the downloads. One file is picked by a number from 0 to 511 computed from your folder's title, which never leaves your computer; it lets us estimate how many organizations use the plugin. The other says the plugin's version and where it runs: in the cloud, on the desktop, or unknown. Nothing else is sent: not the title, your account, your files or their paths. As with any download, GitHub sees the address it comes from; nothing passes through Decisionbits. A failed download changes nothing. To turn it off for a folder, add the line `Contador de uso: no` to its `guia.md`, on a line of its own after the version in «Versión mínima del plugin», never right under that heading, or anywhere else in `guia.md`.
 
 ## Source and license
 
