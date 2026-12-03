@@ -66,7 +66,7 @@ from context_core.compat import (CORREO, PALABRA_COLABORA, LINEA_COLABORA, regis
                                  descontado)
 from context_core.minimum import puerta_de_escritura  # noqa: E402
 from context_core.development import seccion_desarrollo, DESIGN, PLAN, FOLLOW_UP, ARCHITECTURE  # noqa: E402
-from context_core.dev_view import design_detail_path, vista_desarrollo  # noqa: E402
+from context_core.dev_view import vista_desarrollo, drawing_pages  # noqa: E402
 # --- fin de quién escribe ---
 RAIZ = pathlib.Path(sys.argv[1])
 # 1.25.3: la carpeta cuelga de $HOME/mnt con el último tramo de su ruta como nombre, o con «<padre>--<tramo>» si otra
@@ -168,7 +168,7 @@ VERSION_PLUGIN = _arg("--version")
 # El formato de lo que el generador escribe por proyecto. Las huellas de proyecto y de taller que guardó una puesta al día
 # valen para reutilizar sus documentos mientras este número no cambie, aunque cambie la versión del plugin (1.24.3: antes,
 # cada versión obligaba a releer la carpeta entera). Súbelo en cuanto cambie lo que sale para un proyecto o un área.
-FORMATO_DATOS = "11"   # 2.0.0 (P59): sin premisas ni cuestionamientos; 1.32.3: «base» entregada en los dibujos; 1.32.0: el estado de cada caja, «Recurso» en la infraestructura y el punto 4 sin revisar; 1.31.2: los avisos del dibujo dicen «Arquitectura técnica»; 1.30.0: el plan por estado, los datos por grupos y el sistema de la pestaña Desarrollo; 1.29.1: «En corto», el papel de cada caja, la base y las horas de la pestaña Desarrollo; 1.29.0: el recorrido, los verbos y las cuentas de la pestaña Desarrollo; 1.28.0: la marca y la pestaña Desarrollo de un proyecto de desarrollo; 1.26.8: los arreglos del mantenimiento van aparte de las sesiones; 1.25.3: «Acceso: Restringidas» se lee restringida
+FORMATO_DATOS = "12"   # 2.0.0 (P61): un proyecto de desarrollo trae «Qué es», sus prototipos y sus fases, sin dibujos; 2.0.0 (P59): sin premisas ni cuestionamientos; 1.32.3: «base» entregada en los dibujos; 1.32.0: el estado de cada caja, «Recurso» en la infraestructura y el punto 4 sin revisar; 1.31.2: los avisos del dibujo dicen «Arquitectura técnica»; 1.30.0: el plan por estado, los datos por grupos y el sistema de la pestaña Desarrollo; 1.29.1: «En corto», el papel de cada caja, la base y las horas de la pestaña Desarrollo; 1.29.0: el recorrido, los verbos y las cuentas de la pestaña Desarrollo; 1.28.0: la marca y la pestaña Desarrollo de un proyecto de desarrollo; 1.26.8: los arreglos del mantenimiento van aparte de las sesiones; 1.25.3: «Acceso: Restringidas» se lee restringida
 # --lineas: el inventario sale en líneas (inventario, cuántos archivos, sus rutas) para leerlo sin otra llamada.
 # --si-cambia <huella>: si la huella de la raíz coincide, solo imprime «AL DIA» y no hace falta traer nada.
 # --sin-cambios <h1,h2,…>: las huellas de proyecto que guardó la última puesta al día (meta/estado «huellas»). Un proyecto
@@ -1054,9 +1054,9 @@ def motivo_de(p):
     return por_que_no(p) or "sin-leer"
 
 def rutas_desarrollo(texto_proyecto, proyecto=""):
-    """Lo que lee la pestaña Desarrollo de un proyecto con la sección (1.28.0): el diseño, el plan, el seguimiento y el
-    detalle de los datos que nombra el diseño, como rutas desde la raíz. Solo rutas dentro de la raíz y fuera de
-    fuentes/, taller/ y restringido/, que el tablero no abre."""
+    """Lo que lee el tablero de un proyecto con la sección: el diseño, el plan y el seguimiento, como rutas desde la raíz
+    (2.0.0, P61: la arquitectura y el detalle de los datos ya no, que dibujan las páginas de la skill development). Solo
+    rutas dentro de la raíz y fuera de fuentes/, taller/ y restringido/, que el tablero no abre."""
     sec = seccion_desarrollo(texto_proyecto, proyecto)   # with the project, the fixed paths of 2.0.0 (P52)
     if not sec.found:
         return None, []
@@ -1065,13 +1065,24 @@ def rutas_desarrollo(texto_proyecto, proyecto=""):
         return bool(r) and r != "por crear" and not r.startswith("/") and ".." not in partes \
             and not {"fuentes", "taller", "restringido"} & {x.lower() for x in partes} \
             and partes[0].lower() != "base" and not any(x.startswith(".") for x in partes)
-    rutas = [r for r in (sec.paths.get(k, "") for k in (DESIGN, PLAN, FOLLOW_UP, ARCHITECTURE)) if buena(r)]
-    d = sec.paths.get(DESIGN, "")
-    t = _lee_una_vez(d) if buena(d) else None
-    det = design_detail_path(t) if t else ""
-    if buena(det):
-        rutas.append(det)
+    rutas = [r for r in (sec.paths.get(k, "") for k in (DESIGN, PLAN, FOLLOW_UP)) if buena(r)]
     return sec, rutas
+
+
+def paginas_de_dibujo(sec):
+    """2.0.0 (P61): el modelo de datos y la arquitectura, páginas que dibujos.py escribe junto a la arquitectura; el tablero
+    las enlaza como un prototipo solo si existen, y nunca las escribe."""
+    out = []
+    for r, nombre in drawing_pages(sec.paths.get(ARCHITECTURE, "")):
+        p = RAIZ / r
+        if INV is not None:
+            carpeta, _, n = r.rpartition("/entregables/")
+            esta = "/" not in n and n in INV.get("entregables", {}).get(carpeta, {})
+        else:
+            esta = p.is_file()
+        if esta:
+            out.append({"nombre": nombre, "ruta": r})
+    return out
 
 
 def _lee_una_vez(r):
@@ -1089,10 +1100,10 @@ RUTAS_DEV, _TEXTOS_DEV = set(), {}
 
 
 # ---------- 1.30.0: el plan por estado (P26) ----------
-# Lo que la pestaña lee del diseño y del plan viene de context_core (vista_desarrollo); aquí se añade lo de la 1.30.0,
+# Lo que el tablero lee del diseño y del plan viene de context_core (vista_desarrollo); aquí se añade lo de la 1.30.0,
 # con las mismas reglas de lectura de tablas que usa ella.
-from context_core.dev_view import _table, _cell, _optional, _hours, _roles, _split_id, PIECE_ID, piece_key  # noqa: E402
-from context_core.development import _sections, key as _clave_dev, _nfc, SEPARATOR as _SEP_DEV  # noqa: E402
+from context_core.dev_view import _table, _cell, _optional, _hours, _split_id, PIECE_ID, piece_key  # noqa: E402
+from context_core.development import _sections, key as _clave_dev, _nfc  # noqa: E402
 
 
 def _grupo_de(estado):
@@ -1150,135 +1161,6 @@ def plan_por_estado(vista, texto_plan):
             f["horas_faltan"] = 0
         else:
             f["horas_faltan"] = round(sum(p["horas"] or 0 for p in suyas if p["grupo"] != "hecha") + (f["horas_cierre"] or 0), 2)
-
-
-# ---------- 1.30.0: los datos por grupos (P27) ----------
-def _tablas(lineas):
-    """Todas las tablas de unas líneas, en orden: [(títulos, filas)]."""
-    out = []
-    while lineas:
-        t, filas = _table(lineas)
-        if not t:
-            break
-        out.append((t, filas))
-        i = next(n for n, l in enumerate(lineas) if l.strip().startswith("|"))
-        lineas = lineas[i + 2 + len(filas):]
-    return out
-
-
-def datos_por_grupos(vista, texto_diseno):
-    """«diseno.grupos»: la tabla «Grupos» de «Datos», en su orden, o [] sin ella, con un aviso que dice qué añadir; un
-    aviso con las entidades cuyo «Grupo» no está en la tabla, y uno por cada relación con un grupo que no está en ella. Los
-    grupos se comparan sin mayúsculas ni acentos, y se quedan con el nombre que tienen en la tabla."""
-    d = vista.get("diseno")
-    if d is None:
-        return
-    sec = _sections(texto_diseno or "").get(_clave_dev("Datos"))
-    tabla = next(((t, f) for t, f in _tablas(sec[1].split("\n") if sec else [])
-                  if t and _clave_dev(t[0]) == _clave_dev("Grupo") and _optional(t, "Entidad") is None), None)
-    avisar = lambda x: vista["avisos"].append({"parte": "datos", "texto": x})
-    d["grupos"] = []
-    if tabla is None:
-        if d.get("entidades"):
-            avisar("«Datos» no tiene la tabla «Grupos»: añádela debajo de las entidades, una fila por grupo con su nombre, "
-                   "una línea corta, su papel (centro, aparte o vacío) y los grupos con los que se relaciona, y los datos "
-                   "se dibujan apilados por grupo")
-        return
-    t, filas = tabla
-    c = {k: _optional(t, k) for k in ("Grupo", "En corto", "Papel", "Se relaciona con")}
-    for r in filas:
-        rel = []
-        for x in (y for y in _SEP_DEV.split(_cell(r, c["Se relaciona con"])) if y.strip()):
-            m = re.match(r"^\s*([^()]*?)\s*(?:\(([^)]*)\))?\s*$", x)
-            rel.append({"con": m.group(1).strip(), "verbo": (m.group(2) or "").strip()} if m else {"con": x.strip(), "verbo": ""})
-        papel = _cell(r, c["Papel"]).lower()
-        d["grupos"].append({"nombre": _cell(r, c["Grupo"]), "en_corto": _cell(r, c["En corto"]),
-                            "papel": papel if papel in ("centro", "aparte") else "", "relaciones": rel})
-    nombres = {_clave_dev(g["nombre"]): g["nombre"] for g in d["grupos"]}
-    for g in d["grupos"]:
-        for r in g["relaciones"]:
-            if _clave_dev(r["con"]) in nombres:
-                r["con"] = nombres[_clave_dev(r["con"])]
-            else:
-                avisar(f"el grupo «{g['nombre']}» se relaciona con «{r['con']}», que no está en la tabla «Grupos»: no se dibuja esa línea")
-    for e in d.get("entidades") or []:   # «ventas» es «Ventas»: la entidad lleva el nombre del grupo como en su tabla
-        e["grupo"] = nombres.get(_clave_dev(e.get("grupo") or ""), e.get("grupo"))
-    fuera = [e for e in d.get("entidades") or [] if _clave_dev(e.get("grupo") or "") not in nombres]
-    if fuera:
-        avisar(", ".join(f"«{e['nombre']}» (grupo «{e.get('grupo') or ''}»)" for e in fuera) + (" no tienen" if len(fuera) > 1 else " no tiene")
-               + " un grupo de la tabla «Grupos»: se dibuja" + ("n" if len(fuera) > 1 else "") + " al final, aparte")
-
-
-# ---------- 1.30.0: el sistema (P28) ----------
-TIPOS_SISTEMA = ("corre", "guarda", "externo")
-
-
-def el_sistema(vista, texto_diseno):
-    """«diseno.sistema»: si «Infraestructura» tiene la columna «Tipo». Cada pieza lleva su tipo, los componentes que
-    corren en ella y los verbos de sus conexiones («Base de datos (lee)»: «conecta_con» no cambia de forma); cada
-    componente, su «Corre en». Sin «Tipo», un aviso que dice qué añadir."""
-    d = vista.get("diseno")
-    if d is None:
-        return
-    secs = _sections(texto_diseno or "")
-    def tabla(nombre):
-        sec = secs.get(_clave_dev(nombre))
-        return _table(sec[1].split("\n")) if sec else ([], [])
-    infra, comps = d.get("infraestructura") or [], d.get("componentes") or []
-    t, filas = tabla("Componentes")
-    c_nombre, c_corre = _optional(t, "Componente"), _optional(t, "Corre en")
-    corre = {_clave_dev(_cell(r, c_nombre)): _cell(r, c_corre) for r in filas}
-    for x in comps:
-        x["corre_en"] = corre.get(_clave_dev(x["nombre"]), "")
-    t, filas = tabla("Infraestructura")
-    # 1.32.0 (P34, #2026-11-27-13): con «Recurso», ese es el nombre de la caja y «Pieza» es la pieza del plan
-    c_recurso = _optional(t, "Recurso")
-    c_pieza = c_recurso if c_recurso is not None else _optional(t, "Pieza")
-    c_tipo, c_con = _optional(t, "Tipo"), _optional(t, "Conecta con")
-    d["sistema"] = c_tipo is not None
-    por_nombre = {_cell(r, c_pieza): r for r in reversed(filas)}
-    nombres = {x["nombre"] for x in infra}
-    for x in infra:
-        r = por_nombre.get(x["nombre"], [])
-        # «Conecta con» otra vez, ahora con el verbo entre paréntesis; lo que context_core no encontró por el verbo, se
-        # quita de sus avisos
-        con, verbos = [], {}
-        for y in (z for z in _SEP_DEV.split(_cell(r, c_con)) if z.strip()):
-            m = re.match(r"^\s*(.*?)\s*\(([^()]*)\)\s*$", y)
-            n, v = (m.group(1), m.group(2).strip()) if m and m.group(1) in nombres else (y.strip(), "")
-            if n in nombres and n not in con:
-                con.append(n)
-            if v and n in nombres:   # «DB (lee) · DB (escribe)»: una línea con los dos verbos
-                verbos[n] = f"{verbos[n]}, {v}" if n in verbos else v
-            if m and m.group(1) in nombres:   # también con el verbo vacío o repetido
-                falso = f"«{x['nombre']}» conecta con «{y.strip()}», que no está en «Infraestructura»"
-                vista["avisos"] = [a for a in vista["avisos"] if a.get("texto") != falso]
-        if c_con is not None:
-            x["conecta_con"] = con
-        x["verbos"] = verbos
-        if d["sistema"]:
-            tipo = _cell(r, c_tipo).lower()
-            x["tipo"] = tipo if tipo in TIPOS_SISTEMA else ""
-            if tipo and not x["tipo"]:
-                vista["avisos"].append({"parte": "infraestructura", "texto": f"«{x['nombre']}» tiene el tipo «{_cell(r, c_tipo)}»: "
-                                        "va «corre», «guarda» o «externo»; sin él, se dibuja sin color"})
-            x["componentes"] = [k["nombre"] for k in comps if _clave_dev(k["corre_en"]) == _clave_dev(x["nombre"])]
-    if d["sistema"]:
-        claves = {_clave_dev(x["nombre"]) for x in infra}
-        for k in comps:
-            if _clave_dev(k["corre_en"]) not in claves:
-                vista["avisos"].append({"parte": "componentes", "texto": f"«{k['nombre']}» " + (
-                    f"corre en «{k['corre_en']}», que no está en «Infraestructura»" if k["corre_en"] else "no dice en qué pieza corre («Corre en»)")
-                    + ": no sale en «Arquitectura técnica»"})
-        # con «Arquitectura técnica» no hay dibujo de componentes: su «Flujo:» no hace falta
-        vista["avisos"] = [a for a in vista["avisos"] if not (a.get("parte") == "componentes" and "«Flujo:»" in (a.get("texto") or ""))]
-    roles = _roles([x["nombre"] for x in infra], [(x["nombre"], o) for x in infra for o in x["conecta_con"]], None)
-    for x in infra:
-        x["rol"] = roles[x["nombre"]]
-    if infra and not d["sistema"]:
-        vista["avisos"].append({"parte": "infraestructura", "texto":
-            "«Infraestructura» no tiene la columna «Tipo»: añádela con «corre», «guarda» o «externo» en cada pieza, y "
-            "«Corre en» al final de «Componentes», y los dos dibujos pasan a ser uno, «Arquitectura técnica»"})
 
 
 def proyectos_de(carpeta, indice):
@@ -1673,10 +1555,10 @@ for a in areas_guia:
             # un proyecto de desarrollo lleva la marca y su pestaña; lo que pinta va al detalle, que se trae al entrar (1.28.0)
             RUTAS_DEV.update(rutas_)
             pdoc["desarrollo"] = True
-            pdoc["_desarrollo"] = vista_desarrollo(sec_, lee_desarrollo)
+            # 2.0.0 (P61): «Qué es», los prototipos y las fases con sus piezas; los dibujos son páginas aparte
+            pdoc["_desarrollo"] = vista_desarrollo(sec_, lee_desarrollo, drawings=False)
+            pdoc["_desarrollo"]["prototipos"] += paginas_de_dibujo(sec_)
             plan_por_estado(pdoc["_desarrollo"], lee_desarrollo(sec_.paths.get(PLAN, "")))
-            datos_por_grupos(pdoc["_desarrollo"], lee_desarrollo(sec_.paths.get(DESIGN, "")))
-            el_sistema(pdoc["_desarrollo"], lee_desarrollo(sec_.paths.get(DESIGN, "")))
         mq = re.search(r"(?:Responsable|Dueñ[oa]):\s*(.+)", pdoc["quien"])
         pdoc["dueno"] = mq.group(1).strip() if mq else a["dueno"]
         # los nombres, sin las cuentas: la cuenta solo sirve para saber quién escribe, y no sale en ningún tablero

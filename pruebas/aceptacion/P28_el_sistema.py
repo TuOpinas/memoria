@@ -124,11 +124,12 @@ def escenarios(inf):
             if t.get(k, "falta") is not None:
                 problemas.append(f"con «Tipo», «{k}» del trazado es {json.dumps(t.get(k, 'falta'), ensure_ascii=False)[:80]}, "
                                  "no null")
-    if not VISTA.is_file():
-        raise flujo.Montaje(f"no está la página del tablero en {VISTA}")
+    # 2.0.0 (P61): el dibujo y su título están en la página de la arquitectura (dibujo.html), no en el tablero
+    if not DIBUJO.is_file():
+        raise flujo.Montaje(f"no está la página de los dibujos en {DIBUJO}")
     # el título en la llamada que titula la sección, no en la ayuda o un comentario, que también lo nombran
-    if not any("seccion(" in l and f'"{TITULO}"' in l for l in VISTA.read_text(encoding="utf-8", errors="replace").splitlines()):
-        problemas.append(f"la página del tablero no titula su sección «{TITULO}»: la vista no se titula así")
+    if not any("seccion(" in l and f'"{TITULO}"' in l for l in DIBUJO.read_text(encoding="utf-8", errors="replace").splitlines()):
+        problemas.append(f"la página de la arquitectura no titula su sección «{TITULO}»: la vista no se titula así")
     inf.escenario("Un dibujo en lugar de dos", problemas)
 
     # 2 · Marcos y orden: un contenedor por proveedor, cuenta y ambiente (tres), cada caja dentro de uno solo, Servidor
