@@ -100,7 +100,8 @@ def escenarios(inf):
     paginas = []
     for f, args in (("paginaInicio", [D]), ("paginaInicio", [D, {"todo": True, "docs": "vigentes"}]),
                     ("paginaArea", [D, "ventas"]), ("paginaArea", [D, "operacion"]),
-                    ("paginaProyecto", [D, CUENTAS]), ("paginaProyecto", [D, CUENTAS, {"todo": False, "docs": "borradores"}]),
+                    ("paginaProyecto", [D, CUENTAS, {"pasos": True}]), ("paginaProyecto", [D, CUENTAS]),
+                    ("paginaProyecto", [D, CUENTAS, {"todo": False, "docs": "borradores"}]),
                     ("paginaProyecto", [D, "operacion--soporte"]), ("indice", [D, ""])):
         h = html_de(f, args, problemas)
         if h is None:
@@ -116,6 +117,7 @@ def escenarios(inf):
         for palabra in PROHIBIDOS:
             if re.search(r"\b" + palabra + r"\b", h):
                 problemas.append(f"{que} dice «{palabra}»")
+    # con la lista entera a la vista («ver.pasos»: sin él la página enseña 7 tareas, arreglos de la lectura de F13)
     proyecto = next((h for f, args, h in paginas if f == "paginaProyecto" and args[1] == CUENTAS), None)
     if proyecto is not None:
         sigue = seccion(proyecto, "Lo que sigue")

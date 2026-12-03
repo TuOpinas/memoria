@@ -67,8 +67,11 @@ try:
     det_areas = sorted({p.stem.split("--")[0] for p in (t1 / "salida" / "detalle").glob("*.json")})
     pro_areas = sorted({p.stem.split("--")[0] for p in (t1 / "salida" / "proyectos").glob("*.json")})
     VER = __import__("re").search(r'VERSION_TABLERO = "([^"]+)"', VISTA.read_text(encoding="utf-8")).group(1)
-    ok(nombres == ["index.html", f"vista-{VER}.css", f"vista-{VER}.js", "datos/estado.json", "datos/tablero.json"] + [f"datos/proyectos/{a}.json" for a in pro_areas] + [f"datos/detalle/{a}.json" for a in det_areas],
-       f"la primera vez salen la página, los tres archivos, los proyectos (1.24.4) y el detalle (1.24.2) de cada área ({nombres})")
+    # las fuentes del sistema de diseño van con la página, en fuentes-<versión>/ (arreglos de la lectura de F13)
+    FUENTES = [f"fuentes-{VER}/{f.name}" for f in sorted((TABLERO / "fuentes").glob("*.woff2"))]
+    ok(len(FUENTES) == 6, f"la skill trae las seis fuentes del tablero ({FUENTES})")
+    ok(nombres == ["index.html", f"vista-{VER}.css", f"vista-{VER}.js"] + FUENTES + ["datos/estado.json", "datos/tablero.json"] + [f"datos/proyectos/{a}.json" for a in pro_areas] + [f"datos/detalle/{a}.json" for a in det_areas],
+       f"la primera vez salen la página, los tres archivos, sus fuentes, los proyectos (1.24.4) y el detalle (1.24.2) de cada área ({nombres})")
     ok(lee(t1 / "publicar" / "datos" / "estado.json").get("detalle_areas") == det_areas, "estado.json dice qué áreas tienen su archivo de detalle")
     pag = (t1 / "publicar" / "index.html").read_text(encoding="utf-8")
     est = lee(t1 / "publicar" / "datos" / "estado.json")
@@ -167,8 +170,9 @@ try:
     prev = "1.0.0"
     _ep.write_text(_eo, encoding="utf-8")
     ok(rc == 0 and f"vista-{VER}.js" in [a["as"] for a in r4.get("archivos", [])]
-       and {f"vista-{prev}.css", f"vista-{prev}.js"} <= set(r4.get("quitar") or []),
-       f"con --vista sale el código de esta versión y se quita el de la anterior ({prev} → {VER}: {r4.get('quitar')})")
+       and {f"vista-{prev}.css", f"vista-{prev}.js"} | {x.replace(f"fuentes-{VER}/", f"fuentes-{prev}/") for x in FUENTES} <= set(r4.get("quitar") or [])
+       and set(FUENTES) <= {a["as"] for a in r4.get("archivos", [])},
+       f"con --vista sale el código de esta versión con sus fuentes y se quita el de la anterior, fuentes incluidas ({prev} → {VER}: {r4.get('quitar')})")
     rc, out, err = corre(DATOS, "publicar", t2, "--vista", VISTA, "--portada", VISTA)
     ok(rc != 0 and "solo una" in err, "--vista y --portada no van juntas")
     _vieja = t2 / "estado-vieja.json"
@@ -176,7 +180,7 @@ try:
     rc, out, err = corre(DATOS, "partir", _vieja, VISTA, t2 / "partir")
     r5 = json.loads(out) if rc == 0 else {}
     e5 = lee(t2 / "partir" / "datos" / "estado.json") if rc == 0 else {}
-    ok(rc == 0 and r5.get("partida") is False and [a["as"] for a in r5["archivos"]] == ["index.html", f"vista-{VER}.css", f"vista-{VER}.js", "datos/estado.json"]
+    ok(rc == 0 and r5.get("partida") is False and [a["as"] for a in r5["archivos"]] == ["index.html", f"vista-{VER}.css", f"vista-{VER}.js"] + FUENTES + ["datos/estado.json"]
        and e5.get("pagina_actualizada", {}).get("version") == VER and e5.get("pagina_actualizada", {}).get("desde") == "1.24.3"
        and e5.get("publicado_id") == "x" and r5.get("titulo") == "Tablero Ana & Co",
        f"«partir» parte una página de una pieza y apunta su versión en estado.json sin tocar lo demás ({err[-200:]})")
@@ -191,9 +195,9 @@ try:
     rc, out, err = corre(DATOS, "partir", _vieja, VISTA, t2 / "partir")
     ok(rc != 0 and "organizacion" in err, "«partir» no publica un estado.json sin organización ni versión")
     rc, out, err = corre(DATOS, "pagina", VISTA, t2 / "pagina", "--titulo", "Tablero <Ana & Co>")
-    ok(rc == 0 and [a["as"] for a in json.loads(out)["archivos"]] == ["index.html", f"vista-{VER}.css", f"vista-{VER}.js"]
+    ok(rc == 0 and [a["as"] for a in json.loads(out)["archivos"]] == ["index.html", f"vista-{VER}.css", f"vista-{VER}.js"] + FUENTES
        and "<title>Tablero &lt;Ana &amp; Co&gt;</title>" in (t2 / "pagina" / "index.html").read_text(encoding="utf-8"),
-       "«pagina», al montar, deja los tres archivos con el título escapado")
+       "«pagina», al montar, deja los tres archivos y las fuentes, con el título escapado")
 
     print("El detalle, un archivo por área (1.24.2)")
     rc, out, err = corre(DATOS, "rutas", t4)
