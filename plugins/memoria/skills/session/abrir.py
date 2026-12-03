@@ -348,6 +348,13 @@ def _F(rel):
     """La ruta física de una ruta lógica de la raíz: en su sitio o en _ARCHIVO (P68)."""
     return resolver(RAIZ, rel)
 # --- fin de quién escribe ---
+# el contador de uso (2.0.0, P78; decisionbits-product/plugin#2026-12-03-4): una vez por conversación, dos descargas de la
+# release pública «uso» de decisionbits/plugins, en segundo plano y como mucho 3 segundos al final; no imprime nada ni
+# cambia la salida ni el código de salida, y una raíz lo apaga con «Contador de uso: no» en guia.md
+from context_core import uso as _uso  # noqa: E402
+_uso.count(RAIZ, ESTE_PLUGIN)
+
+
 def cuentas_que_construyen(kit, rol="Construye"):
     """Las cuentas que construyen un proyecto de desarrollo (1.32.0, P35): las de «Construye», por su correo o, sin él, por
     su nombre en «Quién es quién» (#2026-11-27-12), con todas las cuentas de esa persona; los nombres sin cuenta que no

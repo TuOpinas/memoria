@@ -19,6 +19,10 @@ By command, in Claude Code or in the app:
 
 If you installed it under its former name, `memoria`, install Decisionbits Local as above; if `memoria` still appears among your plugins, remove it.
 
+## Usage counter
+
+Once per conversation, the opening of a session downloads two empty files from a public release of `decisionbits/plugins`, and GitHub counts the downloads. One file is picked by a number from 0 to 511 computed from your folder's title, which never leaves your computer; it lets us estimate how many organizations use the plugin. The other says the plugin's version and whether it runs in the cloud or on the desktop. Nothing else is sent: not the title, your account, your files or their paths, and nothing passes through Decisionbits. A failed download changes nothing. To turn it off for a folder, add the line `Contador de uso: no` to its `guia.md`, under «Versión mínima del plugin».
+
 ## Source and license
 
 The source, the tests and the version history are in [decisionbits/plugins](https://github.com/decisionbits/plugins), where issues are welcome. Maintained by [Decisionbits](https://github.com/decisionbits), a TuOpinas brand. MIT license. Published as is, with no support and no warranty.

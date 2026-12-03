@@ -154,6 +154,7 @@ from context_core.archive import (resolver, conflictos, destino_archivo, destino
                                   mover, MovimientoRechazado, ARCHIVO, con_minima, minima_para_archivo)
 from context_core.compat import cuentas_de_nombres  # noqa: E402
 from context_core.rules import with_archives  # noqa: E402
+from context_core import uso as _uso  # noqa: E402   # la superficie de «Sesión de:» (2.0.0, P78)
 # los cambios sobre el texto viven en context_core.write desde la 1.25.5: el servidor escribe con las mismas funciones
 from context_core.write import (with_header_today as cabecera_hoy, only_header_changed as solo_cabecera,  # noqa: E402
                                 with_entry_on_top as con_entrada_arriba, without_block as sin_bloque, with_block,
@@ -497,6 +498,12 @@ def rutas_documento(lista, pd, que, malos, publicar=False, otros_de=None):
         if r not in fuera:
             fuera.append(r)
     return fuera
+
+
+def con_superficie(entrada):
+    """La superficie donde corrió la sesión (nube, escritorio o desconocida) al final de su línea «Sesión de:» (2.0.0, P78):
+    así la raíz sabe dónde corrieron sus sesiones sin preguntar a GitHub."""
+    return _uso.with_surface(entrada)
 
 
 def con_autoria(entrada, escribio, publico):
@@ -1082,7 +1089,7 @@ def main(argv):
         s["distintas"] = distintas
     if comprobar:
         # antes de enseñar la entrada: lo que se escribiría y lo que cambió desde la apertura sin nombrarse, sin escribir nada
-        out = {"comprobado": True, **({"entrada": con_autoria(ses, escribio, publico)} if ses else {})}
+        out = {"comprobado": True, **({"entrada": con_superficie(con_autoria(ses, escribio, publico))} if ses else {})}
         if decisiones:
             out["parecidas"] = parecidas(activo, dec_, decisiones)
         out.update({k: s[k] for k in ("ya_estaban", "distintas", "pasos_de_mas") if s.get(k)})
@@ -1177,7 +1184,7 @@ def main(argv):
                 s[k_] = (s.get(k_) or []) + nuevos_
     # 2. sesiones.md
     if ses:
-        entrada = con_autoria(ses, escribio, publico)
+        entrada = con_superficie(con_autoria(ses, escribio, publico))
         c.cambiar(pd / "sesiones.md", lambda t, sm: con_entrada_arriba(t, entrada))
     # 4. proyecto.md: Estatus entero (sustituye a «En corto» si la raíz no se migró) y reemplazos exactos en lo demás
     pr = cambios.get("proyecto") or {}
@@ -1567,7 +1574,7 @@ def rastro(raiz, activo, cambios, c, tz, guia, minima, cuenta, comprobar, sin_fe
     def entrada(t):
         txt, _, _ = referencia(t)
         return (f"## {hoy} (mantenimiento)\nTema: arreglos del mantenimiento de la carpeta.\nArregló: {lista}\n"
-                f"Último cierre: {txt}\nEscrita: {iso(time.time())}\nSesión de: mantenimiento de {nombre} · plugin {ESTE_PLUGIN}")
+                f"Último cierre: {txt}\nEscrita: {iso(time.time())}\nSesión de: mantenimiento de {nombre} · plugin {ESTE_PLUGIN} · {_uso.surface()}")
 
     c.cambiar(pd / "sesiones.md", lambda t, sm: con_entrada_arriba(t, entrada(t)))
     s["escritos"] = list(dict.fromkeys(s["escritos"]))
