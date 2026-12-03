@@ -50,6 +50,9 @@ if "context_core" not in _cc_sys.modules:
     del _cc_here, _cc_dir
 del _cc_os, _cc_sys
 # --- end of context_core ---
+# lo cerrado fuera de la vista (2.0.0, P68): un área archivada está en _ARCHIVO/ de la raíz y un proyecto cerrado en
+# _ARCHIVO/ de su área; se miran igual, por su nombre de siempre, y su acceso limitado se comprueba donde estén
+from context_core.archive import resolver, carpetas_de_proyectos  # noqa: E402
 from context_core.compat import (CORREO, clave_nombre, registro_personas, persona, nombres_de,  # noqa: E402
                                  altas_provisionales, columnas_personas, fila_cuentas, colaboran_en, area_restringida,
                                  acceso_de)
@@ -191,7 +194,7 @@ def raiz_declarada(raiz):
         a["leen"], a["leen_sin_cuenta"] = cuentas_y_sin(m.group(1)) if m else (set(), [])
     proyectos, no_mirados = [], []
     for a in areas:
-        dir_a = raiz / a["slug"]
+        dir_a = resolver(raiz, a["slug"])
         if not dir_a.is_dir():
             if a["restringida"]:
                 no_mirados.append((f"los proyectos de {a['slug']}/ (área restringida sin carpeta aquí)", True))
@@ -201,10 +204,8 @@ def raiz_declarada(raiz):
             m = re.match(r"^- `([^`/]+)/?`\s*[—–:-]?\s*(.*)$", l)
             if m:
                 lineas[m.group(1)] = m.group(2)
-        try:
-            hijos = sorted(d for d in dir_a.iterdir() if d.is_dir() and not d.name.startswith("."))
-        except OSError:
-            hijos = []
+        # los de su sitio y los de _ARCHIVO/ del área; la carpeta _ARCHIVO no es un proyecto (P68)
+        hijos = [d for _, d, _ in carpetas_de_proyectos(dir_a)]
         vistos = set()
         for d in hijos:
             pm = leer(d / "proyecto.md")
@@ -224,7 +225,7 @@ def raiz_declarada(raiz):
             dueno, dueno_sin = cuentas_y_sin(md.group(1)) if md else (set(), [])
             if pm is None and d.name in lineas:
                 no_mirados.append((f"{a['slug']}/{d.name}/ (sin proyecto.md legible aquí)", True))
-            proyectos.append({"id": f"{a['slug']}/{d.name}", "area": a["slug"], "colaboran": col, "dueno": dueno, "dueno_sin": dueno_sin + leen_p_sin, "leen": leen_p, "provisionales": prov,
+            proyectos.append({"id": f"{a['slug']}/{d.name}", "carpeta": d.relative_to(raiz).as_posix(), "area": a["slug"], "colaboran": col, "dueno": dueno, "dueno_sin": dueno_sin + leen_p_sin, "leen": leen_p, "provisionales": prov,
                               "restringido": bool(re.match(r"^[\W_]*restringid[oa]\b", lineas.get(d.name, ""), re.I)),
                               "tiene_restringido": (d / "restringido").is_dir()})
         for slug, linea in lineas.items():
@@ -248,12 +249,15 @@ def plan(raiz):
     print("Carpetas que hay que mirar en Drive (permisos y si tienen acceso limitado):")
     print("- la raíz (la unidad compartida, o la carpeta raíz en «Mi unidad»)")
     for a in areas:
-        print(f"- área {a['slug']}/" + (" (declarada restringida)" if a["restringida"] else ""))
+        _fa = resolver(raiz, a["slug"]).relative_to(raiz).as_posix()
+        print(f"- área {a['slug']}/" + (" (declarada restringida)" if a["restringida"] else "") + (" (archivada: su carpeta está en el archivo de la raíz)" if _fa != a["slug"] else ""))
     for p in proyectos:
+        # un proyecto en _ARCHIVO se nombra por su id de siempre y se dice dónde está, para buscarlo en Drive (P68)
+        en = " (cerrado: su carpeta está en el archivo de su área)" if p.get("carpeta") and p["carpeta"] != p["id"] else ""
         if p["colaboran"] or p["restringido"]:
-            print(f"- proyecto {p['id']}/" + (" (con «Colabora:»)" if p["colaboran"] else "") + (" (declarado restringido)" if p["restringido"] else ""))
+            print(f"- proyecto {p['id']}/" + (" (con «Colabora:»)" if p["colaboran"] else "") + (" (declarado restringido)" if p["restringido"] else "") + en)
         if p["tiene_restringido"]:
-            print(f"- restringido {p['id']}/restringido/")
+            print(f"- restringido {p['id']}/restringido/" + en)
     if not admins:
         print(f"(aviso: no se sabe la cuenta de quien administra la carpeta: «{adm or 'no consta'}» en guia.md)")
     for n, _ in no_mirados:
@@ -431,7 +435,7 @@ def comparar(raiz, drive):
         hall.de_ahora = a["slug"]
         info = (drive.get("areas") or {}).get(a["slug"])
         if info is None:
-            if not a["restringida"] and (raiz / a["slug"]).is_dir():
+            if not a["restringida"] and resolver(raiz, a["slug"]).is_dir():
                 notas.append(f"El área {a['slug']}/ no se encontró en Drive con esta cuenta: puede faltar la carpeta o no tener acceso.")
             continue
         ar, ag, aa = roles(info.get("permisos"))

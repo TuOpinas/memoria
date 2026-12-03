@@ -38,7 +38,7 @@ Four checks, settled with the person in two or three lines, not an interrogation
 
 **Updating**: rewritten in place, since a deliverable is a living file; no «update of August» sections. New date in `actualizado`, new sources added, and `aportacion` changes if the conclusion did.
 
-**Replacing**: when another deliverable supersedes it, the old one goes to `estado: reemplazado` with `reemplazado_por` and its path. It is never deleted: someone may cite it.
+**Replacing**: when another deliverable supersedes it, the old one goes to `estado: reemplazado` with `reemplazado_por` and its path, and moves to `entregables/_ARCHIVO/` in the same act (2.0.0, P68). It is never deleted or renamed: someone may cite it, and the citation resolves there. A new deliverable never takes the name of one in `entregables/_ARCHIVO/`: it would capture its citations.
 
 **Backing a decision**: if the document is the analysis behind an entry of `decisiones.md` (options, tables, figures), the entry cites it in `Afecta a` or `Por qué`, and the analysis lives here, not in the record.
 

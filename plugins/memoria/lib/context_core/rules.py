@@ -472,10 +472,12 @@ def discounted_file(path: str, seconds: Optional[float], discounted: dict) -> bo
 
 
 def project_finished(body: str, lang: Pack = ES) -> bool:
-    """«Proyecto terminado el AAAA-MM-DD» in the status section, under its 1.22 name or the older ones."""
+    """«Proyecto terminado el AAAA-MM-DD» in the status section, under its 1.22 name or the older ones, or, from 2.0.0
+    (P68), «Proyecto archivado sin terminar el AAAA-MM-DD»: both are closed."""
+    markers = [lang.finished_marker] + ([lang.archived_marker] if lang.archived_marker else [])
     for name in (lang.status,) + tuple(lang.status_legacy_project):
         m = re.search(r"^##\s+" + re.escape(name) + r"\s*$(.*?)(?=^## |\Z)", body or "", re.M | re.S)
-        if m and re.search(re.escape(lang.finished_marker) + r"\s*20\d\d-\d\d-\d\d", m.group(1)):
+        if m and any(re.search(re.escape(k) + r"\s*20\d\d-\d\d-\d\d", m.group(1)) for k in markers):
             return True
     return False
 

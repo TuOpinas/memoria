@@ -28,6 +28,8 @@ De `base/` no leo nada por defecto. `glosario.md` entra si la pregunta trae una 
 
 Un entregable en `borrador` se menciona si existe, con su estado, pero no se cita su contenido como si fuera verdad de la organización.
 
+**Lo cerrado está en `_ARCHIVO`** (2.0.0, P68). Un proyecto cerrado vive en `<area>/_ARCHIVO/<proyecto>/`, un área archivada en `_ARCHIVO/<area>/` y un entregable reemplazado en `entregables/_ARCHIVO/` de su proyecto. Ninguno cambia de nombre: una ruta o una cita (`area/proyecto`, `area/proyecto#AAAA-MM-DD`, `entregables/x.md`) se busca primero en su sitio y, si no está, en el `_ARCHIVO` que le toca, y se lee igual. Que algo esté en `_ARCHIVO` no es que falte: se dice que está cerrado, archivado o reemplazado, y sus decisiones siguen valiendo hasta que otra las reemplace. Lo que esté en `entregables/_ARCHIVO/` no se cita como vigente aunque su cabecera lo diga.
+
 Si `guia.md` dice que un área está restringida, hay dos casos. Si tengo acceso, se lee igual que cualquier otra: su superficie pública son sus entregables vigentes y sus decisiones. Si no lo tengo, la lectura falla y ahí se para: se dice que el área existe, que su trabajo no es visible desde aquí y quién es su responsable, y la respuesta se da con lo que sí se puede leer. Lo mismo vale para un proyecto restringido dentro de un área que sí leo, y para `restringido/` dentro de un proyecto.
 
 Al revés no se cruza nunca: una respuesta que se dé a alguien que no tiene ese acceso no lleva nada de lo leído en una carpeta restringida, ni siquiera resumido.

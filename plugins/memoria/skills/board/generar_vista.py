@@ -65,6 +65,10 @@ from context_core.compat import (CORREO, PALABRA_COLABORA, LINEA_COLABORA, regis
                                  es_sesion, es_mantenimiento, arreglados, rastro_mantenimiento,
                                  descontado)
 from context_core.minimum import puerta_de_escritura  # noqa: E402
+# lo cerrado fuera de la vista (2.0.0, P68): un área archivada en _ARCHIVO/ de la raíz, un proyecto cerrado en _ARCHIVO/ de
+# su área y un entregable reemplazado en entregables/_ARCHIVO/; se leen por su nombre de siempre, y lo de
+# entregables/_ARCHIVO/ nunca cuenta como vigente
+from context_core.archive import resolver as _resolver, tipo_de_cierre, fila_archivada, ARCHIVO  # noqa: E402
 from context_core.development import seccion_desarrollo, DESIGN, PLAN, FOLLOW_UP, ARCHITECTURE  # noqa: E402
 from context_core.dev_view import design_detail_path, vista_desarrollo  # noqa: E402
 # --- fin de quién escribe ---
@@ -456,8 +460,16 @@ def prioridades_area(cuerpo):
 
 
 def es_cerrado(cuerpo):
-    """«Proyecto terminado el AAAA-MM-DD» abre el Estatus desde la 1.22; hasta la 1.21, Estado actual (o En corto)."""
-    return any(re.search(r"Proyecto terminado el\s*20\d\d-\d\d-\d\d", seccion(cuerpo, n)) for n in ("Estatus", "Estado actual", "En corto"))
+    """«Proyecto terminado el AAAA-MM-DD» abre el Estatus desde la 1.22 (hasta la 1.21, Estado actual o En corto); desde
+    2.0.0 (P68) también «Proyecto archivado sin terminar el AAAA-MM-DD». La regla es una, en context_core."""
+    return tipo_de_cierre(cuerpo or "") is not None
+
+
+def carpeta_proyecto(carpeta, slug):
+    """La carpeta de un proyecto de un área: en su sitio o, cerrado, en el _ARCHIVO/ del área (P68)."""
+    if not (carpeta / slug).exists() and (carpeta / ARCHIVO / slug).exists():
+        return carpeta / ARCHIVO / slug
+    return carpeta / slug
 
 
 def parse_decisiones(texto, n_vivas=None):
@@ -674,6 +686,13 @@ def entregables_de(carpeta, indice):
             nombres = sorted(os.listdir(d))
         except OSError:
             return out
+    # lo de entregables/_ARCHIVO/ va al final y como reemplazado, diga lo que diga su cabecera (P68)
+    try:
+        nombres = [n for n in nombres if n != ARCHIVO] + [f"{ARCHIVO}/{x}" for x in sorted(os.listdir(d / ARCHIVO))
+                                                           if not x.startswith(".") and x.endswith(".md") and (d / ARCHIVO / x).is_file()] \
+            if (d / ARCHIVO).is_dir() else nombres
+    except OSError:
+        pass
     for n in nombres:
         p = d / n
         if n.startswith(".") or (fechas_inv is None and p.is_dir()):
@@ -694,6 +713,8 @@ def entregables_de(carpeta, indice):
                 _ap = fm.get("aportacion") if isinstance(fm.get("aportacion"), str) and fm["aportacion"].strip() else fm.get("afirma")
                 if isinstance(_ap, str) and _ap.strip():
                     ent["afirma"] = _ap.strip()[:240]   # la clave de la base sigue siendo «afirma»; en la carpeta es «aportacion» desde la 1.22
+        if n.startswith(ARCHIVO + "/"):
+            ent["estado"], ent["archivado"] = "reemplazado", True   # fuera de la vista: nunca en vigor (P68)
         ref = indice.get(stem) or (indice.get(stem[:-3]) if stem.endswith("-en") else None)
         if ref:
             ent["descripcion"] = ref["descripcion"]
@@ -766,7 +787,7 @@ def entregables_en_subcarpetas(carpeta):
         return INV.get("entregables_sub", {}).get(rel(carpeta), 0)
     d = carpeta / "entregables"
     try:
-        return sum(1 for sub in os.listdir(d) if (d / sub).is_dir() and not sub.startswith(".") and sub != "restringido"
+        return sum(1 for sub in os.listdir(d) if (d / sub).is_dir() and not sub.startswith(".") and sub not in ("restringido", ARCHIVO)
                    for x in os.listdir(d / sub) if not x.startswith(".") and (d / sub / x).is_file()) if d.exists() else 0
     except OSError:
         return 0
@@ -1285,12 +1306,14 @@ def proyectos_de(carpeta, indice):
     if INV is not None:
         return list(INV.get("proyectos", {}).get(rel(carpeta), list(indice.keys())))
     slugs = list(indice.keys())
-    try:
-        for n in sorted(os.listdir(carpeta)):
-            if (carpeta / n).is_dir() and not n.startswith(".") and n not in slugs and (carpeta / n / "proyecto.md").exists():
-                slugs.append(n)
-    except OSError:
-        pass
+    # los de su sitio y los del _ARCHIVO/ del área (P68), que siguen siendo del área con su nombre de siempre
+    for base_ in (carpeta, carpeta / ARCHIVO):
+        try:
+            for n in sorted(os.listdir(base_)):
+                if (base_ / n).is_dir() and not n.startswith(".") and n != ARCHIVO and n not in slugs and (base_ / n / "proyecto.md").exists():
+                    slugs.append(n)
+        except OSError:
+            pass
     return slugs
 
 def fuera_de_la_memoria():
@@ -1301,7 +1324,8 @@ def fuera_de_la_memoria():
     fuera_ = []
     slugs_area = {a["slug"] for a in areas_guia}
     try:
-        sueltas = [n for n in sorted(os.listdir(RAIZ)) if (RAIZ / n).is_dir() and not n.startswith(".") and n not in slugs_area and n != "base"]
+        # _ARCHIVO/ de la raíz guarda áreas archivadas (P68): no es una carpeta suelta
+        sueltas = [n for n in sorted(os.listdir(RAIZ)) if (RAIZ / n).is_dir() and not n.startswith(".") and n not in slugs_area and n not in ("base", ARCHIVO)]
     except OSError:
         sueltas = []
     for n in sueltas:
@@ -1369,7 +1393,7 @@ if INVENTARIO:
         return hashlib.sha1(json.dumps(partes, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:12]
     _si_legible(RAIZ / "guia.md")
     for a in areas_guia:
-        carpeta = RAIZ / a["slug"]
+        carpeta = _resolver(RAIZ, a["slug"])
         texto = leer(carpeta / "area.md")
         if texto is None:
             inv["motivos"][rel(carpeta / "area.md")] = por_que_no(carpeta / "area.md") or "sin-leer"
@@ -1380,7 +1404,7 @@ if INVENTARIO:
         slugs = proyectos_de(carpeta, indice)
         inv["proyectos"][rel(carpeta)] = slugs
         for slug in slugs:
-            pc = carpeta / slug
+            pc = carpeta_proyecto(carpeta, slug)
             ref = indice.get(slug, {"descripcion": "", "entregables": {}, "notas": []})
             tp = leer(pc / "proyecto.md")
             if tp is None:
@@ -1400,12 +1424,14 @@ if INVENTARIO:
             cerrado = es_cerrado(cuerpo_p)
             ss_ = sin_sesion_de(pc, ses, cerrado)
             d = pc / "entregables"
-            try:
-                for n in sorted(os.listdir(d)) if d.exists() else []:
-                    if n.endswith(".md") and not n.startswith(".") and (d / n).is_file():
-                        _si_legible(d / n, suyos)
-            except OSError:
-                pass
+            # los de entregables/ y los de entregables/_ARCHIVO/ (P68), que salen como reemplazados
+            for d_ in (d, d / ARCHIVO):
+                try:
+                    for n in sorted(os.listdir(d_)) if d_.exists() else []:
+                        if n.endswith(".md") and not n.startswith(".") and (d_ / n).is_file():
+                            _si_legible(d_ / n, suyos)
+                except OSError:
+                    pass
             for r_ in rutas_desarrollo(tp, rel(pc))[1]:
                 if rel(RAIZ / r_) not in suyos:
                     _si_legible(RAIZ / r_, suyos)
@@ -1566,7 +1592,7 @@ docs = {"meta": {}, "areas": {}, "proyectos": {}}
 orden_area = 0
 for a in areas_guia:
     orden_area += 1
-    carpeta = RAIZ / a["slug"]
+    carpeta = _resolver(RAIZ, a["slug"])
     texto = leer(carpeta / "area.md")
     area_doc = {
         "slug": a["slug"], "nombre": a["slug"], "que": a["que"], "dueno": a["dueno"],
@@ -1574,6 +1600,8 @@ for a in areas_guia:
         "colaboran": sorted(a["cu"][1]),
         "lectores": a["lectores"], "restringido": a["restringida"], "orden": orden_area,
         "prioridades": [], "actualizado": None, "legible": texto is not None, "proyectos": [],
+        # archivada por su fila de guia.md, la única autoridad, que lee todo el equipo (P68)
+        "archivada": fila_archivada(a["que"] or ""),
     }
     if CUENTA_TABLERO:
         # la cuenta es responsable o colabora en el área (1.24.8): le llega lo que se decide para el área entera
@@ -1611,7 +1639,7 @@ for a in areas_guia:
     orden_p = 0
     for slug in slugs:
         orden_p += 1
-        pc = carpeta / slug
+        pc = carpeta_proyecto(carpeta, slug)
         pid = f"{a['slug']}--{slug}"
         area_doc["proyectos"].append(pid)
         ref = indice.get(slug, {"descripcion": "", "entregables": {}, "notas": []})
@@ -1667,6 +1695,8 @@ for a in areas_guia:
             _l0 = pdoc["en_corto"].strip().split("\n")[0]
             pdoc["estado_resumen"] = re.sub(r"\*\*(.+?)\*\*", r"\1", re.sub(r"^20\d\d-\d\d-\d\d\s*[·:—-]\s*", "", _l0).strip())
         pdoc["cerrado"] = es_cerrado(cuerpo)
+        if tipo_de_cierre(cuerpo or "") == "archived":
+            pdoc["sin_terminar"] = True   # archivado sin terminar (P68): cerrado, pero no terminado
         sec_, rutas_ = rutas_desarrollo(tp, rel(pc))
         if sec_ is not None:
             # un proyecto de desarrollo lleva la marca y su pestaña; lo que pinta va al detalle, que se trae al entrar (1.28.0)

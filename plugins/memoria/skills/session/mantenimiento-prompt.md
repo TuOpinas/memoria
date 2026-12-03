@@ -10,6 +10,6 @@ Las instrucciones viven en el plugin `decisionbits-local` instalado, no en este 
 - DIAS: {{DIAS}}
 - CADENCIA: {{CADENCIA}}
 
-No escribas nada en la carpeta: deja el resumen, la lista y la pregunta, y arregla solo si la persona contesta en esta conversación.
+No escribas nada en la carpeta ni muevas nada a `_ARCHIVO`: deja el resumen, la lista (también la de A_LA_VISTA) y la pregunta, y arregla o mueve solo si la persona contesta en esta conversación.
 
 Si la skill no carga, no improvises otra vía: avisa una sola vez con PushNotification (si no existe, SendUserMessage), «El mantenimiento de {{ORGANIZACION}} no corrió: esta cuenta no tiene instalado el plugin Decisionbits Local», y termina.

@@ -39,7 +39,7 @@ REL_CONTRATO="plugins/memoria/skills/conventions"
 MONTAJE="$PLUGIN_DIR/skills/conventions/montaje.md"
 REL_MONTAJE="plugins/memoria/skills/conventions/montaje.md"
 # los scripts que comparan su versión con la «Versión mínima del plugin» de guia.md llevan la suya en ESTE_PLUGIN (1.26)
-CON_VERSION=("$PLUGIN_DIR/skills/session/abrir.py" "$PLUGIN_DIR/skills/session/cerrar.py" "$PLUGIN_DIR/skills/board/aplicar_cambios.py" "$PLUGIN_DIR/skills/board/generar_vista.py")
+CON_VERSION=("$PLUGIN_DIR/skills/session/abrir.py" "$PLUGIN_DIR/skills/session/cerrar.py" "$PLUGIN_DIR/skills/session/mantenimiento.py" "$PLUGIN_DIR/skills/board/aplicar_cambios.py" "$PLUGIN_DIR/skills/board/generar_vista.py")
 # la versión que pide la estructura actual (la que escribe la migración): un plugin anterior a ella se dejaría a sí mismo en
 # solo lectura en cada raíz que migre (revisión de la 1.26)
 MINIMA_ESTRUCTURA="$(sed -n 's/^STRUCTURE_MINIMUM = "\([0-9.]*\)".*/\1/p' "$PLUGIN_DIR/lib/context_core/minimum.py" 2>/dev/null || true)"
