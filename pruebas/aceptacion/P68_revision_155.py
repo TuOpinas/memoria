@@ -139,7 +139,8 @@ def pausas():
     hace = hoy(60)
     a = {"guia.md": guia(), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
          "ventas/area.md": area_md("Ventas", [("revisa", "el catálogo"), ("tramo", "el folleto"), ("vencida", "el cartel"),
-                                              ("abrev", "el volante"), ("sigue", "la lona")]),
+                                              ("abrev", "el volante"), ("sigue", "la lona"),
+                                              ("lineas", "el póster"), ("otra", "la manta")]),
          "compras/area.md": area_md("Compras", [])}
     a.update(paquete("ventas/revisa", "Catálogo", pasos=PASOS, fecha=hace,
                      estatus=f"{hace} · **En pausa** desde el {hace}; se revisa el 2099-01-15."))
@@ -149,6 +150,10 @@ def pausas():
                      estatus=f"{hace} · **En pausa** p. ej. por vacaciones del equipo; se revisa el 2099-01-15."))
     a.update(paquete("ventas/sigue", "Lona", pasos=PASOS, fecha=hace,
                      estatus=f"{hace} · **En pausa** desde el {hace}. Se revisa el 2099-01-15."))
+    a.update(paquete("ventas/lineas", "Póster", pasos=PASOS, fecha=hace,
+                     estatus=f"{hace} · **En pausa** desde el {hace}.\nSe revisa el 2099-01-15."))
+    a.update(paquete("ventas/otra", "Manta", pasos=PASOS, fecha=hace,
+                     estatus=f"{hace} · **En pausa** desde el {hace}. La revisión del contrato vence el 2099-06-30."))
     a.update(paquete("ventas/vencida", "Cartel", pasos=PASOS, fecha=hace,
                      estatus=f"{hace} · **En pausa** desde el {hace}; se revisa el {hoy(5)}."))
     return a
@@ -158,12 +163,17 @@ def fecha_de_la_pausa(p):
     raiz = raiz_nueva(pausas(), ABRIR)
     for proyecto, que in (("ventas/revisa", "se revisa el 2099-01-15"), ("ventas/tramo", "va del hace 60 días al 2099-01-15"),
                           ("ventas/abrev", "lleva «p. ej.» y se revisa el 2099-01-15"),
-                          ("ventas/sigue", "dice en la frase siguiente que se revisa el 2099-01-15")):
+                          ("ventas/sigue", "dice en la frase siguiente que se revisa el 2099-01-15"),
+                          ("ventas/lineas", "dice en la línea de abajo que se revisa el 2099-01-15")):
         rc, out = corre(ABRIR, raiz, proyecto, "--cuenta", ANA, "--sin-fechas")
         if not bloque(out, "AVISOS") and rc != 0:
             p.append(f"abrir.py {proyecto} salió con {rc}: {corto(out)}")
         if any("parado" in l.lower() for l in bloque(out, "AVISOS").splitlines()):
             p.append(f"{proyecto}, en pausa que {que}, recibe el aviso de proyecto parado")
+    # una frase siguiente que habla de otra cosa no da la fecha de la pausa (revisión de #160)
+    rc, out = corre(ABRIR, raiz, "ventas/otra", "--cuenta", ANA, "--sin-fechas")
+    if not [l for l in bloque(out, "AVISOS").splitlines() if "parado" in l.lower()]:
+        p.append("ventas/otra, en pausa sin fecha de revisión (la frase siguiente habla del contrato), no recibe el aviso de proyecto parado")
     rc, out = corre(ABRIR, raiz, "ventas/vencida", "--cuenta", ANA, "--sin-fechas")
     av = [l for l in bloque(out, "AVISOS").splitlines() if "parado" in l.lower()]
     if not av:
