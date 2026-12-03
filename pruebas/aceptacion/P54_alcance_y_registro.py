@@ -4,14 +4,17 @@ shared-memory/plugin-memoria#2026-12-01-4, del encargo de P54 y P55).
 
 - Ten steps are written. Dado a close that leaves «Siguientes pasos» with ten tasks, Cuando cerrar.py writes, Entonces
   proyecto.md and the log entry are written, as today.
-- Eleven are written (the cap never blocks). Dado a close whose replacements leave eleven tasks, Cuando cerrar.py runs,
-  Entonces it exits with 0 and writes the log entry, the decisions and proyecto.md. What happens to the steps beyond ten
-  is P70's (decisionbits-product/plugin#2026-12-02-4, which replaced #2026-12-02): «pasos_de_mas» and the question are
-  gone, and these rows only check that nothing blocks. A numbered list counts as the opening counts it.
-- The check writes nothing. Dado the same close, Cuando it is called with --comprobar, Entonces it exits with 0 and
-  writes nothing.
-- A project that already has more is written. Dado a project with twelve tasks, Cuando a close rewrites only its
-  Estatus, Entonces it is written; Cuando the close removes two, Entonces it is written.
+- Eleven are written, and said in one line (shared-memory/plugin-memoria#2026-12-02; changed by
+  decisionbits-product/plugin's decision of 2026-12-02 that makes the cap a writing rule the session applies). Dado a
+  close whose replacements leave eleven tasks, Cuando cerrar.py runs, Entonces it exits with 0, writes the log entry,
+  the decisions and proyecto.md, returns «pasos_de_mas» with eleven, and its answer says in one line that the limit is
+  ten and how many it leaves, without asking which leave: weighing a new step is the session's, before the close. A
+  numbered list counts as the opening counts it.
+- The check counts them without writing. Dado the same close, Cuando it is called with --comprobar, Entonces it exits
+  with 0, writes nothing and returns «pasos_de_mas» with eleven.
+- A project that already has more is written and said. Dado a project with twelve tasks, Cuando a close rewrites only
+  its Estatus, Entonces it is written and returns «pasos_de_mas» with twelve, said in one line and not asked; Cuando the
+  close removes two, Entonces it is written with none.
 - A decision mid-session is not stopped by the limit. Dado that project with twelve tasks, Cuando a decision is registered
   alone, Entonces it is written.
 - The opening proposes no focus. Dado the full opening, Entonces neither its RESPUESTA nor the skill «session» asks for a
@@ -110,8 +113,8 @@ def escribe(n_pasos, cambios, p, que):
 
 
 def rechaza(n_pasos, cambios, p, que, quedan, *extra):
-    """The cap never blocks: the close writes (nothing with --comprobar). Since P70 (#2026-12-02-4) it asks nothing:
-    what it does with the steps beyond ten is checked by P70_pasos_archivados.py."""
+    """The cap never blocks (#2026-12-02): the close writes (nothing with --comprobar), counts in «pasos_de_mas» and
+    says it in one line without asking (the cap as a writing rule, decisionbits-product/plugin, 2026-12-02)."""
     cambios = dict(cambios, **DECISION)
     rc, j, out, antes, despues = cerrar(n_pasos, cambios, *extra)
     if rc != 0 or j.get("error"):
@@ -121,6 +124,14 @@ def rechaza(n_pasos, cambios, p, que, quedan, *extra):
             p.append(f"{que}: --comprobar escribió algo")
     elif any(despues[f] == antes[f] for f in ("sesiones.md", "decisiones.md", "proyecto.md")):
         p.append(f"{que}: no escribió la entrada, la decisión o proyecto.md")
+    if j.get("pasos_de_mas") != quedan:
+        p.append(f"{que}: «pasos_de_mas» es {j.get('pasos_de_mas')!r}, no {quedan}")
+    resp = " ".join(j.get("respuesta") or []) if isinstance(j.get("respuesta"), list) else str(j.get("respuesta") or "")
+    if "--comprobar" not in extra and not (re.search(r"\bten\b|\bdiez\b|\b10\b", resp, re.I) and str(quedan) in resp):
+        p.append(f"{que}: la respuesta no dice el límite de diez y cuántas deja ({quedan}): «{resp[:300]}»")
+    for linea in (j.get("respuesta") or []) if isinstance(j.get("respuesta"), list) else [str(j.get("respuesta") or "")]:
+        if "Siguientes pasos" in linea and re.search(r"pregunt|cu[aá]les|¿|\bwhich\b|\bask", linea, re.I):
+            p.append(f"{que}: la respuesta pregunta por los pasos, y el cierre solo lo dice: «{linea[:300]}»")
 
 
 def diez_se_escriben(p):
@@ -138,17 +149,9 @@ def comprobar_rechaza(p):
 
 def doce_hay_que_recortar(p):
     rechaza(12, cambios_con(), p, "Doce y solo el Estatus", 12)
-    # Cambiada por P70 (segunda ronda, decisionbits-product/method#2026-12-02-9): con diez y uno añadido no se mueve
-    # nada; el cierre se escribe y el paso numerado cuenta como paso: once, que dice «pasos_de_mas».
     rc, j, out, antes, despues = cerrar(10, cambios_con(reemplazos=[{"de": "- Paso 10.\n", "a": "- Paso 10.\n1. Paso 11.\n"}]))
-    if rc != 0 or j.get("error") or despues["proyecto.md"] == antes["proyecto.md"]:
-        p.append(f"Diez y un paso numerado: el cierre no se escribió (código {rc}): {out.strip()[-300:]}")
-    elif "1. Paso 11." not in despues["proyecto.md"]:
-        p.append("Diez y un paso numerado: el paso numerado no quedó en proyecto.md")
-    if (j.get("pasos_de_mas") or {}).get("hay") != 11:
-        p.append(f"Una lista numerada no cuenta como la apertura: con once, pasos_de_mas = {j.get('pasos_de_mas')!r}, no hay = 11")
-    if j.get("pasos_archivados"):
-        p.append(f"Diez y un paso numerado: movió pasos solo, pasos_archivados = {j.get('pasos_archivados')!r}")
+    if j.get("pasos_de_mas") != 11:
+        p.append(f"Una lista numerada no cuenta como la apertura: pasos_de_mas = {j.get('pasos_de_mas')!r}, no 11")
     escribe(12, cambios_con(reemplazos=[{"de": "- Paso 11.\n- Paso 12.\n", "a": ""}]), p, "Doce recortados a diez")
 
 
@@ -217,9 +220,9 @@ def revision_bloquea(p):
 
 CASOS = [
     ("Diez tareas se escriben", diez_se_escriben),
-    ("Once tareas se escriben", once_se_rechazan),
-    ("La comprobación no escribe", comprobar_rechaza),
-    ("Un proyecto con doce se escribe", doce_hay_que_recortar),
+    ("Once tareas se escriben y se dicen sin preguntar", once_se_rechazan),
+    ("La comprobación las cuenta sin escribir", comprobar_rechaza),
+    ("Un proyecto con doce se escribe y se dice", doce_hay_que_recortar),
     ("Una decisión a mitad de sesión no la frena el límite", decision_con_doce),
     ("La apertura no propone focos", sin_focos),
     ("Qué se registra como decisión", lo_que_se_registra),
