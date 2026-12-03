@@ -10,8 +10,8 @@ diciembre de 2026).
   session builds it, without listing the area up front: the archived area comes out as archived, never as missing, and
   a closed project's decision warns the project it affects.
 
-Reutiliza la raíz de muestra de P68_lectores.py. Corre cerrar.py --sin-fechas (con --listado y con el listado de un área
-apuntado por espejo.py listado, como la sesión sobre la copia), espejo.py rutas por rondas y abrir.py, como subprocesos.
+Reutiliza la raíz de muestra de P68_lectores.py. Corre cerrar.py --sin-fechas (con --listado y con el listado sin recursive de
+<area>/_ARCHIVO apuntado por espejo.py listado, como la sesión sobre la copia), espejo.py rutas por rondas y abrir.py, como subprocesos.
 Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P68_copia_y_computadora.py (0 pasa, 1 falla, 2 no se montó).
 """
 import json, pathlib, re, shutil, sys
@@ -95,11 +95,12 @@ def destino_en_la_computadora(p):
         p.append(f"con el destino ocupado, el cierre planea mover: {j.get('mover')!r}")
     if distinto(antes, foto(raiz)):
         p.append(f"con el destino ocupado en la computadora se escribió algo: {distinto(antes, foto(raiz))[:6]}")
-    # 2. un proyecto: ventas/_ARCHIVO/campana existe según el listado de ventas/ apuntado en la copia (espejo.py listado)
+    # 2. un proyecto: ventas/_ARCHIVO/campana existe según el listado sin recursive de ventas/_ARCHIVO, el que la sesión
+    # toma antes de la llamada que cierra (cerrar.md; arreglo 10 de la revisión de F13)
     raiz = raiz_nueva(muestra_campana(), CERRAR, ESPEJO)
-    lv = guarda_listado(raiz, "ventas", ["area.md"] + [f"campana/{n}" for n in proyecto_en_la_copia()]
-                        + ["_ARCHIVO/campana/proyecto.md"])
-    rc, out = corre(ESPEJO, "listado", raiz, "ventas", lv)
+    lv = raiz.parent / "listado-ventas-archivo.json"
+    lv.write_text(json.dumps({"entries": [{"name": "campana", "type": "dir"}]}), encoding="utf-8")
+    rc, out = corre(ESPEJO, "listado", raiz, "ventas/_ARCHIVO", lv)
     if rc != 0:
         raise flujo.Montaje(f"espejo.py listado salió con {rc}: {corto(out)}")
     lst = guarda_listado(raiz, "campana", proyecto_en_la_copia())

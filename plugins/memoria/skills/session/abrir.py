@@ -341,7 +341,7 @@ from context_core.minimum import puerta_de_escritura, RECETA_ACTUALIZAR, VERSION
 from context_core.development import seccion_desarrollo, piezas_faltantes, PATH_KEYS as CLAVES_RUTA  # noqa: E402
 # lo cerrado fuera de la vista (2.0.0, P68): una ruta se busca en su sitio y después en _ARCHIVO, sin que cambie su nombre
 from context_core.archive import (resolver, conflictos, ruta_logica, carpetas_de_proyectos, tipo_de_cierre,  # noqa: E402
-                                  fila_archivada)
+                                  fila_archivada, ARCHIVO)
 
 
 def _F(rel):
@@ -726,8 +726,10 @@ def motivo_area(slug):
     if a and a["restringida"] and not de_la_cuenta(a):
         lect = lectores_de(a["lectores"])
         return f"restringida{' ' + lect if lect else ''}; si hace falta acceso, se pide a {quien}"
-    if a and fila_archivada(a.get("que", "")):
-        # un área archivada (su fila de guia.md lo dice) que no llegó a la copia está en _ARCHIVO, no perdida (revisión de F13)
+    sobre_copia = pathlib.Path(str(RAIZ).rstrip("/") + ".estado.json").is_file()   # la copia de espejo.py lleva su estado al lado
+    if a and fila_archivada(a.get("que", "")) and (sobre_copia or (RAIZ / ARCHIVO / slug).is_dir()):
+        # un área archivada (su fila de guia.md lo dice) que no llegó a la copia está en _ARCHIVO, no perdida (revisión de
+        # F13); en un disco de verdad, solo si su carpeta está allí: si no está en ninguna parte, falta (arreglo 10)
         m_ = re.search(r"20\d\d-\d\d-\d\d", a.get("que", ""))
         return f"área archivada{' el ' + m_.group(0) if m_ else ''}, fuera de la vista en _ARCHIVO/{slug}/; responde {quien}"
     if not _F(slug).exists():

@@ -421,7 +421,7 @@ def fisica(copia, rel, faltan=(), anda=True, area_archivada=False):
     proyecto cerrado o un área archivada que ningún listado cubre se daba por perdido, y sus decisiones dejaban de
     avisar a quien nombran en «Afecta a»). Con anda=False no se busca más allá de su sitio (lo que la apertura no lee:
     un proyecto declarado restringido, un área restringida que no es la del proyecto que se abre); el _ARCHIVO de la raíz
-    solo con area_archivada."""
+    solo con area_archivada, y entonces solo él (arreglo 10)."""
     copia = pathlib.Path(copia)
     cs = candidatas(rel)
     for c in cs:
@@ -434,8 +434,9 @@ def fisica(copia, rel, faltan=(), anda=True, area_archivada=False):
     if cs[0] not in faltan or not anda:
         return cs[0]
     for c in cs[1:]:
-        # solo los sitios posibles: el _ARCHIVO de la raíz, si la fila del área en guia.md dice que está archivada
-        if c in faltan or (c.split("/", 1)[0] == ARCHIVO and not area_archivada):
+        # solo los sitios posibles: con el área archivada (su fila de guia.md lo dice), solo los del _ARCHIVO de la raíz;
+        # si no, solo los de dentro del área (arreglo 10 de la revisión de F13: una ronda menos)
+        if c in faltan or (c.split("/", 1)[0] == ARCHIVO) != bool(area_archivada):
             continue
         # un sitio que un listado apuntado da por inexistente no se pide
         if _existe_fisica(copia, c) is False:

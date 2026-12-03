@@ -1264,6 +1264,24 @@ def destino_ocupado(raiz, rel_pd, dest, listado=None):
     return False
 
 
+def destino_sin_saber(raiz, dest):
+    """Sobre una copia, la carpeta que listar sin recursive para saber si el destino de un proyecto existe en la
+    computadora, si ningún listado apuntado lo dice; None si se sabe o no es una copia. El destino de un proyecto cae
+    fuera de su carpeta, así que --listado no lo cubre (arreglo 10 de la revisión de F13: sin esto, el cierre se escribía
+    y solo el `test -e` de la receta rechazaba el traslado, y el proyecto quedaba cerrado pero a la vista)."""
+    if (raiz / dest).exists():
+        return None
+    es = _espejo()
+    if es is None or not es.es_copia(raiz):
+        return None
+    try:
+        if es._existe_fisica(raiz, dest) is not None:
+            return None
+    except Exception:
+        return None
+    return dest.rsplit("/", 1)[0]
+
+
 def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, listado=None, sin_mover=None):
     """Los traslados que dejará esta llamada, comprobados antes de escribir: [(de, a, qué)] en rutas físicas relativas a
     la raíz, los entregables antes que el proyecto. Un destino que ya existe, en la copia o en la computadora, es un error
@@ -1317,7 +1335,12 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, l
                          "qué pasos se dejan y cuáles pasan a otro proyecto")
     if tipo and not archivado:
         dest = destino_archivo(rel_pd)
-        if ocupado(dest):
+        lista = destino_sin_saber(raiz, dest)
+        if lista:
+            malos.append(f"{activo} se cierra y no se sabe si {dest} ya existe en la computadora: antes de la llamada, "
+                         f"device_list_dir sin recursive de {lista} (si no existe, de {lista.rsplit('/', 1)[0]}) y "
+                         "espejo.py listado; no se escribió nada")
+        elif ocupado(dest):
             malos.append(f"{activo} se cierra y su sitio en el archivo, {dest}, ya está ocupado: dos proyectos con el mismo nombre "
                          "en un área se quedarían con las citas y los identificadores del otro; no se escribió nada")
         elif not cuenta or cuenta not in de_proyecto:
@@ -1326,7 +1349,11 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, l
             out.append((rel_pd, dest, "proyecto"))
     elif not tipo and archivado:
         dest = destino_vuelta(rel_pd)
-        if ocupado(dest):
+        lista = destino_sin_saber(raiz, dest)
+        if lista:
+            malos.append(f"{activo} se reabre y no se sabe si {dest} ya existe en la computadora: antes de la llamada, "
+                         f"device_list_dir sin recursive de {lista} y espejo.py listado; no se escribió nada")
+        elif ocupado(dest):
             malos.append(f"{activo} se reabre y su sitio, {dest}, ya está ocupado: no se escribió nada")
         elif not cuenta or cuenta not in de_proyecto:
             sin_mover.append({"ruta": rel_pd, "de_quien": nombre_de(de_proyecto)})
