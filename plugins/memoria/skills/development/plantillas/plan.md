@@ -24,9 +24,17 @@ Estado: `cerrada`, `en curso` (only one) or `pendiente`.
 |---|---|
 | P01 | [In plain words, what changes for the person] |
 
-Horas: waits on [person]: [what].
+Horas: waits on [person]: [what]. Claude: [time] · [tokens], as the tool reports them, blank where it gives none.
 
-One block like this per phase, written when it is planned.
+Uso real: [what whoever accepts noted in the pull request, using what the phase delivered for real tasks, that the scenarios missed.]
+
+Al cerrar la fase, cada línea del alcance:
+
+| Línea del alcance | Queda |
+|---|---|
+| [1. One sentence] | [entregada · planeada para F2 · retirada por #decisión] |
+
+One block like this per phase, written when it is planned; «Uso real» and the scope's lines are filled at the phase gate.
 
 ## Piezas
 Those of closed phases stay, and an identifier is never reused. «Horas» is optional: hours of session with AI, left empty if not estimated. A piece without acceptance tests says so in «Qué entrega» («technical piece, without scenarios»).

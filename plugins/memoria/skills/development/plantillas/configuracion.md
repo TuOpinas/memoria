@@ -35,6 +35,12 @@ Una columna por repositorio de la línea «Repositorios:».
 | R5 | A Prod solo llega lo que unió quien acepta (o el release que publicó): ese es el sí | Quién tiene permiso de unir a la rama principal y de publicar releases | |
 | R6 | Cada pull request empieza por las piezas que lleva («P01 · …», «P01 + P02 · …»), o por «Escenarios · » y la pieza cuando sus pruebas van aparte; los cambios del kit (el `CLAUDE.md`, los workflows, el corredor propio, `CODEOWNERS`, `.github/dependabot.yml`) van con el código, sin título propio; una reversión, con el título que le da GitHub; los de bots, con el suyo | Los pull requests unidos desde la última auditoría (`auditoria.py`) | |
 | R7 | El `CLAUDE.md` existe y tiene las reglas de la plantilla del kit | El archivo | |
+| R8 | Las alertas de dependencias están encendidas | En GitHub, el repositorio → Settings → Advanced Security: Dependabot alerts | |
+| R9 | El escaneo de secretos con protección al subir está encendido, donde el plan de GitHub lo da | En el mismo sitio: Secret scanning y Push protection; sin ellos en el plan, `no aplica` | |
+| R10 | Con dos o más personas, Claude trabaja con una credencial propia que no puede unir, aprobar ni cambiar reglas | Los permisos de esa credencial en la organización y en la regla de la rama principal; con una persona, `no aplica` | |
+| R11 | Con dos o más personas, los secretos de Prod viven en un entorno que solo usa la rama principal | En GitHub, el repositorio → Settings → Environments: el de Prod, limitado a la rama principal; con una persona, `no aplica` | |
+
+R8 a R11 se comprueban a mano: la auditoría (`auditoria.py`) no las mira y las lista entre lo que no ve.
 
 **El kit entero** se monta en este orden, y no a medias: la apertura de sesión dice lo que le falta a cada repositorio hasta que lo tenga.
 1. Qué se construye: el diseño y sus prototipos, que aprueba quien acepta.
