@@ -26,7 +26,7 @@ CONVENCIONES = SKILLS / "conventions" / "SKILL.md"
 A_LA_COLA = [
     (re.compile(r"`cambios`"), "la colección `cambios`"),
     (re.compile(r"tipo:\s*\"nota\""), "una nota con tipo «nota»"),
-    (re.compile(r"\bcola\b", re.I), "la cola"),
+    (re.compile(r"\b(en|a) la cola\b|\bcola (de|del) (su |ese |este )?(tablero|proyecto)", re.I), "la cola del tablero como destino"),
     (re.compile(r"session`?,?\s*anexo `?cola\.md|session/cola\.md"), "el anexo session/cola.md"),
 ]
 

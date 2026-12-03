@@ -108,6 +108,8 @@ del _cc_os, _cc_sys
 # --- end of context_core ---
 # lo cerrado fuera de la vista (2.0.0, P68): una ruta se busca en su sitio y después en _ARCHIVO; la regla vive en context_core
 from context_core.archive import physical_candidates as candidatas, logical_path as ruta_logica  # noqa: E402
+from context_core.archive import area_row_archived as fila_archivada, ARCHIVO  # noqa: E402
+from context_core.compat import area_restringida  # noqa: E402
 LOTE = 50
 
 
@@ -165,6 +167,33 @@ def areas_de(guia):
 
 def proyectos_de(texto_area):
     return [m.group(1) for m in re.finditer(r"^- `([^`/]+)/?`", seccion(sin_cabecera(texto_area), "Proyectos"), re.M)]
+
+
+def filas_de_areas(guia):
+    """{slug: (archivada, restringida)} de la tabla de áreas de guia.md: si su fila dice «Archivada el …» y si es
+    restringida, con las reglas de context_core que usan abrir.py y el tablero."""
+    out, cab = {}, None
+    for l in seccion(guia, "Áreas").split("\n"):
+        if not l.startswith("|") or re.match(r"^\|[\s:|-]+\|?\s*$", l):
+            continue
+        c = [x.strip() for x in l.strip().strip("|").split("|")]
+        if cab is None:
+            cab = c
+            continue
+        s = c[0].strip("`").rstrip("/").strip() if c else ""
+        if s:
+            try:
+                r = area_restringida(c, cab)
+            except Exception:
+                r = False
+            out[s] = (fila_archivada(c[1] if len(c) > 1 else ""), bool(r))
+    return out
+
+
+def proyectos_declarados(texto_area):
+    """Los proyectos que el índice de su área declara restringidos (`- `slug/` — restringido: …`), como abrir.py."""
+    return {m.group(1) for m in re.finditer(r"^- `([^`/]+)/?`\s*[—–:-]?\s*[\W_]*restringid[oa]\b",
+                                            seccion(sin_cabecera(texto_area), "Proyectos"), re.M | re.I)}
 
 
 def limpia(r):
@@ -261,7 +290,16 @@ def rutas(copia, activo, listado=None):
     viejo = lambda r: r in frescos and (copia / r).is_file() and time.time() - (copia / r).stat().st_mtime > FRESCO
     ausente = lambda r: not (copia / r).is_file() and r not in faltan
     falta = lambda r: (ausente(r) or viejo(r)) and r not in faltan
-    F = lambda r: fisica(copia, r, faltan)   # su sitio o _ARCHIVO (P68)
+    filas, declarados = {}, {}
+    area_activa = activo.split("/")[0] if activo else None
+
+    def F(r):
+        """Su sitio o _ARCHIVO (P68). Si su sitio ya falta, el siguiente sitio posible en la ronda siguiente (revisión de
+        F13), salvo en lo que la apertura no lee."""
+        p = ruta_logica(r).split("/")
+        arch, restr = filas.get(p[0], (False, False))
+        anda = not (restr and p[0] != area_activa) and not (len(p) > 2 and p[1] in declarados.get(p[0], set()))
+        return fisica(copia, r, faltan, anda=anda, area_archivada=arch)
     ronda = [r for r in ("guia.md", "metodo.md", "base/contexto.md") if ausente(r)]
     if not ronda:
         guia = leer(copia / "guia.md")
@@ -269,6 +307,9 @@ def rutas(copia, activo, listado=None):
             print("Sin guia.md en la copia: no es la raíz, o la cuenta no la lee.", file=sys.stderr)
             return 1
         areas = areas_de(guia)
+        filas.update(filas_de_areas(guia))
+        for a in areas:
+            declarados[a] = proyectos_declarados(leer(copia / F(f"{a}/area.md")) or "")
         ronda = [F(f"{a}/area.md") for a in areas if ausente(F(f"{a}/area.md"))]
         if not ronda:
             ronda = sorted(r for r in frescos if viejo(r) and not r.endswith(("proyecto.md", "decisiones.md", "sesiones.md")))
@@ -318,7 +359,7 @@ def permisos(copia):
             print("Sin guia.md en la copia: no es la raíz, o la cuenta no la lee.", file=sys.stderr)
             return 1
         areas = areas_de(guia)
-        F = lambda r: fisica(copia, r, faltan)   # su sitio o _ARCHIVO (P68)
+        F = lambda r: fisica(copia, r, faltan, anda=False)   # su sitio o _ARCHIVO (P68), lo que un listado ya sabe
         ronda = [F(f"{a}/area.md") for a in areas if ausente(F(f"{a}/area.md"))]
         if not ronda:
             for a in areas:
@@ -371,11 +412,16 @@ def existe(copia, rel):
     return False if False in vs else None
 
 
-def fisica(copia, rel, faltan=()):
+def fisica(copia, rel, faltan=(), anda=True, area_archivada=False):
     """Dónde pedir una ruta lógica a la computadora (P68): la que ya está en la copia, la que un listado apuntado da por
     existente o, si ninguno lo sabe, su sitio. Lo que está en _ARCHIVO lo encuentra el listado de su carpeta (la del
     proyecto que se abre, o `<area>/_ARCHIVO` cuando hace falta): probar a ciegas cada sitio posible pediría rondas de
-    rutas que no existen."""
+    rutas que no existen. Pero cuando la computadora ya dijo que falta en su sitio («faltan»), se pide el siguiente
+    sitio en _ARCHIVO en la ronda siguiente, uno por ronda, hasta que alguno llegue o todos falten (revisión de F13: un
+    proyecto cerrado o un área archivada que ningún listado cubre se daba por perdido, y sus decisiones dejaban de
+    avisar a quien nombran en «Afecta a»). Con anda=False no se busca más allá de su sitio (lo que la apertura no lee:
+    un proyecto declarado restringido, un área restringida que no es la del proyecto que se abre); el _ARCHIVO de la raíz
+    solo con area_archivada."""
     copia = pathlib.Path(copia)
     cs = candidatas(rel)
     for c in cs:
@@ -384,6 +430,17 @@ def fisica(copia, rel, faltan=()):
     for c in cs:
         if _existe_fisica(copia, c):
             return c
+    faltan = set(faltan)
+    if cs[0] not in faltan or not anda:
+        return cs[0]
+    for c in cs[1:]:
+        # solo los sitios posibles: el _ARCHIVO de la raíz, si la fila del área en guia.md dice que está archivada
+        if c in faltan or (c.split("/", 1)[0] == ARCHIVO and not area_archivada):
+            continue
+        # un sitio que un listado apuntado da por inexistente no se pide
+        if _existe_fisica(copia, c) is False:
+            continue
+        return c
     return cs[0]
 
 
@@ -415,7 +472,7 @@ def carpetas(copia, activo):
     """Las carpetas que listar para que existe() cubra lo que abrir.py comprueba del proyecto."""
     activo = limpia(activo)
     # la carpeta del proyecto donde está: en su sitio o, cerrado, en <area>/_ARCHIVO/ (P68)
-    pf = fisica(copia, f"{activo}/proyecto.md", set(estado(copia)["faltan"]))
+    pf = fisica(copia, f"{activo}/proyecto.md", set(estado(copia)["faltan"]), anda=False)
     out = [pf.rsplit("/", 1)[0]]
     for r in rutas_del_kit(leer(pathlib.Path(copia) / pf) or ""):
         d = r.rsplit("/", 1)[0] if "/" in r else ""
