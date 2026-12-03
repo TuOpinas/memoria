@@ -1365,12 +1365,17 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, l
             out.append((rel_pd, dest, "proyecto"))
     elif not tipo and archivado:
         dest = destino_vuelta(rel_pd)
-        lista = destino_sin_saber(raiz, dest)
+        lista = destino_sin_saber(raiz, dest) if cuenta else None
         if lista:
             malos.append(f"{activo} se reabre y no se sabe si {dest} ya existe en la computadora: antes de la llamada, "
-                         f"device_list_dir sin recursive de {lista} y espejo.py listado; no se escribió nada")
+                         f"device_list_dir sin recursive de {lista} (si no existe, de {lista.rsplit('/', 1)[0]}) y "
+                         "espejo.py listado; no se escribió nada")
         elif ocupado(dest):
             malos.append(f"{activo} se reabre y su sitio, {dest}, ya está ocupado: no se escribió nada")
+        elif not cuenta:
+            # sin cuenta no se sabe quién reabre: el traslado queda para quien escribe en el proyecto, como al cerrar
+            # (revisión de #158)
+            sin_mover.append({"ruta": rel_pd, "de_quien": nombre_de(de_proyecto)})
         else:
             # reabrir solo trae algo a la vista: vuelve con cualquier cuenta que escribe en el proyecto, porque un proyecto
             # abierto en _ARCHIVO no lo propone el mantenimiento (arreglo 11 de la revisión de F13)

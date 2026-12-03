@@ -1303,8 +1303,11 @@ _est_p = seccion(cabecera(tp)[1], "Estatus") if tp else ""
 # La fecha sale de la frase de «en pausa», desde ahí hasta su punto: la que va tras «revis…» o «hasta» si la hay, y si no,
 # la más tardía de la frase («En pausa desde el 2026-10-01; se revisa el 2027-01-15» se revisa el 15 de enero, arreglo 11)
 _m_pausa = re.search(r"\ben pausa\b", _est_p, re.I)
-_frase_p = re.split(r"\.(?:\s|\*|$)", _est_p[_m_pausa.end():], maxsplit=1)[0] if _m_pausa else ""
-_rev = re.search(r"\b(?:revis\w*|hasta)\b\D{0,40}?\b(20\d\d-\d\d-\d\d)\b", _frase_p, re.I)
+# la frase acaba en un punto seguido de mayúscula o de fin de línea, no en una abreviatura como «p. ej.» (revisión de #158)
+_frase_p = re.split(r"\.\**(?=\s*(?:$|[A-ZÁÉÍÓÚÑ]))", _est_p[_m_pausa.end():], maxsplit=1, flags=re.M)[0] if _m_pausa else ""
+# la fecha tras «revis…» o «hasta» se busca hasta el fin de la línea, también en la frase siguiente («… Se revisa el …»)
+_linea_p = _est_p[_m_pausa.end():].split("\n", 1)[0] if _m_pausa else ""
+_rev = re.search(r"\b(?:revis\w*|hasta)\b\D{0,40}?\b(20\d\d-\d\d-\d\d)\b", _linea_p, re.I)
 _rev = _rev.group(1) if _rev else max(re.findall(r"\b(20\d\d-\d\d-\d\d)\b", _frase_p) or [None],
                                       key=lambda f: f or "")
 _rev = _rev if _rev and fecha_ok(_rev) else None
