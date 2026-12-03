@@ -87,7 +87,7 @@ def ses(fecha, titulo, quien, escribio=(), publico=()):
 
 SESIONES = {
     "ventas--cuentas": [
-        ses("2026-12-01", "Revisión de la propuesta", "ana@ejemplo.test", ["notas-propuesta.md", "anexo.md"], ["kit-cuentas.md"]),
+        ses("2026-12-01", "Revisión de la propuesta", "Ana Prueba", ["notas-propuesta.md", "anexo.md"], ["kit-cuentas.md"]),
         ses("2026-11-20", "Llamada con Cliente Uno", "Ana Prueba", ["llamada.md"]),
         ses("2026-11-20", "Repaso de la tarde", "Ana Prueba"),
         ses("2026-11-06", "Primera sesión de cuentas", "Carla Prueba", ["inicio.md"], ["propuesta-base.md"]),   # 27 días: entra
@@ -100,14 +100,14 @@ SESIONES = {
         ses("2026-11-15", "Reparto (tarea)", "Beto Prueba", ["reparto.md"]),               # no es una sesión
         ses("2026-11-12", "Traída de la carpeta vieja (migracion)", "Beto Prueba"),       # no es una sesión
     ],
-    "ventas--margenes": [ses("2026-11-10", "Márgenes del trimestre", "carla@ejemplo.test")],
+    "ventas--margenes": [ses("2026-11-10", "Márgenes del trimestre", "Carla Prueba")],
     "ventas--precios": [],
 }
 DECISIONES = {
     "ventas--cuentas": [{"fecha": "2026-11-30", "titulo": DECISION, "decidio": "Ana Prueba", "afecta": "ventas/cuentas"},
                         {"fecha": "2026-11-20", "titulo": "Cliente Uno entra por la propuesta base", "decidio": "Ana Prueba",
                          "afecta": "ventas/cuentas"},
-                        {"fecha": "2026-11-10", "titulo": "Se cotiza en pesos", "decidio": "carla@ejemplo.test",
+                        {"fecha": "2026-11-10", "titulo": "Se cotiza en pesos", "decidio": "Carla Prueba",
                          "afecta": "ventas/cuentas"},
                         {"fecha": "2026-11-05", "titulo": "Decisión de hace 28 días", "decidio": "Ana Prueba",
                          "afecta": "ventas/cuentas"}],
@@ -136,7 +136,7 @@ def muestra_p60(owner=True, carpeta=True, permisos=True):
     D["meta"]["administra"] = "Ana Prueba"
     D["meta"]["fuera"] = json.loads(json.dumps(FUERA))
     if carpeta:
-        D["meta"]["carpeta"] = {"areas": json.loads(json.dumps(CARPETA_AREAS)), "nombres": dict(NOMBRES)}
+        D["meta"]["carpeta"] = {"areas": json.loads(json.dumps(CARPETA_AREAS))}   # sin cuentas (decidido por Juanjo, opción A)
     margenes = {
         "id": "ventas--margenes", "area": "ventas", "slug": "margenes", "nombre": "Márgenes",
         "objetivo": "Cuidar el margen.", "dueno": "Beto Prueba",
@@ -162,7 +162,13 @@ def muestra_p60(owner=True, carpeta=True, permisos=True):
     D["areas"].append({"slug": "legal", "nombre": "Legal", "que": "Contratos", "dueno": "Beto Prueba",
                        "proyectos": ["legal--contratos"], "legible": False, "restringido": True, "motivo": "restringido"})
     for p in D["proyectos"]:
-        p["sesiones_recientes"] = json.loads(json.dumps(SESIONES.get(p["id"], [])))
+        # como las deja el generador: las que ya van en «sesiones» (las cinco últimas) no se repiten en «sesiones_recientes»,
+        # y la página cuenta las dos listas
+        todas = json.loads(json.dumps(SESIONES.get(p["id"], [])))
+        ya = {(s.get("fecha"), s.get("titulo")) for s in p.get("sesiones") or []}
+        p["sesiones"] = [s for s in todas if (s["fecha"], s["titulo"]) in ya] + [s for s in p.get("sesiones") or []
+                                                                                 if (s.get("fecha"), s.get("titulo")) not in {(x["fecha"], x["titulo"]) for x in todas}]
+        p["sesiones_recientes"] = [s for s in todas if (s["fecha"], s["titulo"]) not in ya]
         p["decisiones"] = json.loads(json.dumps(DECISIONES.get(p["id"], [])))
     D["cambios"] = [{"tipo": "hecho", "proyecto": "ventas--margenes", "paso": HECHO_VIEJO},
                     {"tipo": "fecha", "proyecto": "ventas--margenes", "paso": VENCIDO_MOVIDO,
@@ -229,7 +235,7 @@ def carpeta(D, problemas):
 
 
 # ---------- el generador sobre una copia de la raíz de muestra ----------
-def generar(cuenta, problemas):
+def generar(cuenta, problemas, cambiar=None):
     """(meta/estado.json como dict, carpeta de salida) de generar_vista.py con --cuenta, o (None, None) con el porqué."""
     if not GENERADOR.is_file():
         raise flujo.Montaje(f"no está {GENERADOR}")
@@ -242,6 +248,8 @@ def generar(cuenta, problemas):
     guia = (raiz / "guia.md").read_text(encoding="utf-8")
     if "Administra la carpeta: Ana Prueba" not in guia:
         raise flujo.Montaje("la raíz de muestra ya no dice «Administra la carpeta: Ana Prueba» en guia.md")
+    if cambiar:
+        cambiar(raiz)
     salida = tmp / "salida"
     r = subprocess.run([sys.executable, "-I", str(GENERADOR), str(raiz), str(salida), "--version", "prueba", "--cuenta", cuenta],
                        cwd=str(REPO), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

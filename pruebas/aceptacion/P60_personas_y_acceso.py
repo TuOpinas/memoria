@@ -14,7 +14,7 @@ meta/estado.json trae las seis áreas de la tabla de guia.md, en orden. Que la p
 para la verificación.
 Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P60_personas_y_acceso.py (0 pasa, 1 falla, 2 no se montó).
 """
-import pathlib, sys
+import pathlib, sys, re, json
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -99,16 +99,12 @@ def escenarios(inf):
                 if v.get("responde") != "Ana Prueba":
                     problemas.append(f"carpeta.areas «ventas» responde «{v.get('responde')}», no «Ana Prueba»")
                 col = v.get("colabora") if isinstance(v.get("colabora"), list) else []
-                if len(col) != 1 or "carla" not in str(col[0]).lower():
+                if col != ["sin nombre en «Quién es quién»"]:   # carla@ no tiene nombre en la muestra, y su cuenta no viaja
                     problemas.append(f"carpeta.areas «ventas» colabora {json.dumps(v.get('colabora'), ensure_ascii=False)}, "
-                                     "no la entrada de quien colabora con carla@ejemplo.test")
-            nombres = c.get("nombres")
-            if not isinstance(nombres, dict):
-                problemas.append("carpeta.nombres no es un objeto {cuenta: nombre}")
-            else:   # añadido: las dos cuentas que responden por un área llevan su nombre
-                for cta, n in (("ana@ejemplo.test", "Ana Prueba"), ("beto@ejemplo.test", "Beto Prueba")):
-                    if nombres.get(cta) != n:
-                        problemas.append(f"carpeta.nombres[«{cta}»] es {json.dumps(nombres.get(cta), ensure_ascii=False)}, no «{n}»")
+                                     "no [«sin nombre en «Quién es quién»»] por quien colabora con carla@ejemplo.test")
+            # el tablero no lleva correos (decidido por Juanjo, opción A): «carpeta» no trae ninguna cuenta
+            if "@" in json.dumps(c, ensure_ascii=False):
+                problemas.append("carpeta trae cuentas en claro: " + ", ".join(sorted(set(re.findall(r"[\w.+-]+@[\w.-]+", json.dumps(c, ensure_ascii=False)))))[:200])
     inf.escenario("Personas y acceso shows what is declared (esencial)", problemas)
 
 

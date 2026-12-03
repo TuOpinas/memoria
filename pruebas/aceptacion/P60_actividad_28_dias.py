@@ -14,7 +14,7 @@ día de la ventana y otra el día antes (fuera), tres que no son sesiones («(ta
 de «Quién es quién», que salen con su nombre. Que la tira y las barras se vean bien queda para la verificación.
 Uso, desde la raíz del repositorio: python3 -I pruebas/aceptacion/P60_actividad_28_dias.py (0 pasa, 1 falla, 2 no se montó).
 """
-import pathlib, sys, datetime
+import pathlib, sys, datetime, json
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -76,7 +76,7 @@ def escenarios(inf):
     # una sesión de hace 28 días sola no da actividad
     D = muestra_p60()
     for p in D["proyectos"]:
-        p["sesiones_recientes"], p["decisiones"] = [], []
+        p["sesiones"], p["sesiones_recientes"], p["decisiones"] = [], [], []
     D["proyectos"][0]["sesiones_recientes"] = [{"fecha": "2026-11-05", "titulo": "Sesión vieja", "quien": "Zoe Antigua",
                                                 "escribio": ["a.md"], "publico": []}]
     h = carpeta(D, problemas)
@@ -86,6 +86,25 @@ def escenarios(inf):
         for at, _ in elementos(h, "data-act-area"):
             if at.get("data-ses") not in (None, "0"):
                 problemas.append(f"con solo una sesión de hace 28 días, el área «{at.get('data-act-area')}» cuenta data-ses={at.get('data-ses')}")
+    # el nombre sale de «Quién es quién» (decidido por Juanjo, opción A): el generador lo resuelve y la página no recibe la
+    # cuenta. Tres firmas de la misma persona («Ana», su cuenta y su nombre) salen las tres como «Ana Prueba».
+    hace = (datetime.date.today() - datetime.timedelta(days=3)).isoformat()
+
+    def firmas(raiz):
+        f = raiz / "ventas" / "cuentas" / "sesiones.md"
+        t = f.read_text(encoding="utf-8")
+        nuevas = "".join(f"## {hace} (firma {i})\nTrabajamos en: firmas.\nAvances: nada.\nSesión de: {q} · plugin 2.0.0\n\n"
+                         for i, q in enumerate(("Ana", "ana@ejemplo.test", "Ana Prueba"), 1))
+        f.write_text(t.replace("# Sesiones\n\n", "# Sesiones\n\n" + nuevas, 1), encoding="utf-8")
+    _, salida = generar(ADMIN, problemas, firmas)
+    if salida is not None:
+        pj = salida / "proyectos" / "ventas--cuentas.json"
+        d = json.loads(pj.read_text(encoding="utf-8")) if pj.is_file() else {}
+        d = d.get("data", d)
+        q = {s.get("titulo"): s.get("quien") for s in (d.get("sesiones") or []) + (d.get("sesiones_recientes") or [])
+             if str(s.get("titulo", "")).startswith(hace + " (firma")}
+        if len(q) != 3 or set(q.values()) != {"Ana Prueba"}:
+            problemas.append(f"las tres firmas de Ana («Ana», ana@ejemplo.test, «Ana Prueba») salen como {q}, no las tres «Ana Prueba»")
     inf.escenario("Activity covers 28 days (esencial)", problemas)
 
 
