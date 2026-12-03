@@ -105,7 +105,7 @@ ul.plain{margin:6px 0 0;padding-left:18px} ul.plain li{margin:4px 0}
 .flash{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:6px;font-size:13px;max-width:min(560px,90vw);z-index:9}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #tip{position:fixed;z-index:20;background:var(--ink);color:var(--paper);font-size:12.5px;line-height:1.4;padding:6px 9px;border-radius:6px;pointer-events:none}
-@media (max-width:760px){.app{grid-template-columns:1fr} .idx{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)} main{padding:18px 16px 24px} footer{padding:0 16px 40px} .row{grid-template-columns:1fr} dl.est{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr} .idx{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)} main{padding:18px 16px 24px} footer{padding:0 16px 40px} .row{grid-template-columns:1fr} dl.est{grid-template-columns:1fr} .app>*{min-width:0} main{overflow-wrap:anywhere} .act{grid-template-columns:minmax(0,1fr)!important}}
 
 .side-nombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side-i .dev-m{flex-shrink:0;margin-left:0}
@@ -132,6 +132,7 @@ h1 .dev-m svg{width:15px;height:15px}
 
 <script>
 // >>> paginas
+const plural = (n, uno, varios) => n === 1 ? uno : varios;
 // 2.0.0 (P59, decisionbits-product/plugin#2026-12-01-6): inicio, área y proyecto, una página cada uno, sin pestañas; desde
 // el tablero solo se marca «hecho» o una fecha nueva. Corre solo, sin DOM ni nada de fuera de este bloque: recibe
 // D = {meta, areas, proyectos, enfoque, cambios, hoy, owner, permisos} (los objetos que deja generar_vista.py, la cola de la base,
@@ -502,13 +503,13 @@ function paginaCarpeta(D){
   h += `<section><div class="sh"><h3>Por persona</h3><small>últimos 28 días · del ${fmtD(A.desde)} al ${fmtD(A.hasta)}</small></div>`;
   for(const q of A.personas){
     const tira = Array.from({length: DIAS_ACT}, (_, i) => `<i data-dia="${masDias(A.desde, i)}" class="${q.dias.has(masDias(A.desde, i)) ? "on" : ""}"></i>`).join("");
-    h += `<div class="act" data-persona="${esc(q.nombre)}" data-ses="${q.ses}" data-dec="${q.dec}" data-esc="${q.esc}" data-pub="${q.pub}" data-dias="${q.dias.size}" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(q.nombre)}</b><div class="num"><span><b>${q.ses}</b> sesiones</span><span><b>${q.dec}</b> decisiones</span><span><b>${q.esc}</b> escritos · <b>${q.pub}</b> publicados</span></div></div><div class="tira" aria-label="Días con sesión en los últimos 28">${tira}</div></div>`;
+    h += `<div class="act" data-persona="${esc(q.nombre)}" data-ses="${q.ses}" data-dec="${q.dec}" data-esc="${q.esc}" data-pub="${q.pub}" data-dias="${q.dias.size}" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(q.nombre)}</b><div class="num"><span><b>${q.ses}</b> ${plural(q.ses, "sesión", "sesiones")}</span><span><b>${q.dec}</b> ${plural(q.dec, "decisión", "decisiones")}</span><span><b>${q.esc}</b> ${plural(q.esc, "escrito", "escritos")} · <b>${q.pub}</b> ${plural(q.pub, "publicado", "publicados")}</span></div></div><div class="tira" aria-label="Días con sesión en los últimos 28">${tira}</div></div>`;
   }
   if(!A.personas.length) h += `<p class="vacio">Nadie trabajó en estos 28 días.</p>`;
   h += `</section><section><div class="sh"><h3>Por área</h3><small>en los mismos 28 días</small></div>`;
   const mx = Math.max(1, ...A.areas.map(a => a.ses + a.dec + a.pub)), pc = n => (100 * n / mx).toFixed(1) + "%";
   for(const a of A.areas){ const t = a.ses + a.dec + a.pub, n = a.mov.size;
-    h += `<div class="act" data-act-area="${esc(a.slug)}" data-ses="${a.ses}" data-dec="${a.dec}" data-pub="${a.pub}" data-mov="${n}"><div><b>${esc(a.nombre)}</b><div class="w">${n} ${n === 1 ? "proyecto" : "proyectos"} con movimiento</div></div><div><div class="barra"><i class="s" style="width:${pc(a.ses)}"></i><i class="d" style="width:${pc(a.dec)}"></i><i class="p" style="width:${pc(a.pub)}"></i></div><div class="w">${t ? `${a.ses} sesiones · ${a.dec} decisiones${a.pub ? " · " + a.pub + " publicados" : ""}` : "sin movimiento"}</div></div></div>`; }
+    h += `<div class="act" data-act-area="${esc(a.slug)}" data-ses="${a.ses}" data-dec="${a.dec}" data-pub="${a.pub}" data-mov="${n}"><div><b>${esc(a.nombre)}</b><div class="w">${n} ${n === 1 ? "proyecto" : "proyectos"} con movimiento</div></div><div><div class="barra"><i class="s" style="width:${pc(a.ses)}"></i><i class="d" style="width:${pc(a.dec)}"></i><i class="p" style="width:${pc(a.pub)}"></i></div><div class="w">${t ? `${a.ses} ${plural(a.ses, "sesión", "sesiones")} · ${a.dec} ${plural(a.dec, "decisión", "decisiones")}${a.pub ? " · " + a.pub + " " + plural(a.pub, "publicado", "publicados") : ""}` : "sin movimiento"}</div></div></div>`; }
   return h + `<p class="ley"><span><i style="background:var(--accent)"></i>sesiones</span><span><i style="background:var(--accent);opacity:.45"></i>decisiones</span><span><i style="background:var(--warn)"></i>publicados</span></p></section>`;
 }
 // <<< paginas

@@ -139,6 +139,23 @@ def escenarios(inf):
             if foto(r) != antes:
                 problemas.append(f"con {que}, dibujos.py escribió o cambió archivos de la raíz")
     inf.escenario("Data model and architecture as pages (esencial)", problemas)
+    problemas = []
+    if hay_dibujos(problemas):
+        # verificación de la candidata de F13: con el proyecto ya en ventas/_ARCHIVO/portal, las páginas van junto a su
+        # arquitectura.md de ahí, y no empiezan una carpeta suelta ventas/portal/ (que lo dejaría en dos sitios)
+        r = raiz()
+        (r / "ventas" / "_ARCHIVO").mkdir(exist_ok=True)
+        (r / PORTAL).rename(r / "ventas" / "_ARCHIVO" / "portal")
+        rc, out, err = dibujos(r)
+        if rc != 0:
+            problemas.append(f"con ventas/portal en _ARCHIVO, dibujos.py salió con {rc}, no con 0: {ultimas(out + err)}")
+        if (r / PORTAL).exists():
+            problemas.append("con ventas/portal en _ARCHIVO, dibujos.py creó la carpeta suelta ventas/portal/")
+        for ruta in (PAGINA_DATOS, PAGINA_ARQ):
+            archivada = ruta.replace("ventas/portal/", "ventas/_ARCHIVO/portal/", 1)
+            if rc == 0 and not (r / archivada).is_file():
+                problemas.append(f"con ventas/portal en _ARCHIVO, dibujos.py no escribió {archivada}")
+    inf.escenario("Verification of F13's candidate: an archived project's pages go beside its architecture", problemas)
 
 
 if __name__ == "__main__":

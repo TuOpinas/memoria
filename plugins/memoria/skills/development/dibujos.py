@@ -91,6 +91,17 @@ def pages(root, project):
     return out, ""
 
 
+def _dest(root, project, home, rel):
+    """Where a page goes: beside its architecture, in the project's real folder. A page that does not exist yet is not
+    found by `resolver`, which would give its logical place and, for a project in `_ARCHIVO`, start a stray folder there
+    (verification of F13's candidate): inside the project it hangs from where `proyecto.md` is; outside it, from the
+    folder its architecture is in, wherever that is."""
+    pure, head = pathlib.PurePosixPath(rel), pathlib.PurePosixPath(project).parts
+    if pure.parts[:len(head)] == head:
+        return home.joinpath(*pure.parts[len(head):])
+    return resolver(root, str(pure.parent)) / pure.name
+
+
 def html(data):
     # inside <script type="application/json">: «</» would close the element, so it goes escaped
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
@@ -115,8 +126,9 @@ def main(argv=None):
     if a.datos:
         print(json.dumps({pathlib.PurePosixPath(p).stem: d for p, d in out.items()}, ensure_ascii=False, indent=1))
         return 0
+    home = resolver(root, f"{project}/proyecto.md").parent
     for p, d in out.items():
-        dest = resolver(root, p)
+        dest = _dest(root, project, home, p)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(html(d), encoding="utf-8")
         print(p)
