@@ -185,7 +185,7 @@ Antes de crearla se dice en una línea: un área es una capa de propiedad nueva,
 
 ## Qué escribo y dónde
 
-**1. La carpeta**, con nombre en minúsculas y guiones, en la raíz. Sin número delante.
+**1. La carpeta**, con nombre en minúsculas y guiones, en la raíz. Sin número delante. Si ya hay un área con ese nombre en `_ARCHIVO/` de la raíz (un área archivada, 2.0.0, P68), se propone otro.
 
 **2. `area.md`**, con la estructura fija de `escribir.md`, sección 2:
 
@@ -248,7 +248,7 @@ Un proyecto a medio encuadrar es mejor que una conversación sin carpeta.
 
 ## Qué escribo y dónde
 
-**1. La carpeta**, con nombre en minúsculas y guiones, sin número de fase ni de etapa, dentro del área del responsable. Si el proyecto entero no lo puede leer todo el equipo y su área sí, se dice que hay que limitar el acceso a esta carpeta y quién tiene que hacerlo, y su línea en el bloque `Proyectos` del área empieza por «restringido: responsable Nombre.» y sigue con la descripción. Si solo una parte no lo puede leer, el proyecto se crea normal y esa parte va a `restringido/`.
+**1. La carpeta**, con nombre en minúsculas y guiones, sin número de fase ni de etapa, dentro del área del responsable. Antes, `device_list_dir` del área: si el nombre ya está en el área o en su `_ARCHIVO/` (un proyecto cerrado, 2.0.0, P68), se propone otro, porque el archivado sigue siendo dueño de sus citas y de los identificadores de sus decisiones. Si el proyecto entero no lo puede leer todo el equipo y su área sí, se dice que hay que limitar el acceso a esta carpeta y quién tiene que hacerlo, y su línea en el bloque `Proyectos` del área empieza por «restringido: responsable Nombre.» y sigue con la descripción. Si solo una parte no lo puede leer, el proyecto se crea normal y esa parte va a `restringido/`.
 
 **2. `proyecto.md`**, con la estructura fija de `escribir.md`, sección 3. Se rellena con las respuestas: `Objetivo` lleva las dos frases (para qué y cuándo termina o cada cuánto se revisa), `Alcance` lo que entra y lo que no, `Quién participa` al responsable, `Estatus` la fecha de hoy, su frase («Arrancamos <proyecto>; lo primero es …») y la línea «Siguiente», sin «Se completó»; y `Siguientes pasos` recoge lo que salga de la conversación de arranque. Las secciones sin respuesta se dejan con el hueco marcado, nunca se borran ni se rellenan con supuestos.
 

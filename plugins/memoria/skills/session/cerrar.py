@@ -148,6 +148,11 @@ from context_core.compat import (registro_personas, fila_cuentas, con_archivados
                                  colaboran_en, escriben_en, nombre_de, es_sesion, es_mantenimiento, rastro_mantenimiento,
                                  descontado, clave_ruta, proyecto_terminado)
 from context_core.minimum import puerta_de_escritura, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
+# lo cerrado fuera de la vista (2.0.0, P68): un proyecto cerrado va a <area>/_ARCHIVO/, un entregable reemplazado a
+# entregables/_ARCHIVO/, y nada de eso cambia su ruta lógica ni sus identificadores
+from context_core.archive import (resolver, destino_archivo, destino_vuelta, tipo_de_cierre, en_archivo,  # noqa: E402
+                                  mover, MovimientoRechazado, ARCHIVO, con_minima, minima_para_archivo)
+from context_core.compat import cuentas_de_nombres  # noqa: E402
 from context_core.rules import with_archives  # noqa: E402
 # los cambios sobre el texto viven en context_core.write desde la 1.25.5: el servidor escribe con las mismas funciones
 from context_core.write import (with_header_today as cabecera_hoy, only_header_changed as solo_cabecera,  # noqa: E402
@@ -206,7 +211,7 @@ def fuera_del_proyecto(raiz, activo, guia, cuenta):
     if not cuenta:
         return None
     area = activo.split("/", 1)[0]
-    escribe, duenos, _ = escribe_en_proyecto(raiz, area, raiz / activo, guia, cuenta)
+    escribe, duenos, _ = escribe_en_proyecto(raiz, area, resolver(raiz, activo), guia, cuenta)
     if escribe:
         return None
     reg = registro_personas(guia)
@@ -919,7 +924,7 @@ def main(argv):
             i += 1
         else:
             print(f"No entiendo «{a}».", file=sys.stderr); return 2
-    if "/" not in activo or not (raiz / "guia.md").is_file() or not (raiz / activo).is_dir():
+    if "/" not in activo or not (raiz / "guia.md").is_file() or not resolver(raiz, activo).is_dir():
         print("Uso: cerrar.py <raiz> <area>/<proyecto> <cambios.json>", file=sys.stderr); return 2
     try:
         cambios = json.loads(pathlib.Path(argv[3]).read_text(encoding="utf-8-sig"))
@@ -937,7 +942,7 @@ def main(argv):
             dt = dt.replace(tzinfo=tz)
         abierto = dt.timestamp()
     area, slug = activo.split("/", 1)
-    pd, pa = raiz / activo, raiz / area / "area.md"
+    pd, pa = resolver(raiz, activo), resolver(raiz, f"{area}/area.md")
     c = Cierre(raiz, tz, abierto, sin_fechas, forzar)
     s = c.salida
     # sobre una copia, lo que cambió en la carpeta lo dice su listado (P66); sin él, o si no sirve, nada se adivina
@@ -1051,6 +1056,9 @@ def main(argv):
         _n = tareas(_tp)
         if _n > MAX_TAREAS:
             s["pasos_de_mas"] = _n
+    # lo cerrado fuera de la vista (P68): qué se mueve al escribir, comprobado antes de escribir nada
+    _cuenta = (opciones["--cuenta"] or "").strip().lower()
+    movimientos = [] if malos else planear_movimientos(raiz, activo, pd, cambios, otros, _guia, _cuenta, malos)
     if malos:
         print(json.dumps({"error": "; ".join(malos), **s}, ensure_ascii=False)); return 1
     if ya_estaban:
@@ -1097,7 +1105,7 @@ def main(argv):
     # en una llamada, el «estado: vigente» del documento se escribe primero, y si no se pudo, la entrada no dice «Publicó:»
     # de un borrador (revisión de la 1.23.0, segunda vuelta)
     for r, o in otros:
-        p = raiz / r
+        p = resolver(raiz, r)
         if not p.is_file():
             s["fallidos"].append({"ruta": r, "motivo": "no existe"}); continue
         def f_otro(t, sm, o=o, r=r):
@@ -1204,6 +1212,8 @@ def main(argv):
     for a in ajenos_l:
         if not any(x["ruta"] == a["ruta"] for x in s["ajenos"]):
             s["ajenos"].append(a)
+    if movimientos:
+        hacer_movimientos(raiz, movimientos, s, sin_fechas, c)
     ahora = datetime.datetime.now(datetime.timezone.utc)
     s["hora"] = ahora.strftime("%Y-%m-%dT%H:%MZ")
     s["documento"] = f"{area}--{slug}--{ahora.strftime('%Y%m%d%H%M')}"
@@ -1212,6 +1222,97 @@ def main(argv):
     # del tablero ya armada; hasta la 1.25.0 ese paso vivía al final de cerrar.md y un cierre lo dejó sin hacer
     print(json.dumps({"respuesta": respuesta(s, raiz, pd, area, slug, cuenta, bool(ses), sin_fechas, listado is not None), **s}, ensure_ascii=False))
     return 0
+
+
+# ---------- lo cerrado fuera de la vista (2.0.0, P68) ----------
+def responsables_del_proyecto(raiz, area, pd, guia):
+    """Las cuentas que responden por el proyecto: las de su línea «Responsable:» de «Quién participa», y si no tiene, las
+    del responsable de su área en guia.md. Archivar sin terminar es solo de ellas (P68)."""
+    try:
+        tp = (pd / "proyecto.md").read_text(encoding="utf-8-sig")
+    except OSError:
+        tp = ""
+    quien = re.search(r"^## Qui[eé]n participa\s*$(.*?)(?=^## |\Z)", tp, re.M | re.S)
+    m = re.search(r"^\s*[-*]?\s*\**\s*(?:responsable|due[ñn][oa])\s*\**\s*:\s*(.+)$", quien.group(1) if quien else "", re.I | re.M)
+    if m:
+        cuentas_, _ = cuentas_de_nombres(m.group(1), registro_personas(guia))
+        if cuentas_:
+            return set(cuentas_)
+    return celda_cuenta(raiz, area)[0]
+
+
+def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos):
+    """Los traslados que dejará esta llamada, comprobados antes de escribir: [(de, a, qué)] en rutas físicas relativas a
+    la raíz, los entregables antes que el proyecto. Un destino que ya existe es un error (dos con el mismo nombre se
+    quedarían con las citas del otro); archivar sin terminar pide la cuenta de su responsable y una decisión en la llamada."""
+    out = []
+    rel_pd = pd.relative_to(raiz).as_posix()
+    # un entregable que esta llamada deja «reemplazado» va a su entregables/_ARCHIVO/
+    for r, o in otros:
+        p = resolver(raiz, r)
+        rel = p.relative_to(raiz).as_posix()
+        partes = rel.split("/")
+        if "entregables" not in partes[:-1] or en_archivo(rel):
+            continue
+        a_ = "\n".join(str((x or {}).get("a", "")) for x in o.get("reemplazos") or [] if isinstance(x, dict))
+        if not re.search(r"^estado:\s*reemplazado\s*$", a_, re.M):
+            continue
+        dest = destino_archivo(rel)
+        if (raiz / dest).exists():
+            malos.append(f"{r} se reemplaza y su sitio en el archivo, {dest}, ya está ocupado: dos con el mismo nombre se quedarían "
+                         "con las citas del otro; se renombra uno antes (lo decide su responsable)")
+            continue
+        out.append((rel, dest, "entregable"))
+    estatus = (cambios.get("proyecto") or {}).get("estatus")
+    if not estatus:
+        return out
+    tipo = tipo_de_cierre("## Estatus\n" + estatus.strip() + "\n")
+    archivado = en_archivo(rel_pd)
+    if tipo == "archived":
+        if not cuenta or cuenta not in responsables_del_proyecto(raiz, activo.split("/", 1)[0], pd, guia):
+            malos.append("archivar un proyecto sin terminar es de su responsable: hace falta --cuenta con la suya")
+        if not [d for d in cambios.get("decisiones") or [] if isinstance(d, str) and d.strip()]:
+            malos.append("archivar un proyecto sin terminar va con la decisión de su responsable en la misma llamada, que dice "
+                         "qué pasos se dejan y cuáles pasan a otro proyecto")
+    if tipo and not archivado:
+        dest = destino_archivo(rel_pd)
+        if (raiz / dest).exists():
+            malos.append(f"{activo} se cierra y su sitio en el archivo, {dest}, ya está ocupado: dos proyectos con el mismo nombre "
+                         "en un área se quedarían con las citas y los identificadores del otro; no se escribió nada")
+        else:
+            out.append((rel_pd, dest, "proyecto"))
+    elif not tipo and archivado:
+        dest = destino_vuelta(rel_pd)
+        if (raiz / dest).exists():
+            malos.append(f"{activo} se reabre y su sitio, {dest}, ya está ocupado: no se escribió nada")
+        else:
+            out.append((rel_pd, dest, "proyecto"))
+    return out
+
+
+def hacer_movimientos(raiz, movimientos, s, sin_fechas, c):
+    """Los traslados, al final, cuando ya está todo escrito en su sitio: si uno falla, lo escrito queda a la vista y el
+    mantenimiento lo encuentra (nunca al revés). Sobre la copia (--sin-fechas) no se mueve nada: van en «mover», y la
+    sesión los hace en la computadora después de devolver lo escrito, y en la copia con espejo.py mover. El primero sube
+    la versión mínima de la raíz (Juanjo Jiménez-Alfaro, 2026-12-02)."""
+    hechos, pendientes = [], []
+    for de, a, _ in movimientos:
+        if sin_fechas:
+            pendientes.append({"de": de, "a": a}); continue
+        try:
+            mover(raiz, de, a)
+            hechos.append({"de": de, "a": a})
+        except (MovimientoRechazado, OSError) as ex:
+            s["fallidos"].append({"ruta": de, "motivo": f"no se movió a {a}: {ex}; queda a la vista, y el mantenimiento lo propone"})
+    if hechos:
+        s["movidos"] = hechos
+    if pendientes:
+        s["mover"] = pendientes
+    if (hechos or pendientes) and any(a.split("/")[-2:-1] == [ARCHIVO] for a in [x["a"] for x in hechos + pendientes]):
+        def f_guia(t, sm):
+            n = con_minima(t, minima_para_archivo(ESTE_PLUGIN))
+            return n, n != t
+        c.cambiar(raiz / "guia.md", f_guia)
 
 
 # ---------- el rastro del mantenimiento (1.26.8) ----------
@@ -1408,6 +1509,16 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
         # el límite es una regla de escritura de la sesión (decisionbits-product/plugin#2026-12-02-8): el cierre lo dice y
         # no pregunta ni mueve nada; se ordena una vez con la persona, cuando quiera
         llano.append(f"Siguientes pasos queda con {s['pasos_de_mas']} tareas y lleva diez como mucho; se ordena una vez con la persona, cuando quiera")
+    for m in s.get("movidos") or []:
+        llano.append(f"{m['de']} pasó a {m['a']}, fuera de la vista; su ruta y sus identificadores no cambian")
+    if s.get("mover"):
+        # sobre la copia (P68): primero se devuelve lo escrito, en su sitio; después se mueve en la computadora y en la copia
+        pasos.append("Después de devolver lo escrito (con todo en «written»), mueve en la computadora, por este orden: "
+                     + "; ".join(f"«{m['de']}» a «{m['a']}»" for m in s["mover"])
+                     + ". Con la consola de la computadora, `mkdir -p` de la carpeta de destino y `mv` (nunca copiar y borrar: "
+                     "se pierden el acceso limitado, los enlaces y el historial); sin ella, con el conector de Google Drive, "
+                     "moviendo el elemento a la carpeta «_ARCHIVO» (si no existe, se crea). Si un traslado falla, no se repite "
+                     "de otra forma: queda a la vista y se dice. Después, `espejo.py mover <copia> <de> <a>` por cada uno.")
     for a in s.get("ajenos") or []:
         h = (a.get("hora") or "")[11:16]
         llano.append(f"alguien más escribió {a['ruta']} {'mientras cerrábamos' if a.get('durante') else 'a las ' + h}; sumé lo de hoy encima"

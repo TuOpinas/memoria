@@ -113,11 +113,13 @@ The section is written by the person, by the `new` skill when creating the proje
 
 ### Un proyecto cerrado
 
-Cuando se cumple lo que dice la segunda frase de `Objetivo`, el responsable lo pide y el `Estatus` queda en una línea, la fecha y la frase en negrita, que empieza por **«Proyecto terminado el AAAA-MM-DD.»** y dice cómo acabó. A partir de ahí el proyecto no evoluciona: sus archivos siguen donde están, con el estado que tengan, y su `Siguientes pasos` dice que no queda ninguno propio.
+Cuando se cumple lo que dice la segunda frase de `Objetivo`, el responsable lo pide y el `Estatus` queda en una línea, la fecha y la frase en negrita, que empieza por **«Proyecto terminado el AAAA-MM-DD.»** y dice cómo acabó. A partir de ahí el proyecto no evoluciona: sus archivos se quedan con el estado que tengan, su `Siguientes pasos` dice que no queda ninguno propio, y su carpeta pasa a `<area>/_ARCHIVO/<proyecto>/` (contrato, sección 2; plugin 2.0.0).
+
+Un proyecto que no va a cumplir su objetivo también se cierra, sin quedarse a la vista para siempre: **«Proyecto archivado sin terminar el AAAA-MM-DD.»**. Es una de las tres salidas de un proyecto parado (treinta días o más sin sesión, con pasos abiertos y sin «en pausa»), que elige su responsable: retomarlo; ponerlo en pausa, con «en pausa», el motivo y una fecha de revisión en su `Estatus`; o archivarlo sin terminar. La tercera es solo de su responsable y va con su decisión, en la misma escritura, que dice qué pasos se dejan y cuáles pasan a qué proyecto. Para todo lo demás cuenta como cerrado.
 
 Lo que cambia es el índice. En el bloque `Proyectos` de su `area.md` **un proyecto cerrado ocupa una línea y no desglosa sus entregables**, y el `Estatus` del área no le dedica línea. Quien necesite el detalle abre su `proyecto.md`.
 
-Un proyecto cerrado no se borra ni se saca de la raíz. Se sigue citando, sus entregables vigentes se siguen consumiendo y su `decisiones.md` sigue explicando por qué las cosas están como están.
+Un proyecto cerrado no se borra ni se saca de la raíz: pasa a `_ARCHIVO` de su área sin cambiar de nombre. Se sigue citando por su `area/proyecto`, sus entregables vigentes se siguen consumiendo y su `decisiones.md` sigue explicando por qué las cosas están como están. Reabrirlo es devolver su carpeta a su sitio, con un `Estatus` que ya no lo cierra.
 
 ### Plazos: en tiempo de trabajo con IA
 
@@ -236,7 +238,7 @@ Inmediatamente después va el título en `#`, para que quien abra el archivo sin
 
 - `borrador`: no se puede consumir todavía. Da igual si está a medias, terminado esperando al responsable, o adoptado de otro sitio sin revisar
 - `vigente`: aprobado, se puede construir encima
-- `reemplazado`: superado. Requiere una clave más, `reemplazado_por`, con la ruta del sustituto
+- `reemplazado`: superado. Requiere una clave más, `reemplazado_por`, con la ruta del sustituto. Un entregable reemplazado pasa a `entregables/_ARCHIVO/` en la misma escritura (contrato, sección 2)
 
 El paso a `vigente` lo pide siempre el responsable del proyecto de forma explícita y tiene requisitos: los aplica el anexo `publish.md`, junto a este archivo. Nada más cambia ese estado por su cuenta. Que un borrador esté a medias o terminado se dice en el `Estatus` de `proyecto.md`.
 
@@ -278,7 +280,7 @@ Valen para todas las skills y no se repiten en ninguna. Cada skill añade las su
 14. No poner número de fase, fecha ni versión del propio archivo en el nombre de un archivo o de una carpeta. Las excepciones: el registro archivado por año (sección 8) y un número que identifica el asunto, cuando cada archivo es un documento distinto y no una versión del mismo (contrato, sección 6).
 15. No crear carpetas que la estructura no contempla, ni un `AGENTS.md` u otro archivo de instrucciones para la IA, ni un índice a mano, ni una carpeta de borradores, ni escribir rutas absolutas en ningún archivo.
 16. No dejar dentro de la raíz el almacén de datos de una aplicación, ni apuntar una aplicación a que escriba ahí.
-17. No borrar un entregable superado. Pasa a `reemplazado` con `reemplazado_por`, porque alguien puede tenerlo citado.
+17. No borrar un entregable superado. Pasa a `reemplazado` con `reemplazado_por` y a `entregables/_ARCHIVO/`, sin cambiar de nombre, porque alguien puede tenerlo citado: la cita se sigue resolviendo ahí.
 18. No llevar a la raíz de una organización ningún hecho que venga de otra raíz, ni siquiera para comparar, salvo por un traspaso que la persona pidió y confirmó pieza a pieza (sección 1, «Independencia entre raíces»).
 19. No guardar estado del método en la memoria del modelo ni en la memoria de proyecto de Claude. Si un dato importa, va a un `.md` de la carpeta.
 20. No dejar en `entregables/` lo que no puede salir del proyecto. Si no se lo puedo dar a nadie de fuera, va a `taller/`.

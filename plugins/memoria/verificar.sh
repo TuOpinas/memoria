@@ -138,10 +138,19 @@ for extra in ("base/ajustes.md", "base/plantillas"):
     if os.path.exists(os.path.join(raiz, extra)):
         h("ya no existe en el método", extra, "lo propio de la organización va en guia.md")
 
+ARCHIVO = "_ARCHIVO"   # lo cerrado fuera de la vista (2.0.0, P68): la única excepción a la regla de nombres
 areas = []
 for nombre in ls(raiz):
     ruta = os.path.join(raiz, nombre)
     if nombre.startswith("."):
+        continue
+    if nombre == ARCHIVO and os.path.isdir(ruta):
+        # las áreas archivadas: siguen siendo áreas, con su fila en guia.md, y se revisan como las demás
+        for _n in ls(ruta):
+            if not _n.startswith(".") and os.path.isdir(os.path.join(ruta, _n)):
+                areas.append((_n, os.path.join(ruta, _n)))
+            elif not _n.startswith("."):
+                h("archivo suelto en _ARCHIVO/", rel(os.path.join(ruta, _n)), "en _ARCHIVO/ de la raíz solo van áreas archivadas")
         continue
     if os.path.isfile(ruta):
         if nombre not in SUELTOS_OK:
@@ -190,7 +199,8 @@ if guia_txt:
             # por el encabezado: «Responsable» y «Acceso» desde la 1.22; «Dueño» y sin «Acceso» hasta la 1.21
             n_ = [re.sub(r"[*_`]", "", x).strip().lower() for x in celdas]
             pos = lambda *ns, d=None: next((i for i, x in enumerate(n_) if x in ns), d)
-            col = {"resp": pos("responsable", "dueño", "dueno", d=2), "cuenta": pos("cuenta", "colabora", d=3), "lee": pos("quién la lee", "quien la lee", d=4), "acceso": pos("acceso")}
+            col = {"resp": pos("responsable", "dueño", "dueno", d=2), "cuenta": pos("cuenta", "colabora", d=3), "lee": pos("quién la lee", "quien la lee", d=4), "acceso": pos("acceso"),
+                   "que": pos("qué es", "que es", "qué lleva", "que lleva", d=1)}
             cab_guia = celdas
             NUEVA = columnas_personas(celdas)["cuenta"] is None and columnas_personas(celdas)["colabora"] is not None
             if NUEVA and not REG["hay"]:
@@ -204,7 +214,7 @@ if guia_txt:
         minimo = max(v for v in col.values() if v is not None) + 1
         if len(celdas) < minimo:
             h("fila de la tabla de áreas con columnas de menos", "guia.md", "«%s» tiene %d y hacen falta %d (%s)" % (slug, len(celdas), minimo, "área, qué es, responsable, cuenta, quién la lee, acceso" if col["acceso"] is not None else "área, qué es, dueño, cuenta, quién la lee")); continue
-        guia_areas[slug] = {"dueno": celdas[col["resp"]], "cuenta": celdas[col["cuenta"]]}
+        guia_areas[slug] = {"dueno": celdas[col["resp"]], "cuenta": celdas[col["cuenta"]], "que": celdas[col["que"]] if len(celdas) > col["que"] else ""}
         if col["acceso"] is not None and acceso_de(celdas[col["acceso"]]) is None:
             h("columna Acceso sin «Abierta» ni «Restringida»", slug, "dice «%s»" % celdas[col["acceso"]])
         _de, _co, _av = fila_cuentas(cab_guia, celdas, REG)
@@ -222,7 +232,7 @@ if guia_txt:
                     h("nombre que no está en «Quién es quién»", slug, "«%s», en «Quién la lee»" % _n)
         if not NUEVA and PALABRA_COLABORA.search(celdas[col["cuenta"]]) and not _co:
             h("«colabora:» sin cuentas en guia.md", slug, "detrás de «colabora:» van los correos de quienes colaboran, separados por comas")
-        if not os.path.isdir(os.path.join(raiz, slug)):
+        if not os.path.isdir(os.path.join(raiz, slug)) and not os.path.isdir(os.path.join(raiz, ARCHIVO, slug)):   # archivada (P68)
             if area_restringida(celdas, cab_guia):
                 # restringida: en Drive, a quien no la lee ni le llega la carpeta; no se propone crearla ni quitarla (1.26.6)
                 notas_personas.append("el área restringida %s no está en esta copia de la carpeta: si existe, la verifica su responsable" % slug)
@@ -303,8 +313,13 @@ for area, aruta in areas:
         h("area.md sin bloque Proyectos", rel(amd))
     bloque = seccion_proyectos(txt)
 
-    for proj in ls(aruta):
-        pruta = os.path.join(aruta, proj)
+    _en_archivo = os.path.basename(os.path.dirname(aruta)) == ARCHIVO
+    if _en_archivo and guia_txt and area in guia_areas and not re.match(r"^[\s*_`«\"]*Archivada el\s*20\d\d-\d\d-\d\d", guia_areas[area].get("que", ""), re.I):
+        h("área en _ARCHIVO/ que su fila de guia.md no da por archivada", area, "«Qué es» empieza por «Archivada el AAAA-MM-DD.» o el área vuelve a su sitio")
+    _proyectos = [(p_, os.path.join(aruta, p_), False) for p_ in ls(aruta) if p_ != ARCHIVO]
+    if os.path.isdir(os.path.join(aruta, ARCHIVO)):
+        _proyectos += [(p_, os.path.join(aruta, ARCHIVO, p_), True) for p_ in ls(os.path.join(aruta, ARCHIVO))]
+    for proj, pruta, _cerrado_aqui in _proyectos:
         if not os.path.isdir(pruta) or proj.startswith("."):
             continue
         if not nombre_ok(proj) or nombre_con_orden_version_o_fecha(proj):
@@ -322,6 +337,8 @@ for area, aruta in areas:
         for x in ls(pruta):
             xr = os.path.join(pruta, x)
             if os.path.isdir(xr) and x not in ("entregables", "taller", "fuentes", "restringido") and not x.startswith("."):
+                if x == ARCHIVO:
+                    h("_ARCHIVO/ donde no va", rel(xr), "va en la raíz, en un área o en entregables/ de un proyecto"); continue
                 h("carpeta que la estructura no contempla", rel(xr))
             if x.lower() in PROHIBIDAS:
                 h("carpeta prohibida", rel(xr))
@@ -337,6 +354,20 @@ for area, aruta in areas:
                 gr = os.path.join(sruta, g)
                 if sub == "taller" and g in ("decisiones.md", "sesiones.md"):
                     h("registro dentro de taller/", rel(gr), "los registros del proyecto son los de su raíz")
+                if g == ARCHIVO and os.path.isdir(gr):
+                    if sub != "entregables":
+                        h("_ARCHIVO/ donde no va", rel(gr), "en un proyecto solo dentro de entregables/")
+                        continue
+                    # lo reemplazado (P68): ninguno vigente, y con su grupo si lo tenía
+                    for gg in ls(gr):
+                        ggr = os.path.join(gr, gg)
+                        _fs = [ggr] if os.path.isfile(ggr) else [os.path.join(ggr, x) for x in ls(ggr) if os.path.isfile(os.path.join(ggr, x))] if os.path.isdir(ggr) and not gg.startswith(".") else []
+                        for _f in _fs:
+                            if _f.endswith(".md"):
+                                _efm, _ = cabecera(_f)
+                                if _efm and re.search(r"^estado: *vigente", _efm, re.M):
+                                    h("entregable vigente en _ARCHIVO/", rel(_f), "lo de _ARCHIVO/ ya no está en vigor: vuelve a entregables/ o pasa a reemplazado")
+                    continue
                 if os.path.isdir(gr) and not g.startswith("."):
                     if sub != "fuentes" and (not nombre_ok(g) or nombre_con_orden_version_o_fecha(g)):
                         h("nombre de carpeta", rel(gr))
@@ -354,7 +385,9 @@ for area, aruta in areas:
         # el bloque Proyectos tiene que listar todos los entregables vigentes,
         # salvo en un proyecto cerrado, que ocupa solo su línea
         pfm, ptxt = cabecera(os.path.join(pruta, "proyecto.md"))
-        cerrado = "Proyecto terminado el" in ptxt
+        cerrado = bool(re.search(r"Proyecto (?:terminado|archivado sin terminar) el", ptxt or ""))
+        if _cerrado_aqui and not cerrado:
+            h("proyecto abierto en _ARCHIVO/", rel(pruta), "lo de _ARCHIVO/ está cerrado: si se reabre, la carpeta vuelve a su sitio")
         if re.search(r"^## (En corto|Estado actual|Terminado significa)\s*$|^(Dueñ[oa]|Consumen esto):", ptxt or "", re.M) or \
                 any(os.path.isfile(os.path.join(pruta, x, "enlaces.md")) for x in ("fuentes", "restringido")):
             anterior.append(rel(os.path.join(pruta, "proyecto.md")))

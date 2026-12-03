@@ -65,6 +65,12 @@ class Pack:
     # Estatus bullets, as heading_key() leaves them
     status_fields: dict = field(default_factory=dict)
     finished_marker: str = ""
+    # what is no longer in force (2.0.0, P68): the reserved folder, the Estatus of a project archived without finishing,
+    # and how an archived area says so in its guia.md row («Qué es») and in its area.md Estatus
+    archive: str = ""
+    archived_marker: str = ""
+    area_archived_row: str = ""
+    area_archived_status: str = ""
     # decisiones.md: (lowercase prefix, record field)
     decision_fields: tuple = ()
     pending_confirmation: str = ""
@@ -118,6 +124,8 @@ ES = Pack(
     restricted_line=r"restringid[oa]",
     status_fields={"se completo": "completed", "siguiente": "next", "falta decidir": "to_decide", "preocupa": "concern"},
     finished_marker="Proyecto terminado el",
+    archive="_ARCHIVO", archived_marker="Proyecto archivado sin terminar el",
+    area_archived_row="Archivada el", area_archived_status="Área archivada el",
     decision_fields=(("decidió:", "decided_by"), ("decidio:", "decided_by"), ("por qué:", "why"), ("por que:", "why"),
                      ("descartamos:", "discarded"), ("descartado:", "discarded"), ("afecta a:", "affects"),
                      ("planteó:", "raised_by"), ("planteo:", "raised_by"), ("cuestiona a:", "challenges"),

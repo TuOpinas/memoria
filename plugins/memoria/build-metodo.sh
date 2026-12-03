@@ -48,6 +48,8 @@ base/              contexto.md, glosario.md, sistemas.md: se leen cuando hacen f
     taller/        lo que se escribe para llegar ahí
     fuentes/       lo que llegó de fuera, tal cual
     restringido/   lo que no lee todo el equipo (si existe)
+  _ARCHIVO/        los proyectos cerrados del área
+_ARCHIVO/          las áreas archivadas
 ```
 
 Un `.md` empieza con su cabecera (`estado`, `actualizado` y, en `entregables/` y `taller/`, `aportacion` y `basado_en`), salvo `guia.md`, `metodo.md` y lo de `fuentes/`. `estado` es `borrador`, `vigente` o `reemplazado` (con `reemplazado_por`).
@@ -60,7 +62,8 @@ Un `.md` empieza con su cabecera (`estado`, `actualizado` y, en `entregables/` y
 - **Lo restringido no sale.** Una carpeta que no se deja leer no se adivina, y nada que lee todo el equipo nombra ni resume un archivo restringido.
 - **Las fechas son las del día en la zona horaria de la organización**, `AAAA-MM-DD`; no la de un servidor en UTC.
 - **Nombres**: minúsculas, guiones, sin acentos, sin fechas ni versiones (`flujo-aprobacion.md`). Sin carpetas `varios`, `otros`, `temp` ni `borrador`, sin rutas absolutas, sin archivos de instrucciones para la IA.
-- **Un entregable superado no se borra**: pasa a `reemplazado`. Ninguna cifra sin fecha ni fuente; un hueco se marca como hueco.
+- **Un entregable superado no se borra**: pasa a `reemplazado` y a `entregables/_ARCHIVO/`. Ninguna cifra sin fecha ni fuente; un hueco se marca como hueco.
+- **Lo que ya no está en vigor sale de la vista, sin cambiar de nombre.** Un proyecto cerrado va a `<area>/_ARCHIVO/`, un área archivada a `_ARCHIVO/` de la raíz (con su fila en `guia.md`) y un entregable reemplazado a `entregables/_ARCHIVO/`, moviendo la carpeta o el archivo, nunca copiándolo. `_ARCHIVO` no cuenta en ninguna ruta ni identificador: una cita se busca en su sitio y después ahí.
 
 ## Abrir
 

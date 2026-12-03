@@ -31,7 +31,17 @@ REGISTERS = frozenset({"decisions"})   # enough for the challenge index across t
 
 
 def _skip_at_root(lang: Pack) -> set:
-    return {lang.base, OUTPUTS, lang.sources, lang.workshop, lang.restricted}
+    return {lang.base, OUTPUTS, lang.sources, lang.workshop, lang.restricted} | ({lang.archive} if lang.archive else set())
+
+
+def _where(st: Storage, rel: str, marker: str, lang: Pack) -> str:
+    """Where a logical folder is (2.0.0, P68): in its place or in an `_ARCHIVO`, found by the file that marks it
+    (area.md, proyecto.md); its place when none is found. The identifier never carries `_ARCHIVO`."""
+    from .archive import physical_candidates
+    for c in physical_candidates(rel, lang):
+        if _has(st, _j(c, marker)):
+            return c
+    return rel
 
 
 def _never_read(lang: Pack) -> set:
@@ -101,7 +111,7 @@ def load_project(st: Storage, area: Area, slug: str, lang: Pack, parts: Iterable
     first line of «Tema»."""
     parts = _parts(parts)
     index = area.index.get(slug)
-    base = _j(area.slug, slug)
+    base = _where(st, _j(area.slug, slug), lang.project_file, lang)   # in place, or a closed project in _ARCHIVO (P68)
     if index is None or index.restricted or area.restricted:
         return Project(area=area.slug, slug=slug, restricted=True, index=index)
     if not parts:
@@ -180,19 +190,23 @@ def load_root(source: Union[Storage, str, os.PathLike], language: Optional[str] 
         want = lambda a, p: f"{a}/{p}" in keys
     rows = {row.slug: row for row in r.area_rows}
     top = set(_dirs(st, ""))
-    slugs = [s for s in rows if s in top]
+    archived = set(_dirs(st, lang.archive)) if lang.archive and lang.archive in top else set()   # archived areas (P68)
+    slugs = [s for s in rows if s in top or s in archived]
     slugs += [s for s in sorted(top) if s not in slugs and s not in _skip_at_root(lang) and _has(st, _j(s, lang.area_file))]
     for s in slugs:
+        apath = s if s in top else _j(lang.archive, s)
         row = rows.get(s)
         restricted = row.restricted if row else True   # an area the table does not declare is not read
         if restricted:
             area = Area(slug=s, row=row, restricted=True)
         else:
-            area = parse.area_file(s, _text(st, _j(s, lang.area_file)) or "", lang, r.warnings)
+            area = parse.area_file(s, _text(st, _j(apath, lang.area_file)) or "", lang, r.warnings)
             area.row = row
-        sub = set(_dirs(st, s)) if not restricted else set()
+        sub = set(_dirs(st, apath)) if not restricted else set()
+        if not restricted and lang.archive in sub:   # its closed projects keep their slug (P68)
+            sub = (sub - {lang.archive}) | set(_dirs(st, _j(apath, lang.archive)))
         names = list(area.index)
-        names += [n for n in sorted(sub) if n not in names and _has(st, _j(s, n, lang.project_file))]
+        names += [n for n in sorted(sub) if n not in names and _has(st, _j(_where(st, _j(s, n), lang.project_file, lang), lang.project_file))]
         area.projects = [load_project(st, area, p, lang, parts if want(s, p) else (), year)
                          for p in names if p in sub or p in area.index]
         r.areas.append(area)

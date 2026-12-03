@@ -339,6 +339,13 @@ from context_core.compat import (CORREO, registro_personas, persona, nombres_de,
                                  descontado)
 from context_core.minimum import puerta_de_escritura, RECETA_ACTUALIZAR, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
 from context_core.development import seccion_desarrollo, piezas_faltantes, PATH_KEYS as CLAVES_RUTA  # noqa: E402
+# lo cerrado fuera de la vista (2.0.0, P68): una ruta se busca en su sitio y después en _ARCHIVO, sin que cambie su nombre
+from context_core.archive import resolver, ruta_logica, carpetas_de_proyectos, tipo_de_cierre  # noqa: E402
+
+
+def _F(rel):
+    """La ruta física de una ruta lógica de la raíz: en su sitio o en _ARCHIVO (P68)."""
+    return resolver(RAIZ, rel)
 # --- fin de quién escribe ---
 def cuentas_que_construyen(kit, rol="Construye"):
     """Las cuentas que construyen un proyecto de desarrollo (1.32.0, P35): las de «Construye», por su correo o, sin él, por
@@ -580,9 +587,9 @@ if ACTIVO and "/" not in ACTIVO:
     for a in areas:
         if a["restringida"] and not (CUENTA and CUENTA in (a["cuentas_dueno"] | a["colaboran"])):
             continue
-        t_ = leer(RAIZ / a["slug"] / "area.md")
+        t_ = leer(_F(f"{a['slug']}/area.md"))
         for slug, d in (indice_proyectos(t_).items() if t_ is not None else ()):
-            tp_ = None if declarado(d["linea"]) else _leer_callado(RAIZ / a["slug"] / slug / "proyecto.md")
+            tp_ = None if declarado(d["linea"]) else _leer_callado(_F(f"{a['slug']}/{slug}/proyecto.md"))
             if tp_ is None:
                 continue
             if _clave_titulo(_titulo_de(tp_) or slug) == _clave_titulo(ACTIVO):
@@ -599,7 +606,7 @@ if CUENTA:
     colab = [a["slug"] for a in areas if CUENTA in a["colaboran"] and CUENTA not in a["cuentas_dueno"]]
     proy_co = []
     if ACTIVO and "/" in ACTIVO and ACTIVO.split("/")[0] not in mias + colab:
-        tp_ = leer(RAIZ / ACTIVO / "proyecto.md")
+        tp_ = leer(_F(f"{ACTIVO}/proyecto.md"))
         if tp_ and CUENTA in escriben_en(seccion(cabecera(tp_)[1], "Quién participa"), REG if REG["hay"] else None):
             proy_co = [ACTIVO]
     donde_ = ", ".join([f"{s} (responsable)" for s in mias] + [f"{s} (colabora)" for s in colab] + [f"{s} (colabora en el proyecto)" for s in proy_co])
@@ -718,7 +725,7 @@ def motivo_area(slug):
     if a and a["restringida"] and not de_la_cuenta(a):
         lect = lectores_de(a["lectores"])
         return f"restringida{' ' + lect if lect else ''}; si hace falta acceso, se pide a {quien}"
-    if not (RAIZ / slug).exists():
+    if not _F(slug).exists():
         if a and de_la_cuenta(a):
             return "es de esta cuenta, pero su carpeta aún no se creó o no está sincronizada en esta computadora"
         return f"aún no se creó, no está sincronizada en esta computadora o la cuenta no tiene acceso; responde {quien}"
@@ -939,13 +946,13 @@ def _proyectos():
         if a["restringida"] and not de_la_cuenta(a):
             # lo restringido no sale salvo que la cuenta sea de esa área o el proyecto activo esté dentro
             PROYECTOS_LISTA.append((a["slug"], None, motivo_area(a["slug"]), "")); continue
-        t = leer(RAIZ / a["slug"] / "area.md")
+        t = leer(_F(f"{a['slug']}/area.md"))
         if t is None:
             PROYECTOS_LISTA.append((a["slug"], None, motivo_area(a["slug"]), "")); continue
         for slug, d in indice_proyectos(t).items():
             # la mínima no abre ningún proyecto.md (1.22.1): corre sobre una copia que no los trae (#2026-11-30); un
             # proyecto declarado restringido va sin título, y quien lo lee lo abre por su carpeta
-            tit = "" if MINIMA or declarado(d["linea"]) else _titulo_de(_leer_callado(RAIZ / a["slug"] / slug / "proyecto.md"))
+            tit = "" if MINIMA or declarado(d["linea"]) else _titulo_de(_leer_callado(_F(f"{a['slug']}/{slug}/proyecto.md")))
             PROYECTOS_LISTA.append((a["slug"], slug, d["linea"], tit))
     return PROYECTOS_LISTA
 
@@ -991,8 +998,8 @@ if "/" not in ACTIVO:
 area_activa = ACTIVO.split("/")[0]
 
 # ---------- nivel 1 ----------
-pc = RAIZ / ACTIVO
-area_txt = leer(RAIZ / area_activa / "area.md")
+pc = _F(ACTIVO)
+area_txt = leer(_F(f"{area_activa}/area.md"))
 titulo(f"AREA {area_activa} · bloque Proyectos")
 print(seccion(cabecera(area_txt)[1], "Proyectos") if area_txt is not None else f"(no se pudo leer area.md: {motivo_area(area_activa)})")
 tp = leer(pc / "proyecto.md")
@@ -1153,7 +1160,8 @@ def segundos(p):
         return None
 ultima_ses = ultima_real
 # «Proyecto terminado el …» abre el Estatus desde la 1.22; hasta la 1.21, Estado actual o En corto
-cerrado = any(re.search(r"Proyecto terminado el\s*20\d\d-\d\d-\d\d", seccion(cabecera(tp)[1], n_)) for n_ in ("Estatus", "Estado actual", "En corto"))
+# cerrado: «Proyecto terminado el …» o, desde 2.0.0 (P68), «Proyecto archivado sin terminar el …»; la regla es una, en context_core
+cerrado = tipo_de_cierre(cabecera(tp)[1] or "") is not None
 
 titulo("ENTREGABLES (cabeceras)")
 avisos = []
@@ -1180,7 +1188,8 @@ for n in nombres:
     mas_nuevas = []
     for b in (base if est not in ("reemplazado",) else []):
         b_ = re.sub(r"^\./", "", b.strip("`"))
-        for c in (pc / b_, RAIZ / b_):
+        # una cita a entregables/x.md se busca en su sitio y después en _ARCHIVO (P68)
+        for c in (_F(ruta_logica(pc.relative_to(RAIZ).as_posix()) + "/" + b_), _F(b_)):
             partes_c = c.relative_to(RAIZ).parts if RAIZ in c.parents else ()
             if not b_.endswith(".md") or not partes_c or partes_c[0] == "base" or {"restringido", "fuentes", "taller"} & set(partes_c):
                 break   # no se abre: sin cabecera que comparar, o de donde abrir no lee
@@ -1268,6 +1277,19 @@ _m_pasos = re.search(r"^## Siguientes pasos[ \t]*\n(.*?)(?=^## |\Z)", tp or "", 
 _n_pasos = len(re.findall(r"^(?:[-*+]|\d+[.)])\s", _m_pasos.group(1), re.M)) if _m_pasos else 0
 if _n_pasos > 10:
     avisos.append(f"«Siguientes pasos» tiene {_n_pasos} pasos y lleva diez como mucho: se ordena una vez con la persona, cuando ella quiera; ni la apertura ni el cierre mueven nada.")
+# un proyecto parado (P68): treinta días o más sin sesión, con pasos abiertos y sin «en pausa» en su Estatus. Tiene tres
+# salidas y las elige su responsable; archivarlo sin terminar va con su decisión, que dice qué pasos se dejan y cuáles pasan
+# a otro proyecto (decisionbits-product/method#2026-12-02-7)
+_est_p = seccion(cabecera(tp)[1], "Estatus") if tp else ""
+if not cerrado and _n_pasos and fecha_ok(ultima_ses) and (HOY - datetime.date.fromisoformat(ultima_ses)).days >= 30 \
+        and not re.search(r"\ben pausa\b", _est_p, re.I):
+    _m_resp = re.search(r"^\s*[-*]?\s*\**\s*(?:responsable|due[ñn][oa])\s*\**\s*:\s*\**\s*([^(\n·]+)", seccion(cabecera(tp)[1], "Quién participa"), re.I | re.M)
+    _a_act = next((x for x in areas if x["slug"] == area_activa), None)
+    _resp = (_m_resp.group(1).strip(" *") if _m_resp else "") or (solo_nombre(_a_act["dueno"]) if _a_act else "su responsable")
+    avisos.append(f"Proyecto parado: {(HOY - datetime.date.fromisoformat(ultima_ses)).days} días sin sesión (la última, el {ultima_ses}) y "
+                  f"{_n_pasos} {'paso abierto' if _n_pasos == 1 else 'pasos abiertos'}. Tiene tres salidas y las elige {_resp}, su responsable: "
+                  "retomar el proyecto; ponerlo en pausa con una fecha de revisión en su Estatus; o archivar sin terminar, con su decisión, "
+                  "que dice qué pasos se dejan y cuáles pasan a otro proyecto.")
 
 if SIN_FECHAS and ultima_ses and not cerrado:
     # sin consola las fechas de verdad solo están en el listado de la computadora (device_list_dir, en milisegundos):
@@ -1388,7 +1410,7 @@ if KIT.found:
                 _sin_listado.append(r)
                 return True    # sin listado que la cubra no se sabe: no se da por que falta
             return v
-        return (RAIZ / r).is_file()
+        return _F(r).is_file()
 
     for m in piezas_faltantes(KIT, _existe):
         if m.reason == "vacía" and any(f"en {m.key} " in w for w in KIT.warnings):
@@ -1475,18 +1497,16 @@ def proyectos_legibles():
     for a in areas:
         if a["restringida"] and a["slug"] != area_activa:
             continue
-        carpeta = RAIZ / a["slug"]
+        carpeta = _F(a["slug"])
         t = leer(carpeta / "area.md")
         idx = indice_proyectos(t) if t is not None else {}
-        try:
-            hijos = sorted(n for n in os.listdir(carpeta) if (carpeta / n / "decisiones.md").is_file()) if carpeta.is_dir() else []
-        except OSError:
-            hijos = []
-        for slug in hijos:
+        # los proyectos en su sitio y los de _ARCHIVO del área (P68): uno cerrado sigue avisando a quien nombra
+        hijos = [(n, d) for n, d, _ in carpetas_de_proyectos(carpeta) if (d / "decisiones.md").is_file()] if carpeta.is_dir() else []
+        for slug, d in hijos:
             # un proyecto sin línea en el índice de su área no se sabe si es restringido: no se mira, como en el tablero
             if f"{a['slug']}/{slug}" != ACTIVO and (slug not in idx or declarado(idx[slug]["linea"])):
                 continue
-            yield a["slug"], slug, carpeta / slug
+            yield a["slug"], slug, d
 
 
 afecta = []
@@ -1529,7 +1549,7 @@ viejos = len(afecta) - len(nuevos)
 # («sesiones (1).md», «proyecto [Conflict].md»). Solo cuenta una copia cuyo original está al lado. Van primero: hasta
 # juntarlas, una de las dos versiones no la lee nadie.
 CONFLICTO = re.compile(r"^(?P<base>.+?)\s*(\(\d+\)|\[[^\]]*conflict[^\]]*\])\.md$", re.I)
-for carpeta_, donde_ in ((pc, "este proyecto"), (RAIZ / area_activa, f"el área {area_activa}"), (RAIZ, "la raíz")):
+for carpeta_, donde_ in ((pc, "este proyecto"), (_F(area_activa), f"el área {area_activa}"), (RAIZ, "la raíz")):
     try:
         nombres_ = sorted(os.listdir(carpeta_))
     except OSError:

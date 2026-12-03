@@ -161,7 +161,23 @@ RAIZ/
         inventario.md   (opcional)
       restringido/      (opcional: lo que no puede leer todo el equipo)
         inventario.md
+    _ARCHIVO/           (los proyectos cerrados del área)
+  _ARCHIVO/             (las áreas archivadas)
 ```
+
+Dentro de un proyecto, `entregables/_ARCHIVO/` guarda los entregables reemplazados.
+
+### Lo que ya no está en vigor, fuera de la vista
+
+La carpeta tiene que servir a quien la abre sin Claude, para mirar algo o después de dejar el producto, y lo que esa persona ve tiene que estar en vigor (decisionbits-product/method#2026-12-02-7, plugin 2.0.0). Por eso lo que ya no lo está va a una carpeta reservada, `_ARCHIVO`:
+
+- **Un proyecto cerrado** va a `<area>/_ARCHIVO/<proyecto>/` al cerrarse («Proyecto terminado el …» o «Proyecto archivado sin terminar el …», `escribir.md`). Reabrirlo es devolver la carpeta a su sitio.
+- **Un área archivada** va a `_ARCHIVO/<area>/` en la raíz cuando todos sus proyectos están cerrados o se movieron. Conserva su fila en la tabla de áreas de `guia.md`, que es lo que dice quién escribe y la única autoridad de que está archivada: su «Qué es» empieza por «Archivada el AAAA-MM-DD.», y el `Estatus` de su `area.md` por «Área archivada el AAAA-MM-DD.» y dice adónde fue lo que seguía vivo.
+- **Un entregable reemplazado** va a `entregables/_ARCHIVO/` de su proyecto en el mismo acto que lo reemplaza, con su carpeta de agrupación si la tenía.
+
+`_ARCHIVO` **no cuenta en ninguna ruta ni en ningún identificador**: `area/proyecto`, los identificadores de las decisiones, «Afecta a» y `basado_en` se quedan como se escribieron. Quien lee una ruta la busca en su sitio y, si no está, en el `_ARCHIVO` que le toca (sección 12); una cita a `entregables/x.md` se resuelve así. Nada se borra ni cambia de nombre al moverse, y un traslado es siempre un cambio de sitio de la misma carpeta o del mismo archivo, nunca una copia: así conserva su acceso limitado, sus enlaces y su historial. Lo que hay en vista lo mueven el cierre de sesión (un proyecto que se cierra, un entregable que se reemplaza) y el mantenimiento de la carpeta (lo que ya estaba cerrado, archivado o reemplazado), siempre con el sí de su responsable. El primer traslado sube la «Versión mínima del plugin» de la raíz a la versión que trae `_ARCHIVO`, porque un plugin anterior no lo busca ahí.
+
+Como un nombre archivado sigue siendo dueño de sus citas, no se reutiliza: no se crea un proyecto con el nombre de uno de `<area>/_ARCHIVO/`, ni un entregable con el de uno de `entregables/_ARCHIVO/`, ni se cierra o reemplaza algo cuyo sitio en el archivo ya está ocupado.
 
 Tres niveles: área, proyecto, carpeta del proyecto. Un cuarto nivel significa que ahí había dos proyectos, con una excepción: dentro de `entregables/`, `taller/` y `fuentes/` se permite **un** nivel de agrupación cuando hay material suficiente para que la lista deje de leerse; el nombre de la subcarpeta sigue la convención de nombres y no lleva número de fase. Antes de crearla vale la pena probar con el asunto por delante del nombre del archivo, que agrupa igual en el listado y no añade nivel. `restringido/` no admite ninguno: es plano.
 
@@ -288,6 +304,8 @@ Minúsculas, guiones en vez de espacios, sin acentos ni eñes, sin fechas ni nú
 
 El nombre de un archivo es estable durante toda su vida. El historial de versiones lo lleva la carpeta compartida (Drive, OneDrive…), el estado lo lleva la cabecera y el orden de las fases lo cuenta `proyecto.md`.
 
+**`_ARCHIVO` es la única excepción** (sección 2): empieza por guion bajo y va en mayúsculas para que se ordene arriba en Finder, en el Explorador de Windows y en Drive, y no se confunda con un área, un proyecto ni un documento. Solo existe en la raíz, en un área y dentro de `entregables/`, y no forma parte de ninguna ruta ni de ningún identificador. En SharePoint su orden no se comprobó, y puede quedar entre las carpetas vivas (hueco aceptado por Juanjo Jiménez-Alfaro el 2026-12-02).
+
 Las carpetas de área y de proyecto siguen la misma regla, y por una razón más: una referencia `area/proyecto#AAAA-MM-DD` en `Afecta a` o `Reemplaza` solo se resuelve con nombres así. `Ventas Norte/cuentas` no la encuentra nadie, y sin dar error.
 
 ### El nombre de una carpeta compartida
@@ -376,6 +394,8 @@ Con eso ya se sabe qué existe, de quién es y dónde está. Todo lo demás se p
 | Un archivo de `fuentes/` | el trabajo del día lo pide, por su nombre |
 
 On a complex question the session considers other areas and projects, and says what it did not read.
+
+**Lo que está en `_ARCHIVO`** (sección 2) se lee por su nombre de siempre: una ruta se busca en su sitio y, si no está, en `<area>/_ARCHIVO/`, en `_ARCHIVO/` de la raíz o en `entregables/_ARCHIVO/`. Que esté ahí no es que falte, y nada lo da por perdido: está cerrado, archivado o reemplazado. Lo de `entregables/_ARCHIVO/` nunca cuenta como vigente.
 
 Ningún nivel se salta: no se abre el cuerpo de un entregable sin haber visto su cabecera, ni un proyecto sin haber visto el bloque `Proyectos` de su área. Y se para en el primer nivel que responde: si `guia.md` ya dice quién lleva algo, ahí termina la lectura.
 

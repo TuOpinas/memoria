@@ -59,7 +59,7 @@ From `borrador` to `vigente`: the only moment a document becomes consumable by o
 **What I write**:
 
 1. `estado: vigente` and today in `actualizado`.
-2. If it replaces another deliverable, the old one goes to `reemplazado` with `reemplazado_por`.
+2. If it replaces another deliverable, the old one goes to `reemplazado` with `reemplazado_por`, and in the same `cerrar.py` call to `entregables/_ARCHIVO/` (2.0.0, P68): `cerrar.py` moves it when the call leaves it `reemplazado`, and over the copy the session moves it on the computer after returning (`session/cerrar.md`, «Out of view, after returning»). Its name does not change, and citations to it resolve there.
 3. Its line in the `Proyectos` block of `area.md`, under its project: its `aportacion` with today's date (with `cerrar.py`, the deliverable as `{"archivo": "x.md"}` in `area.entregables`).
 4. The line «Publicó:» of the session's entry, at closing: the deliverable goes in `publico` of `cambios.json` and `cerrar.py` writes it (`escribir.md`, format of `sesiones.md`), so the board counts it as published for whoever published it and as written for whoever wrote it.
 
