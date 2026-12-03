@@ -181,10 +181,8 @@ def escenarios(inf):
         vistas = por_clave(saca(d, "plan", "piezas"), "id")
         for pid, pa in (("P01", ""), ("P02", PARADA), ("P03", "")):
             clave(problemas, f"la pieza {pid}", vistas.get(pid), "para_antes", pa)
-    texto = pagina()
-    for cadena, que in ((PENDIENTE, "el rótulo de la marca"), (VENTANA_PENDIENTE, "el texto de la ventana")):
-        if cadena not in texto:
-            problemas.append(f"la página del tablero no tiene «{cadena}» ({que})")
+    # 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): la página del tablero ya no tiene columnas ni ventana de
+    # pieza, solo cada pieza con su estado; «Para antes» se sigue leyendo y lo pide la verificación, no la página
     inf.escenario("Una decisión pendiente se lee como tal", problemas)
 
     # 4 · El cierre de la fase se ve: «Horas de cierre» F1 «0,5» y F2 «1.5 h», con las horas de las piezas de 2 y P01
@@ -196,8 +194,7 @@ def escenarios(inf):
         fases(d, problemas, {
             "F1": {"horas": 1.25, "horas_cierre": 0.5, "horas_total": 1.75, "horas_faltan": 1.25},
             "F2": {"horas": 1.5, "horas_cierre": 1.5, "horas_total": 3, "horas_faltan": 3}})
-    if CIERRE not in pagina():
-        problemas.append(f"la página del tablero no tiene «{CIERRE}»: la columna no acaba con la línea del cierre")
+    # 2.0.0 (P61): sin columnas en la página, las horas del cierre se miran en los datos, no en «Cierre de fase»
     inf.escenario("El cierre de la fase se ve", problemas)
 
     # 4b · Añadido: sin horas en las piezas, la celda vacía es null y «1» cuenta solo: F1 todo null; F2 cierre 1, total 1,
@@ -218,9 +215,7 @@ def escenarios(inf):
         vistas = por_clave(saca(d, "plan", "piezas"), "id")
         for pid, t in (("P01", False), ("P02", False), ("P03", True)):
             clave(problemas, f"la pieza {pid}", vistas.get(pid), "tecnica", t)
-    texto = pagina()
-    if MARCA_TECNICA not in texto:
-        problemas.append(f"la página del tablero no tiene «{MARCA_TECNICA}»: la tarjeta no lleva el rótulo «técnica»")
+    # 2.0.0 (P61): sin tarjetas en la página, «técnica» se mira en los datos, no en la marca de la tarjeta
     inf.escenario("Una pieza técnica se marca", problemas)
 
     # 6 · Sin seguimiento, como hoy: «Seguimiento: por crear» y sin el archivo. Las piezas sin estado y con grupo null,

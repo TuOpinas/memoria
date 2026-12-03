@@ -9,10 +9,10 @@ import re
 from typing import Callable
 
 from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, DESIGN, PLAN, FOLLOW_UP, TO_BUILD,
-                          ARCHITECTURE)
+                          ARCHITECTURE, URL)
 
-__all__ = ["read_design", "read_plan", "read_follow_up", "design_detail_path", "development_view", "vista_desarrollo",
-           "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending",
+__all__ = ["read_design", "read_proposal", "drawing_pages", "DRAWING_PAGES", "read_plan", "read_follow_up", "design_detail_path", "development_view", "vista_desarrollo",
+           "drawings_view", "datos_por_grupos", "el_sistema", "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending",
            "phase_notes"]
 
 
@@ -190,6 +190,76 @@ def _known(flow, names: list, what: str, warn) -> list:
 
 
 _TECHNICAL = {key(x) for x in ("Datos", "Conceptos", "Componentes", "Infraestructura")}   # the architecture's, 2.0.0
+
+
+# ── 2.0.0 (P61): what the board shows of a development project, and its two drawing pages ───────────────────────────
+# The data model and the architecture are pages of their own, written beside the architecture by the development
+# skill's `dibujos.py` (decisionbits-product/plugin#2026-12-01-6); the board links them like a prototype when they exist.
+DRAWING_PAGES = (("modelo-de-datos.html", "Modelo de datos"), ("arquitectura.html", "Arquitectura"))
+_PROPOSAL_PARTS = (("Alcance", "alcance"), ("Lo que está abierto", "abierto"))
+_ITEM = re.compile(r"^\s*(?:\d+[.)]|[-*])\s+(.+)$", re.M)
+
+
+def drawing_pages(architecture_path: str) -> list:
+    """The two drawing pages of a project, [(path from the root, name)], beside its architecture."""
+    folder = architecture_path.rsplit("/", 1)[0] if "/" in architecture_path else ""
+    return [((folder + "/" if folder else "") + f, n) for f, n in DRAWING_PAGES]
+
+
+def _prototype(item: str):
+    """One bullet of «Prototipos»: a link or a path from the root, and what it shows («· fecha» dropped)."""
+    t = _clean(item).strip()
+    m = re.search(r"\[([^\]]+)\]\(([^)\s]+)\)", t) or re.search(r"`([^`]+)`", t)
+    if m and m.lastindex == 2:
+        target, rest = m.group(2), (t[:m.start()] + m.group(1) + t[m.end():])
+    elif m:
+        target, rest = m.group(1), t[:m.start()] + t[m.end():]
+    else:
+        first = t.split()[0] if t.split() else ""
+        target, rest = first, t[len(first):]
+    target = target.strip().rstrip(".,;")
+    if not target or not (URL.match(target) or "/" in target or "." in target):
+        return None
+    parts = [x.strip(" ·—-:") for x in re.split(r"\s+·\s+", rest.strip(" ·—-:")) if x.strip(" ·—-:")]
+    parts = [x for x in parts if not re.match(r"^\d{4}-\d{2}-\d{2}$", x)]
+    name = parts[0] if parts else target.rstrip("/").rsplit("/", 1)[-1]
+    return {"nombre": name, "url": target} if URL.match(target) else {"nombre": name, "ruta": target.lstrip("/")}
+
+
+def prototypes_of(design_text: str, section_prototypes=()) -> list:
+    """The prototypes of a project: those of the design's «Prototipos» (or «Prototipo») and those of the section's line,
+    once each, in that order."""
+    secs = _sections(design_text or "")
+    body = next((secs[k][1] for k in (key("Prototipos"), key("Prototipo"), key("Prototypes")) if k in secs), "")
+    out, seen = [], set()
+    for x in [m.group(1) for m in _ITEM.finditer(body)] + list(section_prototypes or []):
+        p = _prototype(x)
+        if p and (p.get("url") or p.get("ruta")) not in seen:
+            seen.add(p.get("url") or p.get("ruta"))
+            out.append(p)
+    return out
+
+
+def read_proposal(text: str) -> tuple:
+    """What the board shows of a design in «Qué es»: objective, scope as bullets and what does not enter, how it works,
+    rules and what is open, and `faltan` with the parts a design from before 2.0.0 lacks (Alcance, Lo que está abierto).
+    Warnings as [(part, text)]."""
+    base, warnings = read_design(text, technical=False)
+    warnings = [w for w in warnings if w[0] == "diseno"]   # the drawings' warnings go with their pages
+    secs = _sections(text)
+    out = {"objetivo": base["objetivo"], "alcance": [], "no_entra": "", "como_funciona": base["como_funciona"],
+           "reglas": base["reglas"], "abierto": [], "faltan": []}
+    for name, field in _PROPOSAL_PARTS:
+        k = key(name)
+        if k not in secs:
+            out["faltan"].append(name)
+            continue
+        body = secs[k][1]
+        out[field] = [_clean(m.group(1)) for m in _ITEM.finditer(body) if not m.group(1).strip().startswith("[")]
+        if field == "alcance":
+            m = re.search(r"^\s*\**\s*No entra\s*\**\s*:\s*\**\s*(.+?)\s*$", body, re.M)
+            out["no_entra"] = _clean(m.group(1)) if m and not m.group(1).startswith("[") else ""
+    return out, warnings
 
 
 def read_design(text: str, detail_text=None, detail_path: str = "", technical: bool = True) -> tuple:
@@ -620,11 +690,14 @@ def read_follow_up(text: str) -> tuple:
     return date, states
 
 
-def development_view(section: DevSection, read: Callable[[str], object]) -> dict:
-    """What the «Desarrollo» tab draws for a project with the section: the sources with their dates, the design, the plan
-    with each piece's state from the newest follow-up entry, and what could not be read or does not match. `read(path)`
-    gives the text of a path from the root, or None."""
+def development_view(section: DevSection, read: Callable[[str], object], drawings: bool = True) -> dict:
+    """What the board shows of a project with the section: the sources with their dates, the design, the plan with each
+    piece's state from the newest follow-up entry, and what could not be read or does not match. `read(path)` gives the
+    text of a path from the root, or None. Without `drawings` (the board since 2.0.0, P61) the design is only what
+    «Qué es» shows (`read_proposal`), with the project's `prototipos`, and no box of a drawing is read."""
     view = {"fuentes": {"diseno": None, "plan": None, "seguimiento": None}, "diseno": None, "plan": None, "avisos": []}
+    if not drawings:
+        view["prototipos"] = []
     say = lambda part, text: view["avisos"].append({"parte": part, "texto": text})
 
     def source(k, part):
@@ -640,12 +713,18 @@ def development_view(section: DevSection, read: Callable[[str], object]) -> dict
         return path, text
 
     path, text = source(DESIGN, "diseno")
-    arch = read(section.paths[ARCHITECTURE]) if text is not None and section.paths.get(ARCHITECTURE) else None
+    if not drawings:
+        if text is not None:
+            view["diseno"], w = read_proposal(text)
+            view["avisos"] += [{"parte": p, "texto": t} for p, t in w]
+            view["fuentes"]["diseno"] = {"ruta": path, "actualizado": _header(text).get("actualizado")}
+        view["prototipos"] = prototypes_of(text or "", section.prototypes)
+    arch = read(section.paths[ARCHITECTURE]) if drawings and text is not None and section.paths.get(ARCHITECTURE) else None
     if arch is not None:
         # 2.0.0 (P52): the design keeps what it is for and the architecture, generated from it, the technical tables;
         # the drawings read both as one, until they become pages of their own (P61)
         text = text + "\n\n" + re.sub(r"^---\n.*?\n---\n", "", _nfc(arch), count=1, flags=re.S)
-    if text is not None:
+    if drawings and text is not None:
         dp = design_detail_path(text)
         view["diseno"], w = read_design(text, read(dp) if dp else None, dp, technical=arch is not None or not section.prototypes)
         view["avisos"] += [{"parte": p, "texto": t} for p, t in w]
@@ -676,7 +755,8 @@ def development_view(section: DevSection, read: Callable[[str], object]) -> dict
                     p["estado"], p["fecha_estado"] = states[p["id"]], date
         if text is not None and date:
             outside, pending = read_outside_design(text), point4_pending(text)
-    _built(view, states if view["fuentes"]["seguimiento"] else {}, outside, pending)
+    if drawings:
+        _built(view, states if view["fuentes"]["seguimiento"] else {}, outside, pending)
     return view
 
 
@@ -704,5 +784,162 @@ def _built(view: dict, states: dict, outside: list, pending: bool = False) -> No
     if pending:
         design["punto4_pendiente"] = True
 
+
+
+# ── the drawings' data (1.30.0, P27 and P28), moved from the board's generator in 2.0.0 (P61) ─────────────────────
+def _tablas(lineas):
+    """Todas las tablas de unas líneas, en orden: [(títulos, filas)]."""
+    out = []
+    while lineas:
+        t, filas = _table(lineas)
+        if not t:
+            break
+        out.append((t, filas))
+        i = next(n for n, l in enumerate(lineas) if l.strip().startswith("|"))
+        lineas = lineas[i + 2 + len(filas):]
+    return out
+
+
+def datos_por_grupos(vista, texto_diseno):
+    """«diseno.grupos»: la tabla «Grupos» de «Datos», en su orden, o [] sin ella, con un aviso que dice qué añadir; un
+    aviso con las entidades cuyo «Grupo» no está en la tabla, y uno por cada relación con un grupo que no está en ella. Los
+    grupos se comparan sin mayúsculas ni acentos, y se quedan con el nombre que tienen en la tabla."""
+    d = vista.get("diseno")
+    if d is None:
+        return
+    sec = _sections(texto_diseno or "").get(key("Datos"))
+    tabla = next(((t, f) for t, f in _tablas(sec[1].split("\n") if sec else [])
+                  if t and key(t[0]) == key("Grupo") and _optional(t, "Entidad") is None), None)
+    avisar = lambda x: vista["avisos"].append({"parte": "datos", "texto": x})
+    d["grupos"] = []
+    if tabla is None:
+        if d.get("entidades"):
+            avisar("«Datos» no tiene la tabla «Grupos»: añádela debajo de las entidades, una fila por grupo con su nombre, "
+                   "una línea corta, su papel (centro, aparte o vacío) y los grupos con los que se relaciona, y los datos "
+                   "se dibujan apilados por grupo")
+        return
+    t, filas = tabla
+    c = {k: _optional(t, k) for k in ("Grupo", "En corto", "Papel", "Se relaciona con")}
+    for r in filas:
+        rel = []
+        for x in (y for y in SEPARATOR.split(_cell(r, c["Se relaciona con"])) if y.strip()):
+            m = re.match(r"^\s*([^()]*?)\s*(?:\(([^)]*)\))?\s*$", x)
+            rel.append({"con": m.group(1).strip(), "verbo": (m.group(2) or "").strip()} if m else {"con": x.strip(), "verbo": ""})
+        papel = _cell(r, c["Papel"]).lower()
+        d["grupos"].append({"nombre": _cell(r, c["Grupo"]), "en_corto": _cell(r, c["En corto"]),
+                            "papel": papel if papel in ("centro", "aparte") else "", "relaciones": rel})
+    nombres = {key(g["nombre"]): g["nombre"] for g in d["grupos"]}
+    for g in d["grupos"]:
+        for r in g["relaciones"]:
+            if key(r["con"]) in nombres:
+                r["con"] = nombres[key(r["con"])]
+            else:
+                avisar(f"el grupo «{g['nombre']}» se relaciona con «{r['con']}», que no está en la tabla «Grupos»: no se dibuja esa línea")
+    for e in d.get("entidades") or []:   # «ventas» es «Ventas»: la entidad lleva el nombre del grupo como en su tabla
+        e["grupo"] = nombres.get(key(e.get("grupo") or ""), e.get("grupo"))
+    fuera = [e for e in d.get("entidades") or [] if key(e.get("grupo") or "") not in nombres]
+    if fuera:
+        avisar(", ".join(f"«{e['nombre']}» (grupo «{e.get('grupo') or ''}»)" for e in fuera) + (" no tienen" if len(fuera) > 1 else " no tiene")
+               + " un grupo de la tabla «Grupos»: se dibuja" + ("n" if len(fuera) > 1 else "") + " al final, aparte")
+
+
+TIPOS_SISTEMA = ("corre", "guarda", "externo")
+
+
+def el_sistema(vista, texto_diseno):
+    """«diseno.sistema»: si «Infraestructura» tiene la columna «Tipo». Cada pieza lleva su tipo, los componentes que
+    corren en ella y los verbos de sus conexiones («Base de datos (lee)»: «conecta_con» no cambia de forma); cada
+    componente, su «Corre en». Sin «Tipo», un aviso que dice qué añadir."""
+    d = vista.get("diseno")
+    if d is None:
+        return
+    secs = _sections(texto_diseno or "")
+    def tabla(nombre):
+        sec = secs.get(key(nombre))
+        return _table(sec[1].split("\n")) if sec else ([], [])
+    infra, comps = d.get("infraestructura") or [], d.get("componentes") or []
+    t, filas = tabla("Componentes")
+    c_nombre, c_corre = _optional(t, "Componente"), _optional(t, "Corre en")
+    corre = {key(_cell(r, c_nombre)): _cell(r, c_corre) for r in filas}
+    for x in comps:
+        x["corre_en"] = corre.get(key(x["nombre"]), "")
+    t, filas = tabla("Infraestructura")
+    # 1.32.0 (P34, #2026-11-27-13): con «Recurso», ese es el nombre de la caja y «Pieza» es la pieza del plan
+    c_recurso = _optional(t, "Recurso")
+    c_pieza = c_recurso if c_recurso is not None else _optional(t, "Pieza")
+    c_tipo, c_con = _optional(t, "Tipo"), _optional(t, "Conecta con")
+    d["sistema"] = c_tipo is not None
+    por_nombre = {_cell(r, c_pieza): r for r in reversed(filas)}
+    nombres = {x["nombre"] for x in infra}
+    for x in infra:
+        r = por_nombre.get(x["nombre"], [])
+        # «Conecta con» otra vez, ahora con el verbo entre paréntesis; lo que context_core no encontró por el verbo, se
+        # quita de sus avisos
+        con, verbos = [], {}
+        for y in (z for z in SEPARATOR.split(_cell(r, c_con)) if z.strip()):
+            m = re.match(r"^\s*(.*?)\s*\(([^()]*)\)\s*$", y)
+            n, v = (m.group(1), m.group(2).strip()) if m and m.group(1) in nombres else (y.strip(), "")
+            if n in nombres and n not in con:
+                con.append(n)
+            if v and n in nombres:   # «DB (lee) · DB (escribe)»: una línea con los dos verbos
+                verbos[n] = f"{verbos[n]}, {v}" if n in verbos else v
+            if m and m.group(1) in nombres:   # también con el verbo vacío o repetido
+                falso = f"«{x['nombre']}» conecta con «{y.strip()}», que no está en «Infraestructura»"
+                vista["avisos"] = [a for a in vista["avisos"] if a.get("texto") != falso]
+        if c_con is not None:
+            x["conecta_con"] = con
+        x["verbos"] = verbos
+        if d["sistema"]:
+            tipo = _cell(r, c_tipo).lower()
+            x["tipo"] = tipo if tipo in TIPOS_SISTEMA else ""
+            if tipo and not x["tipo"]:
+                vista["avisos"].append({"parte": "infraestructura", "texto": f"«{x['nombre']}» tiene el tipo «{_cell(r, c_tipo)}»: "
+                                        "va «corre», «guarda» o «externo»; sin él, se dibuja sin color"})
+            x["componentes"] = [k["nombre"] for k in comps if key(k["corre_en"]) == key(x["nombre"])]
+    if d["sistema"]:
+        claves = {key(x["nombre"]) for x in infra}
+        for k in comps:
+            if key(k["corre_en"]) not in claves:
+                vista["avisos"].append({"parte": "componentes", "texto": f"«{k['nombre']}» " + (
+                    f"corre en «{k['corre_en']}», que no está en «Infraestructura»" if k["corre_en"] else "no dice en qué pieza corre («Corre en»)")
+                    + ": no sale en «Arquitectura técnica»"})
+        # con «Arquitectura técnica» no hay dibujo de componentes: su «Flujo:» no hace falta
+        vista["avisos"] = [a for a in vista["avisos"] if not (a.get("parte") == "componentes" and "«Flujo:»" in (a.get("texto") or ""))]
+    roles = _roles([x["nombre"] for x in infra], [(x["nombre"], o) for x in infra for o in x["conecta_con"]], None)
+    for x in infra:
+        x["rol"] = roles[x["nombre"]]
+    if infra and not d["sistema"]:
+        vista["avisos"].append({"parte": "infraestructura", "texto":
+            "«Infraestructura» no tiene la columna «Tipo»: añádela con «corre», «guarda» o «externo» en cada pieza, y "
+            "«Corre en» al final de «Componentes», y los dos dibujos pasan a ser uno, «Arquitectura técnica»"})
+
+
+def drawings_view(section: DevSection, read: Callable[[str], object]) -> dict:
+    """What the two drawing pages of a project draw (2.0.0, P61): the design read with the architecture (the technical
+    tables may be in either), its groups and its system, and the warnings of the drawings; no piece's state. `fuentes`
+    names the files read; `diseno` is None when neither has a technical table."""
+    view = {"fuentes": [], "diseno": None, "avisos": [], "actualizado": None}
+    path = section.paths.get(DESIGN, "")
+    text = read(path) if path and path != TO_BUILD else None
+    arch_path = section.paths.get(ARCHITECTURE, "")
+    arch = read(arch_path) if arch_path else None
+    if text is None and arch is None:
+        return view
+    whole = "\n\n".join(re.sub(r"^---\n.*?\n---\n", "", _nfc(t), count=1, flags=re.S) for t in (text, arch) if t is not None)
+    if not _TECHNICAL & set(_sections(whole)):
+        return view
+    view["fuentes"] = [p for p, t in ((path, text), (arch_path, arch)) if t is not None]
+    view["actualizado"] = _header(arch if arch is not None else text).get("actualizado")
+    dp = design_detail_path(whole)
+    design, w = read_design(whole, read(dp) if dp else None, dp, technical=True)
+    view["diseno"] = design
+    view["avisos"] = [{"parte": p, "texto": t} for p, t in w if p != "diseno"]
+    datos_por_grupos(view, whole)
+    el_sistema(view, whole)
+    for part in ("entidades", "componentes", "infraestructura"):   # what builds each box is the plan's, not the drawing's
+        for box in design.get(part) or []:
+            box.pop("pieza", None)
+            box.pop("estado", None)
+    return view
 
 vista_desarrollo = development_view

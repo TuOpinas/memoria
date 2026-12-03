@@ -27,6 +27,9 @@ from P05_lectores import *  # noqa: E402,F401,F403  (la muestra, cómo se corre 
 import atexit, json, re, shutil, subprocess, tempfile  # noqa: E402
 
 VISTA = REPO / "plugins" / "memoria" / "skills" / "board" / "vista.html"
+# 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): el trazado se fue del tablero a la página de los dibujos de la
+# skill development (dibujo.html), y estas pruebas lo leen ahí; los demás bloques siguen en la página del tablero
+DIBUJO = REPO / "plugins" / "memoria" / "skills" / "development" / "dibujo.html"
 INICIO, FIN = "// >>> trazado", "// <<< trazado"
 VISTAS = ("datos", "componentes", "infraestructura")
 TOL = 0.5   # px: lo que se perdona al tocar un borde
@@ -161,10 +164,12 @@ salir({ _r: r === undefined ? null : r });
 
 
 def bloque(problemas, inicio=INICIO, fin=FIN, funcion="trazarDesarrollo"):
-    """El texto entre la línea que empieza por «inicio» y la que empieza por «fin» de vista.html, o None con el porqué."""
-    if not VISTA.is_file():
-        raise flujo.Montaje(f"no está la página del tablero en {VISTA}")
-    lineas = VISTA.read_text(encoding="utf-8", errors="replace").split("\n")
+    """El texto entre la línea que empieza por «inicio» y la que empieza por «fin» de vista.html (del trazado, de
+    dibujo.html), o None con el porqué."""
+    pagina = DIBUJO if inicio == INICIO else VISTA
+    if not pagina.is_file():
+        raise flujo.Montaje(f"no está la página en {pagina}")
+    lineas = pagina.read_text(encoding="utf-8", errors="replace").split("\n")
     ini = [i for i, l in enumerate(lineas) if l.lstrip().startswith(inicio)]
     fi = [i for i, l in enumerate(lineas) if l.lstrip().startswith(fin)]
     if len(ini) != 1 or len(fi) != 1 or fi[0] <= ini[0]:

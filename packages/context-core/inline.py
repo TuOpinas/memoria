@@ -27,6 +27,7 @@ END = "# --- end of context_core ---"
 SCRIPTS = [PL / "skills/session/abrir.py", PL / "skills/session/cerrar.py", PL / "skills/session/permisos.py",
            PL / "skills/session/mantenimiento.py", PL / "skills/board/aplicar_cambios.py",
            PL / "skills/board/generar_vista.py", PL / "skills/development/seguimiento.py", PL / "espejo.py",
+           PL / "skills/development/dibujos.py",
            PL / "verificar.sh"]
 
 # where the script is: its own file, or, for the Python that verificar.sh feeds on standard input, the folder the shell
