@@ -1,4 +1,5 @@
-# Corre las pruebas en cada pull request contra main.
+# Corre las pruebas en cada pull request contra main y contra la rama de una versión (version-*), donde entran las
+# piezas de una versión (decisionbits-product/plugin#2026-12-02, method#2026-12-02-13).
 # Los scripts del plugin corren en la computadora de cada persona con el Python que tenga (3.9 en un Mac de serie,
 # 3.10 en la consola de la app), y la 1.23.0 salió con un cierre que no arrancaba con ellos. Por eso las pruebas de
 # sesión y los scripts del tablero que no necesitan navegador corren con 3.9, 3.10 y el actual, y probar_compila.py tiene
@@ -10,7 +11,7 @@ name: Pruebas
 # Python 3.9) se ve antes del siguiente pull request, como un issue y no como una sorpresa.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'version-*']
   schedule:
     - cron: "41 13 * * 1"   # lunes, 07:41 en Ciudad de México
   workflow_dispatch:
