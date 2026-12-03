@@ -82,19 +82,11 @@ ok(com["proyectos"]["operacion--soporte"]["estado_cabecera"] == "borrador", "el 
 ok((com["proyectos"]["operacion--soporte"].get("en_corto") or "").startswith("2026-10-05 · **Terminamos"), "«En corto» de proyecto.md llega a la página, con su fecha")
 ok(not com["proyectos"]["ventas--cuentas"].get("en_corto"), "un proyecto sin «En corto» no lo inventa")
 
-print("Premisas, identificadores y cuestionamientos")
-prem = {x["id"]: x for x in com["meta"]["estado"]["premisas"]}
-ok(set(prem) == {"P1", "P2", "P3", "P4"} and not prem["P1"]["vigente"] and not prem["P2"]["vigente"] and prem["P3"]["vigente"] and prem["P3"]["reemplaza"] == "P1", "las premisas se leen y la reemplazada deja de estar vigente")
-ok(prem["P2"]["confirmo"] == "Ana Prueba" and prem["P2"]["fecha"] == "2026-08-01", "cada premisa trae quién la confirmó y cuándo")
+print("Identificadores; sin premisas ni cuestionamientos (2.0.0, P59)")
+ok("premisas" not in com["meta"]["estado"] and "cuestionamientos" not in com["meta"]["estado"], "meta/estado ya no lleva premisas ni cuestionamientos")
 idde = lambda t: next(d["id"] for d in decs if d["titulo"].startswith(t))
 ok(idde("La propuesta de Cliente Uno") == "2026-09-21" and idde("El anexo de Cliente Uno") == "2026-09-21-2", "dos decisiones el mismo día: la más antigua sin sufijo y la siguiente con -2")
-cq = {(c["a_proyecto"], c["a_id"]): c for c in com["meta"]["estado"]["cuestionamientos"]}
-ok(cq[("ventas--cuentas", "2026-09-21")]["abierto"] and cq[("premisa", "P3")]["abierto"], "un cuestionamiento sin respuesta queda abierto, también el de una premisa")
-ok(not cq[("premisa", "P2")]["abierto"], "una premisa nueva que reemplaza a la cuestionada cierra su cuestionamiento")
 ok(all("huella" in d for D in (com,) for c in ("areas", "proyectos") for d in D[c].values()) and not any(x["doc_id"] == "enfoque-candidatos" for x in json.load(open(os.path.join(sys.argv[2], "indice.json"), encoding="utf-8"))) and com["meta"]["enfoque-candidatos"].get("huella"), "cada documento lleva su huella; los candidatos de enfoque llevan la suya y no van a la base")
-ok(not cq[("ventas--cuentas", "2026-09-20")]["abierto"], "un cuestionamiento con una decisión que lo responde se cierra")
-d0920 = next(d for d in decs if d["id"] == "2026-09-20")
-ok(d0920.get("cuestionado_por") and d0920["cuestionado_por"][0]["desde"] == "operacion--soporte", "la decisión cuestionada sabe quién la cuestionó")
 ok("cuestionamientos_abiertos" not in com["proyectos"]["ventas--cuentas"], "el proyecto ya no lleva la cuenta de cuestionamientos abiertos, que la página no lee (1.22.5)")
 ok(com["proyectos"]["operacion--soporte"]["decisiones_total"] == 0, "un cuestionamiento no cuenta como decisión")
 pan = com["areas"]["ventas"].get("panorama") or {}

@@ -74,11 +74,11 @@ jobs:
           done
           [ "$fallos" -eq 0 ] || { echo "$fallos prueba(s) de sesión fallaron"; exit 1; }
       # los scripts del tablero que no necesitan navegador, con el mismo Python: aplicar_cambios.py corre en la computadora
-      # de cada persona, y datos.py, plan_subida.py y barrido.py en la tarea
+      # de cada persona, y datos.py y plan_subida.py en la tarea
       - name: Scripts del tablero
         run: |
           fallos=0
-          for f in pruebas/tablero/probar_datos.py pruebas/tablero/probar_plan.py pruebas/tablero/probar_barrido.py pruebas/tablero/probar_mantenimiento.py; do
+          for f in pruebas/tablero/probar_datos.py pruebas/tablero/probar_plan.py pruebas/tablero/probar_mantenimiento.py; do
             echo "== $f"
             python3 "$f" || fallos=$((fallos + 1))
           done

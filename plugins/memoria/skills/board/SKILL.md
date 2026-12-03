@@ -10,16 +10,16 @@ Una página que muestra la carpeta de la organización sin abrirla, generada des
 Cinco reglas que no cambian:
 
 - **El tablero es de una persona.** Lo monta cada quien desde su cuenta, sobre la raíz conectada, y corre con sus permisos: lo que esa cuenta no lee sale como «restringido», y lo que su puesta al día escribe en la carpeta lo escribe con sus permisos. Muestra todo lo que lee esa cuenta, también lo restringido y la bitácora, así que no se comparte: quien quiera verlo monta el suyo.
-- **La carpeta es la fuente.** El tablero lee la superficie pública de la raíz (`guia.md`, los `area.md` y, de cada proyecto, `proyecto.md`, `decisiones.md`, `sesiones.md` y las cabeceras de `entregables/` y de `taller/`), más `base/premisas.md` y, de un proyecto de desarrollo, enteros, el diseño, el plan, el seguimiento y el detalle de los datos que nombra su sección (1.28.0). Nunca abre `fuentes/`, `restringido/` ni el resto de `base/`; del `taller/` lee solo cabecera y título, y de `fuentes/` y `taller/` mira las fechas, para avisar del trabajo sin sesión.
-- **El tablero no escribe en la carpeta.** Lo que alguien toca en él espera en la cola de la página: la puesta al día escribe lo mecánico y la siguiente sesión del proyecto lo que pide juicio, y solo en las áreas y proyectos donde la cuenta que la lanza es responsable o colabora; lo de otra área espera en la cola, y el tablero dice a quién pasárselo.
+- **La carpeta es la fuente.** El tablero lee la superficie pública de la raíz (`guia.md`, los `area.md` y, de cada proyecto, `proyecto.md`, `decisiones.md`, `sesiones.md` y las cabeceras de `entregables/` y de `taller/`), y, de un proyecto de desarrollo, enteros, el diseño, el plan, el seguimiento y el detalle de los datos que nombra su sección (1.28.0). Nunca abre `fuentes/`, `restringido/` ni `base/`; del `taller/` lee solo cabecera y título, y de `fuentes/` y `taller/` mira las fechas, para avisar del trabajo sin sesión.
+- **El tablero no escribe en la carpeta.** Desde él solo se marca una tarea hecha o una fecha nueva (2.0.0, P59); las dos esperan en la cola de la página y las escribe la puesta al día, solo en las áreas y proyectos donde la cuenta que la lanza es responsable o colabora; lo de otra área espera en la cola, y el tablero dice a quién pasárselo. Una tarea que habla de decidir no se marca hecha: se decide en una sesión del proyecto. Lo demás (notas, correcciones, prioridades, respuestas, sugerencias) se trabaja en sesión, no en el tablero.
 - **Se pone al día cuando quien lo montó lo pide.** Esta es la frase, y es la misma en el contrato, en la receta de `new`, en el README y en la ayuda. El cierre de una sesión no lanza nada (cada puesta al día gasta del plan): deja su marca en la colección `cierres` de la base, y la página, al abrirse, avisa con un punto en el botón «Sincronizar ahora» de los cierres que aún no muestra. Ese botón, junto al nombre de la organización, lanza la tarea del tablero (sin horario, creada al montarlo); también vale «sincroniza el tablero». Que corra cada mañana es opcional y se crea solo si lo piden.
-- **Vive fuera de la raíz.** La página, sus archivos de datos, su base, los scripts y la tarea son de la cuenta de quien lo montó. En la carpeta no entra nada, ni un enlace: el tablero se encuentra por su nombre, que es fijo, entre los artifacts de la cuenta (así lo localiza `session` para leer su cola).
+- **Vive fuera de la raíz.** La página, sus archivos de datos, su base, los scripts y la tarea son de la cuenta de quien lo montó. En la carpeta no entra nada, ni un enlace: el tablero se encuentra por su nombre, que es fijo, entre los artifacts de la cuenta.
 
 ## Qué muestra
 
-Un solo tablero por persona y raíz: todo lo que lee su cuenta; lo que no lee sale con su nombre y su responsable. Inicio, cada área y cada proyecto tienen cuatro pestañas, **Estatus · Acciones · Actividad · Qué hay** (en Inicio la última es **Mantenimiento**; un proyecto de desarrollo lleva una quinta, **Desarrollo**, y un icono de código como marca), y la Ayuda de la página («Ayuda» en el índice, y el «?» de cada bloque) explica cada una: para contar qué muestra, se lee de ahí y no se repite aquí. «Tarea» es la palabra de la página para cada línea de «Siguientes pasos».
+Un solo tablero por persona y raíz: todo lo que lee su cuenta; lo que no lee sale con su nombre y su responsable. Inicio, cada área y cada proyecto son una página cada uno, sin pestañas, que se lee de arriba abajo (2.0.0, P59, decisionbits-product/plugin#2026-12-01-6): el inicio dice cómo va cada área, qué te toca (siete a la vista) y por dónde empezar; un área, su resumen, sus proyectos, lo decidido hace poco y sus documentos; un proyecto, su estatus, lo que sigue, lo decidido, sus documentos (los vigentes primero, los borradores con un selector y el taller como un número) y sus últimas sesiones. Un proyecto de desarrollo lleva además su sección de desarrollo y un icono de código en el índice. La ayuda vive en decisionbits.com, enlazada en el índice. «Tarea» es la palabra de la página para cada línea de «Siguientes pasos».
 
-En la carpeta de la skill: `vista.html` (la página), los scripts (`generar_vista.py`, `plan_subida.py`, `datos.py`, `aplicar_cambios.py`, `barrido.py`), los anexos de la puesta al día (`cola.md`, `regenerar.md` y `juicio.md`) `tarea-prompt.md` (el prompt de la tarea) y `tarea.md`, que solo redirige las tareas con el prompt de antes de la 1.24.9. Los pasos de la puesta al día son la skill `board-task`, que carga la tarea programada; en una sesión se leen de `../board-task/SKILL.md` desde este directorio. Nada de esto se copia a la raíz.
+En la carpeta de la skill: `vista.html` (la página), los scripts (`generar_vista.py`, `plan_subida.py`, `datos.py`, `aplicar_cambios.py`), los anexos de la puesta al día (`cola.md`, `regenerar.md` y `juicio.md`) `tarea-prompt.md` (el prompt de la tarea) y `tarea.md`, que solo redirige las tareas con el prompt de antes de la 1.24.9. Los pasos de la puesta al día son la skill `board-task`, que carga la tarea programada; en una sesión se leen de `../board-task/SKILL.md` desde este directorio. Nada de esto se copia a la raíz.
 
 ## Cuándo
 
@@ -69,7 +69,7 @@ Cuatro líneas, sin recapitular los pasos:
 - Qué quedó montado: el tablero, con lo que muestra.
 - **Cuándo se pone al día:** cuando quien lo montó lo pide, con el botón junto al nombre de la organización o con «sincroniza el tablero», con la computadora encendida y la app abierta; al abrirlo avisa de las sesiones cerradas que aún no muestra. Si en esa raíz escriben varias personas, se ofrece la tarea diaria en una línea.
 - **No se comparte:** muestra todo lo que lee su cuenta, también lo restringido; quien quiera verlo monta el suyo.
-- **La ayuda** está dentro del tablero, en «Ayuda» del índice, y cada bloque lleva un «?» que abre su artículo.
+- **La ayuda** está en decisionbits.com, enlazada al pie del índice.
 
 ## Actualizar
 
@@ -90,7 +90,7 @@ Hasta la 1.17 había dos modos, público y completo; cada tablero pasa solo al d
 
 ## Sincronizar
 
-La puesta al día en esta sesión, con la raíz conectada: los pasos 0 a 8 de `../board-task/SKILL.md` tal cual, con sus anexos cuando los piden y su «SIN PEDIR NADA A NADIE», con la cuenta de la sesión en `--cuenta` (MODO, el del prompt de su tarea, o `completo`; el 1c se salta si esta sesión ya puso al día `metodo.md` al abrir). El id de la tarea, si la hay, se busca con `list_triggers` (la activa cuyo prompt lleva la URL del tablero). Sirve cuando otra persona trabajó en la carpeta o cuando la cola tiene cosas que no esperan a la siguiente sesión; lo que queda «pendiente de cerrar en sesión» lo cierra `session` al abrir el proyecto.
+La puesta al día en esta sesión, con la raíz conectada: los pasos 0 a 8 de `../board-task/SKILL.md` tal cual, con sus anexos cuando los piden y su «SIN PEDIR NADA A NADIE», con la cuenta de la sesión en `--cuenta` (MODO, el del prompt de su tarea, o `completo`; el 1c se salta si esta sesión ya puso al día `metodo.md` al abrir). El id de la tarea, si la hay, se busca con `list_triggers` (la activa cuyo prompt lleva la URL del tablero). Sirve cuando otra persona trabajó en la carpeta o cuando hay tareas marcadas como hechas o fechas nuevas que no esperan a la siguiente puesta al día.
 
 ## La tarea del botón y la diaria
 
@@ -119,7 +119,7 @@ Además de las prohibiciones de `conventions` (anexo `escribir.md`):
 - Pasar por la conversación el contenido de los documentos del tablero (con `cat`, pegado o como `data`).
 - Escribir en la raíz nada del tablero (ni el enlace, ni scripts, ni salidas, ni la cola): en la carpeta solo entra lo mecánico de la cola.
 - Montar un tablero sin decir que no se comparte.
-- Cerrar un hecho que huela a decisión, o una nota, sin una sesión del proyecto.
+- Cerrar desde el tablero una tarea que habla de decidir: se decide en una sesión del proyecto.
 - Compartir el tablero, o decirle a alguien cómo compartirlo.
 
 ## Ejemplo
@@ -130,4 +130,4 @@ Además de las prohibiciones de `conventions` (anexo `escribir.md`):
 
 > Montado. «Tablero Acme», con las 4 áreas y los 11 proyectos de la carpeta (`legal/` solo con nombre y responsable: tu cuenta no la lee) y «Por dónde empezar» con tres grupos.
 >
-> Se pone al día cuando quieras, con el botón junto a «Acme», arriba a la izquierda; al abrirlo, un punto en ese botón te avisa si hay sesiones que aún no muestra. En Acme escriben cinco personas: si quieres ver lo de los demás cada mañana sin pulsar nada, puedo hacer que corra solo de lunes a viernes. Muestra todo lo que lee tu cuenta, así que es solo para ti: quien quiera uno, que lo monte. La ayuda está en el índice, en «Ayuda».
+> Se pone al día cuando quieras, con el botón junto a «Acme», arriba a la izquierda; al abrirlo, un punto en ese botón te avisa si hay sesiones que aún no muestra. En Acme escriben cinco personas: si quieres ver lo de los demás cada mañana sin pulsar nada, puedo hacer que corra solo de lunes a viernes. Muestra todo lo que lee tu cuenta, así que es solo para ti: quien quiera uno, que lo monte. La ayuda está en decisionbits.com, enlazada en el índice.

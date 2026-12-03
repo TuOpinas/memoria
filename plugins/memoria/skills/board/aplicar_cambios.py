@@ -1,40 +1,30 @@
 #!/usr/bin/env python3
-"""Aplica a la raíz los cambios mecánicos de la cola de la Vista y reporta el resto.
+"""Aplica a la raíz las fechas que se marcaron en el tablero y dice qué «hecho» cierra la puesta al día.
 
-La cola ("cambios" en la base de la página) trae siete tipos:
-- fecha: cambio de fecha de un paso de «Siguientes pasos». Se aplica aquí, en la línea del paso.
-- hecho: un paso marcado como hecho, con nota opcional. NO se aplica: cerrarlo bien pide
-  quitar el paso, contar qué pasó en sesiones.md y a veces una decisión. Se reporta.
-- nota: algo anotado para la próxima sesión. NO se aplica. Se reporta. Desde la 1.24, la de «Esperas a» lleva «espera» (a quién
-  se esperaba) y, si era una decisión, «decision» (cuál); la sesión la registra como decisión de esa persona.
-- prioridad: una prioridad del área marcada como cumplida o retirada. NO se aplica: area.md lo reescribe
-  la sesión del responsable del área. Se reporta.
-- corregir: quien usa el tablero dice que un paso no es lo que la vista cree (es rutina, es condicional, la fecha
-  no es plazo, es decisión). NO se aplica: cambia dónde vive el paso o cómo se escribe, y eso es de sesión.
-- respuesta (1.24): «Aceptar» o «Cuestionar» una decisión de otro proyecto que afecta a uno tuyo, desde «Decisiones que te
-  afectan» o el registro. NO se aplica: un cuestionamiento es una entrada de decisiones.md y aceptar se cuenta en la bitácora,
-  y las dos se escriben en la sesión del proyecto desde el que se registra («proyecto»). Se reporta. «decision» tiene que ser
-  un identificador «area/proyecto#AAAA-MM-DD[-n]» y «valor», «aceptada» o «cuestionada».
-- propuesta: algo que el barrido de la puesta al día (`barrido.py`) vio que una sesión olvidó. NO se aplica nunca aquí:
-  la memoria propone y solo su responsable decide, en una sesión. Se reporta aparte, en "propuestas", como lo que se queda
-  en la cola a propósito. Una que no cumple la forma (id de proyecto, línea única) va a "rechazados" y se borra.
+Desde 2.0.0 (P59) el tablero solo marca dos cosas en su cola («cambios» en la base de la página):
+- fecha: la fecha nueva de un paso de «Siguientes pasos». Se aplica aquí, en la línea del paso.
+- hecho: un paso marcado como hecho, con nota o sin ella. No se aplica aquí: lo cierra la puesta al día (anexo `cola.md`),
+  que quita el paso y lo cuenta en sesiones.md. Va en "hechos". Un «hecho» de un paso que habla de decidir (decidir,
+  decide, decida, decidan, elegir, definir, acordar o aprobar, como palabra entera; la misma regla que la página, que no le
+  pone el botón) no se cierra: va a "fuera".
+Lo demás que quede en la cola de antes (nota, corregir, prioridad, respuesta, propuesta o un tipo desconocido) son marcas
+de lo que salió del tablero: van a "fuera", no se aplican nunca y la puesta al día las dice una vez y las borra.
 
 Desde la 1.24.8 la página apunta en «por» la cuenta (correo) de quien marcó; falta en lo marcado antes, y entonces fue
-quien montó el tablero. Pasa tal cual a "para_sesion".
+quien montó el tablero. Pasa tal cual a "hechos".
 
 Uso: aplicar_cambios.py <raiz> <cambios.json | carpeta con un JSON por cambio> --cuenta <correo> [--dry-run]
 Solo toca las áreas cuya columna «Cuenta» en la tabla de áreas de guia.md lleva ese correo, como responsable o tras
 «colabora:», y los proyectos cuya línea «Colabora:» de «Quién participa» lo lleva: la puesta al día corre con la
-cuenta de quien la lanza y nadie escribe en el área de otro (contrato, prohibición 4). Las prioridades del área
-son solo de su responsable: las que marca quien colabora se quedan para él.
+cuenta de quien la lanza y nadie escribe en el área de otro (contrato, prohibición 4).
 Sin --cuenta no se aplica nada. Si guia.md declara una «Versión mínima del plugin» más nueva que la de este script (o no dice
 cuál), no se aplica nada: imprime «SOLO LECTURA: <motivo>» y sale con 6 (1.26).
-Salida: JSON por stdout con "aplicados" (ids que ya están en la carpeta y se pueden borrar
-de la cola), "sin_match" (fechas cuyo paso ya no existe tal cual: se quedan para la sesión), "rechazados" (lo que no
-cumple la forma: se borra de la cola y se dice en el resumen), "errores" (no se pudo escribir:
-se quedan en la cola y se reintentan en la próxima corrida), "para_sesion" (lo que no es una fecha,
-de las áreas y proyectos donde la cuenta es responsable o colabora) y "para_su_dueno" (lo demás: se queda en la cola
-hasta que su responsable ponga al día su tablero o cierre una sesión; no se toca).
+Salida: JSON por stdout con "aplicados" (ids que ya están en la carpeta y se pueden borrar de la cola), "sin_match"
+(fechas cuyo paso ya no existe tal cual: se quedan), "rechazados" (lo que no cumple la forma: se borra de la cola y se
+dice en el resumen), "errores" (no se pudo escribir: se quedan y se reintentan), "hechos" (los «hecho» que cierra la
+puesta al día, de las áreas y proyectos donde la cuenta es responsable o colabora), "fuera" (lo que sale: se dice una vez
+y se borra) y "para_su_dueno" (fechas y hechos de otra cuenta: se quedan en la cola hasta que su responsable ponga al día
+su tablero; no se tocan).
 Una fecha aplicada no toca la fecha «actualizado» de la cabecera: es un cambio mecánico, no trabajo
 sobre el proyecto, y moverla escondería en el tablero los plazos vencidos de los demás pasos.
 La cola la escribe cualquier contribuidor del tablero, así que nada de ella se toma por bueno: el id del
@@ -149,18 +139,15 @@ def colabora_en_proyecto(area, slug):
     return CUENTA in escriben_en(m.group(1) if m else "", reg)
 
 def puede(t, c, area):
-    """Las prioridades del área son de su responsable; lo demás lo escribe también quien colabora en el área o en el proyecto."""
+    """Lo escribe quien es responsable del área o colabora en ella o en el proyecto."""
     if not CUENTA or not area:
         return bool(CUENTA)
     if area in MIAS:
         return True
-    if t == "prioridad":
-        return False
     if area in COLABORA:
         return True
     a_, s_ = partes(c)
     return bool(a_) and colabora_en_proyecto(a_, s_)
-REF_DEC = re.compile(r"[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*#20\d\d-\d\d-\d\d(?:-\d+)?", re.ASCII)   # area/proyecto#AAAA-MM-DD[-n]
 NOMBRE = re.compile(r"[a-z0-9][a-z0-9-]*", re.ASCII)     # nombres de área y de proyecto, como el contrato (sección 6)
 FECHA = re.compile(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}", re.ASCII)
 
@@ -263,40 +250,31 @@ def aplicar_fecha(c):
             fh.write(texto_nuevo)
     return "aplicados", f"{linea.strip()}  →  {nueva.strip()}"
 
-rep = {"aplicados": [], "sin_match": [], "rechazados": [], "errores": [], "para_sesion": [], "para_su_dueno": [], "propuestas": [],
+# un paso que habla de decidir no se cierra desde el tablero: se decide en sesión (la misma regla que la página, 2.0.0)
+HABLA_DE_DECIDIR = re.compile(r"(?<![^\W\d_])(decidir|decide|decida|decidan|elegir|definir|acordar|aprobar)(?![^\W\d_])", re.I)
+SALEN = {"nota": "una nota", "corregir": "una corrección", "prioridad": "una prioridad del área", "respuesta": "una respuesta a una decisión",
+         "propuesta": "una sugerencia"}
+
+rep = {"aplicados": [], "sin_match": [], "rechazados": [], "errores": [], "hechos": [], "fuera": [], "para_su_dueno": [],
        "cuenta": CUENTA, "mis_areas": sorted(MIAS), "colabora": sorted(COLABORA), "dry_run": DRY}
 for c in cargar():
     t = c.get("tipo")
     area = partes(c)[0] or (c.get("area") if nombre_ok(c.get("area")) else "") or ""
-    if t == "propuesta":
-        # las escribe el barrido del plugin, no un contribuidor: no se aplican, no esperan a ningún responsable; se cuentan aparte
-        if not partes(c)[0] or not texto_de_una_linea(c.get("texto")) or \
-           any(c.get(k) not in (None, "") and not texto_de_una_linea(c.get(k)) for k in ("por_que", "clase", "ruta", "afirma")) or \
-           (c.get("rutas") is not None and not (isinstance(c["rutas"], list) and c["rutas"] and all(texto_de_una_linea(r) for r in c["rutas"]))):
-            rep["rechazados"].append({"id": c["id"], "detalle": "propuesta sin proyecto «area--slug», sin texto, o con saltos de línea"})
-            continue
-        rep["propuestas"].append(c["id"])
+    if t not in ("fecha", "hecho"):
+        # lo que salió del tablero en 2.0.0: no se aplica nunca; se dice una vez y se borra (sin reproducir su texto)
+        rep["fuera"].append({"id": c["id"], "tipo": t, "proyecto": c.get("proyecto") if partes(c)[0] else None,
+                             "detalle": f"{SALEN.get(t, 'una marca de un tipo que el tablero no conoce')}: el tablero ya no la guarda"})
         continue
-    if t == "respuesta" and (not partes(c)[0] or not REF_DEC.fullmatch(str(c.get("decision") or "")) or c.get("valor") not in ("aceptada", "cuestionada")):
-        rep["rechazados"].append({"id": c["id"], "detalle": "respuesta sin proyecto «area--slug», sin identificador de decisión o con un valor que no es «aceptada» ni «cuestionada»"})
-        continue
-    if t == "respuesta":
-        # la decisión tiene que existir: su proyecto y una entrada con esa fecha en sus decisiones (riesgos de la 1.24)
-        _ap, _fe = str(c["decision"]).split("#", 1)
-        _dd = RAIZ / _ap / "decisiones.md"
-        try:
-            _hay = _dd.is_file() and re.search(r"(?m)^##\s+" + re.escape(_fe[:10]) + r"\b", _dd.read_text(encoding="utf-8")) is not None
-        except (OSError, UnicodeError):
-            _hay = True   # no se pudo leer: que lo vea la sesión
-        if not _hay and not list((RAIZ / _ap).glob("decisiones-*.md")):
-            rep["rechazados"].append({"id": c["id"], "detalle": f"respuesta a una decisión que no está en la carpeta: {c['decision']}"})
-            continue
-    if t in ("fecha", "hecho", "nota", "corregir", "prioridad", "respuesta") and c.get("proyecto") and not partes(c)[0]:
+    if not partes(c)[0]:
         rep["rechazados"].append({"id": c["id"], "detalle": f"id de proyecto mal formado: {c.get('proyecto')!r}"})
         continue
-    if t in ("fecha", "hecho", "nota", "corregir", "prioridad", "respuesta") and not puede(t, c, area):
+    if t == "hecho" and texto_de_una_linea(c.get("paso")) and HABLA_DE_DECIDIR.search(c["paso"]):
+        rep["fuera"].append({"id": c["id"], "tipo": t, "proyecto": c.get("proyecto"),
+                             "detalle": "un «hecho» de un paso que habla de decidir: se decide en sesión, no se cierra desde el tablero"})
+        continue
+    if not puede(t, c, area):
         rep["para_su_dueno"].append({"id": c["id"], "tipo": t, "proyecto": c.get("proyecto"), "area": area,
-                                     "detalle": "falta --cuenta" if not CUENTA else (f"las prioridades de {area} son de su responsable" if t == "prioridad" and area in COLABORA else f"el área {area or '?'} no es de {CUENTA}")})
+                                     "detalle": "falta --cuenta" if not CUENTA else f"el área {area or '?'} no es de {CUENTA}"})
         continue
     if t == "fecha":
         try:
@@ -304,12 +282,9 @@ for c in cargar():
         except (OSError, UnicodeError) as e:   # sin permiso de escritura, archivo sin descargar…
             estado, detalle = "errores", f"{type(e).__name__}: {e}"
         rep[estado].append({"id": c["id"], "proyecto": c.get("proyecto"), "detalle": detalle})
-    elif t in ("hecho", "nota", "corregir", "prioridad", "respuesta"):
-        if any(not texto_de_una_linea(c[k]) for k in ("paso", "nota", "propuesta", "texto", "porque", "titulo", "decidio", "espera", "decision", "por") if c.get(k) not in (None, "")):
-            rep["rechazados"].append({"id": c["id"], "detalle": "paso, nota, propuesta, texto o porqué con saltos de línea"})
-            continue
-        rep["para_sesion"].append({k: c.get(k) for k in ("id", "tipo", "proyecto", "paso", "nota", "propuesta", "campo", "creado", "area", "indice", "texto", "por")} | ({k: c.get(k) for k in ("decision", "valor", "porque", "titulo", "decidio")} if t == "respuesta" else {})
-                                   | ({k: c[k] for k in ("espera", "decision") if c.get(k)} if t == "nota" else {}))
-    else:
-        rep["sin_match"].append({"id": c["id"], "detalle": f"tipo desconocido: {t}"})
+        continue
+    if any(not texto_de_una_linea(c[k]) for k in ("paso", "nota", "por") if c.get(k) not in (None, "")) or not texto_de_una_linea(c.get("paso")):
+        rep["rechazados"].append({"id": c["id"], "detalle": "un «hecho» sin paso, o con saltos de línea en el paso o la nota"})
+        continue
+    rep["hechos"].append({k: c.get(k) for k in ("id", "proyecto", "paso", "nota", "creado", "por")})
 print(json.dumps(rep, ensure_ascii=False, indent=1))

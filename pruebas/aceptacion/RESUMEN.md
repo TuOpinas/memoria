@@ -305,6 +305,8 @@ Las tres vistas (datos, componentes, infraestructura) de los dos diseños de mue
 
 ### P25 · La pestaña se queda al cambiar de proyecto
 
+**Retirada en 2.0.0 (P59):** el tablero ya no tiene pestañas (decisionbits-product/plugin#2026-12-01-6). La prueba y la pieza salen de la lista de activas en el commit de P59; lo que garantizaba (llegar al mismo sitio al cambiar de proyecto) lo cubre ahora P59: toda dirección de antes, con o sin pestaña, cae en la página de su nivel.
+
 | Título que imprime | Situación | Tiene que pasar | La pone en verde |
 |---|---|---|---|
 | Desarrollo se queda abierta | Un proyecto abierto en su pestaña Desarrollo; se elige otro proyecto de desarrollo | Se abre en Desarrollo | P25 |

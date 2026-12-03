@@ -855,9 +855,7 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
                      f"(si no imprime nada, no se pone al día y no se dice); ToolSearch de mcp__remote-devices__device_commit_files y device_commit_files con stagedPath esa ruta y devicePath «{ruta_en_la_computadora('metodo.md')}»; "
                      "después, en el Bash que siga o en uno propio, `rm -rf` de la carpeta de esa copia. Si no sale en «written», no se dice nada y el recuadro lleva "
                      f"v{VERSION_RAIZ or '?'}, la versión que tiene la raíz.")
-    if completa and not sin_proyecto and PUEDE_ESCRIBIR:
-        pasos.append("Antes de responder, la cola del tablero: ToolSearch de mcp__claude-artifacts__list_artifacts, db_query y read_file (o Artifact y ArtifactData si la sesión tiene las de antes); "
-                     f"si list_artifacts trae un «Tablero {ORGANIZACION or '<organización>'}» de esta cuenta, se lee y se enseña como dice el anexo cola.md de la skill session. Sin el conector o sin tablero, nada, y no se dice.")
+    # 2.0.0 (P59): la apertura ya no lee la cola del tablero; el tablero solo marca «hecho» y fechas, y su sincronización las escribe
     # un proyecto de desarrollo se construye en remoto (1.29.1, P23): antes de trabajar, la sesión conecta sus repositorios con
     # escritura, y el que no puede lo dice en una línea y sigue. Solo con la sección «## Desarrollo» y repositorios en ella.
     # En cada uno comprueba el kit en el clon, sin leer GitHub, y dice en una línea lo que falta (1.30.0, P31).

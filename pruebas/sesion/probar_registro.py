@@ -146,13 +146,6 @@ ok(any(f.get("personas") and "eva@ejemplo.test" in f.get("guia", "") for f in jx
 (R5 / "guia.md").write_text(g, encoding="utf-8")
 
 print("\nLa puesta al día programada, igual en las dos formas")
-if True:
-    src = (PL / "skills/board/barrido.py").read_text(encoding="utf-8")
-    nsb = {"__name__": "x"}
-    exec(compile(src.split("\nif __name__")[0], "barrido.py", "exec"), nsb)
-    for c in ["ana@ejemplo.test", "beto@ejemplo.test", "carla@ejemplo.test", "eva@ejemplo.test"]:
-        ok(nsb["areas_de_la_cuenta"](R2, c) == nsb["areas_de_la_cuenta"](R5, c) and nsb["areas_de_la_cuenta"](R5, c), f"barrido.py: {c} tiene las mismas áreas ({sorted(nsb['areas_de_la_cuenta'](R5, c))})")
-    ok(nsb["colabora_en"](R5 / "operacion" / "soporte", "dani@ejemplo.test") and nsb["colabora_en"](R2 / "operacion" / "soporte", "dani@ejemplo.test"), "barrido.py: quien colabora en un proyecto, por su nombre")
 AC = PL / "skills/board/aplicar_cambios.py"
 _src = AC.read_text(encoding="utf-8"); _src = _src[:_src.index("MIAS, COLABORA = mis_areas()")]
 def mis(raiz, c):

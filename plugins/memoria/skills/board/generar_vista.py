@@ -4,7 +4,7 @@
 Lee solo la superficie pública: guia.md, cada area.md y, de cada proyecto,
 proyecto.md, decisiones.md, sesiones.md y las cabeceras de entregables/; de un proyecto de desarrollo,
 además, enteros, el diseño, el plan, el seguimiento y el detalle de los datos que nombra su sección (1.28.0).
-Nunca abre fuentes/, taller/, restringido/ ni base/ (salvo base/premisas.md, que es de toda la organización): de fuentes/ y taller/ solo mira las fechas
+Nunca abre fuentes/, taller/, restringido/ ni base/ (desde 2.0.0 tampoco base/premisas.md): de fuentes/ y taller/ solo mira las fechas
 de modificación, para el aviso de trabajo sin sesión.
 
 Uso: generar_vista.py <raiz> <carpeta-de-salida> [--tarea <id de la tarea programada que regenera la vista>] [--manual] [--version <versión del plugin que lo ejecuta>]
@@ -168,7 +168,7 @@ VERSION_PLUGIN = _arg("--version")
 # El formato de lo que el generador escribe por proyecto. Las huellas de proyecto y de taller que guardó una puesta al día
 # valen para reutilizar sus documentos mientras este número no cambie, aunque cambie la versión del plugin (1.24.3: antes,
 # cada versión obligaba a releer la carpeta entera). Súbelo en cuanto cambie lo que sale para un proyecto o un área.
-FORMATO_DATOS = "10"   # 1.32.3: «base» entregada en los dibujos; 1.32.0: el estado de cada caja, «Recurso» en la infraestructura y el punto 4 sin revisar; 1.31.2: los avisos del dibujo dicen «Arquitectura técnica»; 1.30.0: el plan por estado, los datos por grupos y el sistema de la pestaña Desarrollo; 1.29.1: «En corto», el papel de cada caja, la base y las horas de la pestaña Desarrollo; 1.29.0: el recorrido, los verbos y las cuentas de la pestaña Desarrollo; 1.28.0: la marca y la pestaña Desarrollo de un proyecto de desarrollo; 1.26.8: los arreglos del mantenimiento van aparte de las sesiones; 1.25.3: «Acceso: Restringidas» se lee restringida
+FORMATO_DATOS = "11"   # 2.0.0 (P59): sin premisas ni cuestionamientos; 1.32.3: «base» entregada en los dibujos; 1.32.0: el estado de cada caja, «Recurso» en la infraestructura y el punto 4 sin revisar; 1.31.2: los avisos del dibujo dicen «Arquitectura técnica»; 1.30.0: el plan por estado, los datos por grupos y el sistema de la pestaña Desarrollo; 1.29.1: «En corto», el papel de cada caja, la base y las horas de la pestaña Desarrollo; 1.29.0: el recorrido, los verbos y las cuentas de la pestaña Desarrollo; 1.28.0: la marca y la pestaña Desarrollo de un proyecto de desarrollo; 1.26.8: los arreglos del mantenimiento van aparte de las sesiones; 1.25.3: «Acceso: Restringidas» se lee restringida
 # --lineas: el inventario sale en líneas (inventario, cuántos archivos, sus rutas) para leerlo sin otra llamada.
 # --si-cambia <huella>: si la huella de la raíz coincide, solo imprime «AL DIA» y no hace falta traer nada.
 # --sin-cambios <h1,h2,…>: las huellas de proyecto que guardó la última puesta al día (meta/estado «huellas»). Un proyecto
@@ -433,26 +433,6 @@ for _a_ in areas_guia:
 contexto_raw = contexto_comun
 contexto_comun = CORREO.sub("", re.sub(r"\s*(\([^)]*\)|<[^>]*>)", "", contexto_comun)).strip(" .")
 administra = CORREO.sub("", re.sub(r"\s*(\([^)]*\)|<[^>]*>)", "", administra)).strip(" .")
-
-# ---------- premisas: el único archivo de base/ que lee el tablero ----------
-premisas = []
-for l in (leer(RAIZ / "base" / "premisas.md") or "").split("\n"):
-    mm = re.match(r"^\s*-\s*(P\d+)\s*·\s*(.+)$", l)
-    if not mm:
-        continue
-    partes = [x.strip() for x in mm.group(2).split("·")]
-    pr = {"id": mm.group(1).upper(), "texto": partes[0], "confirmo": "", "fecha": "", "reemplaza": ""}
-    for x in partes[1:]:
-        if x.lower().startswith("confirmó:") or x.lower().startswith("confirmo:"):
-            pr["confirmo"] = x.split(":", 1)[1].strip()
-        elif re.match(r"^20\d\d-\d\d-\d\d$", x):
-            pr["fecha"] = x
-        elif re.match(r"reemplaza\b", x, re.I):
-            mr = re.search(r"P\d+", x, re.I); pr["reemplaza"] = mr.group(0).upper() if mr else ""
-    premisas.append(pr)
-reemplazadas = {p_["reemplaza"] for p_ in premisas if p_["reemplaza"]}
-for p_ in premisas:
-    p_["vigente"] = p_["id"] not in reemplazadas
 
 # ---------- proyectos ----------
 def prioridades_area(cuerpo):
@@ -1388,7 +1368,6 @@ if INVENTARIO:
     def _huella_proyecto(*partes):
         return hashlib.sha1(json.dumps(partes, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:12]
     _si_legible(RAIZ / "guia.md")
-    _si_legible(RAIZ / "base" / "premisas.md")
     for a in areas_guia:
         carpeta = RAIZ / a["slug"]
         texto = leer(carpeta / "area.md")
@@ -1848,37 +1827,6 @@ for a in areas_guia:
         docs["proyectos"][pid] = pdoc
     docs["areas"][a["slug"]] = area_doc
 
-# ---------- cuestionamientos: quién cuestionó qué, y si el responsable ya respondió ----------
-respuestas = set()
-for pid, pdoc in docs["proyectos"].items():
-    for d_ in pdoc.get("decisiones") or []:
-        if d_.get("responde"):
-            q, i = ref_decision(d_["responde"])
-            if q: respuestas.add((q, i))
-    for r_ in pdoc.get("respuestas_viejas") or []:   # las de los archivados de hace años (1.23)
-        q, i = ref_decision(r_)
-        if q: respuestas.add((q, i))
-# una premisa nueva que reemplaza a P<n> responde a los cuestionamientos de P<n> anteriores a ella (contrato, sección 4)
-reemplazos = {p_["reemplaza"]: p_["fecha"] for p_ in premisas if p_["reemplaza"]}
-cuestionamientos = []
-for pid, pdoc in docs["proyectos"].items():
-    for d_ in pdoc.get("decisiones") or []:
-        if d_.get("tipo") != "cuestionamiento":
-            continue
-        q, i = ref_decision(d_.get("cuestiona"))
-        abierto = (pid, d_["id"]) not in respuestas
-        if abierto and q == "premisa" and i in reemplazos and (reemplazos[i] or "9999") >= (d_["fecha"] or ""):
-            abierto = False
-        c = {"desde": pid, "id": d_["id"], "fecha": d_["fecha"], "titulo": d_["titulo"], "planteo": d_.get("planteo", ""),
-             "porque": d_.get("porque", ""), "a_proyecto": q, "a_id": i, "abierto": abierto}
-        d_["abierto"] = c["abierto"]
-        cuestionamientos.append(c)
-        if q and q != "premisa" and q in docs["proyectos"]:
-            for t in docs["proyectos"][q].get("decisiones") or []:
-                if t["id"] == i:
-                    t.setdefault("cuestionado_por", []).append({k: c[k] for k in ("desde", "id", "fecha", "titulo", "planteo", "abierto")})
-cuestionamientos.sort(key=lambda c: c["fecha"], reverse=True)
-
 # ---------- grupos candidatos: pasos de proyectos distintos que comparten un tema ----------
 por_tema = {}
 for pid, pdoc in docs["proyectos"].items():
@@ -1910,31 +1858,15 @@ enfoque_candidatos = {"generado": HOY, "huella": _huella_cand, "grupos": candida
 
 fuera = FUERA_PREVIO if (INV is not None and INV.get("fuera_reusar")) else fuera_de_la_memoria()
 
-def huella_barrido():
-    """La de barrido.py, junto a este archivo (1.24.3): si cambian, la siguiente puesta al día relee todos los
-    proyectos para que el barrido nuevo pase por todos. En la computadora no están, y no hace falta: ahí no se escribe estado."""
-    h = hashlib.sha1()
-    for n in ("barrido.py",):
-        try:
-            b_ = pathlib.Path(__file__).with_name(n).read_bytes()
-        except OSError:
-            return None
-        # sin la copia de context_core metida (1.25.2): un cambio del paquete no obliga a releer cada tablero; lo mismo
-        # en plan_subida.py, que tiene que dar la misma huella
-        i_, j_ = b_.find(b"# --- context_core: generated"), b_.find(b"# --- end of context_core ---")
-        h.update(b_[:i_] + b_[j_:] if 0 <= i_ < j_ else b_)
-    return h.hexdigest()[:12]
-
 
 docs["meta"]["estado"] = {
     "organizacion": org, "snapshot": HOY, "sincronizado": (INV or {}).get("instante") or datetime.datetime.now(TZ).isoformat(timespec="minutes"), "zona": str(TZ),
     "huella_candidatos": _huella_cand,     # la de «Por dónde empezar» que esta corrida ofreció: si no cambia, no se renueva
     "version_metodo": version_metodo, "contexto_comun": contexto_comun, "administra": administra,
     "areas": [a["slug"] for a in areas_guia], "tarea": TAREA, "tarea_manual": TAREA_MANUAL,
-    "version_tablero": VERSION_PLUGIN, "formato_datos": FORMATO_DATOS, "huella_barrido": huella_barrido(), "modo": MODO,
+    "version_tablero": VERSION_PLUGIN, "formato_datos": FORMATO_DATOS, "modo": MODO,
     "fuera": [f for f in (fuera or []) if not f.get("guia") and not f.get("que_es")] + [{"carpeta": "guia.md", "archivos": 0, "de_claude": False, "guia": t} for t in guia_avisos]
              + [{"carpeta": "guia.md", "archivos": 0, "de_claude": False, "guia": t, "personas": True} for t in dict.fromkeys(personas_avisos)],
-    "premisas": premisas, "cuestionamientos": cuestionamientos,
 }
 # qué es la organización: el primer párrafo de guia.md bajo su título, para la banda de Inicio (1.22.3)
 _que_es = primer_parrafo(re.sub(r"^\s*#[^\n]*\n", "", frontmatter(guia)[1] if guia.startswith("---") else guia, count=1))

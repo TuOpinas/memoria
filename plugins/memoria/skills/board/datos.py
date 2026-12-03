@@ -1,33 +1,31 @@
 #!/usr/bin/env python3
 """Los datos del tablero entre sus archivos publicados, la base y las carpetas de trabajo de la puesta al día (1.24.1).
 
-Desde la 1.24.1, lo que la puesta al día genera de la carpeta (áreas, proyectos, detalle, resúmenes de «Qué hay», «Por dónde
-empezar», meta/estado y las propuestas del barrido) va como archivos del propio tablero, publicados junto con la página:
+Desde la 1.24.1, lo que la puesta al día genera de la carpeta (áreas, proyectos, detalle, «Por dónde empezar» y meta/estado)
+va como archivos del propio tablero, publicados junto con la página:
 
   datos/estado.json      meta/estado
   datos/tablero.json     {"areas": {id: doc}, "resumenes": {id: doc}, "enfoque": doc | null}   (hasta la 1.24.3, también "proyectos")
   datos/proyectos/<área>.json  {id: doc}  los proyectos de cada área (1.24.4): solo se publica el área que cambió
-  datos/propuestas.json  {id: doc}   las sugerencias del barrido
+  (datos/propuestas.json, las sugerencias del barrido, salió en 2.0.0 con él: la siguiente publicación lo quita)
   datos/detalle/<área>.json  {id: doc}   lo que la página trae al entrar en un proyecto, un archivo por área (1.24.2;
                                        en la 1.24.1 era un solo datos/detalle.json, que se sigue leyendo y se quita al publicar)
 
-La base guarda solo lo pequeño que se escribe a diario: lo que se marca en la página («cambios»; la marca de una sugerencia
-lleva su mismo id y solo dice qué se hizo con ella), los cierres de sesión («cierres»), los permisos («meta/permisos») y una
+La base guarda solo lo pequeño que se escribe a diario: lo que se marca en la página («cambios»: desde 2.0.0, «hecho» y
+una fecha nueva; lo de otros tipos que quede de antes lo dice y lo borra la puesta al día), los cierres de sesión («cierres»), los permisos («meta/permisos») y una
 marca por publicación («publicado»). Los archivos se leen y se publican desde disco; por la conversación pasa solo lo de la
 base, que cabe en una llamada.
 
 Uso, en el orden de la puesta al día:
   datos.py base <trabajo> (estado=<archivo> | --primera-vez) --cola <cola.jsonl> --cierres <cierres.jsonl> --publicado <publicado.jsonl>
-      Paso 1a. Vacía y arma <trabajo>/base/meta/estado.json, <trabajo>/cola/ (lo marcado en la página, sin las marcas de
-      sugerencias, que guarda aparte), <trabajo>/cierres/ y <trabajo>/publicado.json. Los .jsonl son las líneas JSON que
+      Paso 1a. Vacía y arma <trabajo>/base/meta/estado.json, <trabajo>/cola/ (todo lo que trae «cambios»: aplicar_cambios.py
+      separa lo que se escribe de lo que sale), <trabajo>/cierres/ y <trabajo>/publicado.json. Los .jsonl son las líneas JSON que
       devolvió la herramienta, tal cual (un archivo que falta o está vacío es una consulta sin documentos). --primera-vez:
       el tablero aún no tiene archivos (read_file dijo que datos/estado.json no existe); nada más cuenta como primera vez.
       No imprime nada; sale con 2 si alguna línea no se pudo leer (se repite la copia).
-  datos.py base <trabajo> (tablero=<archivo> propuestas=<archivo> [proyectos:<área>=<archivo> …] [detalle:<área>=<archivo> …] [detalle=<archivo>] | --sin-archivos)
-      Paso e, al regenerar. Arma <trabajo>/base/<colección>/<id>.json, que leen generar_vista.py --previos y plan_subida.py,
-      y pone cada marca de la base encima de su sugerencia en <trabajo>/cola. Una marca completa de la 1.24.0 (con su texto)
-      cuya sugerencia no está en el archivo pasa al archivo; una «pendiente», o una que se queda sin sugerencia, se borra
-      de la base al publicar. El detalle va con un detalle:<área>=… por cada archivo datos/detalle/<área>.json que el tablero
+  datos.py base <trabajo> (tablero=<archivo> [proyectos:<área>=<archivo> …] [detalle:<área>=<archivo> …] [detalle=<archivo>] | --sin-archivos)
+      Paso e, al regenerar. Arma <trabajo>/base/<colección>/<id>.json, que leen generar_vista.py --previos y plan_subida.py
+      (un propuestas=… de un prompt de antes de 2.0.0 se acepta y no se lee). El detalle va con un detalle:<área>=… por cada archivo datos/detalle/<área>.json que el tablero
       tenga (los que dice «datos.py rutas»; uno que read_file dijo que no existe, detalle:<área>=-), y detalle=… si aún tiene
       el datos/detalle.json de la 1.24.1; los proyectos, igual, con proyectos:<área>=… (un tablero de antes de la 1.24.4 los
       lleva dentro de tablero.json); si falta alguno, para. --sin-archivos, en la primera vez. No imprime nada.
@@ -55,9 +53,10 @@ Uso, en el orden de la puesta al día:
       nueva de la página e imprime «archivos» (van tal cual a publish_files) y «titulo».
   datos.py rutas <trabajo>
       Paso e (1.24.2): imprime en una línea la lista JSON de los archivos que hay que traer con read_file (tablero.json,
-      propuestas.json, los proyectos y el detalle de cada área que el tablero tiene; el detalle.json único si es de la 1.24.1).
-  datos.py propuestas <propuestas.json> <area>--<proyecto>
-      Las sugerencias de un proyecto, una por línea en JSON con su id, para la apertura de una sesión (skill session).
+      los proyectos y el detalle de cada área que el tablero tiene; el detalle.json único si es de la 1.24.1).
+  datos.py pendientes <trabajo>
+      Paso 1a (2.0.0): cuántos documentos trae la cola (<trabajo>/cola), de cualquier tipo: lo que no es «hecho» ni
+      una fecha también hay que decirlo y borrarlo.
   datos.py prompt <prompt de la tarea> <tarea-prompt.md> <huecos.json>
       1.25.4: compara el prompt de la tarea del tablero (el `derived_state.prompt` de list_triggers, guardado tal cual
       con la herramienta Write) con tarea-prompt.md con sus cuatro huecos sustituidos por los de huecos.json
@@ -196,14 +195,10 @@ def base(trabajo, args):
             (b / ".primera-vez").write_text("1", encoding="utf-8")
         malas = 0
         docs, m = _lineas(vals.get("--cola")); malas += m
-        marcas = []
+        # desde 2.0.0 todo va a la cola, también las marcas de sugerencias de antes: aplicar_cambios.py las pone en «fuera»
         for d in docs:
-            if d["data"].get("tipo") == "propuesta":
-                marcas.append(d)
-            else:
-                _escribe(trabajo / "cola" / f"{d['id']}.json", d)
+            _escribe(trabajo / "cola" / f"{d['id']}.json", d)
         (trabajo / "cola").mkdir(parents=True, exist_ok=True)
-        _escribe(trabajo / "marcas.json", marcas)
         docs, m = _lineas(vals.get("--cierres")); malas += m
         for d in docs:
             _escribe(trabajo / "cierres" / f"{d['id']}.json", d)
@@ -214,16 +209,16 @@ def base(trabajo, args):
             sys.exit(2)
         return
     if not (arch or "--sin-archivos" in flags):
-        sys.exit("Nada que armar: pasa estado=… o --primera-vez (paso 1a), o tablero=… propuestas=… detalle=… o --sin-archivos (paso e).")
+        sys.exit("Nada que armar: pasa estado=… o --primera-vez (paso 1a), o tablero=… detalle=… o --sin-archivos (paso e).")
     # paso e: lo publicado de la regeneración
     if not ((b / "meta" / "estado.json").exists() or (b / ".primera-vez").exists()):
         sys.exit("Falta el paso 1a: corre antes «datos.py base <trabajo> estado=…» (o --primera-vez).")
     if (b / ".primera-vez").exists() and arch:
         sys.exit("Es la primera vez (el tablero no tenía datos/estado.json): el paso e va con --sin-archivos.")
     if not (b / ".primera-vez").exists() and "--sin-archivos" in flags:
-        sys.exit("El tablero tiene datos/estado.json: el paso e trae tablero.json, propuestas.json y el detalle.")
-    if arch and not {"tablero", "propuestas"} <= set(arch):
-        sys.exit("El paso e trae tablero=…, propuestas=… y el detalle: detalle:<área>=… de cada área que tenga su archivo, o detalle=… si el tablero es de la 1.24.1.")
+        sys.exit("El tablero tiene datos/estado.json: el paso e trae tablero.json y el detalle.")
+    if arch and "tablero" not in arch:
+        sys.exit("El paso e trae tablero=… y el detalle: detalle:<área>=… de cada área que tenga su archivo, o detalle=… si el tablero es de la 1.24.1.")
     if arch:
         # el detalle que se trae tiene que ser el que el tablero tiene: sin uno, la publicación lo daría por vacío y la
         # página perdería el detalle de los proyectos de esa área que no cambiaron (revisión de la 1.24.2)
@@ -244,7 +239,7 @@ def base(trabajo, args):
             if faltan:
                 sys.exit("Faltan proyectos del paso e: " + ", ".join(f"proyectos:{a_}=<ruta>" for a_ in faltan) + " (los dice «datos.py rutas»; "
                          "si read_file dijo que uno no existe, pásalo como proyectos:<área>=-).")
-    for x in ARCHIVO_COLS + ("detalle", "propuestas", "enfoque"):
+    for x in ARCHIVO_COLS + ("detalle", "propuestas", "enfoque"):   # «propuestas»: lo que dejó una corrida de antes de 2.0.0
         _vacia(b / x)
     tab = dict(arch.get("tablero") or {})
     # los proyectos de cada área (1.24.4) se juntan con los que traiga tablero.json (un tablero de antes los lleva dentro)
@@ -274,28 +269,7 @@ def base(trabajo, args):
     _escribe(b / ".detalle-archivos.json", {"uno": "detalle" in arch, "areas": sorted(a_ for a_, d_ in (arch.get("detalle_areas") or {}).items() if d_ is not None),
                                             "vacias": sorted(a_ for a_, d_ in (arch.get("detalle_areas") or {}).items() if d_ is None)})
     (b / ".con-archivos").write_text("1", encoding="utf-8")
-    props = {k: v for k, v in (arch.get("propuestas") or {}).items() if isinstance(v, dict)}
-    marcas = {m["id"]: m for m in (_json(trabajo / "marcas.json") or []) if isinstance(m, dict) and m.get("id")}
-    sobran = []
-    for id_, m in marcas.items():
-        md = m.get("data") or {}
-        if id_ not in props and md.get("texto") and md.get("clase") and md.get("proyecto"):
-            # una sugerencia de la 1.24.0, que vivía entera en la base: pasa al archivo, y su marca se queda encima
-            props[id_] = {k: v for k, v in md.items() if k not in CAMPOS_MARCA + ("tipo",)}
-            props[id_]["estado"] = "pendiente"
-        if id_ not in props or md.get("estado") in (None, "pendiente"):
-            sobran.append({"id": id_, "version": m.get("version")})     # sin sugerencia, o sin nada que decir: se borra
-    for id_, d in props.items():
-        _escribe(b / "propuestas" / f"{id_}.json", {"id": id_, "data": d})
-        data = dict(d, tipo="propuesta")
-        m = marcas.get(id_)
-        quita = any(s["id"] == id_ for s in sobran)
-        if m and not quita:
-            for k in CAMPOS_MARCA:
-                if k in (m.get("data") or {}):
-                    data[k] = m["data"][k]
-        _escribe(trabajo / "cola" / f"{id_}.json", {"id": id_, "version": m.get("version") if (m and not quita) else None, "data": data})
-    _escribe(trabajo / "marcas-sobran.json", sobran)
+
 
 
 def _cargar(b, col):
@@ -361,7 +335,6 @@ def publicar(trabajo, args):
     con_archivos = primera or (b / ".con-archivos").exists()
     antes = {"estado": None if primera else _datos(_json(b / "meta" / "estado.json")),
              "tablero": {**{c: _cargar(b, c) for c in ARCHIVO_COLS}, "enfoque": _datos(_json(b / "enfoque" / "actual.json"))} if con_archivos else None,
-             "propuestas": _cargar(b, "propuestas") if con_archivos else None,
              "detalle": _cargar(b, "detalle") if con_archivos else None}
     ahora = json.loads(json.dumps(antes))
     estado = dict(antes["estado"] or {})
@@ -392,22 +365,10 @@ def publicar(trabajo, args):
                 ahora["detalle"][doc] = data
         elif col == "enfoque":
             ahora["tablero"]["enfoque"] = None if op == "delete" else data
-        elif col == "cambios":
-            # las sugerencias viven en el archivo; su marca en la base (si alguien la tocó) se borra con ella
-            if op == "delete":
-                ahora["propuestas"].pop(doc, None)
-                if e.get("if_version") is not None:
-                    ops_marcas.append({"op": "delete", "path": f"cambios/{doc}", "ifVersion": e["if_version"]})
-            else:
-                ahora["propuestas"][doc] = {k: v for k, v in data.items() if k != "tipo"}
         else:
             sys.exit(f"El plan trae una escritura que no sé hacer: {op} {col}/{doc}.")
     if sin_traer:
         sys.exit("El plan cambia " + ", ".join(sin_traer[:5]) + " sin que se hayan traído los archivos del tablero: es una regeneración, y lleva el paso e.")
-    # las marcas que se quedaron sin nada que decir (paso e): se borran, una vez y con su versión
-    for s in _json(trabajo / "marcas-sobran.json") or []:
-        if s.get("version") is not None and not any(o["path"] == f"cambios/{s['id']}" for o in ops_marcas):
-            ops_marcas.append({"op": "delete", "path": f"cambios/{s['id']}", "ifVersion": s["version"]})
     enf = vals.get("--enfoque")
     if enf:
         if not con_archivos:
@@ -427,7 +388,7 @@ def publicar(trabajo, args):
     # el id lleva el minuto del inventario y el instante de la corrida: dos puestas al día en el mismo minuto no comparten marca
     marca = "p" + re.sub(r"[^0-9]", "", str(sinc))[:12] + "-" + format(int(time.time() * 1000) % 10**8, "08d") if sinc else None
     previas = [x for x in (_json(trabajo / "publicado.json") or []) if isinstance(x, dict) and x.get("id")]
-    cambia = {k for k in ("tablero", "propuestas", "detalle") if ahora[k] is not None and (primera or ahora[k] != antes[k])}
+    cambia = {k for k in ("tablero", "detalle") if ahora[k] is not None and (primera or ahora[k] != antes[k])}
     # qué archivos de detalle tiene el tablero (1.24.2), para que el paso e de la siguiente corrida sepa cuáles traer
     # («datos.py rutas»); un tablero que sigue con el detalle.json de la 1.24.1 no lo lleva hasta que su detalle cambie
     # un tablero que sigue con el detalle.json único de la 1.24.1 pasa a un archivo por área en la primera regeneración,
@@ -473,8 +434,9 @@ def publicar(trabajo, args):
         sale("estado.json", estado)
         if "tablero" in cambia:
             sale("tablero.json", _sin_pro(ahora["tablero"]))
-        if "propuestas" in cambia:
-            sale("propuestas.json", ahora["propuestas"])
+        # las sugerencias salieron con el barrido en 2.0.0: su archivo se quita (quitar lo que no existe no da error)
+        if con_archivos:
+            quitar.append("datos/propuestas.json")
         if "proyectos" in cambia:
             ya_p = set(previos_pro.get("areas") or [])
             for a_, d_ in sorted(pro_a.items()):
@@ -525,9 +487,9 @@ def publicar(trabajo, args):
     if archivos:
         # el nombre del artifact: la publicación lo pasa como «title» si el de get_artifact es otro (« completo», de antes de la 1.18)
         salida_["titulo"] = ("Tablero " + str(estado.get("organizacion") or "").strip()).strip()
-    # el paso e trae tablero, propuestas y el detalle de cada área en llamadas de 4 MiB como mucho: se mira cada archivo
+    # el paso e trae tablero y el detalle de cada área en llamadas de 4 MiB como mucho: se mira cada archivo
     _peso = lambda o: len(json.dumps(o, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
-    pesos = {f"datos/{k}.json": _peso(_sin_pro(ahora[k]) if k == "tablero" else ahora[k]) for k in ("tablero", "propuestas") if ahora[k] is not None}
+    pesos = {f"datos/{k}.json": _peso(_sin_pro(ahora[k]) if k == "tablero" else ahora[k]) for k in ("tablero",) if ahora[k] is not None}
     pesos.update({f"datos/proyectos/{a_}.json": _peso(d_) for a_, d_ in pro_a.items()})
     pesos.update({f"datos/detalle/{a_}.json": _peso(d_) for a_, d_ in por_a.items()})
     grandes = [f"{k} ({v // 1024} KB)" for k, v in pesos.items() if v > TOPE_LECTURA]
@@ -549,28 +511,21 @@ def publicar(trabajo, args):
     print(json.dumps(salida_, ensure_ascii=False, indent=1))
 
 
-def propuestas(archivo, pid):
-    d = _json(archivo)
-    if not isinstance(d, dict):
-        sys.exit(f"{archivo} no es el archivo de propuestas del tablero.")
-    n = 0
-    for id_, x in sorted(d.items(), key=lambda kv: str((kv[1] or {}).get("creado") or "")):
-        # «rotacion» no existe desde la 1.23 y la retira la siguiente puesta al día: no se enseña en la apertura (1.24.9)
-        if isinstance(x, dict) and x.get("proyecto") == pid and x.get("clase") != "rotacion":
-            print(json.dumps(dict(x, id=id_), ensure_ascii=False)); n += 1
-    if not n:
-        print(f"Ninguna sugerencia para {pid}.")
+def pendientes(trabajo):
+    """Paso 1a (2.0.0): cuántos documentos trae la cola, de cualquier tipo."""
+    d = pathlib.Path(trabajo) / "cola"
+    print(len(list(d.glob("*.json"))) if d.is_dir() else 0)
 
 
 def rutas(trabajo):
     """Paso e: los archivos que hay que traer, como lista JSON de rutas para read_file (paths), desde el meta/estado del paso
-    1a: tablero.json, propuestas.json, los proyectos de cada área que dice «proyectos_areas» (1.24.4) y el detalle de cada
+    1a: tablero.json, los proyectos de cada área que dice «proyectos_areas» (1.24.4) y el detalle de cada
     área que dice «detalle_areas»; sin esa clave (un tablero de la 1.24.1), el detalle.json único."""
     est = _datos(_json(pathlib.Path(trabajo) / "base" / "meta" / "estado.json"))
     if not isinstance(est, dict):
         sys.exit("Falta el paso 1a (o es la primera vez, que no trae nada: --sin-archivos).")
     det, pro = est.get("detalle_areas"), est.get("proyectos_areas")
-    r = (["datos/tablero.json", "datos/propuestas.json"]
+    r = (["datos/tablero.json"]
          + ([f"datos/proyectos/{a}.json" for a in pro if ID_VALIDO.match(str(a))] if isinstance(pro, list) else [])
          + ([f"datos/detalle/{a}.json" for a in det if ID_VALIDO.match(str(a))] if isinstance(det, list) else ["datos/detalle.json"]))
     print(json.dumps(r, ensure_ascii=False))
@@ -689,8 +644,8 @@ def main():
         rutas(a[1])
     elif len(a) == 2 and a[0] == "partida":
         partida(a[1])
-    elif len(a) == 3 and a[0] == "propuestas":
-        propuestas(a[1], a[2])
+    elif len(a) == 2 and a[0] == "pendientes":
+        pendientes(a[1])
     elif len(a) >= 2 and a[0] == "base":
         base(a[1], a[2:])
     elif len(a) >= 2 and a[0] == "publicar":

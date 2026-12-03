@@ -454,7 +454,7 @@ def nota_afirma():
     if sin_charset:
         print("\nNota: %d archivo%s .html sin `<meta charset=\"utf-8\">`: abiertos desde la carpeta, los acentos salen rotos. Añade la etiqueta en su <head>: %s" % (len(sin_charset), "" if len(sin_charset) == 1 else "s", ", ".join(sorted(sin_charset)[:5]) + (" …" if len(sin_charset) > 5 else "")))
     if sin_afirma:
-        print("\nNota: %d archivo%s de entregables/ y taller/ sin `aportacion:`. No bloquea en lo que ya existía; el barrido del tablero propone una línea y su responsable la acepta." % (len(sin_afirma), "" if len(sin_afirma) == 1 else "s"))
+        print("\nNota: %d archivo%s de entregables/ y taller/ sin `aportacion:`. No bloquea en lo que ya existía; la pone la sesión de su responsable." % (len(sin_afirma), "" if len(sin_afirma) == 1 else "s"))
     if sin_basado:
         print("\nNota: %d archivo%s de taller/ sin `basado_en`. No bloquea en lo que ya existía; lo que se crea desde la 1.22 la lleva (`[]` si no se usó nada)." % (len(sin_basado), "" if len(sin_basado) == 1 else "s"))
     for _n in notas_personas:

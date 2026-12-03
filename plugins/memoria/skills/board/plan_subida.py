@@ -32,8 +32,7 @@ huellas del taller de cada proyecto (pid:huella, separadas por comas, para --tal
 Compara huellas y deja en <salida>/plan.json «ops»: la lista de escrituras que aplica datos.py publicar (que arma él
 los lotes de la base), cada una {op, collection, doc_id, file_path} y, en un «delete» que lo trae, «if_version».
 meta/estado va siempre, al final, como «update» (o «set» si la base está vacía). Los documentos de la base que ya no salen
-de la raíz van como «delete». Si <salida-del-generador>/barrido.json existe (lo deja `barrido.py`), suma las propuestas
-nuevas de la cola («set» en «cambios») y las que ya no valen («delete» con el if_version que dio la lectura de la cola).
+de la raíz van como «delete». Desde 2.0.0 no planea nada en «cambios»: el barrido y sus propuestas salieron.
 Imprime solo lo que lee la tarea: «enfoque_cambio» y «enfoque_meta» (paso 6), «escrituras» (cuántas), «no_se_suben» (lo
 que no se puede publicar: un doc_id con espacios o acentos, un documento demasiado grande; se dice en el resumen, y el resto
 se sube igual) y «plan» (la ruta de plan.json).
@@ -60,18 +59,7 @@ if "--guardada" in sys.argv:
         _fm = re.search(r'^FORMATO_DATOS = "([^"]*)"', (pathlib.Path(__file__).with_name("generar_vista.py")).read_text(encoding="utf-8"), re.M)
     except OSError:
         _fm = None
-    # y con el mismo barrido: si barrido.py cambió (juicio.md no cuenta: un retoque de redacción no pide releer), se relee todo para que el barrido nuevo pase por todos
-    _hb = hashlib.sha1()
-    try:
-        for _n in ("barrido.py",):
-            _b = pathlib.Path(__file__).with_name(_n).read_bytes()
-            # sin la copia de context_core metida (1.25.2), como huella_barrido() de generar_vista.py
-            _i, _j = _b.find(b"# --- context_core: generated"), _b.find(b"# --- end of context_core ---")
-            _hb.update(_b[:_i] + _b[_j:] if 0 <= _i < _j else _b)
-        _hb = _hb.hexdigest()[:12]
-    except OSError:
-        _hb = None
-    mismo = bool(_fm) and d.get("formato_datos") == _fm.group(1) and bool(_hb) and d.get("huella_barrido") == _hb
+    mismo = bool(_fm) and d.get("formato_datos") == _fm.group(1)
     hs = d.get("huellas") if mismo else None
     print(",".join(hs) if isinstance(hs, list) and hs else "-")
     # tercera línea: las huellas del taller de cada proyecto, para --taller-igual del inventario (mismo criterio)
@@ -131,7 +119,7 @@ def extras_cierre(sincronizado, zona):
         t_sinc = datetime.datetime.fromisoformat(sincronizado) if sincronizado else None
     except ValueError:
         t_sinc = None
-    # la herramienta deja cada documento en <out_dir>/<colección>/<id>.json: se baja un nivel, como cargar_cola en barrido.py
+    # la herramienta deja cada documento en <out_dir>/<colección>/<id>.json: se baja un nivel
     for p in sorted(d.rglob("*.json")) if d and d.is_dir() else []:
         raw = _json(p)
         dd = _datos(raw)
@@ -189,16 +177,6 @@ def huella_en_base(col, doc):
 _meta_p = SALIDA / "meta" / "estado.json"
 _meta_d = _json(_meta_p) or {}
 _campos, _borrar_cierres = extras_cierre(_meta_d.get("sincronizado"), _meta_d.get("zona"))
-# lo que el modelo ya juzgó sin hallazgo (barrido.py --sumar-juicio lo deja en barrido.json) se suma a lo de la base, acotado
-_bar_j = (_json(SALIDA / "barrido.json") or {}).get("juzgado") or {}
-_base_j = (_datos(_json(VOLCADO / "meta" / "estado.json") or {}).get("juzgado")) or {}
-if _bar_j or _base_j:
-    _campos["juzgado"] = {k: (list(dict.fromkeys(list(_base_j.get(k) or []) + list(_bar_j.get(k) or []))))[-600:] for k in ("ids", "contraste", "resumenes")}
-    # de los resúmenes pedidos, solo las huellas vigentes de los proyectos que salen hoy (revisión 1.22.4, segunda vuelta)
-    _pdir = SALIDA / "proyectos"
-    _vig = {f"{p_.stem}|{(_datos(_json(p_)) or {}).get('que_hay_huella')}" for p_ in _pdir.glob("*.json")} if _pdir.exists() else set()
-    if _vig:
-        _campos["juzgado"]["resumenes"] = [x for x in _campos["juzgado"]["resumenes"] if x.removesuffix("|reintento") in _vig]
 if _campos:
     _meta_d.update(_campos)
     _meta_p.write_text(json.dumps(_meta_d, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -252,23 +230,7 @@ for col in COLECCIONES:
 # meta/estado va el último (desde la 1.24.1 los lotes de la base los arma datos.py publicar: aquí el orden ya no reparte nada)
 _meta = [e for e in escrituras if (e["collection"], e["doc_id"]) == ("meta", "estado")]
 orden = [e for e in escrituras if e not in _meta]
-# las propuestas del barrido (colección «cambios», que el generador no toca): nuevas como «set», las que ya no valen como «delete»
-propuestas = []
-_b = SALIDA / "barrido.json"
-if _b.exists():
-    bar = json.loads(_b.read_text(encoding="utf-8"))
-    for x in bar.get("anadir", []):
-        f = SALIDA / x["archivo"]
-        if not ID_VALIDO.match(x["id"]) or not f.exists() or f.stat().st_size > LIMITE:
-            invalidos.append(f"cambios/{x['id']}"); continue
-        propuestas.append({"op": "set", "collection": "cambios", "doc_id": x["id"], "file_path": str(f)})
-    for x in bar.get("borrar", []):
-        if ID_VALIDO.match(x["id"]):
-            e = {"op": "delete", "collection": "cambios", "doc_id": x["id"]}
-            if x.get("if_version") is not None:
-                e["if_version"] = x["if_version"]
-            propuestas.append(e)
-orden += borrar + propuestas + _borrar_cierres + _meta
+orden += borrar + _borrar_cierres + _meta
 # el plan entero va a <salida>/plan.json, que aplica datos.py publicar (1.24.1): por la conversación solo pasa lo que se lee
 (SALIDA / "plan.json").write_text(json.dumps({"ops": orden}, ensure_ascii=False), encoding="utf-8")
 print(json.dumps({"enfoque_cambio": enfoque_cambio, "enfoque_meta": str(SALIDA / "meta" / "estado-enfoque.json") if enfoque_cambio else None,
