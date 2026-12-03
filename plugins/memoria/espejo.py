@@ -421,7 +421,9 @@ def fisica(copia, rel, faltan=(), anda=True, area_archivada=False):
     proyecto cerrado o un área archivada que ningún listado cubre se daba por perdido, y sus decisiones dejaban de
     avisar a quien nombran en «Afecta a»). Con anda=False no se busca más allá de su sitio (lo que la apertura no lee:
     un proyecto declarado restringido, un área restringida que no es la del proyecto que se abre); el _ARCHIVO de la raíz
-    solo con area_archivada, y entonces solo él (arreglo 10)."""
+    solo con area_archivada, y entonces primero él (arreglo 10) y al final el `<area>/_ARCHIVO/…` de dentro del área, que
+    sigue siendo el sitio de un proyecto cerrado mientras el área no se ha movido, porque su traslado puede ser de otra
+    cuenta (arreglo 12)."""
     copia = pathlib.Path(copia)
     cs = candidatas(rel)
     for c in cs:
@@ -433,10 +435,13 @@ def fisica(copia, rel, faltan=(), anda=True, area_archivada=False):
     faltan = set(faltan)
     if cs[0] not in faltan or not anda:
         return cs[0]
-    for c in cs[1:]:
-        # solo los sitios posibles: con el área archivada (su fila de guia.md lo dice), solo los del _ARCHIVO de la raíz;
-        # si no, solo los de dentro del área (arreglo 10 de la revisión de F13: una ronda menos)
-        if c in faltan or (c.split("/", 1)[0] == ARCHIVO) != bool(area_archivada):
+    de_la_raiz = [c for c in cs[1:] if c.split("/", 1)[0] == ARCHIVO]
+    del_area = [c for c in cs[1:] if c not in de_la_raiz]
+    # solo los sitios posibles: con el área archivada (su fila de guia.md lo dice), primero los del _ARCHIVO de la raíz y
+    # al final los de dentro del área (arreglo 12 de la revisión de F13: el área puede seguir en su sitio con sus
+    # proyectos cerrados en <area>/_ARCHIVO/); si no, solo los de dentro del área (arreglo 10: una ronda menos)
+    for c in (de_la_raiz + del_area) if area_archivada else del_area:
+        if c in faltan:
             continue
         # un sitio que un listado apuntado da por inexistente no se pide
         if _existe_fisica(copia, c) is False:
