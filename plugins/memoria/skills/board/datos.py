@@ -36,8 +36,8 @@ Uso, en el orden de la puesta al día:
       vez), «quitar» si lo hay (los archivos que la publicación borra: el detalle o los proyectos de un área que ya no los
       tiene y el datos/detalle.json de la 1.24.1) y, si lo hay, «aviso». Del detalle solo salen las áreas que cambiaron. Con --vista la página va en la misma publicación, con el título de la organización que
       dice meta/estado, partida en tres (1.24.5): index.html, una portada corta, y vista-<versión>.css y .js, y «quitar»
-      lleva los de la versión anterior; con ellos van las fuentes del sistema de diseño, en fuentes-<versión>/ (los woff2
-      de la carpeta fuentes/ de la skill, que el css pide ahí), y «quitar» lleva también las de la versión anterior; la
+      lleva los de la versión anterior; con ellos van las fuentes del sistema de diseño, en fuentes-<versión>/ (los woff2 y
+      el aviso de la OFL de la carpeta fuentes/ de la skill, que el css pide ahí), y «quitar» lleva también las de la versión anterior; la
       primera vez es obligatoria, porque la página de antes no sabe leer los archivos.
       --portada: solo index.html, si hay algo más que publicar (las herramientas de antes piden la página siempre). Con --enfoque
       (el «Por dónde empezar» que escribió el modelo), entra en tablero.json y la huella nueva de los candidatos en
@@ -45,7 +45,7 @@ Uso, en el orden de la puesta al día:
       y lo que enseñan el pie y el botón.
   datos.py pagina <vista.html> <directorio> --titulo "Tablero <organización>"
       Al montar (1.24.5): deja en <directorio> la página partida en tres e imprime «archivos», que van tal cual a la
-      publicación, con las fuentes en fuentes-<versión>/ (desde la carpeta de la skill, sin copiarlas).
+      publicación, con las fuentes y su aviso de la OFL en fuentes-<versión>/.
   datos.py partida <trabajo>
       Paso 1a, con las herramientas de antes (1.24.5): «si» si la página publicada ya va partida, «no» si aún es la de
       una sola pieza, que esas herramientas no pueden reemplazar (habría que leerla entera).
@@ -323,14 +323,22 @@ def partir_vista(txt, titulo):
 FUENTES = pathlib.Path(__file__).resolve().parent / "fuentes"
 
 
-def fuentes(ver):
-    """Los archivos de las fuentes del sistema de diseño (Space Grotesk, Inter y JetBrains Mono, woff2), tal como se
-    publican junto a la página: [{"as": "fuentes-<versión>/<archivo>", "path": <el del plugin>}]. Son binarios y no se
-    copian: se publican desde la carpeta de la skill. Sin la carpeta (un plugin a medias), para."""
+def fuentes(ver, destino):
+    """Las fuentes del sistema de diseño (Space Grotesk, Inter y JetBrains Mono, woff2) y su aviso de la OFL, copiadas a
+    <destino>/fuentes-<versión>/ para publicarlas junto a la página desde la carpeta de trabajo, como el css y el js
+    (publish_files puede rechazar una ruta de fuera de ella): [{"as": "fuentes-<versión>/<archivo>", "path": …}]. Sin
+    las fuentes en la skill (un plugin a medias), para."""
+    import shutil
     ns = sorted(f.name for f in FUENTES.glob("*.woff2")) if FUENTES.is_dir() else []
-    if not ns:
+    if not ns or not (FUENTES / "OFL.txt").is_file():
         sys.exit(f"No están las fuentes del tablero en {FUENTES}: el plugin está incompleto; no publico una página sin ellas.")
-    return [{"as": f"fuentes-{ver}/{n}", "path": str(FUENTES / n)} for n in ns]
+    d = pathlib.Path(destino) / f"fuentes-{ver}"
+    d.mkdir(parents=True, exist_ok=True)
+    out = []
+    for n in ns + ["OFL.txt"]:
+        shutil.copyfile(FUENTES / n, d / n)
+        out.append({"as": f"fuentes-{ver}/{n}", "path": str((d / n).resolve())})
+    return out
 
 
 def publicar(trabajo, args):
@@ -479,7 +487,7 @@ def publicar(trabajo, args):
         partes, ver = partir_vista(pathlib.Path(vista or portada).read_text(encoding="utf-8"), ("Tablero " + org).strip())
         nombres = list(partes) if vista else ["index.html"]
         if vista:
-            archivos[0:0] = fuentes(ver)
+            archivos[0:0] = fuentes(ver, pub)
         for n in reversed(nombres):
             (pub / n).write_text(partes[n], encoding="utf-8")
             archivos.insert(0, {"as": n, "path": str((pub / n).resolve())})
@@ -489,7 +497,7 @@ def publicar(trabajo, args):
         if vista and previa and previa != ver:
             # las fuentes de la versión anterior, por los nombres de las de ahora (quitar lo que no existe no da error)
             quitar += [f"vista-{previa}.css", f"vista-{previa}.js"] + [x["as"].replace(f"fuentes-{ver}/", f"fuentes-{previa}/", 1)
-                                                                     for x in fuentes(ver)]
+                                                                     for x in fuentes(ver, pub)]
     # la base, en lotes que no se arrastran entre sí: primero la marca de esta publicación (un documento nuevo, que no
     # puede chocar con nada), después lo que borra esta corrida con las versiones que leyó, y al final las marcas viejas
     base = []
@@ -606,7 +614,7 @@ def partir(estado_json, vista, destino):
     for n, t in partes.items():
         (d / n).write_text(t, encoding="utf-8")
         archivos.append({"as": n, "path": str((d / n).resolve())})
-    archivos += fuentes(ver)
+    archivos += fuentes(ver, d)
     _escribe(d / "datos" / "estado.json", e)
     archivos.append({"as": "datos/estado.json", "path": str((d / "datos" / "estado.json").resolve())})
     print(json.dumps({"partida": False, "archivos": archivos, "titulo": titulo}, ensure_ascii=False))
@@ -620,7 +628,7 @@ def pagina(vista, destino, titulo):
     for n, t in partes.items():
         (d / n).write_text(t, encoding="utf-8")
         archivos.append({"as": n, "path": str((d / n).resolve())})
-    archivos += fuentes(ver)
+    archivos += fuentes(ver, d)
     print(json.dumps({"archivos": archivos}, ensure_ascii=False))
 
 

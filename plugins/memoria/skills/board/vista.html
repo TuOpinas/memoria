@@ -444,7 +444,7 @@ function seccionDesarrollo(p, dv){
   h += [["diseno", "Diseño"], ["plan", "Plan"]].map(([k, n]) => (f[k] || {}).ruta ? `<div class="doc" data-doc-dev="${k}"><b>${n}</b><span>en la carpeta: <code>${esc(f[k].ruta)}</code>${f[k].actualizado ? " · " + fmtD(f[k].actualizado) : ""}</span></div>` : "").join("");
   if((d.alcance || []).length) h += sub("Alcance") + lista(d.alcance) + (d.no_entra ? `<p class="w">No entra: ${inline(d.no_entra)}</p>` : "");
   if((d.como_funciona || []).length) h += sub("Cómo funciona") + `<ol class="plain">${d.como_funciona.map(x => `<li>${inline(x)}</li>`).join("")}</ol>`;
-  if((d.reglas || []).length) h += sub("Reglas") + `<ul class="plain">${d.reglas.map(r => `<li>${inline(r.regla)}${r.excepcion && !/^ninguna\.?$/i.test(r.excepcion) ? ` <span class="w">· salvo: ${inline(r.excepcion)}</span>` : ""}</li>`).join("")}</ul>`;
+  if((d.reglas || []).length) h += sub("Reglas") + `<ul class="plain">${d.reglas.map(r => `<li>${inline(r.regla)}${r.excepcion && !/^(ninguna|none|—|-)\.?$/i.test(r.excepcion) ? ` <span class="w">· salvo: ${inline(r.excepcion)}</span>` : ""}</li>`).join("")}</ul>`;
   if((d.abierto || []).length) h += sub("Lo que está abierto") + lista(d.abierto);
   if((d.faltan || []).length) h += `<p class="vacio">El diseño no tiene ${d.faltan.map(x => `«${esc(x)}»`).join(" ni ")}.</p>`;
   h += `</section>`;

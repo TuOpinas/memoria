@@ -68,8 +68,8 @@ try:
     pro_areas = sorted({p.stem.split("--")[0] for p in (t1 / "salida" / "proyectos").glob("*.json")})
     VER = __import__("re").search(r'VERSION_TABLERO = "([^"]+)"', VISTA.read_text(encoding="utf-8")).group(1)
     # las fuentes del sistema de diseño van con la página, en fuentes-<versión>/ (arreglos de la lectura de F13)
-    FUENTES = [f"fuentes-{VER}/{f.name}" for f in sorted((TABLERO / "fuentes").glob("*.woff2"))]
-    ok(len(FUENTES) == 6, f"la skill trae las seis fuentes del tablero ({FUENTES})")
+    FUENTES = [f"fuentes-{VER}/{f.name}" for f in sorted((TABLERO / "fuentes").glob("*.woff2"))] + [f"fuentes-{VER}/OFL.txt"]
+    ok(len(FUENTES) == 7, f"la skill trae las seis fuentes del tablero y su aviso de la OFL ({FUENTES})")
     ok(nombres == ["index.html", f"vista-{VER}.css", f"vista-{VER}.js"] + FUENTES + ["datos/estado.json", "datos/tablero.json"] + [f"datos/proyectos/{a}.json" for a in pro_areas] + [f"datos/detalle/{a}.json" for a in det_areas],
        f"la primera vez salen la página, los tres archivos, sus fuentes, los proyectos (1.24.4) y el detalle (1.24.2) de cada área ({nombres})")
     ok(lee(t1 / "publicar" / "datos" / "estado.json").get("detalle_areas") == det_areas, "estado.json dice qué áreas tienen su archivo de detalle")

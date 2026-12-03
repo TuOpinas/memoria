@@ -60,9 +60,5 @@ for n, t in partes.items():
     if n != "index.html":
         open(os.path.join(os.path.dirname(os.path.abspath(pagina)), n), "w", encoding="utf-8").write(t)
 # las fuentes, donde las deja la publicación (fuentes-<versión>/), para que las capturas salgan con ellas
-import shutil
-for f in fuentes(ver):
-    destino = os.path.join(os.path.dirname(os.path.abspath(pagina)), f["as"])
-    os.makedirs(os.path.dirname(destino), exist_ok=True)
-    shutil.copyfile(f["path"], destino)
+fuentes(ver, os.path.dirname(os.path.abspath(pagina)))
 open(pagina, "w", encoding="utf-8").write("<script>\n" + pre + "\n</script>\n" + partes["index.html"])
