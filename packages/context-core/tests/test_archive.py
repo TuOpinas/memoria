@@ -61,6 +61,31 @@ class OnDisk(unittest.TestCase):
                 a.move(r, "ventas/feria", "ventas/_ARCHIVO/feria")
             self.assertEqual([x[0] for x in a.project_dirs(r / "ventas")], ["feria", "feria"])
 
+    def test_two_places_are_a_conflict(self):
+        # fix 5 of F13's review: a stray folder beside the archived one is reported, not shadowed in silence
+        with tempfile.TemporaryDirectory() as d:
+            r = pathlib.Path(d)
+            (r / "ventas/_ARCHIVO/feria").mkdir(parents=True)
+            self.assertEqual(a.conflicts(r, "ventas/feria"), [])
+            (r / "ventas/feria").mkdir()
+            self.assertEqual(a.conflicts(r, "ventas/feria"), ["ventas/feria", "ventas/_ARCHIVO/feria"])
+            self.assertEqual(a.conflicts(r, "ventas/feria/sesiones.md"), [])
+            (r / "ventas/feria/sesiones.md").write_text("x")
+            (r / "ventas/_ARCHIVO/feria/sesiones.md").write_text("y")
+            self.assertEqual(a.conflicts(r, "ventas/feria/sesiones.md"),
+                             ["ventas/feria/sesiones.md", "ventas/_ARCHIVO/feria/sesiones.md"])
+            self.assertEqual(a.conflictos, a.conflicts)
+
+
+class LeftOver(unittest.TestCase):
+    def test_unused_helpers_are_gone(self):
+        # fix 9 of F13's review: area_dirs, carpetas_de_areas and resolve's exists= had no caller
+        for name in ("area_dirs", "carpetas_de_areas"):
+            self.assertFalse(hasattr(a, name), name)
+            self.assertNotIn(name, a.__all__)
+        import inspect
+        self.assertNotIn("exists", inspect.signature(a.resolve).parameters)
+
 
 if __name__ == "__main__":
     unittest.main()

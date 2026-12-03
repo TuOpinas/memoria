@@ -6,8 +6,8 @@ counts in no path and no identifier: `area/proyecto`, the decisions' identifiers
 written, and every reader looks for a path in its place first and then in `_ARCHIVO`. Reopening is moving the folder back.
 
 Two halves. The pure one (`logical_path`, `physical_candidates`, `archive_destination`, `closure_kind`) takes and gives
-relative paths in POSIX form and never touches a disk. The other (`resolve`, `area_dirs`, `project_dirs`, `move`) takes a
-root as a path and an optional `exists` callable, so the server can pass its own storage; by default it is the local disk.
+relative paths in POSIX form and never touches a disk. The other (`resolve`, `conflicts`, `project_dirs`, `move`) takes a
+root as a path on the local disk; the server reads through `load.py`, which looks in the same places.
 Names compare with `path_key` (NFC, case-insensitive), because Drive and the disks of Mac and Windows do not tell case.
 The Spanish names at the end are what the scripts use, as `compat` does.
 """
@@ -23,10 +23,10 @@ from .language import ES, Pack
 from .minimum import minimum_plugin_version, version_tuple, seccion_minima
 
 __all__ = ["logical_path", "physical_candidates", "is_archived_path", "archive_destination", "restore_destination",
-           "closure_kind", "area_row_archived", "area_status_archived", "resolve", "area_dirs", "project_dirs", "move",
+           "closure_kind", "area_row_archived", "area_status_archived", "resolve", "conflicts", "project_dirs", "move",
            "MoveRefused",
            "ARCHIVO", "ruta_logica", "candidatas", "en_archivo", "destino_archivo", "destino_vuelta", "tipo_de_cierre",
-           "fila_archivada", "estatus_archivada", "resolver", "carpetas_de_areas", "carpetas_de_proyectos", "mover",
+           "fila_archivada", "estatus_archivada", "resolver", "conflictos", "carpetas_de_proyectos", "mover",
            "MovimientoRechazado", "ARCHIVE_SINCE", "minimum_for_archive", "with_minimum_at_least", "ARCHIVO_DESDE",
            "minima_para_archivo", "con_minima"]
 
@@ -158,20 +158,26 @@ def area_status_archived(area_md: str, lang: Pack = ES) -> bool:
 
 # ── on a disk (or what `exists` says) ────────────────────────────────────────────────────────────────────────────
 
-def _exists_default(p: pathlib.Path) -> bool:
-    return os.path.exists(p)
-
-
-def resolve(root, rel: str, exists: Optional[Callable] = None, lang: Pack = ES) -> pathlib.Path:
+def resolve(root, rel: str, lang: Pack = ES) -> pathlib.Path:
     """The physical path of a logical path: the first candidate that exists; if none does, its place (so a writer that
-    creates it creates it there). With a path that already names `_ARCHIVO`, the same."""
+    creates it creates it there). With a path that already names `_ARCHIVO`, the same. When more than one candidate
+    exists (a stray folder beside the archived one), this still gives the first, and `conflicts` says both: the opening,
+    the maintenance and verificar.sh report it (fix 5 of F13's review)."""
     root = pathlib.Path(root)
-    ex = exists or _exists_default
     cands = physical_candidates(rel, lang)
     for c in cands:
-        if ex(root / c):
+        if os.path.exists(root / c):
             return root / c
     return root / cands[0]
+
+
+def conflicts(root, rel: str, lang: Pack = ES) -> list:
+    """The candidates of a logical path that exist, when there is more than one, as relative POSIX paths in the order a
+    reader tries them; [] when one or none does. A stray `ventas/feria/` beside `ventas/_ARCHIVO/feria/` would make one
+    project read from two places: whoever finds it says it, with both paths, and its responsible decides which stays."""
+    root = pathlib.Path(root)
+    found = [c for c in physical_candidates(rel, lang) if os.path.exists(root / c)]
+    return found if len(found) > 1 else []
 
 
 def _subdirs(d: pathlib.Path) -> list:
@@ -179,21 +185,6 @@ def _subdirs(d: pathlib.Path) -> list:
         return sorted(x for x in d.iterdir() if x.is_dir() and not x.name.startswith("."))
     except OSError:
         return []
-
-
-def area_dirs(root, lang: Pack = ES) -> list:
-    """(slug, folder, archived) of each folder at the root that can be an area, those in `_ARCHIVO/` last. `_ARCHIVO`
-    itself, `base/` and dot folders are not areas."""
-    root = pathlib.Path(root)
-    out = []
-    for d in _subdirs(root):
-        if _is_archive(d.name, lang) or d.name == lang.base:
-            continue
-        out.append((d.name, d, False))
-    for a in (root / lang.archive, ):
-        for d in _subdirs(a):
-            out.append((d.name, d, True))
-    return out
 
 
 def project_dirs(area_dir, lang: Pack = ES) -> list:
@@ -270,7 +261,7 @@ tipo_de_cierre = closure_kind
 fila_archivada = area_row_archived
 estatus_archivada = area_status_archived
 resolver = resolve
-carpetas_de_areas = area_dirs
+conflictos = conflicts
 carpetas_de_proyectos = project_dirs
 mover = move
 MovimientoRechazado = MoveRefused

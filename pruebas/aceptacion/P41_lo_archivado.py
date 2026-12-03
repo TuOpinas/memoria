@@ -33,7 +33,9 @@ BOTON_DE_HOY = ("Mostrar áreas archivadas", "Ocultar áreas archivadas")   # el
 
 # La carpeta del encargo. En el orden de la guía, el área archivada va primero, para ver que pasa al final; y en
 # ventas, el proyecto cerrado va primero, para ver que pasa detrás del abierto
-AREAS = [{"slug": "archivo", "nombre": "Archivo", "proyectos": ["archivo--feria"]},
+# El área archivada lo es por su fila de guia.md, que el generador da en «archivada» (arreglo 9 de la revisión de F13):
+# la página ya no lo deduce de que todos sus proyectos estén cerrados
+AREAS = [{"slug": "archivo", "nombre": "Archivo", "proyectos": ["archivo--feria"], "archivada": True},
          {"slug": "ventas", "nombre": "Ventas", "proyectos": ["ventas--campana", "ventas--portal"]}]
 PROYECTOS = [{"id": "archivo--feria", "area": "archivo", "nombre": "Feria 2025", "cerrado": True},
              {"id": "ventas--campana", "area": "ventas", "nombre": "Campaña", "cerrado": True},
@@ -155,6 +157,15 @@ def escenarios(inf):
         if r is not None:
             igual(problemas, f"el botón sin nada archivado (ver {str(ver).lower()})", r["boton"], None)
             grupos_igual(problemas, f"el menú sin nada archivado (ver {str(ver).lower()})", r, LIMPIO)
+    # Añadido (arreglo 9 de la revisión de F13): un área con todos sus proyectos cerrados que guia.md no da por
+    # archivada sigue en su sitio, vigente; sus proyectos cerrados cuentan como cerrados, no como un área archivada
+    cerradas = [{"slug": "ventas", "nombre": "Ventas", "proyectos": ["ventas--campana"]}]
+    cerrados = [{"id": "ventas--campana", "area": "ventas", "nombre": "Campaña", "cerrado": True}]
+    r = menu(cerradas, cerrados, False, problemas)
+    if r is not None:
+        igual(problemas, "el botón con un área vigente de proyectos cerrados", r["boton"], f"{MOSTRAR} (1)")
+        grupos_igual(problemas, "el menú con un área vigente de proyectos cerrados", r,
+                     [{"slug": "ventas", "archivada": False, "proyectos": []}])
     inf.escenario("Nothing archived, no button", problemas)
 
 
