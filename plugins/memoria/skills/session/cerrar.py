@@ -1058,7 +1058,7 @@ def main(argv):
             s["pasos_de_mas"] = _n
     # lo cerrado fuera de la vista (P68): qué se mueve al escribir, comprobado antes de escribir nada
     _cuenta = (opciones["--cuenta"] or "").strip().lower()
-    movimientos = [] if malos else planear_movimientos(raiz, activo, pd, cambios, otros, _guia, _cuenta, malos)
+    movimientos = [] if malos else planear_movimientos(raiz, activo, pd, cambios, otros, _guia, _cuenta, malos, listado)
     if malos:
         print(json.dumps({"error": "; ".join(malos), **s}, ensure_ascii=False)); return 1
     if ya_estaban:
@@ -1241,12 +1241,34 @@ def responsables_del_proyecto(raiz, area, pd, guia):
     return celda_cuenta(raiz, area)[0]
 
 
-def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos):
+def destino_ocupado(raiz, rel_pd, dest, listado=None):
+    """Si el destino de un traslado ya existe: en la raíz que se dio y, sobre una copia (que rara vez trae _ARCHIVO), en
+    la computadora, según el listado de la carpeta del proyecto (--listado) y los listados apuntados en la copia
+    (espejo.py listado). Revisión de F13: mirar solo la copia dejaba que el `mv` de la computadora anidara la carpeta
+    (`_ARCHIVO/<p>/<p>/`) o pisara el entregable archivado antes."""
+    if (raiz / dest).exists():
+        return True
+    if listado and dest.startswith(rel_pd + "/"):
+        dentro = dest[len(rel_pd) + 1:]
+        if any(n == dentro or n.startswith(dentro + "/") for n, _, _ in listado):
+            return True
+    es = _espejo()
+    if es is not None and es.es_copia(raiz):
+        try:
+            return es._existe_fisica(raiz, dest) is True
+        except Exception:
+            return False
+    return False
+
+
+def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, listado=None):
     """Los traslados que dejará esta llamada, comprobados antes de escribir: [(de, a, qué)] en rutas físicas relativas a
-    la raíz, los entregables antes que el proyecto. Un destino que ya existe es un error (dos con el mismo nombre se
-    quedarían con las citas del otro); archivar sin terminar pide la cuenta de su responsable y una decisión en la llamada."""
+    la raíz, los entregables antes que el proyecto. Un destino que ya existe, en la copia o en la computadora, es un error
+    (dos con el mismo nombre se quedarían con las citas del otro); archivar sin terminar pide la cuenta de su responsable
+    y una decisión en la llamada."""
     out = []
     rel_pd = pd.relative_to(raiz).as_posix()
+    ocupado = lambda d: destino_ocupado(raiz, rel_pd, d, listado)
     # un entregable que esta llamada deja «reemplazado» va a su entregables/_ARCHIVO/
     for r, o in otros:
         p = resolver(raiz, r)
@@ -1258,7 +1280,7 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos):
         if not re.search(r"^estado:\s*reemplazado\s*$", a_, re.M):
             continue
         dest = destino_archivo(rel)
-        if (raiz / dest).exists():
+        if ocupado(dest):
             malos.append(f"{r} se reemplaza y su sitio en el archivo, {dest}, ya está ocupado: dos con el mismo nombre se quedarían "
                          "con las citas del otro; se renombra uno antes (lo decide su responsable)")
             continue
@@ -1276,14 +1298,14 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos):
                          "qué pasos se dejan y cuáles pasan a otro proyecto")
     if tipo and not archivado:
         dest = destino_archivo(rel_pd)
-        if (raiz / dest).exists():
+        if ocupado(dest):
             malos.append(f"{activo} se cierra y su sitio en el archivo, {dest}, ya está ocupado: dos proyectos con el mismo nombre "
                          "en un área se quedarían con las citas y los identificadores del otro; no se escribió nada")
         else:
             out.append((rel_pd, dest, "proyecto"))
     elif not tipo and archivado:
         dest = destino_vuelta(rel_pd)
-        if (raiz / dest).exists():
+        if ocupado(dest):
             malos.append(f"{activo} se reabre y su sitio, {dest}, ya está ocupado: no se escribió nada")
         else:
             out.append((rel_pd, dest, "proyecto"))
@@ -1515,10 +1537,13 @@ def respuesta(s, raiz, pd, area, slug, cuenta, cierre, sin_fechas, con_listado=F
         # sobre la copia (P68): primero se devuelve lo escrito, en su sitio; después se mueve en la computadora y en la copia
         pasos.append("Después de devolver lo escrito (con todo en «written»), mueve en la computadora, por este orden: "
                      + "; ".join(f"«{m['de']}» a «{m['a']}»" for m in s["mover"])
-                     + ". Con la consola de la computadora, `mkdir -p` de la carpeta de destino y `mv` (nunca copiar y borrar: "
-                     "se pierden el acceso limitado, los enlaces y el historial); sin ella, con el conector de Google Drive, "
-                     "moviendo el elemento a la carpeta «_ARCHIVO» (si no existe, se crea). Si un traslado falla, no se repite "
-                     "de otra forma: queda a la vista y se dice. Después, `espejo.py mover <copia> <de> <a>` por cada uno.")
+                     + ". Cada uno solo si su destino no existe en la computadora: con su consola, "
+                     "`test -e \"<a>\"` primero y, si existe, no se mueve y se dice; si no, `mkdir -p` de la carpeta de "
+                     "destino y `mv -n \"<de>\" \"<a>\"` (nunca copiar y borrar: se pierden el acceso limitado, los enlaces "
+                     "y el historial). Sin consola, con el conector de Google Drive: si la carpeta «_ARCHIVO» ya tiene un "
+                     "elemento con ese nombre, no se mueve y se dice; si no, se mueve el elemento a «_ARCHIVO» (si no existe, "
+                     "se crea). Si un traslado falla o su destino está ocupado, no se repite de otra forma: queda a la vista y "
+                     "se dice. Después, `espejo.py mover <copia> <de> <a>` solo por cada uno que se movió.")
     for a in s.get("ajenos") or []:
         h = (a.get("hora") or "")[11:16]
         llano.append(f"alguien más escribió {a['ruta']} {'mientras cerrábamos' if a.get('durante') else 'a las ' + h}; sumé lo de hoy encima"

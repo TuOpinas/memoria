@@ -340,7 +340,7 @@ from context_core.compat import (CORREO, registro_personas, persona, nombres_de,
 from context_core.minimum import puerta_de_escritura, RECETA_ACTUALIZAR, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
 from context_core.development import seccion_desarrollo, piezas_faltantes, PATH_KEYS as CLAVES_RUTA  # noqa: E402
 # lo cerrado fuera de la vista (2.0.0, P68): una ruta se busca en su sitio y después en _ARCHIVO, sin que cambie su nombre
-from context_core.archive import resolver, ruta_logica, carpetas_de_proyectos, tipo_de_cierre  # noqa: E402
+from context_core.archive import resolver, ruta_logica, carpetas_de_proyectos, tipo_de_cierre, fila_archivada  # noqa: E402
 
 
 def _F(rel):
@@ -513,7 +513,7 @@ for l in filas:
             if av not in AVISOS_FILA:
                 print(f"(aviso: la fila de «{c[0].strip('`')}» en la tabla de áreas de guia.md: {av})" if "no tiene «Quién es quién»" not in av else f"(aviso: {av}: nadie escribe en ninguna área hasta que se añada)")
             AVISOS_FILA.add(av if "no tiene «Quién es quién»" in av else c[0] + av)
-        areas.append({"slug": c[0].strip("`").rstrip("/"), "dueno": c[col_areas["responsable"]], "cuentas_dueno": de, "colaboran": co,
+        areas.append({"slug": c[0].strip("`").rstrip("/"), "que": c[1] if len(c) > 1 else "", "dueno": c[col_areas["responsable"]], "cuentas_dueno": de, "colaboran": co,
                       "restringida": area_restringida(c, cab_areas), "lectores": c[col_areas["lectores"]],
                       "en_celda": set(CORREO.findall(c[col_areas["cuenta"]].lower())) | {x for n in nombres_de(c[col_areas["responsable"]] + "," + c[col_areas["cuenta"]]) for x in ((persona(n, REG) or {}).get("cuentas") or set())}, "aviso": av})
     else:
@@ -725,6 +725,10 @@ def motivo_area(slug):
     if a and a["restringida"] and not de_la_cuenta(a):
         lect = lectores_de(a["lectores"])
         return f"restringida{' ' + lect if lect else ''}; si hace falta acceso, se pide a {quien}"
+    if a and fila_archivada(a.get("que", "")):
+        # un área archivada (su fila de guia.md lo dice) que no llegó a la copia está en _ARCHIVO, no perdida (revisión de F13)
+        m_ = re.search(r"20\d\d-\d\d-\d\d", a.get("que", ""))
+        return f"área archivada{' el ' + m_.group(0) if m_ else ''}, fuera de la vista en _ARCHIVO/{slug}/; responde {quien}"
     if not _F(slug).exists():
         if a and de_la_cuenta(a):
             return "es de esta cuenta, pero su carpeta aún no se creó o no está sincronizada en esta computadora"
