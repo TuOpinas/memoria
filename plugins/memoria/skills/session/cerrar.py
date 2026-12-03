@@ -1348,7 +1348,10 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, l
                          "qué pasos se dejan y cuáles pasan a otro proyecto")
     if tipo and not archivado:
         dest = destino_archivo(rel_pd)
-        lista = destino_sin_saber(raiz, dest)
+        # con una cuenta que no moverá el proyecto, el traslado va a «sin_mover» y el destino no hace falta saberlo: no se
+        # rechaza por no tener su listado (arreglo 12 de la revisión de F13)
+        mueve = bool(cuenta) and cuenta in de_proyecto
+        lista = destino_sin_saber(raiz, dest) if mueve else None
         if lista:
             malos.append(f"{activo} se cierra y no se sabe si {dest} ya existe en la computadora: antes de la llamada, "
                          f"device_list_dir sin recursive de {lista} (si no existe, de {lista.rsplit('/', 1)[0]}) y "
@@ -1356,7 +1359,7 @@ def planear_movimientos(raiz, activo, pd, cambios, otros, guia, cuenta, malos, l
         elif ocupado(dest):
             malos.append(f"{activo} se cierra y su sitio en el archivo, {dest}, ya está ocupado: dos proyectos con el mismo nombre "
                          "en un área se quedarían con las citas y los identificadores del otro; no se escribió nada")
-        elif not cuenta or cuenta not in de_proyecto:
+        elif not mueve:
             sin_mover.append({"ruta": rel_pd, "de_quien": nombre_de(de_proyecto)})
         else:
             out.append((rel_pd, dest, "proyecto"))
