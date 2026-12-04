@@ -1,4 +1,4 @@
-name: Revisión
+name: Review
 # The light path (tecnologia/metodologia-desarrollo#2026-12-01): one reviewer with the errors lens per version or phase,
 # the full review only for what is delicate or hard to reverse, and no report file. Its result goes in the pull
 # request's description, on a line «Review: …» (or «Revisión: …»): who reviewed, with which model, and what blocked

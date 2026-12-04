@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       escenarios:
-        description: 'Escenarios separados por espacios (vacío: 01, 02 y 03)'
+        description: 'Scenarios separated by spaces (empty: 01, 02 and 03)'
         required: false
       modelo:
         description: 'Modelo (opus, sonnet…)'
@@ -68,8 +68,8 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CLAUDE_CODE_USER_EMAIL: ${{ secrets.EVALS_CORREO }}
         run: |
-          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -n "$CLAUDE_CODE_USER_EMAIL" ] || { echo "Faltan los secretos CLAUDE_CODE_OAUTH_TOKEN y EVALS_CORREO (ver la cabecera de este archivo)"; exit 1; }
-          if [ "${{ steps.cuales.outputs.lista }}" = "ninguno" ]; then echo "La descripción dice «Evals: ninguno»: no corre ningún escenario."; exit 0; fi
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -n "$CLAUDE_CODE_USER_EMAIL" ] || { echo "The secrets CLAUDE_CODE_OAUTH_TOKEN and EVALS_CORREO are missing (see this file's header)"; exit 1; }
+          if [ "${{ steps.cuales.outputs.lista }}" = "ninguno" ]; then echo "The description says «Evals: ninguno» (none): no scenario runs."; exit 0; fi
           python3 tests/evals/run.py ${{ steps.cuales.outputs.lista }} --modelo "$MODELO" --salida "$RUNNER_TEMP/evals" 2>&1 | tee "$RUNNER_TEMP/evals.log"
           exit "${PIPESTATUS[0]}"
       - name: Results

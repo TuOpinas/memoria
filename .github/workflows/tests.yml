@@ -6,7 +6,7 @@
 # python3.9 and python3.10 at hand.
 # The board (test.sh) runs once, with the current Python, Node 22 and Playwright with Chromium.
 # The actions are pinned by commit, with their tag beside them: a tag that moves does not change what runs (step 0).
-name: Pruebas
+name: Tests
 # It also runs every Monday on main, without a pull request: a change in GitHub's environment (on 2026-11-03, ubuntu-latest
 # without Python 3.9) is seen before the next pull request, as an issue and not as a surprise.
 on:
@@ -18,7 +18,7 @@ on:
 permissions:
   contents: read
 jobs:
-  secretos:
+  secrets:
     # every file of the repository, which is public: a secret that gets in here is exposed. A false positive goes in
     # .secrets.baseline (detect-secrets scan --disable-plugin HexHighEntropyString --baseline .secrets.baseline, and
     # then audit; regenerating it without --disable-plugin brings back the hexadecimal detector), never by turning the check off. If
@@ -37,7 +37,7 @@ jobs:
         run: |  # pragma: allowlist secret (the line below installs detect-secrets, it is not a secret)
           pip install detect-secrets==1.5.0
           git ls-files -z | xargs -0 detect-secrets-hook --disable-plugin HexHighEntropyString --baseline .secrets.baseline
-  sesion:
+  session:
     runs-on: ubuntu-24.04   # ubuntu-latest moved to 26.04 on 2026-11-03 and setup-python does not have 3.9 there
     strategy:
       fail-fast: false
@@ -67,26 +67,26 @@ jobs:
           # pytest, to test that the kit's acceptance workflow does not read the configuration from outside its folder
           python3 -m pip install -q pytest==8.3.5
           python3 --version
-          fallos=0
+          failures=0
           for f in tests/session/test_*.py tests/acceptance/test_control.py; do
             echo "== $f"
-            python3 "$f" || fallos=$((fallos + 1))
+            python3 "$f" || failures=$((failures + 1))
           done
-          [ "$fallos" -eq 0 ] || { echo "$fallos prueba(s) de sesión fallaron"; exit 1; }
+          [ "$failures" -eq 0 ] || { echo "$failures session test(s) failed"; exit 1; }
       # the board's scripts that need no browser, with the same Python: apply_changes.py runs on each person's
       # computer, and data.py and upload_plan.py in the task
       - name: Board scripts
         run: |
-          fallos=0
+          failures=0
           for f in tests/board/test_data.py tests/board/test_plan.py tests/board/test_maintenance.py; do
             echo "== $f"
-            python3 "$f" || fallos=$((fallos + 1))
+            python3 "$f" || failures=$((failures + 1))
           done
-          copia="$RUNNER_TEMP/raiz-aplicar"; rm -rf "$copia"; cp -R tests/board/root "$copia"
+          copy="$RUNNER_TEMP/root-apply"; rm -rf "$copy"; cp -R tests/board/root "$copy"
           echo "== tests/board/apply.py"
-          python3 tests/board/apply.py plugins/decisionbits-local/skills/board/apply_changes.py "$copia" || fallos=$((fallos + 1))
-          [ "$fallos" -eq 0 ] || { echo "$fallos prueba(s) del tablero fallaron"; exit 1; }
-  tablero:
+          python3 tests/board/apply.py plugins/decisionbits-local/skills/board/apply_changes.py "$copy" || failures=$((failures + 1))
+          [ "$failures" -eq 0 ] || { echo "$failures board test(s) failed"; exit 1; }
+  board:
     runs-on: ubuntu-24.04   # ubuntu-latest moved to 26.04 on 2026-11-03 and setup-python does not have 3.9 there
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -111,18 +111,18 @@ jobs:
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
       - name: Board
         run: |
-          node -e "require('playwright')" || { echo "Playwright no se carga: test.sh se saltaría el recorrido"; exit 1; }
-          bash tests/board/test.sh /tmp/salida
+          node -e "require('playwright')" || { echo "Playwright does not load: test.sh would skip the walk"; exit 1; }
+          bash tests/board/test.sh /tmp/output
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: capturas-tablero
-          path: /tmp/salida/capturas
+          name: board-screenshots
+          path: /tmp/output/capturas
           if-no-files-found: ignore
-  aviso:
+  notify:
     # the Monday run that fails opens an issue (or comments on the one already open with the same title)
-    needs: [secretos, sesion, tablero]
+    needs: [secrets, session, board]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -134,12 +134,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          TITULO: "Las pruebas de los lunes fallan en main"
+          TITLE: "The Monday tests fail on main"
         run: |
-          cuerpo="La corrida semanal sobre main falló: $RUN_URL. Si nadie cambió el código, cambió el entorno (runner, Python, Node, Playwright)."
-          numero="$(gh api --paginate "repos/$REPO/issues?state=open&per_page=100" --jq '.[] | select(.pull_request == null and .title == env.TITULO) | .number' | head -n 1)"
-          if [ -n "$numero" ]; then
-            gh api "repos/$REPO/issues/$numero/comments" -f body="$cuerpo" --silent
+          body="The weekly run on main failed: $RUN_URL. If nobody changed the code, the environment changed (runner, Python, Node, Playwright)."
+          number="$(gh api --paginate "repos/$REPO/issues?state=open&per_page=100" --jq '.[] | select(.pull_request == null and .title == env.TITLE) | .number' | head -n 1)"
+          if [ -n "$number" ]; then
+            gh api "repos/$REPO/issues/$number/comments" -f body="$body" --silent
           else
-            gh api "repos/$REPO/issues" -f title="$TITULO" -f body="$cuerpo" --silent
+            gh api "repos/$REPO/issues" -f title="$TITLE" -f body="$body" --silent
           fi

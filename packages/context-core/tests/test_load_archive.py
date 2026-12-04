@@ -9,7 +9,7 @@ from context_core.language import ES  # noqa: E402
 from context_core.load import _where, load_root  # noqa: E402
 from context_core.storage import FolderStorage  # noqa: E402
 
-GUIA = """# Prueba · esta carpeta
+GUIDE = """# Prueba · esta carpeta
 
 ## Áreas
 
@@ -23,7 +23,7 @@ GUIA = """# Prueba · esta carpeta
 Contexto común: Ana (ana@x.mx).
 """
 
-PROYECTO = "# {t}\n\n## Estatus\n2026-11-20 · **Proyecto terminado el 2026-11-20.**\n\n## Objetivo\nHacer.\n"
+PROJECT = "# {t}\n\n## Estatus\n2026-11-20 · **Proyecto terminado el 2026-11-20.**\n\n## Objetivo\nHacer.\n"
 
 
 class ArchivedOnLoad(unittest.TestCase):
@@ -31,13 +31,13 @@ class ArchivedOnLoad(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         r = self.root = pathlib.Path(self.tmp.name)
         w = lambda rel, t: ((r / rel).parent.mkdir(parents=True, exist_ok=True), (r / rel).write_text(t, encoding="utf-8"))
-        w("guia.md", GUIA)
+        w("guia.md", GUIDE)
         w("metodo.md", "# Método de trabajo · versión 2.0.0 · huella x\n")
         w("ventas/area.md", "# Ventas\n\n## Proyectos\n- `campana/` — la campaña.\n- `feria/` — la feria.\n")
         w("ventas/campana/proyecto.md", "# Campaña\n\n## Objetivo\nVender.\n")
-        w("ventas/_ARCHIVO/feria/proyecto.md", PROYECTO.format(t="Feria"))
+        w("ventas/_ARCHIVO/feria/proyecto.md", PROJECT.format(t="Feria"))
         w("_ARCHIVO/eventos/area.md", "# Eventos\n\n## Proyectos\n- `expo/` — la expo.\n")
-        w("_ARCHIVO/eventos/_ARCHIVO/expo/proyecto.md", PROYECTO.format(t="Expo"))
+        w("_ARCHIVO/eventos/_ARCHIVO/expo/proyecto.md", PROJECT.format(t="Expo"))
 
     def tearDown(self):
         self.tmp.cleanup()

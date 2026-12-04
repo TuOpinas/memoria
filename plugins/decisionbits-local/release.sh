@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Publishes a version of the method: raises the number in the places where it lives,
-# checks the contract and the README, regenerates metodo.md and says what is left to do by hand.
+# checks the contract and the version's entry in CHANGELOG.md, regenerates metodo.md and says what is left to do by hand.
 # It checks everything before touching anything, and if something fails halfway it leaves the files as they were.
 #
 #   ./release.sh 1.8.0 [--formato-igual]
@@ -35,6 +35,7 @@ MARKETPLACE="$REPO_DIR/.claude-plugin/marketplace.json"
 CONTRACT="$PLUGIN_DIR/skills/conventions/SKILL.md"
 VIEW="$PLUGIN_DIR/skills/board/view.html"
 README="$REPO_DIR/README.md"
+CHANGELOG="$REPO_DIR/CHANGELOG.md"
 REL_CONTRACT="plugins/decisionbits-local/skills/conventions"
 SETUP="$PLUGIN_DIR/skills/conventions/setup.md"
 REL_SETUP="plugins/decisionbits-local/skills/conventions/setup.md"
@@ -44,7 +45,7 @@ WITH_VERSION=("$PLUGIN_DIR/skills/session/open.py" "$PLUGIN_DIR/skills/session/c
 # read-only in every root it migrates (review of 1.26)
 MIN_STRUCTURE_VERSION="$(sed -n 's/^STRUCTURE_MINIMUM = "\([0-9.]*\)".*/\1/p' "$PLUGIN_DIR/lib/context_core/minimum.py" 2>/dev/null || true)"
 
-for f in "$PLUGIN_JSON" "$MARKETPLACE" "$CONTRACT" "$VIEW" "$README" "${WITH_VERSION[@]}"; do
+for f in "$PLUGIN_JSON" "$MARKETPLACE" "$CONTRACT" "$VIEW" "$README" "$CHANGELOG" "${WITH_VERSION[@]}"; do
   [ -f "$f" ] || { echo "$f not found" >&2; exit 1; }
 done
 
@@ -64,17 +65,17 @@ if [ -z "$HOOK_OUTPUT" ] || ! printf '%s' "$HOOK_OUTPUT" | grep -q 'Antes de gua
 fi
 # a single sentence for when the board is updated: if «al cerrar sesión» comes back to the places that copied it, it warns
 OLD_PHRASE="se pone al día (cada vez que|al) (su dueño )?cierr|puesta al d[ií]a al cerrar cada sesi|se regenera cada vez que esa persona cierra|(tablero|p[aá]gina) se pone al d[ií]a sola|al d[ií]a sola al abrir|al abrirlo tras un cierre|abre despu[eé]s de cerrar|lanza al abrirse|(is|gets) (brought )?up to date (each time|every time|when) [^.]{0,40}clos|updated (each time|every time|when) [^.]{0,40}clos|(board|page) (is brought up to date|updates) (by )?itself|up to date by itself"
-OLD_FOUND="$( { grep -nE "$OLD_PHRASE" "$PLUGIN_DIR/skills/board/SKILL.md" "$PLUGIN_DIR/skills/conventions/setup.md" "$PLUGIN_DIR/skills/new/SKILL.md" "$PLUGIN_DIR/skills/board/view.html" "$PLUGIN_DIR/skills/board-task/SKILL.md" "$PLUGIN_DIR/skills/board/regenerate.md" "$PLUGIN_DIR/skills/session/SKILL.md" "$PLUGIN_DIR/skills/session/close.md"; sed -n '1,/^## Versiones/p' "$README" | grep -nE "$OLD_PHRASE" | sed 's/^/README.md:/'; } 2>/dev/null || true)"
+OLD_FOUND="$( { grep -nE "$OLD_PHRASE" "$PLUGIN_DIR/skills/board/SKILL.md" "$PLUGIN_DIR/skills/conventions/setup.md" "$PLUGIN_DIR/skills/new/SKILL.md" "$PLUGIN_DIR/skills/board/view.html" "$PLUGIN_DIR/skills/board-task/SKILL.md" "$PLUGIN_DIR/skills/board/regenerate.md" "$PLUGIN_DIR/skills/session/SKILL.md" "$PLUGIN_DIR/skills/session/close.md"; grep -nE "$OLD_PHRASE" "$README" | sed 's/^/README.md:/'; } 2>/dev/null || true)"
 if [ -n "$OLD_FOUND" ]; then
   echo "Someone wrote again that the board is updated when a session closes; the canonical sentence lives in the rule «It is brought up to date when whoever set it up asks» («Se pone al día cuando quien lo montó lo pide») of skills/board/SKILL.md:" >&2; printf '%s\n' "$OLD_FOUND" >&2; exit 1
 fi
 if ! grep -q "Versión del método: \*\*$CONTRACT_VER\*\*" "$CONTRACT"; then
   echo "The contract does not declare version $CONTRACT_VER. Fix it before publishing." >&2; exit 1
 fi
-# the README entry has to be of this exact version (or of major.minor if it is the .0)
+# the CHANGELOG entry has to be of this exact version (or of major.minor if it is the .0); until 1.32.5 it was in the README
 VER_RE="${VERSION//./\\.}"; CONTRACT_RE="${CONTRACT_VER//./\\.}"
-if ! grep -qE "^\*\*${VER_RE}\*\*" "$README" && ! { [ "${VERSION##*.}" = "0" ] && grep -qE "^\*\*${CONTRACT_RE}\*\*" "$README"; }; then
-  echo "The README has no entry for version $VERSION in its versions section." >&2; exit 1
+if ! grep -qE "^\*\*${VER_RE}\*\*" "$CHANGELOG" && ! { [ "${VERSION##*.}" = "0" ] && grep -qE "^\*\*${CONTRACT_RE}\*\*" "$CHANGELOG"; }; then
+  echo "CHANGELOG.md has no entry for version $VERSION." >&2; exit 1
 fi
 grep -q 'const VERSION_TABLERO = "' "$VIEW" || { echo "view.html has no VERSION_TABLERO line" >&2; exit 1; }
 [ -f "$PLUGIN_DIR/build-method.sh" ] || { echo "build-method.sh is missing" >&2; exit 1; }
@@ -130,7 +131,7 @@ trap - ERR
 echo
 echo "Version $VERSION published in the repo. What this script does not do:"
 echo "  1. Commit and take it to main (pull request). The tag v$VERSION is created by the GitHub action"
-echo "     .github/workflows/etiquetar.yml on reaching main; it is where the sessions download the board's scripts from."
+echo "     .github/workflows/tag.yml on reaching main; it is where the sessions download the board's scripts from."
 echo "     Check it afterwards with:  git ls-remote --tags origin v$VERSION"
 # the usage counter (2.0.0, P78): each version needs its three files in the «uso» release, or it is not counted
 echo "  1b. Upload to the «uso» release the three files of this version's counter (otherwise its openings are not counted):"
