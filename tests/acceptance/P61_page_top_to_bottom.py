@@ -235,7 +235,7 @@ def with_tag(h, attribute):
     return [(e["tag"], e["attrs"], P59.clean("".join(e["texto"]))) for e in p.found]
 
 
-# F14B, second round of Juanjo's comments (2026-12-04, decisionbits-product/plugin#2026-12-04-2): a development project's page has
+# F14B, second round of Juanjo's comments (2026-12-04, decisionbits-product/plugin#2026-12-04-3): a development project's page has
 # two tabs, «Proyecto» and «Desarrollo», and the development part is the second; paginaProyecto draws it with ver.tab
 DEV_TAB = {"tab": "desarrollo"}
 TABS = ["Proyecto", "Desarrollo"]

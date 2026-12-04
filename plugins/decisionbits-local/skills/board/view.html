@@ -358,7 +358,7 @@ function destino(hash, D){
   const h = String(hash || "").replace(/^#/, "");
   if(h === "carpeta") return veCarpeta(D) ? {nivel: "carpeta", id: null} : {nivel: "inicio", id: null};
   let m = h.match(/^p-(.+?)(?:-t-(.*))?$/);
-  // un proyecto de desarrollo tiene dos pestañas (F14B, decisionbits-product/plugin#2026-12-04-2): «-t-desarrollo» abre la segunda
+  // un proyecto de desarrollo tiene dos pestañas (F14B, decisionbits-product/plugin#2026-12-04-3): «-t-desarrollo» abre la segunda
   if(m && proyDe(D, m[1])) return {nivel: "proyecto", id: m[1], ...(m[2] === "desarrollo" && proyDe(D, m[1]).desarrollo ? {tab: "desarrollo"} : {})};
   m = h.match(/^a-(.+?)(?:-t-.*)?$/);
   if(m && areaDe(D, m[1])) return {nivel: "area", id: m[1]};
