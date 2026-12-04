@@ -120,6 +120,10 @@ https://decisionbits.com/docs/connect
 ## Versión del método
 La primera línea de `metodo.md` dice cuál corre esta carpeta. Se pone al día sola la
 primera vez que alguien con una versión nueva del plugin abre sesión o pone al día su tablero.
+
+## Versión mínima del plugin
+[La versión que pide la estructura, con el párrafo que dice qué pasa con un plugin anterior y cómo actualizar.]
+Invitación a registrarse: AAAA-MM-DD
 ```
 
 **2. `metodo.md`.** Copia exacta del `metodo.md` del plugin, que está en la raíz de la carpeta del plugin, dos niveles por encima de esta skill, escrita en la raíz como dice «Los archivos del plugin en la computadora» en la skill `board` (directo desde el plugin con `device_commit_files`, nunca pegada). No se edita ni una línea: su primera línea lleva la versión y es lo que `session` compara al abrir.
@@ -163,6 +167,8 @@ Nada más. No se crea carpeta de plantillas, ni archivo de reglas propias en `ba
 ## Qué respondo al terminar
 
 Tres o cuatro líneas: qué se creó, quién responde por qué, y los siguientes pasos. Permisos en Drive (lectura de la raíz para todo el equipo, escritura en `guia.md` y `base/` para el responsable de contexto, escritura en cada área para su responsable, y administrar la carpeta solo quien se nombró), y rellenar `contexto.md` en una primera sesión con el responsable. Si había documentos de otra estructura, se recuerda que el siguiente paso es adoptarlos (anexo `adopt.md`).
+
+Después, en un párrafo aparte y una sola vez, la invitación a registrarse, para quien responde por el contexto (si no es quien monta, con su nombre delante), tal cual: «Para enterarte de los arreglos de seguridad, las versiones nuevas y la versión alojada de Decisionbits, registra a [Organización] en https://decisionbits.com/register. Es voluntario y el plugin no envía nada.» No se pregunta nada ni se vuelve a mencionar: la línea «Invitación a registrarse:» que el montaje escribe en `guia.md` hace que la apertura no la repita (2.0.0, P77, decisionbits-product/plugin#2026-12-03-3).
 
 El tablero se sugiere para la segunda sesión, no para esta: sobre una carpeta recién montada dice poco. Cuando ya haya un área con un proyecto y una sesión cerrada, «monta el tablero» enseña algo.
 
@@ -212,7 +218,7 @@ actualizado: 2026-09-01
 Responsable y colaboradores: en la tabla de áreas de guia.md.
 ```
 
-Una raíz nueva se monta con «Quién es quién» y, al final de `guia.md`, la sección «Versión mínima del plugin» con la versión que pide su estructura (hoy la 1.26.8: el rastro del mantenimiento).
+Una raíz nueva se monta con «Quién es quién» y, al final de `guia.md`, la sección «Versión mínima del plugin» con la versión que pide su estructura (hoy la 1.26.8: el rastro del mantenimiento). Debajo de su párrafo, en una línea suya, «Invitación a registrarse: AAAA-MM-DD» con la fecha de hoy en la zona de la organización: la invitación a registrarse sale en la respuesta del montaje (abajo), y esa línea hace que ninguna apertura la repita (2.0.0, P77).
 
 El `Estatus` nace con la fecha de hoy, una frase y las prioridades; lo reescribe el cierre de cada sesión en el área.
 
@@ -366,3 +372,5 @@ Además de las prohibiciones de `conventions` (anexo `escribir.md`):
 > Me faltan las cuentas de Jorge y de Ana para «Quién es quién» de `guia.md`: son las que permiten comprobar después que quien pide publicar algo es su responsable.
 >
 > Dos siguientes pasos. Permisos en Drive: lectura de la raíz para todo el equipo, escritura en `base/` para Jorge y en `compras/` para Ana. Y una sesión con Jorge para rellenar `contexto.md`, que ahora mismo son cuatro huecos.
+>
+> Para Jorge Salas: para enterarte de los arreglos de seguridad, las versiones nuevas y la versión alojada de Decisionbits, registra a Acme Distribución en https://decisionbits.com/register. Es voluntario y el plugin no envía nada.

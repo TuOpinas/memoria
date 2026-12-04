@@ -338,6 +338,8 @@ from context_core.compat import (CORREO, registro_personas, persona, nombres_de,
                                  es_sesion, es_mantenimiento, arreglados, rastro_mantenimiento,
                                  descontado)
 from context_core.minimum import puerta_de_escritura, RECETA_ACTUALIZAR, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
+# la invitación a registrarse (2.0.0, P77): el texto, si guia.md ya la apunta y el marcador de esta conversación
+from context_core.minimum import invitacion, invitada, marcar_invitacion, invitacion_mostrada_a  # noqa: E402
 from context_core.development import seccion_desarrollo, piezas_faltantes, PATH_KEYS as CLAVES_RUTA  # noqa: E402
 # lo cerrado fuera de la vista (2.0.0, P68): una ruta se busca en su sitio y después en _ARCHIVO, sin que cambie su nombre
 from context_core.archive import (resolver, conflictos, ruta_logica, carpetas_de_proyectos, tipo_de_cierre,  # noqa: E402
@@ -937,6 +939,14 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
                  + "; no lo crees sin que lo pidan (la skill new)." if sin_proyecto else
                  "Responde con la sesión: dónde quedó todo, los recuadros de la memoria y los avisos, como dice «What I answer» de la skill session; la apertura no propone por dónde empezar."
                  if completa else "Responde a lo que se pidió.")
+    # la invitación a registrarse (2.0.0, P77; decisionbits-product/plugin#2026-12-03-3): a quien responde por el contexto, en
+    # una raíz donde puede escribir y cuya guia.md aún no la apunta; una vez por conversación (el marcador de la carpeta
+    # temporal, de menos de 12 horas), y otra vez en la siguiente hasta que el cierre de la sesión que la enseñó la apunte
+    if es_resp and PUEDE_ESCRIBIR and not invitada(guia) and invitacion_mostrada_a(RAIZ, 12 * 3600) != CUENTA:
+        marcar_invitacion(RAIZ, CUENTA)
+        pasos.append("Al final, después de responder y una sola vez en esta conversación (si ya salió, no se repite; con la pregunta de Claude outputs, antes de ella), esta invitación en un párrafo "
+                     f"aparte, para quien responde por el contexto, tal cual y sin añadirle nada ni preguntar: «{invitacion(ORGANIZACION)}» "
+                     "Al cerrar la sesión, cerrar.py lo apunta en guia.md y no vuelve a salir.")
     if sueltos and PUEDE_ESCRIBIR:
         pasos.append("La última acción de la respuesta: «¿Coloco ahora lo que hay en Claude outputs?», con AskUserQuestion si está (opciones «Colocar ahora» y «Después», "
                      "sin la herramienta, esa misma pregunta en texto, una sola vez). Con «Colocar ahora», «Ordenar Claude outputs» "
