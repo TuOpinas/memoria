@@ -7,7 +7,7 @@ description: The method's contract - folder structure, file headers, states, how
 
 Contrato base del método. Si una skill contradice algo de aquí o de sus anexos, manda el contrato. Siete anexos viven junto a este archivo. `escribir.md` reúne lo que hace falta para escribir (estructura de `area.md` y `proyecto.md`, formatos de los registros, cabecera, rotación y prohibiciones) y se carga antes de cualquier escritura en la carpeta; para cerrar sesión o escribir el `Estatus` de un área basta con él, y para crear, guardar o publicar un documento, mover, migrar o montar se carga además este archivo. Los otros tres se leen solo cuando hacen falta: `raices.md` (varias raíces, traspasos, registro de una migración), `montaje.md` (montaje, publicación, bloque de instrucciones, programadores) y `sin-consola.md` (cómo se lee y se escribe cuando la raíz está conectada pero el shell de la computadora no la ve). Three hold work that people ask for by name, and each is read when its phrase comes (2.0.0, P64): `deliverable.md` (creating or updating a deliverable), `publish.md` (reviewing a deliverable, sweeping what fell out of date, publishing from `borrador` to `vigente`) and `placing.md` (where what arrives goes, and tidying «Claude outputs»).
 
-Versión del método: **1.32**
+Versión del método: **2.0**
 
 ## 1. Las tres capas de propiedad
 
