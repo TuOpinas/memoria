@@ -3,7 +3,7 @@
 
 Approved by Juanjo Jiménez-Alfaro on 2026-12-03; how the messages for Claude are treated, settled by him on 2026-12-04.
 
-Given the test root of the board tests (`tests/board/root`, which was `tests/board/root`), when the minimal opening,
+Given the test root of the board tests (`tests/board/root`, which was `pruebas/tablero/raiz`), when the minimal opening,
 the full opening, a close and the board's data run on it, then the outputs are the ones of `version-2-0-0` before P62
 except the box headers and the lines the pass translated.
 
@@ -21,7 +21,7 @@ same calls, with the same arguments, on the scripts at their new paths, and comp
 
 The clock is fixed (2026-12-04 18:00 UTC, moving forward from there at real speed) by a small wrapper that runs each
 script with `runpy`, so the dates the scripts compute (today, ages, the date written in guia.md) do not depend on the day
-the test runs. Every file of the root copy gets the same modification time (2026-08-01 12:00 UTC), as test.sh does.
+the test runs. Every file of the root copy gets the same modification time (2026-08-01 12:00 UTC), as probar.sh does.
 
 Usage, from the repository root: python3 -I tests/acceptance/P62_spanish_root_reads_the_same.py (0 passes, 1 fails,
 2 could not be set up).
@@ -36,8 +36,8 @@ TRANSLATIONS = HERE / "P62_translations.json"
 
 # The two layouts. "old" is version-2-0-0 before P62 (only to write the reference); "new" is what P62 delivers.
 LAYOUTS = {
-    "old": {"plugin": "plugins/memoria", "open": "skills/session/open.py", "close": "skills/session/close.py",
-            "mirror": "mirror.py", "board": "skills/board/build_view.py", "root": "tests/board/root"},
+    "old": {"plugin": "plugins/memoria", "open": "skills/session/abrir.py", "close": "skills/session/cerrar.py",
+            "mirror": "espejo.py", "board": "skills/board/generar_vista.py", "root": "pruebas/tablero/raiz"},
     "new": {"plugin": "plugins/decisionbits-local", "open": "skills/session/open.py", "close": "skills/session/close.py",
             "mirror": "mirror.py", "board": "skills/board/build_view.py", "root": "tests/board/root"},
 }

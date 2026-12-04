@@ -3,7 +3,7 @@
 
 Approved by Juanjo Jiménez-Alfaro on 2026-12-03: a board task and a maintenance task saved with 2.0.0 cite only existing
 files. For one saved before, the pull request says what happens; the brief chose «the old name stays readable for one
-version and points to the new one»: `skills/session/maintenance.md` stays as a short file that points to
+version and points to the new one»: `skills/session/mantenimiento.md` stays as a short file that points to
 `maintenance.md`, and the board task's prompt cites only the skill `decisionbits-local:board-task`.
 
 How:
@@ -13,7 +13,7 @@ How:
   `.claude-plugin/plugin.json` is `decisionbits-local`. The board prompt names no file, and no skill but `board-task`.
 - «Saved before»: the two pre-P62 prompts, as they are in version-2-0-0 at 9fa7fca, are data in P62_reference.json
   (key "old_prompts"): a task keeps the text it was saved with. Their skills exist; the maintenance one cites
-  `maintenance.md`, and `skills/session/maintenance.md` exists, is short (at most 15 lines) and names `maintenance.md`,
+  `mantenimiento.md`, and `skills/session/mantenimiento.md` exists, is short (at most 15 lines) and names `maintenance.md`,
   which exists beside it.
 
 Usage, from the repository root: python3 -I tests/acceptance/P62_scheduled_tasks_keep_working.py (0 passes, 1 fails,
@@ -27,9 +27,9 @@ REPO = HERE.parents[1]
 REFERENCE = HERE / "P62_reference.json"
 OLD = REPO / "plugins" / "memoria"
 NEW = REPO / "plugins" / "decisionbits-local"
-OLD_PROMPTS = {"maintenance": "skills/session/maintenance-prompt.md", "board": "skills/board/task-prompt.md"}
+OLD_PROMPTS = {"maintenance": "skills/session/mantenimiento-prompt.md", "board": "skills/board/tarea-prompt.md"}
 NEW_PROMPTS = {"maintenance": "skills/session/maintenance-prompt.md", "board": "skills/board/task-prompt.md"}
-POINTER, ANNEX = "skills/session/maintenance.md", "skills/session/maintenance.md"
+POINTER, ANNEX = "skills/session/mantenimiento.md", "skills/session/maintenance.md"
 FILE = re.compile(r"`([^`\n]*?\.(?:py|sh|md|html|json))`")
 SKILL = re.compile(r"decisionbits-local:([a-z][a-z0-9-]*)")
 
@@ -114,11 +114,11 @@ def tasks_keep_working(problems):
     # saved before 2.0.0
     for k, text in old.items():
         check_prompt(problems, f"the {k} prompt saved before P62", text, files)
-    if "maintenance.md" not in old["maintenance"]:
-        raise SetUp("the stored pre-P62 maintenance prompt does not cite maintenance.md: the reference is not the one this test expects")
+    if "mantenimiento.md" not in old["maintenance"]:
+        raise SetUp("the stored pre-P62 maintenance prompt does not cite mantenimiento.md: the reference is not the one this test expects")
     pointer = NEW / POINTER
     if not pointer.is_file():
-        problems.append(f"{POINTER} is gone: a maintenance task saved before 2.0.0 follows «su anexo `maintenance.md`»")
+        problems.append(f"{POINTER} is gone: a maintenance task saved before 2.0.0 follows «su anexo `mantenimiento.md`»")
     else:
         text = pointer.read_text(encoding="utf-8")
         if "maintenance.md" not in text:

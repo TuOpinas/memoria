@@ -10,8 +10,8 @@ target of a markdown link, and each `${CLAUDE_PLUGIN_ROOT}/…` path (that is ho
 
 How a name resolves: a leading placeholder that means the plugin or a skill folder («<PLUGIN>/», «<directorio de la
 skill>/», «<this skill>/»…), a «$HOME/<folder>/» and any «./» or «../» are taken away; then the name must be a file
-relative to the citing file, or the end of the path of some file of the plugin («open.py», «board/data.py»,
-«skills/session/close.py»). `${CLAUDE_PLUGIN_ROOT}/x` must be exactly the plugin's x.
+relative to the citing file, or the end of the path of some file of the plugin («abrir.py», «board/datos.py»,
+«skills/session/cerrar.py»). `${CLAUDE_PLUGIN_ROOT}/x` must be exactly the plugin's x.
 
 IGNORED, the explicit list the review reads (names that are not the plugin's):
 1. templated names: anything still with «<…>» or «{{…}}» after the plugin placeholder is taken away (`<area>/area.md`,
@@ -20,8 +20,8 @@ IGNORED, the explicit list the review reads (names that are not the plugin's):
    registers (`decisiones-2026.md`), the base files `contexto.md`, `glosario.md`, `sistemas.md`, and the deliverables the
    templates become in a root (`diseno.md`, `plan.md`, `arquitectura.md`, `configuracion.md`, `seguimiento.md`, `brief.md`,
    `comparativo.md`, `seccion-desarrollo.md`), when cited bare or in a path with no folder of the plugin
-   (`compras/area.md` is a root's; `templates/plan.md` and `development/plantillas/…` are checked);
-3. a repository's: `.github/…`, `tests/…`, `tests/…`, and REPO_FILES (`CLAUDE.md`, `AGENTS.md`, `RESUMEN.md`,
+   (`compras/area.md` is a root's; `plantillas/plan.md` and `development/plantillas/…` are checked);
+3. a repository's: `.github/…`, `pruebas/…`, `tests/…`, and REPO_FILES (`CLAUDE.md`, `AGENTS.md`, `RESUMEN.md`,
    `SUMMARY.md`, `conftest.py`, `__init__.py`);
 4. a run's data: every `.json` except `hooks.json` and `plugin.json` (the inputs and outputs of the scripts: `cambios.json`,
    `cola.json`, `drive.json`, `datos/…`);
@@ -40,7 +40,7 @@ sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 REFERENCE = HERE / "P62_reference.json"
-LAYOUTS = {"new": ("plugins/decisionbits-local", "prepare.py"), "old": ("plugins/memoria", "prepare.py")}
+LAYOUTS = {"new": ("plugins/decisionbits-local", "prepare.py"), "old": ("plugins/memoria", "preparar.py")}
 
 ROOT_FILES = {"guia.md", "metodo.md", "area.md", "proyecto.md", "decisiones.md", "sesiones.md", "premisas.md",
               "contexto.md", "glosario.md", "sistemas.md",
@@ -49,7 +49,7 @@ ROOT_FILES = {"guia.md", "metodo.md", "area.md", "proyecto.md", "decisiones.md",
 ROOT_FOLDERS = {"entregables", "taller", "fuentes", "restringido", "base", "_ARCHIVO"}
 REGISTERS = re.compile(r"^(decisiones|sesiones)-\d{4}(-\d+)?\.md$")
 REPO_FILES = {"CLAUDE.md", "AGENTS.md", "RESUMEN.md", "SUMMARY.md", "conftest.py", "__init__.py"}
-REPO_FOLDERS = (".github/", "tests/", "tests/")
+REPO_FOLDERS = (".github/", "pruebas/", "tests/")
 KEPT_JSON = {"hooks.json", "plugin.json"}
 
 QUOTED = re.compile(r"`([^`\n]+)`|\]\(([^)\s]+)\)")
@@ -105,7 +105,7 @@ def ignored(name, old_names, plugin_dirs=frozenset()):
         return "data"
     if base in ROOT_FILES and not any(p in plugin_dirs for p in parts[:-1]):
         # a root's file cited bare or inside a root path («compras/area.md»), not inside a folder of the plugin
-        # («templates/plan.md» is checked); metodo.md also exists in the plugin
+        # («plantillas/plan.md» is checked); metodo.md also exists in the plugin
         return "root"
     if len(parts) == 1 and base.endswith((".md", ".html")) and base not in old_names:
         return "example"

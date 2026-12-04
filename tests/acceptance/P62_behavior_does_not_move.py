@@ -15,7 +15,7 @@ on 2026-12-04, under the runner's limit of 5 minutes per file):
    Python of the PATH only (CI runs them with 3.9, 3.10 and the current one). Left out: the job «secretos» (it installs
    detect-secrets from the network; CI runs it), the job «aviso», and the lines that install (`pip install`,
    `npm install`, `playwright install`: what they install is used if it is already there). Without Node and Playwright on
-   the machine, the line that checks Playwright loads is left out too, and `test.sh` skips the browser walk and says so;
+   the machine, the line that checks Playwright loads is left out too, and `probar.sh` skips the browser walk and says so;
    in CI both are there.
 What it does not check: that no test changed beyond names, paths and translated texts (that is for the review and the pull
 request, which lists each changed expected text), and the evals' checks (`tests/evals/`, which cost tokens and run with the
@@ -92,7 +92,7 @@ def behavior_does_not_move(problems):
     playwright = subprocess.run(["node", "-e", "require('playwright')"], stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL).returncode == 0 if shutil.which("node") else False
     if not playwright:
-        print("      (no Node with Playwright here: the suite's check that it loads is left out, and test.sh skips the "
+        print("      (no Node with Playwright here: the suite's check that it loads is left out, and probar.sh skips the "
               "browser walk, as it says)")
     with tempfile.TemporaryDirectory(prefix="aceptacion-p62-suite-") as tmp:
         env = dict(os.environ, RUNNER_TEMP=tmp, GITHUB_ENV=os.path.join(tmp, "github-env"))

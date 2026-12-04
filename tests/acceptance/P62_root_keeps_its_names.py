@@ -7,8 +7,8 @@ create in a root are byte-for-byte the same.
 How: `P62_reference.json` (key "root") holds, from version-2-0-0 before P62 (commit 9fa7fca):
 - every field of the Spanish pack `ES` of `lib/context_core/language.py` (reserved folders and files, sections, register
   fields, header keys, the words that decide what is restricted), and the codes of `PACKS`;
-- the SHA-256 of each template file that lands in a root: the two of `skills/new/templates/` and, of
-  `skills/development/templates/`, `configuracion.md`, `diseno.md`, `plan.md`, `arquitectura.md` and
+- the SHA-256 of each template file that lands in a root: the two of `skills/new/plantillas/` and, of
+  `skills/development/plantillas/`, `configuracion.md`, `diseno.md`, `plan.md`, `arquitectura.md` and
   `seccion-desarrollo.md`;
 - the fenced blocks of `skills/new/SKILL.md`, which the session writes into a root (`guia.md`, `base/contexto.md`,
   `base/sistemas.md`, an `area.md`, the first entry of `sesiones.md`).
@@ -32,13 +32,13 @@ NEW_PLUGIN = REPO / "plugins" / "decisionbits-local"
 LANGUAGE = "lib/context_core/language.py"
 # old template (path in the plugin) -> the folder of the new plugin where it must be found by its bytes
 TEMPLATES = {
-    "skills/new/templates/brief.md": "skills/new/templates",
-    "skills/new/templates/comparison.md": "skills/new/templates",
-    "skills/development/templates/configuration.md": "skills/development/templates",
-    "skills/development/templates/design.md": "skills/development/templates",
-    "skills/development/templates/plan.md": "skills/development/templates",
-    "skills/development/templates/architecture.md": "skills/development/templates",
-    "skills/development/templates/development-section.md": "skills/development/templates",
+    "skills/new/plantillas/brief.md": "skills/new/templates",
+    "skills/new/plantillas/comparativo.md": "skills/new/templates",
+    "skills/development/plantillas/configuracion.md": "skills/development/templates",
+    "skills/development/plantillas/diseno.md": "skills/development/templates",
+    "skills/development/plantillas/plan.md": "skills/development/templates",
+    "skills/development/plantillas/arquitectura.md": "skills/development/templates",
+    "skills/development/plantillas/seccion-desarrollo.md": "skills/development/templates",
 }
 NEW_SKILL = "skills/new/SKILL.md"
 FENCE = re.compile(r"^```[^\n]*\n(.*?)^```", re.M | re.S)
