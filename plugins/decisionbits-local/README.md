@@ -2,7 +2,7 @@
 
 Decisionbits Local is your organization's memory: a working method and per-project documentation that AI reads and teams build on. Its skills write and maintain a shared folder structure (Google Drive, OneDrive, iCloud or any other), with sessions, decisions and deliverables in Markdown, so that the folder is the memory AI reads before it helps anyone.
 
-What it writes in your folder is in Spanish. Since version 2.0.0 its skills, scripts and texts are in English.
+What it writes in your folder and what it says to you are in Spanish, the language of the roots today. Its insides, the skills, scripts and their instructions to Claude, are in English since version 2.0.0.
 
 ## Install
 
@@ -23,6 +23,10 @@ If you installed it under its former name, `memoria`, install Decisionbits Local
 
 Once per conversation, the opening of a session downloads two one-byte files from a public release of `decisionbits/plugins`, and GitHub counts the downloads. One file is picked by a number from 0 to 511 computed from your folder's title, which never leaves your computer; it lets us estimate how many organizations use the plugin. The other says the plugin's version and where it runs: in the cloud, on the desktop, or unknown. Nothing else is sent: not the title, your account, your files or their paths. As with any download, GitHub sees the address it comes from; nothing passes through Decisionbits. A failed download changes nothing. To turn it off for a folder, add the line `Contador de uso: no` to its `guia.md`, on a line of its own after the version in «Versión mínima del plugin», never right under that heading, or anywhere else in `guia.md`.
 
+## Privacy and support
+
+Decisionbits Local sends nothing to Decisionbits beyond the usage counter above. Its privacy policy is at https://decisionbits.com/privacy/local. For help, write to support@decisionbits.com or open an issue in [decisionbits/plugins](https://github.com/decisionbits/plugins/issues); both reach the same inbox.
+
 ## Source and license
 
-The source, the tests and the version history are in [decisionbits/plugins](https://github.com/decisionbits/plugins), where issues are welcome. Maintained by [Decisionbits](https://github.com/decisionbits), a TuOpinas brand. MIT license. Published as is, with no support and no warranty.
+The source, the tests and the version history are in [decisionbits/plugins](https://github.com/decisionbits/plugins). Maintained by [Decisionbits](https://github.com/decisionbits), a TuOpinas brand. MIT license. Published as is, with no warranty.
