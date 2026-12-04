@@ -39,8 +39,8 @@ OPEN = REPO / "plugins" / "decisionbits-local" / "skills" / "session" / "open.py
 ANA, LUIS = "ana@muestra.mx", "luis@muestra.mx"   # Ana answers for both areas; Luis collaborates only in shared-memory
 
 
-# Counts the proyecto.md files the opening opens, as tests/session/test_open.py in «En una raíz migrada, la apertura
-# mínima no baja a los proyectos (1.22.1)»: an audit hook on «open» in the same process, which runs open.py with runpy.
+# Counts the proyecto.md files the opening opens, as tests/session/test_open.py in «The minimal opening does not go down
+# to the projects (1.22.1)»: an audit hook on «open» in the same process, which runs open.py with runpy.
 # On exit (atexit) it prints the count on a line of its own (READ_MARK), which abrir() separates from the rest; the
 # opening's output, its exceptions and its exit code go their way: the code is the subprocess's
 READ_MARK = "@@P47-LEIDOS@@ "

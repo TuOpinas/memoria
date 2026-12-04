@@ -61,7 +61,7 @@ jobs:
           # «ninguno (…)» or «none (…)»: the change touches no scenario
           case "$e" in [Nn]inguno*|[Nn]one*) e="ninguno" ;; esac
           e="$(printf '%s' "$e" | tr -cd 'A-Za-z0-9 _-')"
-          [ -z "$e" ] && e="01-pregunta-ajena 02-abre-sin-nombrar 03-cierre-con-decision"
+          [ -z "$e" ] && e="01-someone-elses-question 02-opens-without-naming 03-close-with-decision"
           echo "lista=$e" >> "$GITHUB_OUTPUT"
       - name: Run
         env:

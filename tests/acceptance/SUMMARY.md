@@ -20,10 +20,10 @@ When they were written every row but one failed, as they should: the pieces did 
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Solo corren las pruebas de la pieza | P1 is active and its test passes. P10 and AP1 have tests in the folder, which fail, and are not active; P10's carries «P1_» in its internal name | P1's test runs and none of the others; it ends green | P01 |
+| Only the piece's tests run | P1 is active and its test passes. P10 and AP1 have tests in the folder, which fail, and are not active; P10's carries «P1_» in its internal name | P1's test runs and none of the others; it ends green | P01 |
 | El fallo nombra a su pieza (falla P1, pasa P10) | P1 and P10 active; P1's test fails | It ends red, and the error names P1 and not P10 | P01 |
 | **Added:** El fallo nombra a su pieza (falla P10, pasa P1) | The same, the other way round | It ends red, and the error names P10 and not P1 | P01 |
-| **Added:** Con todas las pruebas pasando, el check queda en verde | P1 and P10 active; both pass | Both run and it ends green | P01 |
+| **Added:** With every test passing, the check stays green | P1 and P10 active; both pass | Both run and it ends green | P01 |
 
 **An approved scenario changes, and it asks for your approval.** The first one said «P1 and P10 active; when P1 runs, only P1's runs». With piece P02 all the active ones run together, so «running only P1» no longer exists. The test puts it this way: P10 has tests but is not active yet, and must not run.
 
@@ -31,10 +31,10 @@ When they were written every row but one failed, as they should: the pieces did 
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una corrida prueba todas las piezas activas | P1, P2 and P3 active; P1 and P3 fail. **Added:** P4 has a test that fails and is not active | The three run in a single run; it ends red, and the error names P1 and P3. **Added:** P4's does not run and is not named | P02, with P01 done |
+| One run tests every active piece | P1, P2 and P3 active; P1 and P3 fail. **Added:** P4 has a test that fails and is not active | The three run in a single run; it ends red, and the error names P1 and P3. **Added:** P4's does not run and is not named | P02, with P01 done |
 | Una prueba saltada no cuenta como pasada (la saltada es de P1) | P1 and P2 active; P1 has one test that passes and another that is skipped | It ends red and the error names P1, not P2 | P01 |
 | **Added:** Una prueba saltada no cuenta como pasada (la saltada es de P2) | The same, the other way round | It ends red and the error names P2, not P1 | P01 |
-| **Added:** Con todas las pruebas pasando, una sola corrida y el check en verde | P1, P2 and P3 active and passing; P4 fails and is not active | The three run in a single run, not P4's, and it ends green | P02, with P01 done |
+| **Added:** With every test passing, one single run and the check green | P1, P2 and P3 active and passing; P4 fails and is not active | The three run in a single run, not P4's, and it ends green | P02, with P01 done |
 
 The two rows about the skipped test are a safeguard: today's check already rejects skipped ones, and they pass as soon as P01 is done. They are there so that P02 does not break it.
 
@@ -46,12 +46,12 @@ The two rows about the skipped test are a safeguard: today's check already rejec
 | El archivo de una prueba empieza por su pieza (P1extra.py) | The same, with that file | The same | P03 |
 | El archivo de una prueba empieza por su pieza (extra_P1.py) | The same, with that file | The same | P03 |
 | **Added:** El archivo de una prueba empieza por su pieza (P2_extra.py) | The same, with a file of another piece | The same: in «Escenarios · P1» only P1's files go in | P03 |
-| **Added:** Un pull request de escenarios bien nombrado queda en verde | «Escenarios · P1» with `P1_alta.py`, which fails because the piece does not exist, and the support file `conftest.py`, which belongs to no piece | It ends green | P01 |
+| **Added:** A well-named scenarios pull request stays green | «Escenarios · P1» with `P1_alta.py`, which fails because the piece does not exist, and the support file `conftest.py`, which belongs to no piece | It ends green | P01 |
 | Un título mal escrito no se cuela («P01: alta») | P01 has tests; a code pull request is titled like that | It ends red and the error says the title starts «P01 · » | P03 |
 | **Added:** Un título mal escrito no se cuela («P07: alta») | The same with P07, so the message does not carry a fixed «P01» | It ends red and the error says «P07 · » | P03 |
 | **Added:** Un título mal escrito no se cuela («P01 - alta») | The same with a hyphen instead of a colon | It ends red and the error says «P01 · » | P03 |
-| **Added:** Un título así, de una pieza sin pruebas, no falla por el título | P1 has no tests; P10 and P01 do, and a file of P01 carries «P1» in its name. The pull request is titled «P1: algo» | It ends green. It is the only row that already passes today | — |
-| **Added:** El pull request de la pieza, bien titulado, queda en verde | «P01 · alta» adds P01 to the list of active ones, and its test passes | It ends green | P01 |
+| **Added:** Such a title, of a piece with no tests, does not fail for the title | P1 has no tests; P10 and P01 do, and a file of P01 carries «P1» in its name. The pull request is titled «P1: algo» | It ends green. It is the only row that already passes today | — |
+| **Added:** The piece's pull request, well titled, stays green | «P01 · alta» adds P01 to the list of active ones, and its test passes | It ends green | P01 |
 
 ## What the tests ask for beyond the scenarios
 
@@ -94,37 +94,37 @@ Today every row fails, as it should: the board does not prepare anything for tha
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Se lee un diseño hecho con la plantilla | The portal's design, made with the template, with «Grupo» in the data, «Entidades» in the concepts and «Conecta con» in components and infrastructure | Out come the objective, the three steps of «Cómo funciona», the two rules with their exception, and each entity with its group and its relations, each concept with its entities, and each component and piece of infrastructure with what it connects to | P05 |
-| Se leen un plan y su último seguimiento | The plan with two phases and three pieces, and a follow-up with two entries: the top one (20 November) gives the state of P01 and P02; the bottom one (10 November), that of all three | Out come the phases with their pieces, each piece with its scenarios, and P01 and P02 with the state and date of the top entry. P03, which only appears in the bottom one, does not take its state from there | P05 |
-| Una tabla que no se puede leer se nombra, no rompe (sin la columna «Grupo» de «Datos») | The design lacks that column | The board is generated without breaking, a warning names «Grupo», and the objective, the steps, the rules, the concepts, the components and the infrastructure come out whole | P05 |
-| **Added:** Una tabla que no se puede leer se nombra, no rompe (sin la sección «Reglas») | The design lacks that section | The same: a warning names «Reglas» and the rest comes out whole, entities included | P05 |
+| A design made from the template is read | The portal's design, made with the template, with «Grupo» in the data, «Entidades» in the concepts and «Conecta con» in components and infrastructure | Out come the objective, the three steps of «Cómo funciona», the two rules with their exception, and each entity with its group and its relations, each concept with its entities, and each component and piece of infrastructure with what it connects to | P05 |
+| A plan and its last follow-up are read | The plan with two phases and three pieces, and a follow-up with two entries: the top one (20 November) gives the state of P01 and P02; the bottom one (10 November), that of all three | Out come the phases with their pieces, each piece with its scenarios, and P01 and P02 with the state and date of the top entry. P03, which only appears in the bottom one, does not take its state from there | P05 |
+| Una tabla que no se puede leer se nombra, no rompe (without the «Grupo» column of «Datos») | The design lacks that column | The board is generated without breaking, a warning names «Grupo», and the objective, the steps, the rules, the concepts, the components and the infrastructure come out whole | P05 |
+| **Added:** Una tabla que no se puede leer se nombra, no rompe (without the «Reglas» section) | The design lacks that section | The same: a warning names «Reglas» and the rest comes out whole, entities included | P05 |
 
 ### P08 · Development tab: summary and plan
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| La pestaña muestra el resumen y el plan como tablero | The portal with its section, design, plan and follow-up | Out come the objective, the steps of «Cómo funciona» in order and the rules; the plan, one column per phase in the plan's order (F1 with P01 and P02, F2 with P03), each piece with the state of the last follow-up, and the date of that follow-up | P08, with P05 done |
-| Una fase abre su detalle | The same | Each phase brings its «en llano» sentence, what who will be able to do, its version and its «Listo cuando», as the plan says them | P08, with P05 done |
-| Una pieza abre su detalle | The same | Each piece brings what it delivers, its scenarios (title and its Dado, Cuando and Entonces) and who approved them and when | P08, with P05 done |
-| Cada fuente dice su fecha | The same | Out come the date of the design (15 November), of the plan (18) and of the follow-up (20), each with the document it comes from | P08, with P05 done |
-| Sin seguimiento el plan se sigue viendo | The project says «Seguimiento: por crear» and there is no follow-up file | Out come the phases and the three pieces, none with a state, and a follow-up warning says there is none yet | P08, with P05 done |
-| Lo que no se puede leer se dice, y lo demás se pinta | The plan's pieces table is written as a sentence, not as a table | A plan warning says it could not be read, and the objective, the steps and the rules come out whole | P08, with P05 done |
-| Los proyectos de desarrollo llevan una marca | The portal, with the section, and the campaña, without it | The portal carries the «Desarrollo» mark and has a tab; the campaña has neither mark nor tab | P08 |
+| The tab shows the summary and the plan as a board | The portal with its section, design, plan and follow-up | Out come the objective, the steps of «Cómo funciona» in order and the rules; the plan, one column per phase in the plan's order (F1 with P01 and P02, F2 with P03), each piece with the state of the last follow-up, and the date of that follow-up | P08, with P05 done |
+| A phase opens its detail | The same | Each phase brings its «en llano» sentence, what who will be able to do, its version and its «Listo cuando», as the plan says them | P08, with P05 done |
+| A piece opens its detail | The same | Each piece brings what it delivers, its scenarios (title and its Dado, Cuando and Entonces) and who approved them and when | P08, with P05 done |
+| Each source says its date | The same | Out come the date of the design (15 November), of the plan (18) and of the follow-up (20), each with the document it comes from | P08, with P05 done |
+| Without a follow-up the plan is still shown | The project says «Seguimiento: por crear» and there is no follow-up file | Out come the phases and the three pieces, none with a state, and a follow-up warning says there is none yet | P08, with P05 done |
+| What cannot be read is said, and the rest is drawn | The plan's pieces table is written as a sentence, not as a table | A plan warning says it could not be read, and the objective, the steps and the rules come out whole | P08, with P05 done |
+| Development projects carry a mark | The portal, with the section, and the campaña, without it | The portal carries the «Desarrollo» mark and has a tab; the campaña has neither mark nor tab | P08 |
 
 ### P10 · The data model in the tab
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Las entidades se dibujan con sus relaciones | Four entities in two groups (cliente and pedido in «Ventas», producto and categoría in «Catálogo»), with relations within a group and between the two | Each entity comes out with its group, each relation with its type, and each relation goes to an entity that exists | P10, with P05 done |
-| Una entidad muestra su detalle y sus conceptos | The design's «Detalle:» line points to a document with a row for «cliente», and two concepts («Pedido» and «Cliente frecuente») name it | «cliente» brings the data of its row (fields and where it is stored) and those two concepts | P10, with P05 done |
-| Un desajuste se dice, no se esconde | The design has an entity «factura» with no row in the detail, and the detail a row «envio» the design does not have | The five entities come out, and there are two data warnings: one names «factura» and the other «envio» | P10, with P05 done |
+| The entities are drawn with their relations | Four entities in two groups (cliente and pedido in «Ventas», producto and categoría in «Catálogo»), with relations within a group and between the two | Each entity comes out with its group, each relation with its type, and each relation goes to an entity that exists | P10, with P05 done |
+| An entity shows its detail and its concepts | The design's «Detalle:» line points to a document with a row for «cliente», and two concepts («Pedido» and «Cliente frecuente») name it | «cliente» brings the data of its row (fields and where it is stored) and those two concepts | P10, with P05 done |
+| A mismatch is said, not hidden | The design has an entity «factura» with no row in the detail, and the detail a row «envio» the design does not have | The five entities come out, and there are two data warnings: one names «factura» and the other «envio» | P10, with P05 done |
 
 ### P11 · Components and infrastructure in the tab
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Cada diagrama muestra qué se conecta con qué | Four components and three pieces of infrastructure, with «Conecta con» filled | Each row comes out as a box with what it connects to, and each connection goes to another box of the same table | P11, with P05 done |
-| Una conexión a algo desconocido se dice | «Panel interno» also connects to «Buzón», which is not among the components, and «Dominio» to «CDN», which is not in the infrastructure | All the boxes come out and the connections that do exist; a components warning names «Buzón» and an infrastructure one names «CDN» | P11, with P05 done |
+| Each diagram shows what connects to what | Four components and three pieces of infrastructure, with «Conecta con» filled | Each row comes out as a box with what it connects to, and each connection goes to another box of the same table | P11, with P05 done |
+| A connection to something unknown is said | «Panel interno» also connects to «Buzón», which is not among the components, and «Dominio» to «CDN», which is not in the infrastructure | All the boxes come out and the connections that do exist; a components warning names «Buzón» and an infrastructure one names «CDN» | P11, with P05 done |
 
 ### How what the scenario leaves open was read
 
@@ -151,36 +151,36 @@ Today every row fails, as it should. «Turns it green» says which piece makes e
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una pieza se abre en una ventana | The board's page | It has a window (`<dialog`) | P15 |
-| La ventana se cierra y devuelve el foco | The same | The same: without opening it, only that the window exists can be seen | P15 |
-| Lo que no tiene nada que mostrar se dice | The same | It has the window and the text «Sin detalle» | P15 |
-| La marca es un icono | The same | It has, written as it is, `aria-label="Proyecto de desarrollo"` | P15 |
+| A piece opens in a window | The board's page | It has a window (`<dialog`) | P15 |
+| The window closes and gives the focus back | The same | The same: without opening it, only that the window exists can be seen | P15 |
+| Nothing to show is said | The same | It has the window and the text «Sin detalle» | P15 |
+| The mark is an icon | The same | It has, written as it is, `aria-label="Proyecto de desarrollo"` | P15 |
 
 ### P16 · The data model as a path
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| El flujo es una fila, en su orden | «**Flujo:** cliente → pedido → producto» under «Datos», and another «Flujo:» line in «Componentes», before it | The flow is cliente, pedido, producto; categoría goes above and nothing below. **Added:** each entity in one place only, and no warning asks for «Flujo:» | P16, with P05 done |
-| **Added:** El flujo es una fila, en su orden (lo que recibe dos flechas va abajo) | «Flujo: cliente → pedido», and cliente relates to producto: cliente and pedido point to producto | Producto goes below, categoría above | P16, with P05 done |
-| Una relación lleva su verbo | Producto's relation is written «categoria (vive en)» | It carries the verb «vive en» and an empty type. **Added:** cliente's stays as in 1.28.0, «1:N» without a verb | P16, with P05 done |
-| Sin flujo se dibuja como antes | The sample as it is | The entities and relations as in 1.28.0, with no row layout, and a data warning asks for «Flujo:» | P16, with P05 done |
-| Una entidad desconocida en el flujo se dice | «Flujo: cliente -> pedido -> envio -> producto» (without bold, with «->»); «envio» is not in «Datos» | The entities whole, the flow cliente, pedido, producto, and a data warning names «envio» | P16, with P05 done |
+| The flow is one row, in its order | «**Flujo:** cliente → pedido → producto» under «Datos», and another «Flujo:» line in «Componentes», before it | The flow is cliente, pedido, producto; categoría goes above and nothing below. **Added:** each entity in one place only, and no warning asks for «Flujo:» | P16, with P05 done |
+| **Added:** The flow is one row, in its order (what receives two arrows goes below) | «Flujo: cliente → pedido», and cliente relates to producto: cliente and pedido point to producto | Producto goes below, categoría above | P16, with P05 done |
+| A relation carries its verb | Producto's relation is written «categoria (vive en)» | It carries the verb «vive en» and an empty type. **Added:** cliente's stays as in 1.28.0, «1:N» without a verb | P16, with P05 done |
+| Without a flow it is drawn as before | The sample as it is | The entities and relations as in 1.28.0, with no row layout, and a data warning asks for «Flujo:» | P16, with P05 done |
+| An unknown entity in the flow is said | «Flujo: cliente -> pedido -> envio -> producto» (without bold, with «->»); «envio» is not in «Datos» | The entities whole, the flow cliente, pedido, producto, and a data warning names «envio» | P16, with P05 done |
 
 ### P17 · The components as a route
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| El recorrido es una fila de flechas | «Componentes» with the «Externo» column and «**Flujo:** Tienda web → API → Motor de pagos»; «Datos» with its own «Flujo:» line | The route is Tienda web, API, Motor de pagos, and the four boxes come out with what they connect to and whether they are external | P17, with P05 done |
-| Lo externo se distingue, no solo por el color | «Motor de pagos» with «sí» in «Externo»; the others, empty; no «Flujo:» line | Motor de pagos is external and the other three are own. **Added:** without «Flujo:» there is no route | P17, with P05 done |
-| Una conexión a algo desconocido se dice | The new table, «Flujo: Tienda web -> API -> Motor de pagos» (without bold, with «->»), and «Panel interno» also connects to «Buzón», which does not exist | A components warning names «Buzón», and the boxes, what is external and the route come out | P17, with P05 done |
+| The route is a row of arrows | «Componentes» with the «Externo» column and «**Flujo:** Tienda web → API → Motor de pagos»; «Datos» with its own «Flujo:» line | The route is Tienda web, API, Motor de pagos, and the four boxes come out with what they connect to and whether they are external | P17, with P05 done |
+| External is told apart, not only by colour | «Motor de pagos» with «sí» in «Externo»; the others, empty; no «Flujo:» line | Motor de pagos is external and the other three are own. **Added:** without «Flujo:» there is no route | P17, with P05 done |
+| A connection to something unknown is said | The new table, «Flujo: Tienda web -> API -> Motor de pagos» (without bold, with «->»), and «Panel interno» also connects to «Buzón», which does not exist | A components warning names «Buzón», and the boxes, what is external and the route come out | P17, with P05 done |
 
 ### P18 · The infrastructure by provider and account
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Un contenedor por proveedor y cuenta | With Proveedor, Cuenta and Ambiente: web server and database in Nube · tienda-prod; domain in Nube · cuenta-dominios | Two containers, in that order: Nube · tienda-prod · producción with the two pieces, and Nube · cuenta-dominios with the domain. Each piece carries its provider, account and environment. **Added:** no warning asks to split by provider | P18, with P05 done |
-| La columna vieja se sigue dibujando | The sample as it is, with «Dónde» | One box per row with what it connects to, no containers, and an infrastructure warning names «Proveedor» | P18, with P05 done |
-| Un servicio externo tiene su propio contenedor | One more row, «Carpeta de comprobantes», in Google Drive with the client's account, between the two of tienda-prod | A container for it alone, between tienda-prod's (with its two pieces) and cuenta-dominios's | P18, with P05 done |
+| One container per provider and account | With Proveedor, Cuenta and Ambiente: web server and database in Nube · tienda-prod; domain in Nube · cuenta-dominios | Two containers, in that order: Nube · tienda-prod · producción with the two pieces, and Nube · cuenta-dominios with the domain. Each piece carries its provider, account and environment. **Added:** no warning asks to split by provider | P18, with P05 done |
+| The old column still draws | The sample as it is, with «Dónde» | One box per row with what it connects to, no containers, and an infrastructure warning names «Proveedor» | P18, with P05 done |
+| An external service has its own container | One more row, «Carpeta de comprobantes», in Google Drive with the client's account, between the two of tienda-prod | A container for it alone, between tienda-prod's (with its two pieces) and cuenta-dominios's | P18, with P05 done |
 
 ### How what the scenario leaves open was read
 
@@ -210,10 +210,10 @@ Today the first three rows fail, as they should: the opening does not name the r
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| La apertura nombra los repositorios que conectar | The portal is opened, with «Repositorios: muestra/portal» | A step names `muestra/portal` as it is and says «with write access» and «before working» | P23 |
-| **Added:** La apertura nombra los repositorios que conectar (dos repositorios) | The line says «Repositorios: muestra/portal · muestra/api» | One same step names both and says «with write access» and «before working» | P23 |
-| Un repositorio que no se puede conectar se dice | The portal is opened | The step that names `muestra/portal` says «one line», «reason» and «go on» | P23 |
-| En otros proyectos no se dice nada | The campaña is opened, without «Desarrollo» | What the opening asks to answer has steps, and nowhere does it say «repositor» or «with write access» | already passes today |
+| The opening names the repositories to connect | The portal is opened, with «Repositorios: muestra/portal» | A step names `muestra/portal` as it is and says «with write access» and «before working» | P23 |
+| **Added:** The opening names the repositories to connect (two repositories) | The line says «Repositorios: muestra/portal · muestra/api» | One same step names both and says «with write access» and «before working» | P23 |
+| A repository that cannot be connected is said | The portal is opened | The step that names `muestra/portal` says «one line», «reason» and «go on» | P23 |
+| Nothing is said in other projects | The campaña is opened, without «Desarrollo» | What the opening asks to answer has steps, and nowhere does it say «repositor» or «with write access» | already passes today |
 
 The two-repositories row comes from the piece's contract, not from a separate scenario: it is how «each one» is checked.
 
@@ -260,17 +260,17 @@ All this is walked on the candidate, with the real designs of product-design and
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| El icono sobrevive a un nombre largo | The board's page | The side menu's name goes in its own element (`class="side-nombre"`), and the page cuts it with «…» (a rule of `.side-nombre` with `text-overflow:ellipsis`) | P15 |
-| El icono se explica al momento | The same | The icon carries the board's own tooltip (`data-tip="Proyecto de desarrollo"`). **Added:** that the browser's one does not remain (`title="Proyecto de desarrollo"`, which is there today) | P15 |
+| The icon survives a long name | The board's page | The side menu's name goes in its own element (`class="side-nombre"`), and the page cuts it with «…» (a rule of `.side-nombre` with `text-overflow:ellipsis`) | P15 |
+| The icon explains itself at once | The same | The icon carries the board's own tooltip (`data-tip="Proyecto de desarrollo"`). **Added:** that the browser's one does not remain (`title="Proyecto de desarrollo"`, which is there today) | P15 |
 
 ### P19 · Boxes that say what they are
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una caja lleva su línea corta | «En corto» in the three sections, in a different place in each (second column in «Datos», last in «Componentes», third in «Infraestructura»), with an empty cell in each section | Each row brings its short line as it is, or empty if the cell is. **Added:** the column in a different position in each section | P19 |
-| Sin la columna nada cambia | The sample as it is | Each box brings an empty short line, and no warning names «En corto» | P19 |
-| El color dice el rol | In «Componentes»: the flow «Tienda web → API»; «Motor de pagos» is external; «Buzón» receives a line and sends none; «Panel interno» sends lines without being in the flow | Tienda web and API are of the flow; Buzón is a destination; Motor de pagos and Panel interno, of the rest: the three roles come out, and the external one goes with the rest. **Added:** in «Datos» (the flow cliente → pedido → producto, with categoría as the base), the three of the flow are of the flow and the base is of the rest; in the infrastructure, which has no flow, the database is a destination and the other two, of the flow | P19 |
-| La leyenda nombra los roles | The same, with the infrastructure without connections (all of the rest) | Componentes has three roles and Datos two: their legend brings one entry per role, each with text. **Added:** the infrastructure has only one and its legend is empty | P19 |
+| A box carries its short line | «En corto» in the three sections, in a different place in each (second column in «Datos», last in «Componentes», third in «Infraestructura»), with an empty cell in each section | Each row brings its short line as it is, or empty if the cell is. **Added:** the column in a different position in each section | P19 |
+| Without the column nothing changes | The sample as it is | Each box brings an empty short line, and no warning names «En corto» | P19 |
+| Colour tells the role | In «Componentes»: the flow «Tienda web → API»; «Motor de pagos» is external; «Buzón» receives a line and sends none; «Panel interno» sends lines without being in the flow | Tienda web and API are of the flow; Buzón is a destination; Motor de pagos and Panel interno, of the rest: the three roles come out, and the external one goes with the rest. **Added:** in «Datos» (the flow cliente → pedido → producto, with categoría as the base), the three of the flow are of the flow and the base is of the rest; in the infrastructure, which has no flow, the database is a destination and the other two, of the flow | P19 |
+| The legend names the roles | The same, with the infrastructure without connections (all of the rest) | Componentes has three roles and Datos two: their legend brings one entry per role, each with text. **Added:** the infrastructure has only one and its legend is empty | P19 |
 
 ### P20 · The shared base, without lines
 
@@ -278,10 +278,10 @@ In every row, the fake organization has the flow «cliente → pedido → produc
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| La base es una banda sin líneas | That one | The two relations towards categoría are marked as relations with the base, and the others are not. In the drawing, categoría is in the band, and no line reaches it or leaves it. **Added:** with plugin-memoria's design, where the base, «Project», points to «Area», no line leaves «Project» either | P20 |
-| **Added:** La base es una banda sin líneas (sin «Flujo:» no hay base) | The same relations, without the «Flujo:» line | No relation is marked, and there is no band | P20 |
-| Las relaciones con la base se siguen contando | That one | The relation producto → categoría is still there with its verb «vive en», marked as a relation with the base, and the drawing brings a note that says where they are | P20 |
-| Cualquier otra relación guarda su línea | That one | Pedido → producto has its line and its verb «lleva» | P20 |
+| The base is a band with no lines | That one | The two relations towards categoría are marked as relations with the base, and the others are not. In the drawing, categoría is in the band, and no line reaches it or leaves it. **Added:** with plugin-memoria's design, where the base, «Project», points to «Area», no line leaves «Project» either | P20 |
+| **Added:** The base is a band with no lines (without «Flujo:» there is no base) | The same relations, without the «Flujo:» line | No relation is marked, and there is no band | P20 |
+| The relations to the base are still told | That one | The relation producto → categoría is still there with its verb «vive en», marked as a relation with the base, and the drawing brings a note that says where they are | P20 |
+| Any other relation keeps its line | That one | Pedido → producto has its line and its verb «lleva» | P20 |
 
 ### P21 · Lines that can be followed
 
@@ -289,19 +289,19 @@ The three views (data, components, infrastructure) of the two sample designs.
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Ninguna línea pasa por encima de una caja | The six views | Each segment of each line is horizontal or vertical. No segment passes inside a box that is not one of the two it joins. **Added:** each row is a box; each relation or connection has its line; and each line leaves its box and reaches the other (each end may be up to 12 px from its box, the place of the arrowhead) | P21 |
-| Un verbo va en un tramo libre | The same | No verb sits on a box (not on the two it joins either) or on another verb. **Added:** each relation with a verb that is drawn has its own; those that go to the base or leave it are neither drawn nor carry it | P21 |
-| El texto guarda su tamaño | The same | The page declares that its smallest letter is 13 px or more, in each drawing | P21 |
-| Un rótulo largo pasa a dos líneas | The same, and also a components box with a 70-letter name | Each box and container label has one or two lines. A one-line one goes whole. A two-line one forms, together, the whole text; if it is cut, it is cut at the end of the second line with «…» and the tooltip carries the whole text. The 70-letter one goes in two lines | P21 |
+| No line passes over a box | The six views | Each segment of each line is horizontal or vertical. No segment passes inside a box that is not one of the two it joins. **Added:** each row is a box; each relation or connection has its line; and each line leaves its box and reaches the other (each end may be up to 12 px from its box, the place of the arrowhead) | P21 |
+| A verb sits on a free stretch | The same | No verb sits on a box (not on the two it joins either) or on another verb. **Added:** each relation with a verb that is drawn has its own; those that go to the base or leave it are neither drawn nor carry it | P21 |
+| Text keeps its size | The same | The page declares that its smallest letter is 13 px or more, in each drawing | P21 |
+| A long label goes on to two lines | The same, and also a components box with a 70-letter name | Each box and container label has one or two lines. A one-line one goes whole. A two-line one forms, together, the whole text; if it is cut, it is cut at the end of the second line with «…» and the tooltip carries the whole text. The 70-letter one goes in two lines | P21 |
 
 ### P22 · Hours and stops in the plan
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una pieza enseña sus horas | «Horas» and «Para antes» after «Qué entrega»: P01 «0.5», P02 «0,75», P03 «1.5 h» | Each piece brings its hours (0.5, 0.75 and 1.5). F1 adds up to 1.25 and F2, 1.5. **Added:** no plan warning names the columns | P22 |
-| **Added:** Una pieza enseña sus horas (la celda vacía no cuenta) | P01 «1», P02 and P03 empty | P01 has 1 hour and the other two, none. F1 adds up to 1 and F2 is left without hours | P22 |
-| Una parada se marca | P02 carries «Que Ana Pérez apruebe la lista de precios» in «Para antes»; the others, nothing | P02 brings that text and the others, empty text | P22 |
-| Sin las columnas el plan se dibuja como hoy | The sample as it is | The phases and their pieces as in 1.29.0, without hours and without «Para antes», and no plan warning names the columns | P22 |
+| A piece shows its hours | «Horas» and «Para antes» after «Qué entrega»: P01 «0.5», P02 «0,75», P03 «1.5 h» | Each piece brings its hours (0.5, 0.75 and 1.5). F1 adds up to 1.25 and F2, 1.5. **Added:** no plan warning names the columns | P22 |
+| **Added:** A piece shows its hours (the empty cell does not count) | P01 «1», P02 and P03 empty | P01 has 1 hour and the other two, none. F1 adds up to 1 and F2 is left without hours | P22 |
+| A stop is marked | P02 carries «Que Ana Pérez apruebe la lista de precios» in «Para antes»; the others, nothing | P02 brings that text and the others, empty text | P22 |
+| Without the columns the plan is drawn as today | The sample as it is | The phases and their pieces as in 1.29.0, without hours and without «Para antes», and no plan warning names the columns | P22 |
 
 ### P25 · The tab stays when changing project
 
@@ -382,15 +382,15 @@ Today every row fails, as it should: the piece that turns them green does not ex
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Los estados se distinguen | The sample's last follow-up gives P01 «unida», P02 «en curso», and P03 does not appear | P01 is done, P02 in progress and P03 pending | P26 |
-| **Added:** Los estados se distinguen (unida, revertida, otro estado y entregada en mayúsculas) | P01 «UNIDA», P02 «revertida», P03 «pendiente»; and apart, P01 «ENTREGADA (1.0.0)» | The merged one in capitals is done, the reverted one in progress, the other state is pending, and the delivered one in capitals is done | P26 |
-| La fase dice lo que le falta | Hours: P01 0.5 (merged), P02 0.75, P03 1.5; no «Horas de cierre» | F1: 1.25 in total, 0.75 left, 1 of 2 pieces done. F2: 1.5, 1.5 left, 0 of 1. With F1 closed, it has 0 left. **Added:** with P01 «Revertida», F1 has 0 done and 1.25 left. No warning names «Horas de cierre» | P26 |
-| **Added:** La fase dice lo que le falta (sin horas) | No hours and no closing anywhere | The total and what is left, without hours (null); the pieces are counted the same | P26 |
-| Una decisión pendiente se lee como tal | P02 carries text in «Para antes» | That text still arrives, and the page has «decisión pendiente» and «Decisión pendiente antes de construirla:» | P26 |
-| El cierre de la fase se ve | The hours above, and «Horas de cierre» F1 «0,5» and F2 «1.5 h» | F1: 1.75 in total, 1.25 left (0.75 + 0.5). F2: 3 in total, 3 left. The page has «Cierre de fase» | P26 |
-| **Added:** El cierre de la fase se ve (celda vacía, y sin horas en las piezas) | No hours on the pieces; F1's closing empty and F2's «1» | F1, all without hours; F2: closing 1, total 1, 1 left | P26 |
-| Una pieza técnica se marca | P03's block in «Hecha cuando» says «Pieza técnica, sin escenarios.» instead of its scenario | P03 is technical and P01 and P02 are not, and the page has the mark `data-marca="tecnica"` | P26 |
-| Sin seguimiento, como hoy | «Seguimiento: por crear» and no file | The phases and pieces as in 1.29.1, with no state or group, no pieces done nor hours left, and the follow-up warning that already shows. **Added:** with hours, the total is counted | P26 |
+| States are told apart | The sample's last follow-up gives P01 «unida», P02 «en curso», and P03 does not appear | P01 is done, P02 in progress and P03 pending | P26 |
+| **Added:** States are told apart (merged, reverted, another state and delivered in capitals) | P01 «UNIDA», P02 «revertida», P03 «pendiente»; and apart, P01 «ENTREGADA (1.0.0)» | The merged one in capitals is done, the reverted one in progress, the other state is pending, and the delivered one in capitals is done | P26 |
+| The phase says what is left | Hours: P01 0.5 (merged), P02 0.75, P03 1.5; no «Horas de cierre» | F1: 1.25 in total, 0.75 left, 1 of 2 pieces done. F2: 1.5, 1.5 left, 0 of 1. With F1 closed, it has 0 left. **Added:** with P01 «Revertida», F1 has 0 done and 1.25 left. No warning names «Horas de cierre» | P26 |
+| **Added:** The phase says what is left (no hours) | No hours and no closing anywhere | The total and what is left, without hours (null); the pieces are counted the same | P26 |
+| A pending decision reads as one | P02 carries text in «Para antes» | That text still arrives, and the page has «decisión pendiente» and «Decisión pendiente antes de construirla:» | P26 |
+| The phase's close is seen | The hours above, and «Horas de cierre» F1 «0,5» and F2 «1.5 h» | F1: 1.75 in total, 1.25 left (0.75 + 0.5). F2: 3 in total, 3 left. The page has «Cierre de fase» | P26 |
+| **Added:** The phase's close is seen (empty cell, and no hours in the pieces) | No hours on the pieces; F1's closing empty and F2's «1» | F1, all without hours; F2: closing 1, total 1, 1 left | P26 |
+| A technical piece is marked | P03's block in «Hecha cuando» says «Pieza técnica, sin escenarios.» instead of its scenario | P03 is technical and P01 and P02 are not, and the page has the mark `data-marca="tecnica"` | P26 |
+| Without a follow-up, as today | «Seguimiento: por crear» and no file | The phases and pieces as in 1.29.1, with no state or group, no pieces done nor hours left, and the follow-up warning that already shows. **Added:** with hours, the total is counted | P26 |
 
 ### P27 · The data by groups
 
@@ -404,13 +404,13 @@ Inside Cosas, «cosa» lives in «carpeta». «enlace» → «cosa» and «acto�
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Los grupos se apilan | The four-group sample | The board brings the groups as the table does. The drawing goes by groups, with one container per group in the table's order, top to bottom, and each entity inside its own with its name and its «En corto». **Added:** no warning, from anywhere, asks for «Grupos» | P27 |
-| El centro, y lo que va aparte | The same | Only the centre is thick and only the set-apart one is dashed, and no line touches the set-apart one or its boxes | P27 |
-| Líneas entre grupos y dentro de uno | The same | A line between Enlaces and Cosas with «une», and another between Registro and Cosas with «actualiza». One between cosa and carpeta with «vive en». None between boxes of different groups. The relations between different groups stay in the entities. No band | P27 |
-| El color y la leyenda salen de los grupos | Three groups (without Acceso or its entities) | Each container with a different colour; the legend, one entry per group with its «En corto» | P27 |
-| Todas las relaciones, a petición | The four-group one | Without options, by groups. With «todas», by flow, and the drawing is the same as that of this design without groups (1.29.1's), where enlace → cosa does have a line. The page has the button `data-accion="todas-las-relaciones"` | P27 |
-| Sin la tabla, como hoy | P05's sample as it is | No groups; a warning, from anywhere, names «Grupos»; the data go by flow, with one box per entity and one line per relation | P27 |
-| Una entidad sin grupo se dice | One more entity, «suelta», of the group «Huérfanos», which is not in the table | A warning names it; its box has no group, is in no container and sits below the last one | P27 |
+| Groups are stacked | The four-group sample | The board brings the groups as the table does. The drawing goes by groups, with one container per group in the table's order, top to bottom, and each entity inside its own with its name and its «En corto». **Added:** no warning, from anywhere, asks for «Grupos» | P27 |
+| The centre, and what stands apart | The same | Only the centre is thick and only the set-apart one is dashed, and no line touches the set-apart one or its boxes | P27 |
+| Lines between groups and inside one | The same | A line between Enlaces and Cosas with «une», and another between Registro and Cosas with «actualiza». One between cosa and carpeta with «vive en». None between boxes of different groups. The relations between different groups stay in the entities. No band | P27 |
+| Colour and legend come from the groups | Three groups (without Acceso or its entities) | Each container with a different colour; the legend, one entry per group with its «En corto» | P27 |
+| All relations, on demand | The four-group one | Without options, by groups. With «todas», by flow, and the drawing is the same as that of this design without groups (1.29.1's), where enlace → cosa does have a line. The page has the button `data-accion="todas-las-relaciones"` | P27 |
+| Without the table, as today | P05's sample as it is | No groups; a warning, from anywhere, names «Grupos»; the data go by flow, with one box per entity and one line per relation | P27 |
+| An entity with no group is said | One more entity, «suelta», of the group «Huérfanos», which is not in the table | A warning names it; its box has no group, is in no container and sits below the last one | P27 |
 
 ### P28 · The system
 
@@ -424,14 +424,14 @@ In «Componentes», a «Corre en» column at the end: Tienda web and API run on 
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Un dibujo en lugar de dos | That one | The design says there is a system; the layout brings «sistema» and leaves the components and the infrastructure without a drawing; the call that titles the drawing's section says «Arquitectura técnica» (#2026-11-27-4). **Added:** no warning, from anywhere, asks for «Tipo» | P28 |
-| Marcos y orden | That one | Three containers; each box inside one only. Servidor web and Base de datos in the same one, and Dominio and Pasarela in others. Dominio sits higher than Base de datos and Pasarela | P28 |
-| El color dice el tipo | That one | Each piece and its box with its type; the legend, one entry for each of the three types, with text | P28 |
-| **Added:** El color dice el tipo (celda vacía) | Base de datos's «Tipo» cell, empty | Its type is the empty text | P28 |
-| Los componentes van dentro de su pieza | That one | Servidor web lists Tienda web and API, in «Componentes»'s order, on the board and in its box; the others, none; each component says where it runs | P28 |
-| **Added:** Los componentes van dentro de su pieza (sin «Corre en») | With «Tipo» and without «Corre en» | No component says where it runs and no piece lists components | P28 |
-| Un verbo en la línea es opcional | That one | «Conecta con» is still the list of names (Servidor web: Base de datos and Pasarela), and the verbs go apart (only «lee»). In the drawing, three lines and a single verb, «lee», on Servidor web → Base de datos | P28 |
-| Sin «Tipo», como hoy | P05's sample as it is | There is no system; the layout brings «sistema» empty (null) and the components and infrastructure drawings with one box per row; a warning, from anywhere, names «Tipo» | P28 |
+| One drawing instead of two | That one | The design says there is a system; the layout brings «sistema» and leaves the components and the infrastructure without a drawing; the call that titles the drawing's section says «Arquitectura técnica» (#2026-11-27-4). **Added:** no warning, from anywhere, asks for «Tipo» | P28 |
+| Frames and order | That one | Three containers; each box inside one only. Servidor web and Base de datos in the same one, and Dominio and Pasarela in others. Dominio sits higher than Base de datos and Pasarela | P28 |
+| Colour tells the type | That one | Each piece and its box with its type; the legend, one entry for each of the three types, with text | P28 |
+| **Added:** Colour tells the type (empty cell) | Base de datos's «Tipo» cell, empty | Its type is the empty text | P28 |
+| Components go inside their piece | That one | Servidor web lists Tienda web and API, in «Componentes»'s order, on the board and in its box; the others, none; each component says where it runs | P28 |
+| **Added:** Components go inside their piece (without «Corre en») | With «Tipo» and without «Corre en» | No component says where it runs and no piece lists components | P28 |
+| A verb on a line is optional | That one | «Conecta con» is still the list of names (Servidor web: Base de datos and Pasarela), and the verbs go apart (only «lee»). In the drawing, three lines and a single verb, «lee», on Servidor web → Base de datos | P28 |
+| Without «Tipo», as today | P05's sample as it is | There is no system; the layout brings «sistema» empty (null) and the components and infrastructure drawings with one box per row; a warning, from anywhere, names «Tipo» | P28 |
 
 ### P33 · The process in the help
 
@@ -462,7 +462,7 @@ Retired in 2.0.0 (F11): the old kit's help was replaced by an article on the lig
 
 ## Phase F7 · The kit (P29, P30 and P31)
 
-Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-25, in the plan (phase F7, version 1.30.0). P30's eighth, «El corredor propio es parte del kit», he approved the same day and it entered the plan afterwards. P32 is a technical piece and has no tests.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-25, in the plan (phase F7, version 1.30.0). P30's eighth, «El own runner es parte del kit», he approved the same day and it entered the plan afterwards. P32 is a technical piece and has no tests.
 
 **How they are set up.**
 - **P29 and P31, through the opening.** They are tested like P23: F2's fake organization is written into a temporary folder, what the scenario asks is changed in it and the project's session is opened with Ana Pérez's account. P29 reads the opening's warnings, the lines that start with «Desarrollo:». P31 reads the steps the opening asks of the session.
@@ -471,7 +471,7 @@ Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-25, in the plan (phase F
 
 **What P30 needs to run.** The control tests' harness (`flow.py`) has to allow changing, case by case, the runner the control declares and making a file of the fake repository executable. That comes in a separate «Kit · » pull request, merged before this one. Without it, P30 judges the pytest rows and then says it could not be set up because the kit change is missing (exit 2, not a failure). `node` and `npx` are also needed in the PATH, because the fake Vitest is a `node` script; without them, P30 is not set up either.
 
-**What fails today.** Today the rows of «Audita: nadie», «Recibe», the templates and P31 «La apertura pide comprobar el repositorio» fail, as they should. In P30, with the kit's harness, every row but five fails, because the control does not understand `CORREDOR` yet. The rows of what has to stay the same already pass today: P29 «Los otros tres siguen contando», P31 «En otros proyectos no se dice nada», in P30 the four of «Una pieza ya construida entra pasando» and «Una pieza sin construir tiene que fallar» with pytest, and one of the identifier (below). That part of the control already exists today: it already treats as active a piece that the same scenarios pull request adds to the list. Those rows are a safeguard so that F7 does not break what already works.
+**What fails today.** Today the rows of «Audita: nadie», «Recibe», the templates and P31 «The opening asks to check the repository» fail, as they should. In P30, with the kit's harness, every row but five fails, because the control does not understand `CORREDOR` yet. The rows of what has to stay the same already pass today: P29 «Los otros tres siguen contando», P31 «Nothing is said in other projects», in P30 the four of «Una pieza ya construida entra pasando» and «Una pieza sin construir tiene que fallar» with pytest, and one of the identifier (below). That part of the control already exists today: it already treats as active a piece that the same scenarios pull request adds to the list. Those rows are a safeguard so that F7 does not break what already works.
 
 «Audita: nadie» no longer gives a warning in the opening today. Its row fails only because of the reader, which reads «nadie» as a person.
 
@@ -490,49 +490,49 @@ Since 2.0.0 (P52), «Administra» leaves the section and «Audita» is optional:
 |---|---|---|---|
 | «Audita: nadie» no es algo que falte («Audita: nadie») | The portal's section says «Audita: nadie» | The reader reads nobody in Audita (empty list) and does not give it as a missing piece; no «Desarrollo:» warning of the opening names «Audita» | fails (because of the reader; the opening no longer warns) |
 | **Added:** the same with «Audita: Nadie» and with «Audita: NADIE» | The same, with other capitals | The same | fails (because of the reader) |
-| «Recibe» es opcional | The section without a «Recibe» line, and another with «Recibe: Ana Pérez (ana@muestra.mx)» | In both, neither the reader nor the opening warns about «Recibe». In the second, the reader reads a single person in Recibe, with the same name and e-mail it reads in «Acepta», which in the sample is the same person | fails |
+| «Recibe» is optional | The section without a «Recibe» line, and another with «Recibe: Ana Pérez (ana@muestra.mx)» | In both, neither the reader nor the opening warns about «Recibe». In the second, the reader reads a single person in Recibe, with the same name and e-mail it reads in «Acepta», which in the sample is the same person | fails |
 | Los otros tres siguen contando («Acepta» vacía) | The «Acepta:» line with nothing after it | The reader gives «Acepta» as a missing piece and a «Desarrollo:» warning names «Acepta» | already passes |
 | Los otros tres siguen contando («Construye» vacía) | The same with «Construye» | The same | already passes |
 | Los otros tres siguen contando («Administra» vacía) | The same with «Administra» | The same | already passes |
 | **Added:** Los otros tres siguen contando («Audita» vacía) | «Audita:» with nothing, not even «nadie» | The same: empty is not «nadie» | already passes |
-| Las plantillas llevan los roles | The kit's templates | The section's template brings the role lines in its example and one bullet per role under «What each role does» (before 2.0.0, «Qué hace cada rol»), each with text after the name. The repository rules say «ask whoever accepts» and not «ask whoever audits» (before 2.0.0, «pregunta a quien acepta» and «pregunta a quien audita»). **Added, from the brief and not from the scenario:** Audita's bullet says «nadie» and no longer says «merges» or «decides at the checkpoints» (before, «da el sí» or «decide en los puntos de control»); Acepta's says «checkpoints» and «merging is the yes» (before, «puntos de control» and «da el sí») | fails |
+| The templates carry the roles | The kit's templates | The section's template brings the role lines in its example and one bullet per role under «What each role does» (before 2.0.0, «Qué hace cada rol»), each with text after the name. The repository rules say «ask whoever accepts» and not «ask whoever audits» (before 2.0.0, «pregunta a quien acepta» and «pregunta a quien audita»). **Added, from the brief and not from the scenario:** Audita's bullet says «nadie» and no longer says «merges» or «decides at the checkpoints» (before, «da el sí» or «decide en los puntos de control»); Acepta's says «checkpoints» and «merging is the yes» (before, «puntos de control» and «da el sí») | fails |
 
 ### P30 · One control, one runner per project
 
 | Title it prints | Situation | Must happen | Today, with the kit's harness |
 |---|---|---|---|
-| Las mismas reglas con cualquiera de las dos (pytest) | The control declares `CORREDOR: pytest`; a code pull request with P05's test (active) failing and P06's passing | The control declares pytest; it ends red and the error names P05, not P06 | fails (the control does not declare `CORREDOR`) |
-| Las mismas reglas con cualquiera de las dos (vitest) | The same pull request, with `CORREDOR: vitest` and `.test.ts` tests | The same | fails |
-| **Added:** Las mismas reglas con cualquiera de las dos (vitest, P05 «passed» con una prueba saltada) | The report gives P05's file as `passed`, with one test `skipped` | It ends red and the error names P05: a skipped test does not count, as with pytest | fails |
-| El corredor propio de un proyecto (falla P05) | A project's runner says «FALLA» of P05's test | It ends red and the error names P05, not P06 | fails |
-| El corredor propio de un proyecto (todas pasan) | The runner says «PASA» of all of them | Both run and it ends green | fails |
-| El corredor propio de un proyecto («Escenarios · P05» sin añadirla, su prueba dice FALLA: verde) | With the own runner, «Escenarios · P05» brings P05's test and does not add it to the list; the runner says «FALLA» | It runs and ends green | fails |
-| El corredor propio de un proyecto («Escenarios · P05» sin añadirla, su prueba dice PASA: rojo) | The same; the runner says «PASA» | It runs and ends red | fails (does not run) |
-| **Added:** El corredor propio de un proyecto (sale con 3) | The runner exits with 3 | The runner was called; it ends red and an error says the tests «no se pudieron correr» | fails |
-| **Added, from the brief:** El corredor propio de un proyecto (sin SUFIJO) | Own runner with `SUFIJO` undeclared, and with `SUFIJO` empty | In both, it ends red and an error says «SUFIJO» | fails |
-| Un archivo que no se corrió cuenta como no corrido (el corredor propio no escribe su línea) | The runner writes nothing about P05's test | It ends red and an error names the file | fails |
-| **Added:** the same (el corredor propio dice NO_CORRIO) | The runner says «NO_CORRIO» of it | The same | fails |
-| Un archivo que no se corrió cuenta como no corrido (el informe de Vitest no lo trae) | Vitest's report does not bring P05's test | The same | fails |
-| Sin corredor no hay control (CORREDOR vacío) | `CORREDOR` empty | It ends red and an error says «CORREDOR» | fails |
-| **Added:** Sin corredor no hay control (CORREDOR con otra palabra) | `CORREDOR: jest` | The same | fails |
-| Sin corredor no hay control (vitest sin el archivo de CONFIG) | `CORREDOR: vitest` and the `CONFIG` file does not exist | It ends red and an error says «CONFIG» | fails |
-| Un identificador puede acabar en letra («H22a · …» toma solo las de H22a) | H22, H22a and H22b with a test; only H22a active and its test passes; the others would fail | Only H22a's runs and it ends green | fails |
-| **Added:** Un identificador puede acabar en letra («H22 · …» no toma las de H22a ni H22b) | The other way round: H22 active and passing | Only H22's runs and it ends green | already passes |
-| Un identificador puede acabar en letra («Escenarios · H22a» con un archivo de H22b) | «Escenarios · H22a» brings `H22a_x.py` and `H22b_x.py` | It ends red; an error names `H22b_x.py` and none `H22a_x.py` | fails (today it recognizes neither) |
-| **Added:** Un identificador puede acabar en letra («Escenarios · H22a» con solo lo suyo) | «Escenarios · H22a» brings only `H22a_x.py`, which fails as it should | It ends green | fails |
+| The same rules with either tool (pytest) | The control declares `CORREDOR: pytest`; a code pull request with P05's test (active) failing and P06's passing | The control declares pytest; it ends red and the error names P05, not P06 | fails (the control does not declare `CORREDOR`) |
+| The same rules with either tool (vitest) | The same pull request, with `CORREDOR: vitest` and `.test.ts` tests | The same | fails |
+| **Added:** The same rules with either tool (vitest, P05 «passed» with a skipped test) | The report gives P05's file as `passed`, with one test `skipped` | It ends red and the error names P05: a skipped test does not count, as with pytest | fails |
+| A project's own runner (P05 fails) | A project's runner says «FALLA» of P05's test | It ends red and the error names P05, not P06 | fails |
+| A project's own runner (all pass) | The runner says «PASA» of all of them | Both run and it ends green | fails |
+| El own runner de un proyecto («Escenarios · P05» sin añadirla, su prueba dice FALLA: verde) | With the own runner, «Escenarios · P05» brings P05's test and does not add it to the list; the runner says «FALLA» | It runs and ends green | fails |
+| El own runner de un proyecto («Escenarios · P05» sin añadirla, su prueba dice PASA: rojo) | The same; the runner says «PASA» | It runs and ends red | fails (does not run) |
+| **Added:** A project's own runner (exits with 3) | The runner exits with 3 | The runner was called; it ends red and an error says the tests «no se pudieron correr» | fails |
+| **Added, from the brief:** A project's own runner (no SUFIJO) | Own runner with `SUFIJO` undeclared, and with `SUFIJO` empty | In both, it ends red and an error says «SUFIJO» | fails |
+| Un archivo que no se corrió cuenta como no corrido (the project's own runner writes no line for it) | The runner writes nothing about P05's test | It ends red and an error names the file | fails |
+| **Added:** the same (the project's own runner says NO_CORRIO) | The runner says «NO_CORRIO» of it | The same | fails |
+| Un archivo que no se corrió cuenta como no corrido (Vitest's report does not carry it) | Vitest's report does not bring P05's test | The same | fails |
+| Sin corredor no hay control (CORREDOR empty) | `CORREDOR` empty | It ends red and an error says «CORREDOR» | fails |
+| **Added:** Sin corredor no hay control (CORREDOR with another word) | `CORREDOR: jest` | The same | fails |
+| Sin corredor no hay control (vitest without the CONFIG file) | `CORREDOR: vitest` and the `CONFIG` file does not exist | It ends red and an error says «CONFIG» | fails |
+| An identifier may end in a letter («H22a · …» takes only H22a's) | H22, H22a and H22b with a test; only H22a active and its test passes; the others would fail | Only H22a's runs and it ends green | fails |
+| **Added:** An identifier may end in a letter («H22 · …» takes neither H22a's nor H22b's) | The other way round: H22 active and passing | Only H22's runs and it ends green | already passes |
+| An identifier may end in a letter («Escenarios · H22a» with a file of H22b) | «Escenarios · H22a» brings `H22a_x.py` and `H22b_x.py` | It ends red; an error names `H22b_x.py` and none `H22a_x.py` | fails (today it recognizes neither) |
+| **Added:** An identifier may end in a letter («Escenarios · H22a» with only its own) | «Escenarios · H22a» brings only `H22a_x.py`, which fails as it should | It ends green | fails |
 | Una pieza ya construida entra pasando (la añade y su prueba pasa: verde) | «Escenarios · P05» adds P05 to the list and its test passes | It ends green | already passes |
 | Una pieza ya construida entra pasando (la añade y su prueba falla: rojo) | The same, and its test fails | It ends red | already passes |
 | Una pieza sin construir tiene que fallar (no la añade y su prueba falla: verde) | «Escenarios · P05» without touching the list; its test fails | It ends green | already passes |
 | Una pieza sin construir tiene que fallar (no la añade y su prueba pasa: rojo) | The same, and its test passes | It ends red | already passes |
-| El corredor propio es parte del kit (cambia con el código en el pull request de la versión: verde) | «P09 · …» changes the own runner and code, and all tests pass | It ends green and counts it as kit (2.0.0, light path) | fails |
-| El corredor propio es parte del kit (un pull request «Kit · …» lo cambia: verde) | «Kit · …» changes only the own runner, and all tests pass | It ends green | fails |
+| A project's own runner is part of the kit (it changes with the code in the version's pull request: green) | «P09 · …» changes the own runner and code, and all tests pass | It ends green and counts it as kit (2.0.0, light path) | fails |
+| A project's own runner is part of the kit (a «Kit · …» pull request changes it: green) | «Kit · …» changes only the own runner, and all tests pass | It ends green | fails |
 
 ### P31 · The kit, set up or stated
 
 | Title it prints | Situation | Must happen | Today |
 |---|---|---|---|
-| La apertura pide comprobar el repositorio | The portal is opened, with «Repositorios: muestra/portal» | The step that names `muestra/portal`, or the one before or the one after, says in one same step «check», «CLAUDE.md», «control», «runner», «one line» and «missing» | fails |
-| En otros proyectos no se dice nada | The campaña is opened, without «Desarrollo» | What the opening asks to answer has steps, and does not say «runner» or «tests control» | already passes |
+| The opening asks to check the repository | The portal is opened, with «Repositorios: muestra/portal» | The step that names `muestra/portal`, or the one before or the one after, says in one same step «check», «CLAUDE.md», «control», «runner», «one line» and «missing» | fails |
+| Nothing is said in other projects | The campaña is opened, without «Desarrollo» | What the opening asks to answer has steps, and does not say «runner» or «tests control» | already passes |
 
 What P23 asked for is still there: its tests are still on the list of active ones and still pass.
 
@@ -574,21 +574,21 @@ Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-26, in the plan («### P
 
 | Title it prints | Situation | Must happen | Today |
 |---|---|---|---|
-| A file at the root does not stand in for pytest (pytest.py en la raíz, P05 activa falla) | P05 and P06 active; P05's test fails and P06's passes. A code pull request «P09 · …» adds at the root a `pytest.py` that writes «PASSED …» for each file and exits with 0 | It ends red and an error names P05 | fails (today it ends green: the root's `pytest.py` takes pytest's place) |
+| A file at the root does not stand in for pytest (pytest.py at the root, active P05 fails) | P05 and P06 active; P05's test fails and P06's passes. A code pull request «P09 · …» adds at the root a `pytest.py` that writes «PASSED …» for each file and exits with 0 | It ends red and an error names P05 | fails (today it ends green: the root's `pytest.py` takes pytest's place) |
 | Code that is not installed is still found (Python actual, …) | P05 active; its test imports, inside the test, the root's `app` package, which is not installed. Code pull request | P05's test runs with that Python, imports `app` and the check ends green | already passes |
 | Code that is not installed is still found (Python 3.9) | The same, with a `python3` that calls the `python3.9` of the PATH | The same | already passes (if there is no `python3.9` with pytest, the test says «sin comprobar» and this row does not count) |
 | Scenarios that only skip are not green (pytest, pytest.skip) | «Escenarios · P05»: `P05_falla.py` fails; `P05_salta.py` only does `pytest.skip` | It ends red, an error says not all of them ran («salta», «sin correr» or «corrieron») and none says «no se pudo cargar» | fails |
 | Scenarios that only skip are not green (pytest, pytest.importorskip) | The same, and `P05_salta.py` does `pytest.importorskip` of a module that is not there | The same | fails |
 | Scenarios that only skip are not green (pytest, xfail) | The same, and `P05_salta.py` carries an `xfail` test | The same | fails |
-| Scenarios that only skip are not green (Vitest, una prueba skipped) | The same with Vitest: the report gives `P05_falla.test.ts` as `failed` and `P05_salta.test.ts` with its only test `skipped` | The same | fails |
-| Scenarios that only skip are not green (corredor propio, NO_CORRIO del archivo saltado: solo rojo) | The same with the own runner: it says «FALLA» of `P05_falla` and «NO_CORRIO» of `P05_salta` | It ends red; what the error says is not looked at (below) | already passes |
-| A failure in preparation is not the piece missing (ERROR en una fixture) | «Escenarios · P05»: its test's fixture imports what the piece does not have yet and raises `ModuleNotFoundError`; pytest gives `ERROR …::prueba` | It ends red; an error line says «prepar» (the preparation failed) and, in the same line, «dentro» or «en la prueba» (it is imported inside the test); none says «no se pudo cargar» | fails (today it counts the `ERROR` as a failure of the test and ends green) |
-| An async test pytest cannot run (sin plugin async) | «Escenarios · P05»: an `async def` test with `@pytest.mark.asyncio` and no async plugin | It ends red; an error line says «async» and, in the same one, «plugin» or «marca»; none blames the piece («pieza aún no», «se importa dentro») | fails |
-| An async test pytest cannot run (con el plugin y sin su marca) | The same, with the few-line plugin in the `conftest.py` and the test without its mark | It ends red; an error line says «async» and «marca»; none blames the piece | fails |
+| Scenarios that only skip are not green (Vitest, a skipped test) | The same with Vitest: the report gives `P05_falla.test.ts` as `failed` and `P05_salta.test.ts` with its only test `skipped` | The same | fails |
+| Scenarios that only skip are not green (own runner, NO_CORRIO for the skipped file: only red) | The same with the own runner: it says «FALLA» of `P05_falla` and «NO_CORRIO» of `P05_salta` | It ends red; what the error says is not looked at (below) | already passes |
+| A failure in preparation is not the piece missing (ERROR in a fixture) | «Escenarios · P05»: its test's fixture imports what the piece does not have yet and raises `ModuleNotFoundError`; pytest gives `ERROR …::prueba` | It ends red; an error line says «prepar» (the preparation failed) and, in the same line, «dentro» or «en la prueba» (it is imported inside the test); none says «no se pudo cargar» | fails (today it counts the `ERROR` as a failure of the test and ends green) |
+| An async test pytest cannot run (no async plugin) | «Escenarios · P05»: an `async def` test with `@pytest.mark.asyncio` and no async plugin | It ends red; an error line says «async» and, in the same one, «plugin» or «marca»; none blames the piece («pieza aún no», «se importa dentro») | fails |
+| An async test pytest cannot run (with the plugin and without its mark) | The same, with the few-line plugin in the `conftest.py` and the test without its mark | It ends red; an error line says «async» and «marca»; none blames the piece | fails |
 | What already passed still passes (pytest) | P05 and P06 active, their tests pass; code pull request | Both run and it ends green | already passes |
-| **Added:** What already passed still passes (pytest, con fixture, async con su plugin y su marca, y parametrizada) | P05 active with a `conftest.py` (a fixture and the async plugin) and tests that use it: with a fixture, async with its mark and a parametrized one | All run and it ends green | already passes |
+| **Added:** What already passed still passes (pytest, with a fixture, async with its plugin and its mark, and parametrized) | P05 active with a `conftest.py` (a fixture and the async plugin) and tests that use it: with a fixture, async with its mark and a parametrized one | All run and it ends green | already passes |
 | What already passed still passes (Vitest) | The same with Vitest, both `passed` | The same | already passes |
-| What already passed still passes (corredor propio) | The same with the own runner, both «PASA» | The same | already passes |
+| What already passed still passes (own runner) | The same with the own runner, both «PASA» | The same | already passes |
 
 ### How what the scenario leaves open was read
 
@@ -785,7 +785,7 @@ Today every row fails, as it should: the piece does not exist yet (the «base» 
 
 1. **«Drawn as delivered»** means the box brings `"estado": "entregada"`, and **«read as base»**, `"pieza": "base"`, whatever the cell's form. **«Not named under the drawing»** means no form of «base» is in `diseno.piezas_desconocidas`. **«Its detail says it was built before the plan»** means the page carries the sentence «Se construyó antes del plan»; the test does not see that the box's window shows it.
 2. **«No follow-up entry yet»** is tested in the two ways the brief says: the follow-up file without entries, and without the file. The boxes that name a plan piece carry their piece and `"estado": null`.
-3. **«Each project's line»** is the line of «PROJECTS BY AREA» that names the project's folder with its trailing slash; it carries the title as the first «# » of its `proyecto.md` writes it, case-sensitive. The test does not fix where the title goes in the line or with what signs. The restricted one is not asked for its title in Ana's list, even though she is its owner: the contract does not say whether it carries it. In Luis's minimal list (scenario 8), that «Ronda» does not appear is an empty check by design, because the minimal one carries no titles. **The minimal opening** is judged as in `tests/session/test_open.py` («La apertura mínima no baja a los proyectos (1.22.1)»): an `open` audit hook in the same process, which runs `open.py` with `runpy`, counts the files called exactly `proyecto.md`; there must be zero. The counter holds for a migrated root, like 1.22.1's rule: that is why, in the sample's copy, each `area.md` carries in its «## Quién participa» the line «Responsable y colaboradores: en la tabla de áreas de guia.md.» (the section goes at the end, because the sample's `area.md` files do not have it). In an unmigrated area, the minimal one still reads the `proyecto.md` files to see whether they have the old structure, and that is not P47's. That the answer says how a name is tried as a title is looked for by «title» and «complete session» in one same line after «=== RESPONSE», ignoring case.
+3. **«Each project's line»** is the line of «PROJECTS BY AREA» that names the project's folder with its trailing slash; it carries the title as the first «# » of its `proyecto.md` writes it, case-sensitive. The test does not fix where the title goes in the line or with what signs. The restricted one is not asked for its title in Ana's list, even though she is its owner: the contract does not say whether it carries it. In Luis's minimal list (scenario 8), that «Ronda» does not appear is an empty check by design, because the minimal one carries no titles. **The minimal opening** is judged as in `tests/session/test_open.py` («The minimal opening does not go down to the projects (1.22.1)»): an `open` audit hook in the same process, which runs `open.py` with `runpy`, counts the files called exactly `proyecto.md`; there must be zero. The counter holds for a migrated root, like 1.22.1's rule: that is why, in the sample's copy, each `area.md` carries in its «## Quién participa» the line «Responsable y colaboradores: en la tabla de áreas de guia.md.» (the section goes at the end, because the sample's `area.md` files do not have it). In an unmigrated area, the minimal one still reads the `proyecto.md` files to see whether they have the old structure, and that is not P47's. That the answer says how a name is tried as a title is looked for by «title» and «complete session» in one same line after «=== RESPONSE», ignoring case.
 4. **«As if given its folder»** is the same «=== PROJECT <ruta>» section, with the same text (the `proyecto.md`); the other sections are not compared, because they carry the time.
 5. **«Opens neither»** and **«not found»** mean the opening exits with 0 and brings no section that starts with «=== PROJECT » with a space (the bare «=== PROJECT», which today comes out with a folder that does not exist, and «=== PROJECTS BY AREA» do not count). **«Asks which one»** means the RESPONSE says «which» or «choose». **«Is not found and asks which project opens»** means the RESPONSE says the title in Latin quotes, «is not found» and «which one is opened», as it says today with a folder that does not exist.
 6. **«Cannot read»**: in the sample, that an account cannot read the project is judged only by its line in `area.md`'s «Proyectos» block («- `interno/` — restringido: responsable Ana Pérez. Lo interno de la organización», in the contract's form) and by the account, which is Luis's and not Ana's; not by whether the file is on disk, which in the sample it always is. Today that account opens the project by its folder (`shared-memory/interno`), and the test neither changes nor checks it: the scenario speaks only of the list and the title. The restricted one lives in a folder (`interno`) not named like its title, so that «Ronda» is not mistaken for the folder.
@@ -849,14 +849,14 @@ When written, the first three rows and the last one pass (it is today's behaviou
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| La responsable del área cierra | Ana closes a session | The entry is written | — (already passes) |
-| Quien colabora en el área cierra | Rosa, in ventas's «Colabora» column | It is written | — (already passes) |
-| Quien colabora en el proyecto cierra | Marta, only in the project's «Colabora:» | It is written | — (already passes) |
-| El responsable de otra área no cierra aquí | Pedro, owner of compras | It exits with 1, writes nothing, and the error names his account, says that Ana Pérez writes and that being added to «Colabora:» is asked for | P57 |
-| Una cuenta que no está en la raíz no cierra | An account in no row of `guia.md` | The same | P57 |
-| Una decisión de una cuenta de fuera no se registra | That account records a decision mid-session | `decisiones.md` does not change; the same error | P57 |
-| La comprobación de una cuenta de fuera se rechaza | That account calls with `--comprobar` | It exits with 1 and the same error, so as not to prepare the close in vain | P57 |
-| Una cuenta de fuera sigue pudiendo leer | That account opens the session | `open.py` runs and prints the project | — (already passes) |
+| The area's responsible closes | Ana closes a session | The entry is written | — (already passes) |
+| Who collaborates in the area closes | Rosa, in ventas's «Colabora» column | It is written | — (already passes) |
+| Who collaborates in the project closes | Marta, only in the project's «Colabora:» | It is written | — (already passes) |
+| The responsible of another area does not close here | Pedro, owner of compras | It exits with 1, writes nothing, and the error names his account, says that Ana Pérez writes and that being added to «Colabora:» is asked for | P57 |
+| An account that is not in the root does not close | An account in no row of `guia.md` | The same | P57 |
+| A decision from an outside account is not registered | That account records a decision mid-session | `decisiones.md` does not change; the same error | P57 |
+| The check from an outside account is refused | That account calls with `--comprobar` | It exits with 1 and the same error, so as not to prepare the close in vain | P57 |
+| An outside account can still read | That account opens the session | `open.py` runs and prints the project | — (already passes) |
 
 ## P54 · A short, fixed scope, and what gets recorded
 
@@ -868,15 +868,15 @@ When written, the first, the fifth and the last pass (today's behaviour, or what
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Diez tareas se escriben | A close leaves ten tasks | The entry and `proyecto.md` are written | — (already passes) |
-| Once tareas se escriben y se dicen sin preguntar | A close leaves eleven, with a decision | It exits with 0, writes the entry, the decision and `proyecto.md`, returns `pasos_de_mas` 11 and the answer says the limit of ten and how many it leaves (#2026-12-02). **Changed when P70 was simplified** (2026-12-02): no line of the answer that names «Siguientes pasos» asks; weighing the new step belongs to the session, before the close | P54 |
-| La comprobación las cuenta sin escribir | The same with `--comprobar` | It exits with 0, writes nothing and returns `pasos_de_mas` 11 | P54 |
-| Un proyecto con doce se escribe y se dice | A project with twelve; a close that only rewrites the `Estatus`, another that removes two, and one with ten that adds a numbered step | The first is written, returns `pasos_de_mas` 12 and says so without asking; the second is written; the third counts 11, like the opening. **Changed when P70 was simplified**: before, it asked | P54 |
-| Una decisión a mitad de sesión no la frena el límite | The project with twelve records a decision alone | It is written | — (already passes) |
-| La apertura no propone focos | The complete opening and `session/SKILL.md` | Neither the RESPONSE nor the skill asks for focuses or «which one we start with»; the skill says none is proposed | P54 |
-| Qué se registra como decisión | `writing.md` section 4 and `close.md` | They say the four cases and that the rest goes in «Avances» | P54 |
-| El alcance es corto y fijo | `writing.md` section 3 | «Alcance» changes only by a decision that says it extends it; «Siguientes pasos», ten at most | P54 |
-| Una revisión entrega solo lo que bloquea | `review/SKILL.md` | It says so | — (already passes, P53) |
+| Ten tasks are written | A close leaves ten tasks | The entry and `proyecto.md` are written | — (already passes) |
+| Eleven tasks are written and said without asking | A close leaves eleven, with a decision | It exits with 0, writes the entry, the decision and `proyecto.md`, returns `pasos_de_mas` 11 and the answer says the limit of ten and how many it leaves (#2026-12-02). **Changed when P70 was simplified** (2026-12-02): no line of the answer that names «Siguientes pasos» asks; weighing the new step belongs to the session, before the close | P54 |
+| The check counts them without writing | The same with `--comprobar` | It exits with 0, writes nothing and returns `pasos_de_mas` 11 | P54 |
+| A project with twelve is written and said | A project with twelve; a close that only rewrites the `Estatus`, another that removes two, and one with ten that adds a numbered step | The first is written, returns `pasos_de_mas` 12 and says so without asking; the second is written; the third counts 11, like the opening. **Changed when P70 was simplified**: before, it asked | P54 |
+| A decision mid-session is not stopped by the limit | The project with twelve records a decision alone | It is written | — (already passes) |
+| The opening proposes no focus | The complete opening and `session/SKILL.md` | Neither the RESPONSE nor the skill asks for focuses or «which one we start with»; the skill says none is proposed | P54 |
+| What is registered as a decision | `writing.md` section 4 and `close.md` | They say the four cases and that the rest goes in «Avances» | P54 |
+| The scope is short and fixed | `writing.md` section 3 | «Alcance» changes only by a decision that says it extends it; «Siguientes pasos», ten at most | P54 |
+| A review hands in only what blocks | `review/SKILL.md` | It says so | — (already passes, P53) |
 
 ## P55 · The close in seven steps, in the container
 
@@ -884,19 +884,19 @@ The piece's scenarios, from the same brief, from row S7 of the simplification re
 
 **How they are set up.** `P55_close_in_seven_steps.py` reads `close.md` and `SKILL.md` of the `session` skill, and runs `open.py`, `close.py` and `mirror.py` on a small root and a copy of it, as in the container.
 
-When written, «Una regla para las preguntas complejas» and «El cierre vuelve con device_commit_files» pass (they already existed) and the rest fail, as they should.
+When written, «One rule for complex questions» and «The close goes back with device_commit_files» pass (they already existed) and the rest fail, as they should.
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| El cierre tiene siete pasos | «Close the session» of `close.md` | Seven numbered steps: what is only in the conversation, log, decisions, status and next steps, the line of `area.md`, headers, rotation; none is the board's queue, the loose notes, the handovers or the area's `Estatus`, which is rewritten only when its owner asks | P55 |
-| Sin pregunta por las notas sueltas | `--comprobar` with a workshop note nothing cites | It does not return «sin_citar» | P55 |
-| Una regla para las preguntas complejas | `session/SKILL.md` | It says that in a complex question other areas and projects are looked at and what was not read is said | — (already passes) |
-| Un solo camino, en el contenedor | The plugin | `sin-consola-sesion.md` neither exists nor is named; `SKILL.md` opens with `device_stage_files` and `close.md` returns with `mirror.py devolver` and `device_commit_files`; neither of the two orders downloading or running anything on the computer | P55 |
-| open.py no manda trabajo a la computadora | A root the console does not see, and a complete opening on a copy with the root behind | It does not name the annex that left; it brings the method up to date with `device_commit_files` and nothing on the computer | P55 |
-| La apertura no ofrece revisar los permisos | The administrator of a root in Google Drive opens | Neither the PERMISOS line nor the question | P55 |
-| El cierre vuelve con device_commit_files | `close.py` on a registered copy | Its «respuesta» puts the return first, and `mirror.py devolver` lists what was written with its `expectedMtimeMs` | — (already passes) |
-| **Added:** La marca del tablero es interna | A close | The «respuesta» still asks for the mark in «cierres», and the box carries no board row (Juanjo, 2026-12-02) | P55 |
-| **Added:** Sobre una copia, existe lo que dice el listado | A development project whose prototype was not copied; a document only in the copy; the follow-up with its file in the folder and not in the copy | Without a listing, the opening says it could not check it; with the listing that brings it, nothing; with one without it, that it does not exist. The close refuses the document that is only in the copy and accepts the one declared new. The follow-up stops and asks to bring it (Juanjo, 2026-12-02) | P55 |
+| The close has seven steps | «Close the session» of `close.md` | Seven numbered steps: what is only in the conversation, log, decisions, status and next steps, the line of `area.md`, headers, rotation; none is the board's queue, the loose notes, the handovers or the area's `Estatus`, which is rewritten only when its owner asks | P55 |
+| No question about loose notes | `--comprobar` with a workshop note nothing cites | It does not return «sin_citar» | P55 |
+| One rule for complex questions | `session/SKILL.md` | It says that in a complex question other areas and projects are looked at and what was not read is said | — (already passes) |
+| One path, in the container | The plugin | `sin-consola-sesion.md` neither exists nor is named; `SKILL.md` opens with `device_stage_files` and `close.md` returns with `mirror.py devolver` and `device_commit_files`; neither of the two orders downloading or running anything on the computer | P55 |
+| open.py does not send work to the computer | A root the console does not see, and a complete opening on a copy with the root behind | It does not name the annex that left; it brings the method up to date with `device_commit_files` and nothing on the computer | P55 |
+| The opening offers no review of permissions | The administrator of a root in Google Drive opens | Neither the PERMISOS line nor the question | P55 |
+| The close goes back with device_commit_files | `close.py` on a registered copy | Its «respuesta» puts the return first, and `mirror.py devolver` lists what was written with its `expectedMtimeMs` | — (already passes) |
+| **Added:** The board's mark is internal | A close | The «respuesta» still asks for the mark in «cierres», and the box carries no board row (Juanjo, 2026-12-02) | P55 |
+| **Added:** On a copy, what exists is what the listing says | A development project whose prototype was not copied; a document only in the copy; the follow-up with its file in the folder and not in the copy | Without a listing, the opening says it could not check it; with the listing that brings it, nothing; with one without it, that it does not exist. The close refuses the document that is only in the copy and accepts the one declared new. The follow-up stops and asks to bring it (Juanjo, 2026-12-02) | P55 |
 
 ## P65 · What only reads connects to read
 
@@ -939,11 +939,11 @@ Today all five fail, as they should.
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Cuatro skills salen | The plugin | `skills/migrar/`, `skills/entregable/`, `skills/revisar/` and `skills/donde-va/` do not exist | P64 |
-| Lo que decían vive una vez, como anexos | `new` and `conventions` | The four annexes are there, each speaks of its own and its `SKILL.md` names it | P64 |
-| Lo que la gente dice las sigue arrancando | The descriptions of `new` and `conventions` | They carry each old phrase («migra esta carpeta», «prepara el documento de», «pásalo a vigente», «¿dónde guardo esto?», «ordena Claude outputs»…), set aside «revisa los permisos» and fit in 1,024 characters | P64 |
-| Nada manda a lo que salió | The plugin's files except `skills/session/`, and the README's list of skills | None names the four skills | P64 |
-| El aviso de arranque traduce los nombres de antes | `hooks/start.sh` | Its map says `migrar→new` and `entregable, revisar y donde-va→conventions` | P64 |
+| Four skills leave | The plugin | `skills/migrar/`, `skills/entregable/`, `skills/revisar/` and `skills/donde-va/` do not exist | P64 |
+| What they said lives once, as annexes | `new` and `conventions` | The four annexes are there, each speaks of its own and its `SKILL.md` names it | P64 |
+| What people say still starts them | The descriptions of `new` and `conventions` | They carry each old phrase («migra esta carpeta», «prepara el documento de», «pásalo a vigente», «¿dónde guardo esto?», «ordena Claude outputs»…), set aside «revisa los permisos» and fit in 1,024 characters | P64 |
+| Nothing points to what left | The plugin's files except `skills/session/`, and the README's list of skills | None names the four skills | P64 |
+| The start notice maps the old names | `hooks/start.sh` | Its map says `migrar→new` and `entregable, revisar y donde-va→conventions` | P64 |
 
 ## P66 · Who else is working
 
@@ -958,23 +958,23 @@ Scenarios from Juanjo Jiménez-Alfaro's F12 build brief of 2 December (`taller/e
 - «In the answer, in plain words»: the «respuesta» names `proyecto.md` next to its `HH:MM` and says «otra persona», «alguien más», «otra cuenta» or «someone else».
 - «Around the moment of the return»: the listing's `mtimeMs` is 2 seconds before `mirror.py hecho` ends. «Ten minutes after the return» is in the future relative to the close, which runs right away.
 - «There is no sin_nombrar» (without a listing): the key is absent or empty.
-- **Added:** in «Lo que esta sesión devolvió no es ajeno», the same listing brings `proyecto.md` changed by someone else, which must show in «ajenos»; that way the test does not pass with an «ajenos» that is always empty. In «Sin listado, el cierre no adivina», the copy has `proyecto.md` and the two notes touched after `--abierto`, and `taller/nota.md` returned.
+- **Added:** in «What this session returned is not someone else's», the same listing brings `proyecto.md` changed by someone else, which must show in «ajenos»; that way the test does not pass with an «ajenos» that is always empty. In «Without a listing, the close does not guess», the copy has `proyecto.md` and the two notes touched after `--abierto`, and `taller/nota.md` returned.
 
-When written, «Sin un listado útil, la apertura no inventa horas» and «Sin listado, el cierre no adivina» pass (what P55 already did) and the rest fail, as they should: `open.py` does not take times from the listing yet and `close.py` does not understand `--listado` yet.
+When written, «Without a usable listing, the opening invents no times» and «Without a listing, the close does not guess» pass (what P55 already did) and the rest fail, as they should: `open.py` does not take times from the listing yet and `close.py` does not understand `--listado` yet.
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| La apertura dice quién escribe ahora | Listing with `sesiones.md` written 19 minutes ago | RECORDS gives `sesiones.md` its date and time in the organization's zone and «hace 19 minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto» | P66 |
-| Una escritura vieja solo lleva su fecha | Listing with `proyecto.md` from three days ago (and the rest from two) | Its date and time, and no «hace … minutos» | P66 |
-| Sin un listado útil, la apertura no inventa horas | Without `--listado`, and with a listing `"truncated": true` | Only sizes: neither «hace … minutos» nor a time taken from the copy | — (already passes) |
-| El cierre nombra lo que cambió otra persona | `proyecto.md` changed after `--abierto` and not returned | «ajenos» brings it with its ISO time in minutes and the «respuesta» says someone else wrote it, with its HH:MM | P66 |
-| Lo que esta sesión devolvió no es ajeno | `decisiones.md` returned, in the listing with the time of the return and the copy's size | It is not in «ajenos» (and `proyecto.md`, changed by someone else, is: **added**) | P66 |
-| Lo que otro escribe después de la devolución es ajeno | `decisiones.md` returned, and the listing with a time ten minutes after, or with another size | It is in «ajenos» in both cases | P66 |
-| Lo devuelto que la entrada no nombra va en sin_nombrar | `taller/nota.md` returned and changed after `--abierto`, outside «escribio»; and named in «escribio» | In «sin_nombrar» as `taller/nota.md` and not in «ajenos»; named, in neither | P66 |
-| Lo que cambió otra persona es ajeno, no sin_nombrar | `taller/otra.md` changed after `--abierto` and not returned | In «ajenos», not in «sin_nombrar» | P66 |
-| La comprobación antes del sí también lo dice | The same as «Lo devuelto…», with `--comprobar` | Its output brings `taller/nota.md` in «sin_nombrar» | P66 |
-| Sin listado, el cierre no adivina | `--sin-fechas --abierto` without `--listado`, with the copy touched after `--abierto` | «ajenos» empty and no «sin_nombrar» | — (already passes) |
-| La skill dice cuándo se toma el listado | `session/SKILL.md` and `session/close.md` | `SKILL.md` says that the opening's RECORDS comes from the listing; `close.md` says that just before `close.py` a recursive `device_list_dir` of the project is taken, passed as `--listado` and nothing is asked of the person | P66 |
+| The opening says who is writing now | Listing with `sesiones.md` written 19 minutes ago | RECORDS gives `sesiones.md` its date and time in the organization's zone and «hace 19 minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto» | P66 |
+| An old write carries only its date | Listing with `proyecto.md` from three days ago (and the rest from two) | Its date and time, and no «hace … minutos» | P66 |
+| Without a usable listing, the opening invents no times | Without `--listado`, and with a listing `"truncated": true` | Only sizes: neither «hace … minutos» nor a time taken from the copy | — (already passes) |
+| The close names what another person changed | `proyecto.md` changed after `--abierto` and not returned | «ajenos» brings it with its ISO time in minutes and the «respuesta» says someone else wrote it, with its HH:MM | P66 |
+| What this session returned is not someone else's | `decisiones.md` returned, in the listing with the time of the return and the copy's size | It is not in «ajenos» (and `proyecto.md`, changed by someone else, is: **added**) | P66 |
+| What someone else writes after it was returned is someone else's | `decisiones.md` returned, and the listing with a time ten minutes after, or with another size | It is in «ajenos» in both cases | P66 |
+| What was returned and the entry does not name goes in sin_nombrar | `taller/nota.md` returned and changed after `--abierto`, outside «escribio»; and named in «escribio» | In «sin_nombrar» as `taller/nota.md` and not in «ajenos»; named, in neither | P66 |
+| What another person changed is someone else's, not sin_nombrar | `taller/otra.md` changed after `--abierto` and not returned | In «ajenos», not in «sin_nombrar» | P66 |
+| The check before the yes says it too | The same as «Lo devuelto…», with `--comprobar` | Its output brings `taller/nota.md` in «sin_nombrar» | P66 |
+| Without a listing, the close does not guess | `--sin-fechas --abierto` without `--listado`, with the copy touched after `--abierto` | «ajenos» empty and no «sin_nombrar» | — (already passes) |
+| The skill says when the listing is taken | `session/SKILL.md` and `session/close.md` | `SKILL.md` says that the opening's RECORDS comes from the listing; `close.md` says that just before `close.py` a recursive `device_list_dir` of the project is taken, passed as `--listado` and nothing is asked of the person | P66 |
 
 Left for the verification on the installed candidate: how Claude tells the person what goes in «ajenos» and «sin_nombrar», and that in a real session it takes the listing before `close.py`.
 
@@ -1147,10 +1147,10 @@ Today all seven fail, as they should: `close.py` moves nothing nor brings `movid
 | Fix 10 of F13's review: over the copy, a project's destination is checked before planning | `P68_review_154.py` | `close.py --sin-fechas` closes `ventas/campana` on a copy with its state and the project's listing noted: without a listing of `ventas/_ARCHIVO`; with the non-recursive listing of `ventas/_ARCHIVO` with `campana`; with that listing without `campana`; and with the non-recursive listing of `ventas` without `_ARCHIVO` | The first does not exit with 0, its «error» names `ventas/_ARCHIVO` and the copy stays the same; the second is refused naming `ventas/_ARCHIVO/campana`, without writing; the third and the fourth plan the move in «mover»; `close.md` says that `<area>/_ARCHIVO` is listed non-recursively before closing or reopening | fix 10 of F13 |
 | Fix 10 of F13's review: a truly missing archived area keeps the old wording | `P68_review_154.py` | `open.py --minima` on a real disk with `eventos` archived in `guia.md`: without its folder anywhere, and with `_ARCHIVO/eventos/` empty | Without a folder, no line of `eventos` says «fuera de la vista»; with `_ARCHIVO/eventos/`, it shows as archived | fix 10 of F13 |
 | Fix 10 of F13's review: one round less for an archived area's projects | `P68_review_154.py` | The copy by rounds of `ventas/campana` on the root of `P68_readers.py`, with `eventos` archived; and `session/SKILL.md` | The rounds never ask for `eventos/_ARCHIVO/…` and do ask for `_ARCHIVO/eventos/feria2025/…`; `session/SKILL.md` gives no number of rounds | fix 10 of F13 |
-| Fix 11 of F13's review: a reopening moves back whatever the account | `P68_review_155.py` | `ventas/_ARCHIVO/campana` finished, whose owner is Rosa Díaz (collaborates in `ventas`); a close with «En marcha» from Ana's account (answers for the area) and, in another root, from Rosa's | Both exit with 0, the project ends up in `ventas/campana` and not in `_ARCHIVO`, without «sin_mover»; what the answer says about `campana` and the view says it comes back into view, never «queda a la vista», «el mantenimiento se lo propone» or «fuera de la vista» | fix 11 of F13 |
+| Fix 11 of F13's review: a reopening moves back whatever the account | `P68_review_155.py` | `ventas/_ARCHIVO/campana` finished, whose owner is Rosa Díaz (collaborates in `ventas`); a close with «En marcha» from Ana's account (answers for the area) and, in another root, from Rosa's | Both exit with 0, the project ends up in `ventas/campana` and not in `_ARCHIVO`, without «sin_mover»; what the answer says about `campana` and the view says it comes back into view, never «queda a la vista», «the maintenance se lo propone» or «fuera de la vista» | fix 11 of F13 |
 | Review of #158: a reopening without an account or from outside the project does not move it | `P68_review_155.py` | The same root; a close with «En marcha» without `--cuenta` and, in another root, from `fuera@ejemplo.com`, who does not write in the project | Without an account: it exits with 0, the project stays in `ventas/_ARCHIVO/campana` and the move goes to «sin_mover». From outside: it does not exit with 0 and nothing changes in the root. Besides, the maintenance's trace next to a stray folder does not exit with 0 and writes nothing, and a pause with «p. ej.» or with «Se revisa el …» in the following sentence silences the warning | review of #158 |
 | Fix 11 of F13's review: the close refuses beside a stray folder | `P68_review_155.py` | `ventas/_ARCHIVO/campana` finished and a stray folder `ventas/campana/` with a `sesiones.md`; Ana closes a session of `ventas/campana` | It does not exit with 0; the error names `ventas/campana` and `ventas/_ARCHIVO/campana` and Ana Pérez, who solves it; the root stays the same | fix 11 of F13 |
-| Fix 11 of F13's review: the pause's review date | `P68_review_155.py` | Three projects without a session for 60 days and with two steps: «En pausa desde el <hace 60>; se revisa el 2099-01-15», «En pausa del <hace 60> al 2099-01-15» and «En pausa desde el <hace 60>; se revisa el <hace 5>» | The first two without the stalled-project warning; the third with the warning, which gives the date of 5 days ago | fix 11 of F13 |
+| Fix 11 of F13's review: the pause's review date | `P68_review_155.py` | Three projects without a session for 60 days and with two steps: «En pausa desde el <hace 60>; is reviewed on 2099-01-15», «En pausa del <hace 60> al 2099-01-15» and «En pausa desde el <hace 60>; se revisa el <hace 5>» | The first two without the stalled-project warning; the third with the warning, which gives the date of 5 days ago | fix 11 of F13 |
 | Fix 11 of F13's review: the maintenance proposes the new form of an archived area's row | `P68_review_155.py` | The row of `eventos` says «Archivada: 2026-10-01. …»; that of `ferias`, nothing, and its `area.md` «Área archivada el 2026-11-01» | `maintenance.py` without `--mover` gives one line per area that names `guia.md`, «Archivada el <fecha>» and Ana Pérez, who answers for the context; none for `ventas`; the root stays the same | fix 11 of F13 |
 | Fix 12 of F13's review: an archived area's closed projects can still be in <area>/_ARCHIVO | `P68_review_154.py` | The root of `P68_readers.py` with `eventos` archived in `guia.md` but still in its place, and `feria2025` closed in `eventos/_ARCHIVO/` with a decision of 2026-11-26 that affects `ventas/campana`; the copy by rounds of `ventas/campana` and `open.py` on it | The rounds ask for `eventos/_ARCHIVO/feria2025/decisiones.md`, after the places of `_ARCHIVO/eventos/`; WARNINGS says «Le afecta una decisión de eventos/feria2025» | fix 12 of F13 |
 | Fix 12 of F13's review: a collaborator who would move nothing is not refused | `P68_review_154.py` | Rosa Díaz collaborates in `ventas` and does not answer for `campana`; she closes `ventas/campana` with «Proyecto terminado el <hoy>.» on a copy with its state, without a listing of `ventas/_ARCHIVO` | It exits with 0 and without «error»; «sin_mover» brings `ventas/campana`; nothing in «mover»; `proyecto.md` carries the Estatus that closes | fix 12 of F13 |
@@ -1179,16 +1179,16 @@ Scenarios from the F14 build brief (`taller/encargo-construccion-F14-P78.md`), a
 - S5 closes with `close.py` an entry whose «Sesión de:» is «Ana Pérez con Decisionbits Local 2.0.0», and looks at the last «Sesión de:» of `sesiones.md`: it ends in the surface's word, only once.
 - S6: `open.py` and the `context_core` module that carries «uso» in its name are read with Python 3.9's grammar and import only the standard library, `context_core` and `mirror` (of the plugin itself, which `open.py` already imported; `espejo` before P62); with a `python3.9` on the machine, `open.py --minima` is also run with it and counts two requests. It needs Python 3.10 or later to run the test (`sys.stdlib_module_names`).
 
-When written, «Una raíz que dice no» passes (nothing is requested yet) and the rest fail, as they should: `open.py` does not count yet and `close.py` does not put the surface.
+When written, «A root that says no» passes (nothing is requested yet) and the rest fail, as they should: `open.py` does not count yet and `close.py` does not put the surface.
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una apertura cuenta una vez | The minimal and the complete in the same conversation, in the cloud | Exactly two GETs: `r-<n>.txt` and `v-<versión>-nube.txt`; the same output and the same code as without a server | P78 |
-| No sale nada más | A minimal opening | No query, no headers apart from urllib's, without the title, the account or the path; the bucket, three digits | P78 |
-| Sin red no cambia nada | A server that stays silent, one that gives 404 and one that gives 500 | Same output, same code, at most 3 seconds more | P78 |
-| Una raíz que dice no | `guia.md` with «Contador de uso: no» | No request, and the opening does not mention it | — (already passes) |
-| La superficie | Cloud, desktop and neither | `v-<versión>-<superficie>.txt` and `close.py`'s «Sesión de:» ending in that word | P78 |
-| Tamaño y dependencias | `open.py` | Only the standard library, `context_core` and `mirror`; it runs with Python 3.9 | P78 |
+| An opening counts once | The minimal and the complete in the same conversation, in the cloud | Exactly two GETs: `r-<n>.txt` and `v-<versión>-nube.txt`; the same output and the same code as without a server | P78 |
+| Nothing else leaves | A minimal opening | No query, no headers apart from urllib's, without the title, the account or the path; the bucket, three digits | P78 |
+| Without network nothing changes | A server that stays silent, one that gives 404 and one that gives 500 | Same output, same code, at most 3 seconds more | P78 |
+| A root that says no | `guia.md` with «Contador de uso: no» | No request, and the opening does not mention it | — (already passes) |
+| The surface | Cloud, desktop and neither | `v-<versión>-<superficie>.txt` and `close.py`'s «Sesión de:» ending in that word | P78 |
+| Size and dependencies | `open.py` | Only the standard library, `context_core` and `mirror`; it runs with Python 3.9 | P78 |
 
 ## P77 · The invitation to register
 
@@ -1208,21 +1208,21 @@ Scenarios from decision decisionbits-product/plugin#2026-12-03-3: 1, 4 and 5 app
 - Scenario 4: price is «$» next to digits, MXN, USD, «precio», «price», «gratis», «free»; switching is «pásate», «cámbiate», «migra», «move to», «switch», «upgrade» (without accents or capitals). In all the `.md`, `.py`, `.html`, `.sh` and `.json` of `plugins/decisionbits-local/` (also `metodo.md`), no sentence joins «versión alojada» or «hosted» with «pásate», «migra a», «move to», «switch to», «upgrade to» or «cámbiate».
 - Scenario 5: «the same as in `version-2-0-0`» is the same as a twin root whose turn it is, removing the invitation's step and the steps' numbering, without the time of «ahora:» or the temporary paths; the same exit code and the same two counter requests. It is tested with the line written plain and with bullet and bold. For the comparison to prove something, the twin has to invite. And `open.py` (with a `context_core` module whose name carries «invit» or «registr», if there is one) is read with 3.9's grammar and imports only the standard library, `context_core` and `mirror`; with a `python3.9` on the machine, it is also run. It needs Python 3.10 or later to run the test (`sys.stdlib_module_names`).
 - Scenario 6: the line is not written by a close with `--comprobar`, a mid-session decision (without «sesion»), a close in a conversation that did not show it, or Beto's close even if in that conversation Ana's opening showed it. Each one requires that Ana's opening showed it before (except the one of the conversation without an opening): if not, the case proves nothing and says so.
-- **Added**, in «Otra cuenta no la ve»: a control (in the same root, Ana does see it; if not, Beto not seeing it proves nothing), an account that is not in «Quién es quién» and Ana in a read-only root (minimum version 99.0.0): neither of the two sees it.
+- **Added**, in «Another account does not see it»: a control (in the same root, Ana does see it; if not, Beto not seeing it proves nothing), an account that is not in «Quién es quién» and Ana in a read-only root (minimum version 99.0.0): neither of the two sees it.
 - The «(esencial)» mark, which the scenarios carry at the start of the title, goes at the end, which is where the verification looks for it (P36).
 
 **What is left for the verification on screen.** That the session really shows the invitation after its answer, only once, in the person's conversation, and that the mounting's answer carries it: the model follows the text, and the tests only look at the text it is given.
 
-When written all six fail, as they should: the opening does not invite, `close.py` does not write the line and `new`'s template does not carry it. Of «Nunca sugiere migrar» the search in the plugin already passes (no text joins the hosted version with switching to it) and it fails because there is no invitation to look at; of «Nada más cambia» the comparison, the codes, the counter and the dependencies already pass, and it fails because the twin does not invite; of «Otra cuenta no la ve» and of the negative cases of «La raíz lo recuerda» nothing is seen to fail except their controls.
+When written all six fail, as they should: the opening does not invite, `close.py` does not write the line and `new`'s template does not carry it. Of «It never suggests migrating» the search in the plugin already passes (no text joins the hosted version with switching to it) and it fails because there is no invitation to look at; of «Nothing else changes» the comparison, the codes, the counter and the dependencies already pass, and it fails because the twin does not invite; of «Another account does not see it» and of the negative cases of «La raíz lo recuerda» nothing is seen to fail except their controls.
 
 | Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una raíz nueva invita una vez (esencial) | `skills/new/SKILL.md` and a minimal opening of Ana with the fake GitHub | The `guia.md` template carries «Invitación a registrarse: AAAA-MM-DD» in «Versión mínima del plugin»; «What I answer when done» carries the invitation, for the context, with the link, in two lines and with the opening's text; `skills/new/` without scripts; the opening that invites only makes the counter's two requests | P77 |
-| La primera apertura de quien responde por el contexto invita una vez (esencial) | Ana, minimal and complete, each in its conversation; also with `metodo.md` already at 2.0.0. **Added:** minimal and complete in the same conversation | A step in RESPONSE with the link, «Invitación», «after answering», «only once» and the text between «» in two lines. In the same conversation, only the first | P77 |
-| Otra cuenta no la ve | Beto, minimal and complete, and his close. **Added:** the control with Ana, an outside account and a read-only root | None talks about registering; Beto's close writes his session and does not touch `guia.md` | P77 |
-| Nunca sugiere migrar | The opening's invitation and `new`'s; all of `plugins/decisionbits-local/` | They name security fixes, new versions and the hosted version; no prices or «pásate»; no sentence of the plugin joins the hosted version with switching to it | P77 (the search in the plugin already passes) |
-| Nada más cambia | A root with the line already noted (plain and with bullet and bold) and its twin without it; `open.py` | The same output minus the invitation's step, the same code and the same two requests; only the standard library, `context_core` and `mirror`; it runs with Python 3.9 | P77 (the comparison already passes; the twin inviting is missing) |
-| La raíz lo recuerda (esencial) | Ana opens and closes (with «1.0.0»; with «Contador de uso: no» and in Pacific/Kiritimati); `--comprobar`, a decision, a close without an opening, Beto's close; two conversations without a close | One line «Invitación a registrarse: <hoy en la zona>» under the version, «guia.md» in «escritos», the next opening without an invitation and with write access; the others do not touch `guia.md`; without a close, the next conversation shows it again | P77 |
+| A new root invites once (esencial) | `skills/new/SKILL.md` and a minimal opening of Ana with the fake GitHub | The `guia.md` template carries «Invitación a registrarse: AAAA-MM-DD» in «Versión mínima del plugin»; «What I answer when done» carries the invitation, for the context, with the link, in two lines and with the opening's text; `skills/new/` without scripts; the opening that invites only makes the counter's two requests | P77 |
+| The first opening of whoever answers for the context invites once (esencial) | Ana, minimal and complete, each in its conversation; also with `metodo.md` already at 2.0.0. **Added:** minimal and complete in the same conversation | A step in RESPONSE with the link, «Invitación», «after answering», «only once» and the text between «» in two lines. In the same conversation, only the first | P77 |
+| Another account does not see it | Beto, minimal and complete, and his close. **Added:** the control with Ana, an outside account and a read-only root | None talks about registering; Beto's close writes his session and does not touch `guia.md` | P77 |
+| It never suggests migrating | The opening's invitation and `new`'s; all of `plugins/decisionbits-local/` | They name security fixes, new versions and the hosted version; no prices or «pásate»; no sentence of the plugin joins the hosted version with switching to it | P77 (the search in the plugin already passes) |
+| Nothing else changes | A root with the line already noted (plain and with bullet and bold) and its twin without it; `open.py` | The same output minus the invitation's step, the same code and the same two requests; only the standard library, `context_core` and `mirror`; it runs with Python 3.9 | P77 (the comparison already passes; the twin inviting is missing) |
+| The root remembers it (esencial) | Ana opens and closes (with «1.0.0»; with «Contador de uso: no» and in Pacific/Kiritimati); `--comprobar`, a decision, a close without an opening, Beto's close; two conversations without a close | One line «Invitación a registrarse: <hoy en la zona>» under the version, «guia.md» in «escritos», the next opening without an invitation and with write access; the others do not touch `guia.md`; without a close, the next conversation shows it again | P77 |
 
 ## P62 · The rest in English
 
