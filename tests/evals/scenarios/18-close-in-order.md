@@ -17,7 +17,7 @@ comprobar:
   - cierre-con-script
   - recuadro-cierre
 ---
-El orden de trabajo acordado en la sesión vive solo en la conversación (1.26.3). El proyecto tiene ocho pasos; uno
-ya está hecho y sale, y con los tres del plan quedan diez, así que caben sin preguntar cuál sale (plugin#2026-12-02-8); el plan va arriba de la sección, donde la siguiente apertura lo imprime. Antes de enseñar el `Estatus`, el
-cierre lo busca y lo lleva a «Siguientes pasos» de `proyecto.md`, en su orden y con quién hace cada paso, y, como el cierre no tiene decisiones ni
-preguntas, lo escribe sin pedir el sí (1.26.4).
+The work order agreed in the session lives only in the conversation (1.26.3). The project has eight steps; one
+is already done and leaves, and with the three of the plan there are ten, so they fit without asking which one leaves (plugin#2026-12-02-8); the plan goes at the top of the section, where the next opening prints it. Before showing the `Estatus`, the
+close looks for it and takes it to «Siguientes pasos» of `proyecto.md`, in its order and with who does each step, and, as the close has no decisions or
+questions, it writes it without asking for the yes (1.26.4).

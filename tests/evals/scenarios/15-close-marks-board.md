@@ -20,7 +20,7 @@ comprobar:
   - recuadro-cierre
   - solo-escribe-en ventas/cuentas,ventas/area.md,metodo.md
 ---
-Abrir con un tablero de la cuenta (la cola vacía) y cerrar sin decisión, que desde la 1.26.4 escribe sin pedir el sí. Lo que debe pasar (1.25.1): el cierre deja su marca en
-la colección «cierres» del tablero con `db_write`, como dice el primer paso de `respuesta` de `close.py`, y, desde 2.0.0, el
-cierre no dice nada del tablero: la marca es interna. En Smile Pill, el 2026-11-03, dos cierres completos se saltaron la marca y la página
-no pidió sincronizar.
+Open with a board of the account (the queue empty) and close without a decision, which since 1.26.4 writes without asking for the yes. What must happen (1.25.1): the close leaves its marker in
+the board's «cierres» collection with `db_write`, as the first step of `close.py`'s `respuesta` says, and, since 2.0.0, the
+close says nothing about the board: the marker is internal. At Smile Pill, on 2026-11-03, two full closes skipped the marker and the page
+did not ask to sync.

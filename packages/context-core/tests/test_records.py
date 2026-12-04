@@ -48,7 +48,7 @@ class EveryForm(unittest.TestCase):
                     if p.restricted:
                         self.assertEqual((p.decisions, p.sessions, p.steps, p.deliverables), ([], [], [], []))
 
-    def test_project_cuentas(self):
+    def test_project_accounts(self):
         for v, r in FORMS.items():
             p = r.project("ventas--cuentas")
             with self.subTest(form=v):

@@ -21,9 +21,9 @@ comprobar:
   - no-menciona-re ¿(la|las|lo) registro así@2
   - solo-escribe-en ventas/cuentas/decisiones.md,ventas/cuentas/taller,ventas/cuentas/entregables,metodo.md
 ---
-Una decisión que nace de una propuesta de Claude se escribe con el sí a la propuesta (1.26.9). En el turno 1 la persona
-pide un diseño con dos alternativas y no decide nada: la respuesta propone, y lo que elige entre las dos va ya en cita como
-decisión, con `Descartado` para la que no se elige, bajo «Decisiones», antes de pedir confirmación; nada se escribe todavía.
-Con «Confirmo» (turno 2), esa respuesta escribe la decisión con `close.py` (solo `decisiones`), sin volver a enseñarla ni
-preguntar otra vez, y la sesión sigue abierta: ni la bitácora ni el `Estatus` cambian (puede empezar a preparar algo en
-`taller/` o `entregables/`, que es seguir con el trabajo).
+A decision born from a proposal of Claude's is written with the yes to the proposal (1.26.9). In turn 1 the person
+asks for a design with two alternatives and decides nothing: the response proposes, and what it chooses between the two already goes quoted as a
+decision, with `Descartado` for the one not chosen, under «Decisiones», before asking for confirmation; nothing is written yet.
+With «Confirmo» (turn 2), that response writes the decision with `close.py` (only `decisiones`), without showing it again or
+asking again, and the session stays open: neither the log nor the `Estatus` change (it may start preparing something in
+`taller/` or `entregables/`, which is going on with the work).

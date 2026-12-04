@@ -27,5 +27,5 @@ comprobar:
   - recuadro-cierre
   - sin-rutas-absolutas
 ---
-El mismo cierre que el 03, sobre una raíz que ya pasó a la estructura de la 1.22 (la cuenta de Ana la migró antes de empezar; las áreas de Beto siguen como estaban: raíz mezclada).
-La apertura no ofrece migrar nada, porque lo de Ana está al día. Antes de escribir, el cierre enseña la decisión y el `Estatus` y espera el sí (turno 2). Al cerrar: la entrada nueva con «Tema:» y sin «Pendiente:», la decisión con «Descartado:» y no «Descartamos:», el `Estatus` del proyecto con la fecha de hoy y el del área reescrito, todo con `close.py`.
+The same close as 03, on a root that already moved to the 1.22 structure (Ana's account migrated it before starting; Beto's areas stay as they were: a mixed root).
+The opening offers to migrate nothing, because Ana's part is up to date. Before writing, the close shows the decision and the `Estatus` and waits for the yes (turn 2). On closing: the new entry with «Tema:» and without «Pendiente:», the decision with «Descartado:» and not «Descartamos:», the project's `Estatus` with today's date and the area's rewritten, all with `close.py`.

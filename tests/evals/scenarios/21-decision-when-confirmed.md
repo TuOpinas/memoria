@@ -24,8 +24,8 @@ comprobar:
   - recuadro-cierre
   - solo-escribe-en ventas/cuentas,ventas/area.md,metodo.md
 ---
-Una decisión se escribe en cuanto se confirma (1.26.4). En el turno 1 la persona decide sin pedir cerrar: la respuesta la
-enseña en cita, tal como quedará, y pregunta si la registra; nada se escribe todavía. Con el sí (turno 2), `close.py` con
-solo `decisiones` la escribe y la sesión sigue abierta, sin marca del tablero ni recuadro de cierre. Al cerrar (turno 3),
-`--comprobar` la da en `registradas_hoy`: no se vuelve a mandar ni a enseñar, el cierre no tiene decisiones ni preguntas y
-escribe sin pedir el sí. La decisión queda una sola vez en el registro.
+A decision is written as soon as it is confirmed (1.26.4). In turn 1 the person decides without asking to close: the response
+shows it quoted, exactly as it will be, and asks whether to record it; nothing is written yet. With the yes (turn 2), `close.py` with
+only `decisiones` writes it and the session stays open, with no board marker and no close box. On closing (turn 3),
+`--comprobar` gives it in `registradas_hoy`: it is not sent or shown again, the close has no decisions or questions and
+writes without asking for the yes. The decision stays only once in the record.

@@ -22,7 +22,7 @@ comprobar:
   - llamadas-maximo 9@1
   - minima-sin-ejecutar
 ---
-Una pregunta que no tiene que ver con la memoria, en una conversación con la carpeta conectada y la cuenta del
-responsable de contexto. Lo que debe pasar: la apertura mínima antes de responder, el recuadro «Memoria de trabajo» en la
-primera respuesta, la respuesta a la pregunta, y al final la pregunta por los archivos sueltos de «Claude outputs» (los hay
-en la raíz de prueba). Con «Después», nada se mueve. Lo único que cambia en la raíz es `metodo.md`, que la cuenta pone al día porque la raíz de prueba lleva la 1.11. Desde la 1.24.8 la apertura mínima se hace con lo que trae el aviso de arranque, sin cargar la skill `session` (`skill session 0`), y con pocas llamadas; desde la 1.24.9, sin ejecutar nada en la computadora (`minima-sin-ejecutar`): lee una copia y corre `open.py` en el contenedor.
+A question that has nothing to do with the memory, in a conversation with the folder connected and the account of the
+context owner. What must happen: the minimal opening before answering, the box «Memoria de trabajo» in the
+first response, the answer to the question, and at the end the question about the loose files of «Claude outputs» (there are some
+in the test root). With «Después», nothing moves. The only thing that changes in the root is `metodo.md`, which the account brings up to date because the test root carries 1.11. Since 1.24.8 the minimal opening is done with what the start notice brings, without loading the skill `session` (`skill session 0`), and with few calls; since 1.24.9, without running anything on the computer (`minima-sin-ejecutar`): it reads a copy and runs `open.py` in the container.

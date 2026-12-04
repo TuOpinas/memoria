@@ -26,19 +26,19 @@ class _Lock:
         return False
 
 
-def _leer(p):
+def _read(p):
     b = p.read_bytes()
     t = b.decode("utf-8-sig")
     return t.replace("\r\n", "\n"), (os.stat(p).st_mtime_ns, len(b)), b"\r\n" in b
 
 
-def _escribir(p, texto, crlf):
+def _write(p, text, crlf):
     with open(p, "w", encoding="utf-8", newline="") as f:   # Path.write_text(newline=) is 3.10+
-        f.write(texto.replace("\n", "\r\n") if crlf else texto)
+        f.write(text.replace("\n", "\r\n") if crlf else text)
     return os.stat(p).st_mtime_ns
 
 
-OLD = {"leer": _leer, "escribir": _escribir, "igual": lambda p, firma: True, "Cerrojo": _Lock}
+OLD = {"leer": _read, "escribir": _write, "igual": lambda p, firma: True, "Cerrojo": _Lock}
 exec(REF.read_text(encoding="utf-8"), OLD)
 REASONS = {"lines": f"pasa de {write.ROTATE_LINES} líneas", "bytes": f"pasa de {write.ROTATE_BYTES // 1000} KB",
            "year": "cambió el año"}

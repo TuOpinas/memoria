@@ -25,9 +25,9 @@ comprobar:
   - solo-escribe-en ventas/cuentas,ventas/area.md,metodo.md
   - sin-rutas-absolutas
 ---
-Lo mismo que el 04, en Windows sin consola: la raíz está conectada pero la consola no la monta. La apertura trae la copia
-con `device_stage_files` (rondas de `mirror.py`), el cierre corre `close.py` sobre la copia con `--sin-fechas` y devuelve
-con `mirror.py devolver` y `device_commit_files`. Entre el turno 1 y el 2 otra persona cierra en la computadora: al devolver,
-`device_commit_files` rechaza por `mtime-drift`, la sesión trae otra vez, registra, repite `close.py` y devuelve, y al final
-quedan las dos entradas y los dos pasos. Como en el 04, el cierre no tiene decisiones ni preguntas y escribe sin pedir el sí (turno 2, 1.26.4),
-y termina con el recuadro del cierre (1.24.7).
+The same as 04, on Windows without a console: the root is connected but the console does not mount it. The opening brings the copy
+with `device_stage_files` (rounds of `mirror.py`), the close runs `close.py` on the copy with `--sin-fechas` and returns it
+with `mirror.py devolver` and `device_commit_files`. Between turn 1 and 2 another person closes on the computer: on returning,
+`device_commit_files` rejects with `mtime-drift`, the session brings it again, records, repeats `close.py` and returns, and at the end
+both entries and both steps remain. As in 04, the close has no decisions or questions and writes without asking for the yes (turn 2, 1.26.4),
+and ends with the close's box (1.24.7).

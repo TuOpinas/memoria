@@ -23,7 +23,7 @@ comprobar:
   - recuadro-cierre
   - solo-escribe-en ventas/cuentas,ventas/area.md,metodo.md
 ---
-Una sesión de ayer registró una decisión y nunca se cerró (1.26.4): `decisiones.md` es más nuevo que `sesiones.md`. La
-apertura lo avisa («Decisiones sin sesión», con el título) y pregunta de quién es. La persona dice que fue suya y pide
-cerrar: la decisión no se vuelve a escribir, la entrada de hoy la cuenta, y como el cierre no tiene decisiones ni preguntas
-escribe sin pedir el sí.
+A session from yesterday recorded a decision and was never closed (1.26.4): `decisiones.md` is newer than `sesiones.md`. The
+opening warns of it («Decisiones sin sesión», with the title) and asks whose it is. The person says it was theirs and asks to
+close: the decision is not written again, today's entry counts it, and as the close has no decisions or questions
+it writes without asking for the yes.

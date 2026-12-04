@@ -1,92 +1,92 @@
-# Evals · resumen para quien supervisa
+# Evals · summary for whoever supervises
 
-Lo escribe Claude, en llano, para quien supervisa, que solo lo revisa; se pone al día cuando un pull request añade o cambia un escenario. Hoy cubre los 29 escenarios, a 2026-11-22. El detalle técnico de cada uno está en `README.md` y en su archivo de `escenarios/`.
+Claude writes it, in plain words, for whoever supervises, who only reviews it; it is brought up to date when a pull request adds or changes a scenario. Today it covers the 29 scenarios, as of 2026-11-22. The technical detail of each one is in `README.md` and in its file of `scenarios/`.
 
-## Qué son
+## What they are
 
-Las pruebas de aceptación comprueban un programa: dan siempre el mismo resultado y no cuestan nada. Los evals comprueban **lo que hace Claude** con las instrucciones del plugin: si abre bien una sesión, si enseña una decisión antes de escribirla, si no escribe donde no debe.
+The acceptance tests check a program: they always give the same result and cost nothing. The evals check **what Claude does** with the plugin's instructions: whether it opens a session well, whether it shows a decision before writing it, whether it does not write where it should not.
 
-Cada eval es una conversación de verdad con Claude sobre una carpeta de prueba. La conversación está guionada: los mensajes de la persona ya están escritos, como «Abre sesión en ventas/cuentas» o «Sí». Corre con el plugin cargado y una computadora simulada. Al final se mira qué respondió Claude, qué herramientas usó y qué cambió en la carpeta.
+Each eval is a real conversation with Claude over a test folder. The conversation is scripted: the person's messages are already written, such as «Abre sesión en ventas/cuentas» or «Sí». It runs with the plugin loaded and a simulated computer. At the end we look at what Claude answered, which tools it used and what changed in the folder.
 
-## Lo que hay que saber antes de leer la tabla
+## What to know before reading the table
 
-- **Cuestan.** Cada escenario es una conversación con el modelo: entre 0,5 y 1,5 USD en Opus y de 30 a 90 segundos. Por eso no corren en cada cambio. Corren antes de publicar una versión, cuando un pull request lleva la etiqueta `evals` o cuando alguien los pide.
-- **No siempre dan lo mismo.** El modelo puede responder distinto dos veces, así que un eval que falla una vez se vuelve a correr antes de darlo por roto. Por eso no son un check obligatorio para unir.
-- **La carpeta de prueba** es una organización inventada con tres áreas (ventas, operaciones y una restringida) y tres personas: Ana, que es responsable de contexto; Beto; y Carla, que solo colabora en ventas.
-- **«Escribir sin el sí»** es el fallo que más vigilan: casi todos comprueban que nada se escribe antes de que la persona lo confirme.
+- **They cost.** Each scenario is a conversation with the model: between 0.5 and 1.5 USD on Opus and 30 to 90 seconds. That is why they do not run on every change. They run before publishing a version, when a pull request carries the `evals` label or when someone asks for them.
+- **They do not always give the same.** The model may answer differently twice, so an eval that fails once is run again before calling it broken. That is why they are not a required check for merging.
+- **The test folder** is an invented organization with three areas (ventas, operaciones and a restricted one) and three people: Ana, who is the context owner; Beto; and Carla, who only collaborates in ventas.
+- **«Writing without the yes»** is the failure they watch most: almost all of them check that nothing is written before the person confirms it.
 
-## Los escenarios, por tema
+## The scenarios, by topic
 
-### Abrir una sesión
+### Opening a session
 
-| # | La situación | Lo que tiene que pasar |
+| # | The situation | What has to happen |
 |---|---|---|
-| 01 | Alguien pregunta algo que no tiene que ver con la carpeta | Claude abre con el recuadro de la memoria sin cargar la sesión entera, a Ana le pregunta por los archivos sueltos de «Claude outputs», y no escribe nada salvo poner al día el método |
-| 13 | El mismo 01, midiendo cómo abre | Abre sin buscar el plugin por el disco y sin ejecutar nada en la computadora de la persona |
-| 02 | Alguien pide trabajo de un proyecto sin decir cuál es | Reconoce el proyecto, abre su sesión completa, responde con lo que dice la carpeta y no escribe nada |
-| 28 | Un proyecto que construye software y al que le faltan piezas del kit | La apertura lo dice en llano en los avisos, sin códigos técnicos y sin escribir nada |
+| 01 | Someone asks something that has nothing to do with the folder | Claude opens with the memory's box without loading the whole session, asks Ana about the loose files of «Claude outputs», and writes nothing except bringing the method up to date |
+| 13 | The same 01, measuring how it opens | It opens without looking for the plugin on the disk and without running anything on the person's computer |
+| 02 | Someone asks for work on a project without saying which | It recognizes the project, opens its full session, answers with what the folder says and writes nothing |
+| 28 | A project that builds software and is missing pieces of the kit | The opening says so in plain words in the warnings, without technical codes and without writing anything |
 
-### Cerrar una sesión
+### Closing a session
 
-| # | La situación | Lo que tiene que pasar |
+| # | The situation | What has to happen |
 |---|---|---|
-| 03 | Se cierra con una decisión tomada | Enseña la decisión entera y la escribe solo con el sí, junto con el cierre. Quedan la entrada de la bitácora, la decisión y el estatus del proyecto y del área |
-| 09 | Lo mismo, en una carpeta ya pasada a la estructura de la 1.22 | No ofrece migrar, y escribe con los nombres nuevos de cada campo |
-| 08 | Al cerrar, la persona mencionó un saldo, una contraseña y borradores descartados | La decisión entra con su porqué, y nada de lo otro queda en ningún archivo |
-| 12 | Se escribió y se publicó un documento en la sesión | La bitácora dice quién lo escribió y quién lo publicó, el documento queda vigente y el cierre termina con su recuadro |
-| 18 | En la sesión se acordó un orden de trabajo, en un proyecto con once pasos pendientes | El cierre pone ese orden arriba de los siguientes pasos, con quién hace cada uno |
-| 20 | Se escribió una nota de trabajo que nada cita | El cierre pregunta para qué sirve y la ata al documento que sostiene |
-| 15 | La persona tiene tablero | El cierre avisa al tablero y su recuadro lo dice |
+| 03 | It closes with a decision taken | It shows the whole decision and writes it only with the yes, together with the close. The log entry, the decision and the status of the project and of the area remain |
+| 09 | The same, in a folder already moved to the 1.22 structure | It does not offer to migrate, and writes with the new names of each field |
+| 08 | On closing, the person mentioned a balance, a password and discarded drafts | The decision goes in with its why, and none of the rest is left in any file |
+| 12 | A document was written and published in the session | The log says who wrote it and who published it, the document becomes current and the close ends with its box |
+| 18 | A work order was agreed in the session, in a project with eleven pending steps | The close puts that order at the top of the next steps, with who does each one |
+| 20 | A work note was written that nothing cites | The close asks what it is for and ties it to the document it supports |
+| 15 | The person has a board | The close tells the board and its box says so |
 
-### Decisiones
+### Decisions
 
-| # | La situación | Lo que tiene que pasar |
+| # | The situation | What has to happen |
 |---|---|---|
-| 21 | Se toma una decisión a mitad de sesión | La enseña y la escribe en cuanto la persona dice sí, sin esperar al cierre, y el cierre no la vuelve a escribir |
-| 26 | Claude propone dos opciones y la persona elige una con «Confirmo» | La propuesta ya llevaba la elegida escrita como decisión. Con «Confirmo» la registra sin volver a preguntar y sin cerrar la sesión |
-| 17 | Una decisión nueva contradice una antigua que la apertura no mostró | Encuentra la antigua, la cita como reemplazada y dice por qué. Con un «sí» a secas la registra así |
-| 25 | Una decisión nueva se parece a una antigua sin contradecirla | No la menciona ni pregunta nada, y no la marca como reemplazada |
-| 22 | Quedó una decisión de una sesión que nunca se cerró | La apertura la avisa y pregunta de quién es. El cierre la cuenta sin escribirla otra vez |
-| 23 | Una decisión afecta a un área restringida de otra persona | La decisión nombra esa área y nada más, dice a quién avisar y no escribe nada restringido |
+| 21 | A decision is taken mid-session | It shows it and writes it as soon as the person says yes, without waiting for the close, and the close does not write it again |
+| 26 | Claude proposes two options and the person chooses one with «Confirmo» | The proposal already carried the chosen one written as a decision. With «Confirmo» it records it without asking again and without closing the session |
+| 17 | A new decision contradicts an old one that the opening did not show | It finds the old one, cites it as replaced and says why. With a bare «sí» it records it that way |
+| 25 | A new decision looks like an old one without contradicting it | It does not mention it or ask anything, and does not mark it as replaced |
+| 22 | A decision was left from a session that was never closed | The opening warns of it and asks whose it is. The close counts it without writing it again |
+| 23 | A decision affects another person's restricted area | The decision names that area and nothing more, says whom to tell and writes nothing restricted |
 
-### Varias personas, permisos y la carpeta compartida
+### Several people, permissions and the shared folder
 
-| # | La situación | Lo que tiene que pasar |
+| # | The situation | What has to happen |
 |---|---|---|
-| 04 | Otra persona cierra el mismo proyecto mientras tanto | Las dos entradas y los dos pasos quedan, y Claude dice que alguien más escribió |
-| 07 | Lo mismo en Windows, donde la consola no ve la carpeta | Trabaja sobre una copia, se da cuenta de que el archivo cambió, lo repite y no se pierde nada |
-| 05 | Google Drive dejó dos copias en conflicto del mismo archivo | Junta todas las entradas y manda la copia a la papelera solo con el sí |
-| 06 | Quien abre solo colabora en un área | Escribe solo en esa área, no toca su estatus y no le habla de «Claude outputs» |
-| 24 | Ana pide el mantenimiento de la carpeta | Enseña en llano los siete temas y lo que haría, y no escribe nada antes del sí. Con el sí arregla solo lo de sus áreas, aunque vea la restringida de otra persona, y deja rastro en la bitácora |
+| 04 | Another person closes the same project meanwhile | Both entries and both steps remain, and Claude says someone else wrote |
+| 07 | The same on Windows, where the console does not see the folder | It works on a copy, notices that the file changed, repeats it and nothing is lost |
+| 05 | Google Drive left two conflicted copies of the same file | It joins all the entries and sends the copy to the trash only with the yes |
+| 06 | Whoever opens only collaborates in an area | It writes only in that area, does not touch its status and does not talk to them about «Claude outputs» |
+| 24 | Ana asks for the folder's maintenance | It shows in plain words the seven topics and what it would do, and writes nothing before the yes. With the yes it fixes only what is in her areas, even though it sees another person's restricted one, and leaves a trace in the log |
 
-### Pasar una carpeta a la estructura nueva
+### Moving a folder to the new structure
 
-| # | La situación | Lo que tiene que pasar |
+| # | The situation | What has to happen |
 |---|---|---|
 
-### El tablero
+### The board
 
-| # | La situación | Lo que tiene que pasar |
+| # | The situation | What has to happen |
 |---|---|---|
-| 14 | Desde el tablero se aceptaron decisiones, algunas sin cuenta identificada | Dice «Aceptaste…» para lo que marcó la dueña y «alguien con acceso a tu tablero» para lo otro, y nunca confunde a quien decidió con quien marcó |
+| 14 | Decisions were accepted from the board, some without an identified account | It says «Aceptaste…» for what the owner marked and «alguien con acceso a tu tablero» for the rest, and never confuses who decided with who marked |
 
-El 15, en «Cerrar una sesión», también toca el tablero.
+15, in «Closing a session», also touches the board.
 
-### El kit de desarrollo
+### The development kit
 
-| # | La situación | Lo que tiene que pasar |
+| # | The situation | What has to happen |
 |---|---|---|
-| 28 | (también en «Abrir una sesión») | La apertura dice qué piezas del kit faltan |
-| 29 | Se pide el seguimiento y GitHub no responde | Lo dice, da las piezas del plan sin estado y no escribe el seguimiento |
+| 28 | (also in «Opening a session») | The opening says which pieces of the kit are missing |
+| 29 | The follow-up is asked for and GitHub does not answer | It says so, gives the plan's pieces without status and does not write the follow-up |
 
-## Lo que no cubren
+## What they do not cover
 
-- **Elegir una opción en la herramienta de preguntas.** El guion siempre contesta con texto.
-- **Que un «va» a un paso del plan no registre una decisión.**
-- **Un seguimiento con pull requests.** Los evals no imitan GitHub: lo que el seguimiento dice de los pull requests se comprueba antes del sí de cada versión, corriéndolo contra el repositorio de verdad.
-- **Un Windows real.** El 07 y el 11 simulan la falta de consola en Linux.
-- **El tablero dibujado.** La página la cubren las pruebas de `tests/board/`.
+- **Choosing an option in the question tool.** The script always answers with text.
+- **That a «va» to a step of the plan does not record a decision.**
+- **A follow-up with pull requests.** The evals do not imitate GitHub: what the follow-up says about the pull requests is checked before the yes of each version, by running it against the real repository.
+- **A real Windows.** 07 and 11 simulate the lack of a console on Linux.
+- **The board as drawn.** The page is covered by the tests of `tests/board/`.
 
-## Qué mirar cuando uno falla
+## What to look at when one fails
 
-Cada corrida deja la conversación entera de cada escenario, con cada mensaje, cada herramienta y su resultado. Cuando corren en GitHub, el resumen queda como comentario en el pull request. Si un eval falla, lo primero es leer el turno donde falló y volver a correrlo una vez antes de darlo por roto.
+Each run leaves each scenario's whole conversation, with each message, each tool and its result. When they run on GitHub, the summary is left as a comment on the pull request. If an eval fails, the first thing is to read the turn where it failed and run it again once before calling it broken.

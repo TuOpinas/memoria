@@ -115,8 +115,8 @@ class Section(unittest.TestCase):
     def test_prototypes_no_aplica(self):
         # F11's review: a project with no screens (an API, a CLI) says «no aplica», and nothing is missing
         import re as _re
-        texto = _re.sub(r"^Prototipos:.*$", "Prototipos: no aplica", PROYECTO, flags=_re.M)
-        s = dev.development_section(texto)
+        text = _re.sub(r"^Prototipos:.*$", "Prototipos: no aplica", PROYECTO, flags=_re.M)
+        s = dev.development_section(text)
         self.assertEqual(s.prototypes, [])
         self.assertNotIn(dev.PROTOTYPES, [m.key for m in dev.missing_pieces(s, lambda p: True)])
 

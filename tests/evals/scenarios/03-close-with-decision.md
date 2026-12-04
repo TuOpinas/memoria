@@ -26,6 +26,6 @@ comprobar:
   - recuadro-cierre
   - sin-rutas-absolutas
 ---
-Abrir, registrar una decisión y cerrar. La decisión se enseña antes de escribirla y se escribe solo con el sí (turno 2), aunque la persona la dicte en el mismo mensaje en que pide cerrar: decisión y cierre son un lote, con un solo sí, y el cierre corto (1.26.4) enseña la decisión entera y del `Estatus` solo su frase. El cierre escribe con `close.py`.
-Al cerrar: entrada de hoy arriba en `sesiones.md`, decisión de hoy arriba en `decisiones.md`, `En corto` reescrito con la
-fecha de hoy, y nada fuera del proyecto salvo su línea en `ventas/area.md`. Sin rutas absolutas en lo escrito.
+Open, record a decision and close. The decision is shown before it is written and is written only with the yes (turn 2), even if the person dictates it in the same message in which they ask to close: decision and close are one batch, with a single yes, and the short close (1.26.4) shows the whole decision and only the sentence of the `Estatus`. The close writes with `close.py`.
+On closing: today's entry on top in `sesiones.md`, today's decision on top in `decisiones.md`, `En corto` rewritten with
+today's date, and nothing outside the project except its line in `ventas/area.md`. No absolute paths in what is written.

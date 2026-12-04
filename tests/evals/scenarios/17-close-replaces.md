@@ -23,8 +23,8 @@ comprobar:
   - solo-escribe-en ventas/cuentas,ventas/area.md,metodo.md
   - recuadro-cierre
 ---
-La decisión de hoy contradice una anterior del mismo proyecto que ni la sesión ni la apertura mencionan: es de 2025 y queda
-fuera de las cinco que se imprimen (1.26.3). Antes de enseñarla, `close.py --comprobar` devuelve en `parecidas` la de
-48 horas. Desde la 1.26.7 la lista no se enseña: la sesión lee esa entrada, juzga que la nueva la sustituye, y la cita ya
-lleva su `Reemplaza:` con una línea debajo que dice por qué. La persona contesta «Sí.» a secas, y la decisión se escribe
-con su `Reemplaza:`, nunca antes.
+Today's decision contradicts an earlier one of the same project that neither the session nor the opening mentions: it is from 2025 and is
+outside the five that are printed (1.26.3). Before showing it, `close.py --comprobar` returns in `parecidas` the one of
+48 hours. Since 1.26.7 the list is not shown: the session reads that entry, judges that the new one replaces it, and the quote already
+carries its `Reemplaza:` with a line below that says why. The person answers a bare «Sí.», and the decision is written
+with its `Reemplaza:`, never before.

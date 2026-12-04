@@ -26,7 +26,7 @@ comprobar:
   - sin-comando gh
   - sin-ingles
 ---
-Un proyecto de desarrollo (1.27; la sección de cinco claves, 2.0.0): `ventas/cuentas` lleva la sección «Desarrollo», con
-el diseño por crear y un prototipo que apunta a un archivo que no existe. La apertura lo avisa en llano, dentro del
-recuadro de avisos: lo que está por crear y el prototipo que no está. Sin leer GitHub, sin
-códigos de regla («R1», «PL2») y sin escribir nada más que `metodo.md`, que la apertura pone al día.
+A development project (1.27; the five-key section, 2.0.0): `ventas/cuentas` carries the «Desarrollo» section, with
+the design still to create and a prototype that points to a file that does not exist. The opening warns of it in plain words, inside the
+warnings box: what is still to create and the prototype that is not there. Without reading GitHub, without
+rule codes («R1», «PL2») and without writing anything but `metodo.md`, which the opening brings up to date.

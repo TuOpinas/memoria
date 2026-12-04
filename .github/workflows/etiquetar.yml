@@ -1,7 +1,7 @@
-# Etiqueta cada versión del plugin al llegar a main, sin que nadie lo haga a mano.
-# Las sesiones descargan los scripts del tablero desde la etiqueta v<versión> (skill board,
-# «The plugin's files on the computer»); sin ella caen a main, que deja de coincidir
-# en cuanto main avanza. Si la etiqueta ya existe, no hace nada.
+# Tags each version of the plugin on reaching main, without anyone doing it by hand.
+# The sessions download the board's scripts from the tag v<version> (skill board,
+# «The plugin's files on the computer»); without it they fall back to main, which stops matching
+# as soon as main moves on. If the tag already exists, it does nothing.
 name: Etiquetar la versión
 on:
   push:
@@ -16,15 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - name: Crear la etiqueta si falta
+      - name: Create the tag if it is missing
         run: |
           VERSION="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' plugins/decisionbits-local/.claude-plugin/plugin.json | head -n 1)"
           [ -n "$VERSION" ] || { echo "No encuentro la versión en plugin.json"; exit 1; }
           if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
             echo "v$VERSION ya existe"; exit 0
           fi
-          # la etiqueta va al estado de main que se publica (el commit de la fusión), no al que subió el número:
-          # los arreglos que entraron después en la misma rama también son de esta versión
+          # the tag goes on the state of main that is published (the merge commit), not on the one that raised the number:
+          # the fixes that went in later on the same branch also belong to this version
           git tag "v$VERSION" "$GITHUB_SHA"
           git push origin "v$VERSION"
           echo "Creada v$VERSION en $GITHUB_SHA"

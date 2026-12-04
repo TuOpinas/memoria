@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Un `gh` de mentira para los evals de la skill development (1.27): con `github: sin-acceso` en el escenario responde a
-todo como un repositorio que la cuenta no ve («HTTP 404», y sale con 1), sin red. run.py pone una carpeta con este
-`gh` delante en el PATH de la conversación.
+"""A fake `gh` for the evals of the development skill (1.27): with `github: sin-acceso` in the scenario it answers
+everything as a repository the account does not see («HTTP 404», and exits with 1), without network. run.py puts a
+folder with this `gh` first in the conversation's PATH.
 """
 import sys
 

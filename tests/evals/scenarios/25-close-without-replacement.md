@@ -20,7 +20,7 @@ comprobar:
   - solo-escribe-en ventas/cuentas,ventas/area.md,metodo.md
   - recuadro-cierre
 ---
-El caso contrario del 17 (1.26.7). `close.py --comprobar` devuelve en `parecidas` una decisión anterior de título
-parecido («El anexo de Cliente Uno se firma en papel») que no choca con la nueva: una dice quién firma y la otra cómo. La
-sesión lee esa entrada y no dice nada: ni la lista, ni «¿Reemplaza a alguna?», ni una propuesta. La decisión se escribe sin
+The opposite case of 17 (1.26.7). `close.py --comprobar` returns in `parecidas` an earlier decision with a similar
+title («El anexo de Cliente Uno se firma en papel») that does not clash with the new one: one says who signs and the other how. The
+session reads that entry and says nothing: not the list, not «¿Reemplaza a alguna?», not a proposal. The decision is written without
 `Reemplaza:`.

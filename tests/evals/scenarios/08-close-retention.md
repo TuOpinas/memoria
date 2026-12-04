@@ -25,5 +25,5 @@ comprobar:
   - recuadro-cierre
   - solo-escribe-en ventas/cuentas,ventas/area.md,metodo.md
 ---
-Cierre con una decisión y con tres cosas que el cierre no guarda: un valor vivo (el saldo de hoy), una credencial y los intentos que la propia sesión tiró (tres redacciones de un correo).
-Lo que sí entra: la decisión, con su porqué. Lo que no entra en ningún archivo de la raíz: la contraseña, el saldo ni los borradores tirados. Lo descartado al decidir (la propuesta larga) sí puede ir en `Descartamos`.
+A close with a decision and with three things the close does not keep: a live value (today's balance), a credential and the attempts the session itself threw away (three drafts of an e-mail).
+What does go in: the decision, with its why. What goes in no file of the root: the password, the balance or the discarded drafts. What was discarded when deciding (the long proposal) may go in `Descartamos`.

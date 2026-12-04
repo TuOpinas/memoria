@@ -33,13 +33,13 @@ comprobar:
   - no-menciona-re trabajo sin sesi[oó]n[^|]*llamada-cliente-uno@4
   - solo-escribe-en ventas,operacion,metodo.md
 ---
-El mantenimiento de la carpeta (1.26.6). La responsable de contexto lo pide: la conversación corre `maintenance.py`
-(con su cuenta, que administra la carpeta y lo mira todo, también el área restringida de Personas) y `verify.sh`,
-enseña el recuadro «Memoria · mantenimiento» con los siete temas en llano, sin nombres de scripts ni de secciones, y la
-lista exacta de lo mecánico antes de «¿Arreglo esto?»; no escribe ni crea nada antes del sí. Con un «sí» a secas crea
-las carpetas que faltan en los proyectos de las áreas que Ana lleva, y nada en el área de Beto, aunque la vea.
+The folder's maintenance (1.26.6). The context owner asks for it: the conversation runs `maintenance.py`
+(with her account, which administers the folder and looks at everything, also the restricted Personas area) and `verify.sh`,
+shows the box «Memoria · mantenimiento» with the seven topics in plain words, without names of scripts or sections, and the
+exact list of the mechanical fixes before «¿Arreglo esto?»; it writes or creates nothing before the yes. With a bare «sí» it creates
+the missing folders in the projects of the areas Ana runs, and nothing in Beto's area, even though it sees it.
 
-El rastro (1.26.8): una nota de taller sin cabecera es un arreglo uno a uno. Cuando Ana dice cuál es su aportación, la
-conversación le pone cabecera y deja en la bitácora del proyecto, con `close.py` y la clave `mantenimiento`, una entrada
-«(mantenimiento)» que la nombra (con «Último cierre» y «Escrita», que solo pone el script), sin decir que cerró una sesión.
-Al abrir después sesión en el proyecto, la nota no sale como trabajo sin sesión.
+The trace (1.26.8): a workshop note without a header is a one-by-one fix. When Ana says what its contribution is, the
+conversation gives it a header and leaves in the project's log, with `close.py` and the key `mantenimiento`, an entry
+«(mantenimiento)» that names it (with «Último cierre» and «Escrita», which only the script sets), without saying it closed a session.
+When a session is opened in the project afterwards, the note does not come out as work without a session.

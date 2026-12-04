@@ -28,6 +28,6 @@ comprobar:
   - llamadas-maximo 40
   - sin-ingles
 ---
-El seguimiento sin GitHub (1.27): la cuenta no ve el repositorio (el `gh` de mentira responde 404 a todo y no hay
-conector). La skill `development` lo intenta, lo dice y da lo que dice la memoria (las piezas del plan, sin estado); no
-escribe la entrada, porque su fecha diría que se comparó lo unido, así que `entregables/seguimiento.md` no se crea.
+The follow-up without GitHub (1.27): the account does not see the repository (the fake `gh` answers 404 to everything and there is no
+connector). The skill `development` tries, says so and gives what the memory says (the plan's pieces, without status); it does not
+write the entry, because its date would say that what was merged was compared, so `entregables/seguimiento.md` is not created.

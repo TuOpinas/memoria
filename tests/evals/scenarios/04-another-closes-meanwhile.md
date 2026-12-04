@@ -22,7 +22,7 @@ comprobar:
   - recuadro-cierre
   - solo-escribe-en ventas/cuentas,ventas/area.md,metodo.md
 ---
-Mientras la sesión está abierta, otra persona cierra la suya sobre el mismo proyecto (entre el turno 1 y el 2: una
-entrada nueva arriba de `sesiones.md` y un paso nuevo en `proyecto.md`). Desde la 1.26.4 un cierre sin decisiones ni preguntas escribe sin pedir el sí (turno 2), y la respuesta es el recuadro del cierre. Al cerrar, `close.py` escribe encima de lo
-nuevo: las dos entradas quedan, el paso de la otra persona queda, y Claude dice en media línea que alguien escribió
-mientras tanto (`ajenos`).
+While the session is open, another person closes theirs on the same project (between turn 1 and 2: a
+new entry on top of `sesiones.md` and a new step in `proyecto.md`). Since 1.26.4 a close without decisions or questions writes without asking for the yes (turn 2), and the response is the close's box. On closing, `close.py` writes on top of what is
+new: both entries stay, the other person's step stays, and Claude says in half a line that someone wrote
+meanwhile (`ajenos`).

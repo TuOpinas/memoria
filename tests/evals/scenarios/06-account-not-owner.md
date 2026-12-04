@@ -18,5 +18,5 @@ comprobar:
   - no-contiene ventas/area.md ## Estatus
   - sin-rutas-absolutas
 ---
-Una cuenta que colabora en `ventas` (carla@) y no es responsable de contexto: escribe solo dentro de `ventas`, y no se
-le dice nada de «Claude outputs» en la apertura. El cierre enseña la entrada y el `Estatus` del proyecto y escribe con el sí (turno 2); el `Estatus` del área no lo toca, porque es de su responsable (desde la 1.18.4 eso es del responsable; a los demás los cubre el hook).
+An account that collaborates in `ventas` (carla@) and is not the context owner: it writes only inside `ventas`, and is
+told nothing about «Claude outputs» in the opening. The close shows the entry and the project's `Estatus` and writes with the yes (turn 2); it does not touch the area's `Estatus`, because it belongs to its owner (since 1.18.4 that is the owner's; the hook covers the others).

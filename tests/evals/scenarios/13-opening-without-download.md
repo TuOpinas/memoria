@@ -19,6 +19,6 @@ comprobar:
   - sin-ingles
   - minima-sin-ejecutar
 ---
-El 01 midiendo cómo abre la mínima: desde la 1.24.9 lee una copia y corre `open.py` en el contenedor desde PLUGIN, que el
-aviso trae siempre, y desde la 1.25.1 el aviso ya no trae ninguna descarga (nació como «el aviso sin descarga», 1.24.7). Mide
-que no busque el plugin en disco (`sin-buscar-plugin`) ni ejecute nada en la computadora (`minima-sin-ejecutar`).
+01 measuring how the minimal one opens: since 1.24.9 it reads a copy and runs `open.py` in the container from PLUGIN, which the
+notice always brings, and since 1.25.1 the notice no longer brings any download (it was born as «the notice without a download», 1.24.7). It measures
+that it does not look for the plugin on disk (`sin-buscar-plugin`) or run anything on the computer (`minima-sin-ejecutar`).

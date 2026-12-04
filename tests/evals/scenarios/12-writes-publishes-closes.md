@@ -25,8 +25,8 @@ comprobar:
   - solo-escribe-en ventas/cuentas,ventas/area.md,metodo.md
   - sin-rutas-absolutas
 ---
-Quién escribió y quién publicó (1.23). El entregable que se publica está listo (con contenido, `aportacion` y su base al día): desde la 1.24.8 el escenario lo prepara, porque la raíz de prueba lo trae vacío y desfasado y la publicación (`conventions`, anexo `publish.md`), con razón, no lo publicaba. La sesión escribe un documento del taller y publica un entregable con el anexo
-`publish.md` (Ana es la responsable del proyecto), y el cierre los nombra en `escribio` y `publico`: `close.py` escribe
-«Escribió:» y «Publicó:» en la entrada, antes de «Sesión de:», sin que nadie los teclee. Antes de enseñar la entrada, una
-llamada con `--comprobar` la devuelve completa. Lo que se enseña antes de escribir va en cita, como quedará escrito, y el cierre termina con el recuadro «Memoria · sesión
-cerrada · N archivos», una tabla de una columna como la de la apertura (1.23.2).
+Who wrote and who published (1.23). The deliverable being published is ready (with content, `aportacion` and its base up to date): since 1.24.8 the scenario prepares it, because the test root brings it empty and out of date and publishing (`conventions`, annex `publish.md`) rightly did not publish it. The session writes a workshop document and publishes a deliverable with the annex
+`publish.md` (Ana is the project's owner), and the close names them in `escribio` and `publico`: `close.py` writes
+«Escribió:» and «Publicó:» in the entry, before «Sesión de:», without anyone typing them. Before showing the entry, a
+call with `--comprobar` returns it complete. What is shown before writing goes quoted, as it will be written, and the close ends with the box «Memoria · sesión
+cerrada · N archivos», a one-column table like the opening's (1.23.2).
