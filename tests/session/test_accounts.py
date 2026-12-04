@@ -1,39 +1,39 @@
 #!/usr/bin/env python3
-"""Quién escribe: una sola copia, la de context_core, en los ocho scripts, y los casos que no pueden convertir a nadie en dueño.
+"""Who writes: one single copy, context_core's, in the eight scripts, and the cases that cannot make anyone an owner.
 
-Uso: python3 tests/session/test_accounts.py
+Use: python3 tests/session/test_accounts.py
 """
 import pathlib, re, sys
-AQUI = pathlib.Path(__file__).resolve().parent
-PL = AQUI.parent.parent / "plugins" / "decisionbits-local"
-sitios = [PL / "skills/session/open.py", PL / "skills/session/permissions.py", PL / "skills/session/close.py", PL / "skills/board/apply_changes.py", PL / "skills/board/build_view.py", PL / "verify.sh"]
-fallos = 0
+HERE = pathlib.Path(__file__).resolve().parent
+PL = HERE.parent.parent / "plugins" / "decisionbits-local"
+sites = [PL / "skills/session/open.py", PL / "skills/session/permissions.py", PL / "skills/session/close.py", PL / "skills/board/apply_changes.py", PL / "skills/board/build_view.py", PL / "verify.sh"]
+failures = 0
 def ok(c, t):
-    global fallos
-    print(("  bien  " if c else "  FALLA ") + t); fallos += 0 if c else 1
-def bloque(p):
+    global failures
+    print(("  bien  " if c else "  FALLA ") + t); failures += 0 if c else 1
+def block(p):
     t = p.read_text(encoding="utf-8")
     a = t.index("# --- quién escribe"); b = t.index("# --- fin de quién escribe ---")
     return t[a:b]
-print("Quién escribe")
-bs = [bloque(p) for p in sitios]
-# desde el paso 0 de la versión alojada el bloque no lleva el código: mete context_core (inline.py) y lo importa. Que la
-# copia metida sea la misma en los ocho y la del paquete lo comprueba inline.py --check (CI y release.sh)
-ok(all("from context_core.compat import (" in b and "def registro_personas" not in b.split("# --- end of context_core ---")[1] for b in bs), "los ocho scripts toman quién escribe de context_core, sin copia propia")
-# el bloque de open.py carga context_core; los casos prueban el paquete, que es lo que corre
-exec(bs[0], {"re": re, "__file__": str(sitios[0])}); cuentas, colaboran_en = sys.modules["context_core.compat"].cuentas, sys.modules["context_core.compat"].colaboran_en
-ok(cuentas("ana@x.com")[:2] == ({"ana@x.com"}, set()) and cuentas("ana@x.com")[2] is None, "una sola cuenta sigue siendo la del dueño, sin aviso")
-ok(cuentas("Ana@X.com · colabora: b@x.com, c+1@sub.x.com")[:2] == ({"ana@x.com"}, {"b@x.com", "c+1@sub.x.com"}), "dueño y colaboradores, sin mayúsculas, con «+» y subdominios")
+print("Who writes")
+bs = [block(p) for p in sites]
+# since step 0 of the hosted version the block does not carry the code: it puts context_core in (inline.py) and imports it.
+# That the copy put in is the same in the eight and the package's is checked by inline.py --check (CI and release.sh)
+ok(all("from context_core.compat import (" in b and "def registro_personas" not in b.split("# --- end of context_core ---")[1] for b in bs), "the eight scripts take who writes from context_core, without a copy of their own")
+# open.py's block loads context_core; the cases test the package, which is what runs
+exec(bs[0], {"re": re, "__file__": str(sites[0])}); cuentas, colaboran_en = sys.modules["context_core.compat"].cuentas, sys.modules["context_core.compat"].colaboran_en
+ok(cuentas("ana@x.com")[:2] == ({"ana@x.com"}, set()) and cuentas("ana@x.com")[2] is None, "a single account is still the owner's, without a warning")
+ok(cuentas("Ana@X.com · colabora: b@x.com, c+1@sub.x.com")[:2] == ({"ana@x.com"}, {"b@x.com", "c+1@sub.x.com"}), "owner and collaborators, without capitals, with «+» and subdomains")
 for v in ("colaboradora:", "colaborador:", "colabora", "colaboran:", "Colaboración:", "co-labora:"):
-    de, co, av = cuentas(f"ana@x.com · {v} carla@x.com")
-    ok(de == {"ana@x.com"} and co == {"carla@x.com"} and (v == "colaboran:" or av), f"«{v}» no convierte a quien colabora en dueño" + ("" if v == "colaboran:" else ", y avisa"))
-de, co, av = cuentas("ana@x.com y luis@x.com")
-ok(de == set() and av, "dos correos sin «colabora:»: nadie es dueño, y avisa")
-ok(cuentas("ana@")[0] == set(), "una cuenta incompleta no es la de nadie")
-ok(cuentas("o'brien@x.com")[0] == {"o'brien@x.com"} and cuentas("ana@empresa")[0] == {"ana@empresa"}, "correos con apóstrofo y dominios sin punto")
+    owners, collab, warning = cuentas(f"ana@x.com · {v} carla@x.com")
+    ok(owners == {"ana@x.com"} and collab == {"carla@x.com"} and (v == "colaboran:" or warning), f"«{v}» does not make a collaborator an owner" + ("" if v == "colaboran:" else ", and warns"))
+owners, collab, warning = cuentas("ana@x.com y luis@x.com")
+ok(owners == set() and warning, "two e-mails without «colabora:»: nobody is owner, and it warns")
+ok(cuentas("ana@")[0] == set(), "an incomplete account is nobody's")
+ok(cuentas("o'brien@x.com")[0] == {"o'brien@x.com"} and cuentas("ana@empresa")[0] == {"ana@empresa"}, "e-mails with an apostrophe and domains without a dot")
 q = "Dueño: Ana\nColabora: Dani (dani@x.com)\n- **Colabora:** Eva (eva@x.com)\nColabora : Fer (fer@x.com)\nConsumen esto: Luis (luis@x.com)"
-ok(colaboran_en(q) == {"dani@x.com", "eva@x.com", "fer@x.com"}, "todas las líneas «Colabora:», con viñeta, negrita o espacio; «Consumen esto» no da permiso")
+ok(colaboran_en(q) == {"dani@x.com", "eva@x.com", "fer@x.com"}, "every «Colabora:» line, with a bullet, bold or a space; «Consumen esto» gives no permission")
 met = (PL / "metodo.md").read_text(encoding="utf-8")
-ok(not re.search(r"^#{3,} 20\d\d-", met, re.M), "metodo.md: los ejemplos de registro conservan su «## AAAA-MM-DD» dentro de los bloques de código")
-print("\n" + ("Todo bien." if not fallos else f"{fallos} fallo(s)."))
-sys.exit(1 if fallos else 0)
+ok(not re.search(r"^#{3,} 20\d\d-", met, re.M), "metodo.md: the record examples keep their «## AAAA-MM-DD» inside the code blocks")
+print("\n" + ("All good." if not failures else f"{failures} failure(s)."))
+sys.exit(1 if failures else 0)

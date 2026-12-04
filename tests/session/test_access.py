@@ -1,60 +1,60 @@
 #!/usr/bin/env python3
-"""Si un área está restringida lo decide una sola regla, la de context_core (la lectura de open.py de la 1.25.1), en la
-apertura, el tablero, permissions.py y la migración; verify.sh solo lee la palabra de «Acceso» (revisión de la 1.25.2, hallazgo 10). Con «Acceso:
-Restringidas» el tablero de la 1.25.2 daba el área abierta y open.py cerrada: ahora todos la leen restringida.
+"""Whether an area is restricted is decided by one rule only, context_core's (open.py's reading in 1.25.1), in the
+opening, the board, permissions.py and the migration; verify.sh only reads the word of «Acceso» (review of 1.25.2, finding 10). With «Acceso:
+Restringidas» the board of 1.25.2 gave the area open and open.py closed: now all of them read it restricted.
 
-Uso: python3 tests/session/test_access.py
+Use: python3 tests/session/test_access.py
 """
 import json, pathlib, re, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from common import raiz_migrada, raiz_125
 PL = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "decisionbits-local"
-fallos = 0
+failures = 0
 def ok(c, t):
-    global fallos
-    print(("  bien  " if c else "  FALLA ") + t); fallos += 0 if c else 1
-def correr(*a):
+    global failures
+    print(("  bien  " if c else "  FALLA ") + t); failures += 0 if c else 1
+def run(*a):
     return subprocess.run([sys.executable, *map(str, a)], capture_output=True, text=True).stdout
-def con_acceso(raiz, area, valor):
-    g = raiz / "guia.md"
-    t = re.sub(r"(?m)^(\| `" + area + r"/` \|.*\| )(?:Restringida|Abierta)( \|)$", lambda m: m.group(1) + valor + m.group(2), g.read_text(encoding="utf-8"))
+def with_access(root, area, value):
+    g = root / "guia.md"
+    t = re.sub(r"(?m)^(\| `" + area + r"/` \|.*\| )(?:Restringida|Abierta)( \|)$", lambda m: m.group(1) + value + m.group(2), g.read_text(encoding="utf-8"))
     g.write_text(t, encoding="utf-8")
-def areas_del_tablero(salida):
+def board_areas(out_dir):
     out = {}
-    def ver(x):
+    def visit(x):
         if isinstance(x, dict):
             if isinstance(x.get("slug"), str) and "restringido" in x and "lectores" in x:
                 out[x["slug"]] = x["restringido"]
             for v in x.values():
-                ver(v)
+                visit(v)
         elif isinstance(x, list):
             for v in x:
-                ver(v)
-    for f in salida.rglob("*.json"):
-        ver(json.loads(f.read_text(encoding="utf-8")))
+                visit(v)
+    for f in out_dir.rglob("*.json"):
+        visit(json.loads(f.read_text(encoding="utf-8")))
     return out
 
-print("Una sola regla de acceso a un área")
-for forma, (raiz, _) in (("1.22", raiz_migrada()), ("1.25", raiz_125())):
-    con_acceso(raiz, "personas", "Restringidas")
-    con_acceso(raiz, "operacion", "Abiertas")
-    o = correr(PL / "skills/session/open.py", raiz, "--cuenta", "carla@ejemplo.test", "--sin-fechas")
-    ok(re.search(r"^- personas/ · restringida", o, re.M) and not re.search(r"^- operacion/ · restringida", o, re.M), f"{forma}: la apertura lee «Restringidas» cerrada y «Abiertas» abierta")
+print("One single rule of access to an area")
+for form, (root, _) in (("1.22", raiz_migrada()), ("1.25", raiz_125())):
+    with_access(root, "personas", "Restringidas")
+    with_access(root, "operacion", "Abiertas")
+    o = run(PL / "skills/session/open.py", root, "--cuenta", "carla@ejemplo.test", "--sin-fechas")
+    ok(re.search(r"^- personas/ · restringida", o, re.M) and not re.search(r"^- operacion/ · restringida", o, re.M), f"{form}: the opening reads «Restringidas» closed and «Abiertas» open")
     s = pathlib.Path(tempfile.mkdtemp())
-    correr(PL / "skills/board/build_view.py", raiz, s, "--sin-fechas")
-    a = areas_del_tablero(s)
-    ok(a.get("personas") is True and a.get("operacion") is False, f"{forma}: el tablero también (hasta la 1.25.2 daba «Restringidas» abierta)")
-    o = correr(PL / "skills/session/permissions.py", raiz, "--plan")
-    ok("area personas/ (declared restricted)" in o and "area operacion/ (declared" not in o, f"{forma}: permissions.py también")
-# 1.25, «Acceso» que no dice ni Abierta ni Restringida: falla cerrado en la apertura y el tablero; verify.sh pide arreglar
-# la celda y no toma «Todo el equipo» por un nombre
-raiz, _ = raiz_125()
-con_acceso(raiz, "operacion", "Restr.")
-o = correr(PL / "skills/session/open.py", raiz, "--cuenta", "carla@ejemplo.test", "--sin-fechas")
-ok(re.search(r"^- operacion/ · restringida", o, re.M), "1.25: un «Acceso» que no se entiende lee el área restringida en la apertura")
-s = pathlib.Path(tempfile.mkdtemp()); correr(PL / "skills/board/build_view.py", raiz, s, "--sin-fechas")
-ok(areas_del_tablero(s).get("operacion") is True, "y en el tablero")
-v = subprocess.run(["bash", str(PL / "verify.sh"), str(raiz)], capture_output=True, text=True).stdout
+    run(PL / "skills/board/build_view.py", root, s, "--sin-fechas")
+    a = board_areas(s)
+    ok(a.get("personas") is True and a.get("operacion") is False, f"{form}: the board too (up to 1.25.2 it gave «Restringidas» open)")
+    o = run(PL / "skills/session/permissions.py", root, "--plan")
+    ok("area personas/ (declared restricted)" in o and "area operacion/ (declared" not in o, f"{form}: permissions.py too")
+# 1.25, an «Acceso» that says neither Abierta nor Restringida: fails closed in the opening and the board; verify.sh asks to fix
+# the cell and does not take «Todo el equipo» for a name
+root, _ = raiz_125()
+with_access(root, "operacion", "Restr.")
+o = run(PL / "skills/session/open.py", root, "--cuenta", "carla@ejemplo.test", "--sin-fechas")
+ok(re.search(r"^- operacion/ · restringida", o, re.M), "1.25: an «Acceso» that is not understood reads the area restricted in the opening")
+s = pathlib.Path(tempfile.mkdtemp()); run(PL / "skills/board/build_view.py", root, s, "--sin-fechas")
+ok(board_areas(s).get("operacion") is True, "and in the board")
+v = subprocess.run(["bash", str(PL / "verify.sh"), str(root)], capture_output=True, text=True).stdout
 ok(re.search(r"columna Acceso sin «Abierta» ni «Restringida»\s+operacion", v) and "«Todo el equipo», en «Quién la lee»" not in v,
-   "verify.sh dice que «Acceso» no se entiende, sin tomar «Todo el equipo» por un nombre")
-print("\n" + ("Todo bien." if not fallos else f"{fallos} fallo(s)."))
-sys.exit(1 if fallos else 0)
+   "verify.sh says «Acceso» is not understood, without taking «Todo el equipo» for a name")
+print("\n" + ("All good." if not failures else f"{failures} failure(s)."))
+sys.exit(1 if failures else 0)

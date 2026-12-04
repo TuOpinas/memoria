@@ -9,15 +9,15 @@ Use: python3 tests/session/test_follow_up.py
 """
 import json, os, pathlib, shutil, subprocess, sys, tempfile
 
-AQUI = pathlib.Path(__file__).resolve().parent
-SCRIPT = AQUI.parent.parent / "plugins" / "decisionbits-local" / "skills" / "development" / "follow_up.py"
-fallos = 0
+HERE = pathlib.Path(__file__).resolve().parent
+SCRIPT = HERE.parent.parent / "plugins" / "decisionbits-local" / "skills" / "development" / "follow_up.py"
+failures = 0
 
 
 def ok(c, t):
-    global fallos
+    global failures
     print(("  bien  " if c else "  FALLA ") + t)
-    fallos += 0 if c else 1
+    failures += 0 if c else 1
 
 
 FAKE_GH = r'''
@@ -35,7 +35,7 @@ v = D["routes"][base]
 print(json.dumps(v if not isinstance(v, list) or page == 1 else []))
 '''
 
-PROYECTO = """---
+PROJECT = """---
 estado: vigente
 actualizado: 2026-11-20
 ---
@@ -100,7 +100,7 @@ def root(extra=""):
     r = pathlib.Path(tempfile.mkdtemp()) / "raiz"
     (r / "ventas/portal/entregables").mkdir(parents=True)
     (r / "guia.md").write_text("# Muestra\n\nZona horaria: UTC\n", encoding="utf-8")
-    (r / "ventas/portal/proyecto.md").write_text(PROYECTO.format(extra=extra), encoding="utf-8")
+    (r / "ventas/portal/proyecto.md").write_text(PROJECT.format(extra=extra), encoding="utf-8")
     (r / "ventas/portal/entregables/plan.md").write_text(PLAN, encoding="utf-8")
     (r / "ventas/portal/entregables/diseno.md").write_text("# Diseño\n", encoding="utf-8")
     return r
@@ -141,8 +141,8 @@ ok(j.get("piezas") == {"P01": "entregada", "P02": "en curso", "P03": "revertida"
    f"P01 entregada, P02 en curso, P03 revertida, P04 pendiente: {j.get('piezas')}")
 ok(len(j.get("publicado", [])) == 1 and "#5" in j["publicado"][0] and "@luis" in j["publicado"][0],
    f"only #5, merged by @luis, who does not accept: {j.get('publicado')}")
-fuera = " ".join(j.get("fuera_del_plan", []))
-ok("#5" in fuera and "#8" in fuera and "P09" in fuera and "#6" not in fuera and "#7" not in fuera and "#4" not in fuera,
+outside = " ".join(j.get("fuera_del_plan", []))
+ok("#5" in outside and "#8" in outside and "P09" in outside and "#6" not in outside and "#7" not in outside and "#4" not in outside,
    f"outside the plan: #5 (no piece) and #8 (P09), not scenarios, the bot or the revert: {j.get('fuera_del_plan')}")
 ok(j.get("ruta") == "ventas/portal/entregables/seguimiento.md", f"the fixed path: {j.get('ruta')}")
 ok(not (r / "ventas/portal/entregables/seguimiento.md").exists(), "without --save nothing is written")
@@ -189,15 +189,15 @@ r = root()
 f = r / "ventas/portal/entregables/seguimiento.md"
 f.write_text("---\nestado: vigente\n---\n\n# Seguimiento\n\n## 2026-11-10\nHISTORIA-1\n\n## 2026-11-01\nHISTORIA-2 nota a mano\n", encoding="utf-8")
 c, o, e = run(r, github(PULLS, merged_by=WHO), "--save")
-nota = r / "ventas/portal/taller/seguimiento-anterior.md"
-n = nota.read_text(encoding="utf-8") if nota.exists() else ""
+note = r / "ventas/portal/taller/seguimiento-anterior.md"
+n = note.read_text(encoding="utf-8") if note.exists() else ""
 ok(c == 0 and "HISTORIA-1" in n and "HISTORIA-2 nota a mano" in n and n.startswith("---\nestado: borrador"),
    "the old entries are in taller/seguimiento-anterior.md, as a draft note")
 ok("HISTORIA" not in f.read_text(encoding="utf-8") and "seguimiento-anterior.md" in o, "the follow-up keeps one entry, and says where the rest went")
 
 f.write_text("---\nestado: vigente\n---\n\n# Seguimiento\n\n## 2026-11-20\nOTRA-1\n\n## 2026-11-15\nOTRA-2\n", encoding="utf-8")
 c, o, e = run(r, github(PULLS, merged_by=WHO), "--save")
-n = nota.read_text(encoding="utf-8")
+n = note.read_text(encoding="utf-8")
 ok("OTRA-1" in n and "HISTORIA-2 nota a mano" in n, "if the note exists, what is moved later goes on top and nothing is overwritten")
 
 print("A first follow-up asks who merged only the last 30 days of merges")
@@ -228,5 +228,5 @@ c, o, e = run(root(), {"routes": {}}, "--essentials", "F2")
 j = json.loads(o) if o.strip() else {}
 ok(c == 0 and [x.get("pieza") for x in j.get("esenciales", [])] == ["P01"], f"F2 gets P01's essential: {o.strip()[:200]}")
 
-print(f"\n{'Todo bien' if not fallos else str(fallos) + ' fallos'}")
-sys.exit(1 if fallos else 0)
+print(f"\n{'All good' if not failures else str(failures) + ' failures'}")
+sys.exit(1 if failures else 0)
