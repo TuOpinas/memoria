@@ -325,7 +325,7 @@ viejo = time.time() - 7200
 for f_ in ("proyecto.md", "sesiones.md", "decisiones.md"):
     os.utime(R7 / "ventas/cuentas" / f_, (viejo, viejo))
 os.utime(R7 / "ventas/area.md", (viejo, viejo))
-leer_original = m.leer
+leer_original = m.read
 cruce = threading.Event()
 def leer_lento(p):
     """El cierre A lee y se entretiene antes de escribir; B llega mientras: el cerrojo lo hace esperar y después B
@@ -335,7 +335,7 @@ def leer_lento(p):
     if threading.current_thread().name == "A" and pathlib.Path(p).name == "sesiones.md" and not cruce.is_set():
         cruce.set(); time.sleep(0.5)
     return t
-m.leer = leer_lento
+m.read = leer_lento
 cambA = dict(CAMBIOS, sesion=SESION.replace("PRUEBA-CERRAR la llamada", "cierre A"))
 cambB = {"sesion": SESION.replace("PRUEBA-CERRAR la llamada", "cierre B"), "proyecto": {"reemplazos": [{"de": "- Sostener la llamada semanal con cada cliente.", "a": "- Llamada quincenal con cada cliente (B)."}]}}
 fa, fb = R7.parent / "a.json", R7.parent / "b.json"
@@ -438,14 +438,14 @@ print("close.py: lo que encontró la revisión de la 1.26.4")
 # dos llamadas a la vez con la misma cabecera: la comprobación va bajo el cerrojo
 RX = raiz_nueva()
 spec2 = importlib.util.spec_from_file_location("cerrar2", CERRAR); m2 = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(m2)
-orig_ya = m2.ya_registradas
+orig_ya = m2.already_recorded
 primera = threading.Event()
 def ya_lenta(*a, **k):
     r = orig_ya(*a, **k)
     if threading.current_thread().name in ("X", "Y") and not primera.is_set():
         primera.set(); time.sleep(0.6)   # las dos leen el registro antes de que ninguna escriba
     return r
-m2.ya_registradas = ya_lenta
+m2.already_recorded = ya_lenta
 salidas2 = {}
 m2.print = lambda *a, **k: salidas2.__setitem__(threading.current_thread().name, json.loads(a[0]))
 DX = f"## {HOY} · Tope de gasto del piloto\nDecidió: Ana Prueba\nPor qué: X."
