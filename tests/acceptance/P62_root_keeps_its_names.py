@@ -13,7 +13,8 @@ How: `P62_reference.json` (key "root") holds, from version-2-0-0 before P62 (com
 - the fenced blocks of `skills/new/SKILL.md`, which the session writes into a root (`guia.md`, `base/contexto.md`,
   `base/sistemas.md`, an `area.md`, the first entry of `sesiones.md`).
 The test loads `language.py` from the new plugin folder and compares the pack field by field; finds each template, by its
-bytes, in the new templates folder of its skill (TEMPLATES below: the name inside may change); and requires each old
+bytes, in the new templates folder of its skill (TEMPLATES below: the name inside may change), except that three of them
+may cite the plugin's scripts by their new names and nothing else (SCRIPT_RENAMES, P79); and requires each old
 fenced block to be, byte for byte, a fenced block of the new `skills/new/SKILL.md`.
 
 Written with `python3 -I tests/acceptance/P62_root_keeps_its_names.py --write-reference` on the pre-P62 layout.
@@ -40,6 +41,14 @@ TEMPLATES = {
     "skills/development/plantillas/arquitectura.md": "skills/development/templates",
     "skills/development/plantillas/seccion-desarrollo.md": "skills/development/templates",
 }
+# P79 (decisionbits-product/plugin#2026-12-04): three of those templates cite the plugin's scripts by their names after
+# P62. Each may differ from its pre-P62 bytes only by these replacements, old -> new; nothing else in it may change.
+SCRIPT_RENAMES = {
+    "skills/development/plantillas/configuracion.md": [("`auditoria.py`", "`audit.py`")],
+    "skills/development/plantillas/arquitectura.md": [("`dibujos.py`", "`drawings.py`")],
+    "skills/development/plantillas/seccion-desarrollo.md": [("`seguimiento.py`", "`follow_up.py`"),
+                                                            ("`auditoria.py`", "`audit.py`")],
+}
 NEW_SKILL = "skills/new/SKILL.md"
 FENCE = re.compile(r"^```[^\n]*\n(.*?)^```", re.M | re.S)
 
@@ -50,6 +59,16 @@ class SetUp(Exception):
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def renamed_from(data, renames, digest):
+    """True if `data` is the pre-P62 template of `digest` with every old name replaced by its new one, and nothing else."""
+    text = data.decode("utf-8", errors="strict")
+    for o, n in renames:
+        if o in text or n not in text:
+            return False
+        text = text.replace(n, o)
+    return sha(text.encode("utf-8")) == digest
 
 
 def load_pack(plugin):
@@ -120,9 +139,13 @@ def same_templates(problems, ref):
         if not folder.is_dir():
             problems.append(f"{rel}: there is no {folder.relative_to(REPO)} yet")
             continue
+        renames = SCRIPT_RENAMES.get(rel, [])
         found = [f for f in sorted(folder.rglob("*")) if f.is_file() and sha(f.read_bytes()) == digest]
+        if renames:
+            found = [f for f in sorted(folder.rglob("*")) if f.is_file() and renamed_from(f.read_bytes(), renames, digest)]
         if not found:
-            problems.append(f"{rel}: no file of {folder.relative_to(REPO)} has its bytes (sha256 {digest[:12]}…)")
+            what = "its bytes" if not renames else "its bytes with only " + ", ".join(f"{o} -> {n}" for o, n in renames)
+            problems.append(f"{rel}: no file of {folder.relative_to(REPO)} has {what} (sha256 {digest[:12]}…)")
 
 
 def same_blocks(problems, ref):

@@ -62,13 +62,12 @@ class SetUp(Exception):
     pass
 
 
-# The templates that land in a root are not walked: scenario 3 keeps their bytes (they become a root's files, and the
-# roots that already have them cite the scripts by their names before P62). Juanjo Jiménez-Alfaro, 2026-12-04, when
-# scenarios 3 and 4 met on three of them: scenario 3 rules.
+# The templates that land in a root are not walked: scenario 3 keeps their bytes (they become a root's files). Juanjo
+# Jiménez-Alfaro, 2026-12-04, when scenarios 3 and 4 met on three of them: scenario 3 rules. Since P79
+# (decisionbits-product/plugin#2026-12-04) those three, configuration.md, architecture.md and development-section.md, cite
+# the scripts by their new names and are walked; the documents already in the roots stay as they are.
 ROOT_TEMPLATES = {"skills/new/templates/brief.md", "skills/new/templates/comparison.md",
-                  "skills/development/templates/configuration.md", "skills/development/templates/design.md",
-                  "skills/development/templates/plan.md", "skills/development/templates/architecture.md",
-                  "skills/development/templates/development-section.md"}
+                  "skills/development/templates/design.md", "skills/development/templates/plan.md"}
 
 
 def texts(plugin, prepare):
