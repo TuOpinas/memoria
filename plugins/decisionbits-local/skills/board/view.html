@@ -142,7 +142,7 @@ details.mas{font-size:14px} details.mas>summary{cursor:pointer;color:var(--accen
 details.mas>summary::-webkit-details-marker{display:none} details.mas[open]>summary{margin-bottom:2px} details.mas p{margin:0}
 ul.plain{margin:6px 0 0;padding-left:18px} ul.plain li{margin:4px 0}
 .doc{padding:8px 0;border-top:1px solid var(--line)} .doc:first-of-type{border-top:0}
-.doc b{font-weight:600;color:var(--ink)} .doc span{display:block;font-size:14px;color:var(--soft)}
+.doc b{font-weight:600;color:var(--ink)} .doc .doc-ir{padding:0;font-weight:600;font-size:inherit;text-align:left} .doc span{display:block;font-size:14px;color:var(--soft)}
 .vacio{color:var(--soft);font-size:14px;margin:0}
 .restr{color:var(--soft)}
 .flash{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:6px;font-size:13px;max-width:min(560px,90vw);z-index:9}
@@ -426,8 +426,14 @@ function paginaInicio(D, ver){
   return h + `</section>`;
 }
 
+// F14B (2026-12-04): en un proyecto de desarrollo, el diseño y el plan siguen en «Documentos», pero su fila lleva a la pestaña
+// Desarrollo, donde se leen; el generador dice cuáles son en «docs_desarrollo»
 function docsLista(ds, conProy){
-  return ds.map(({d, p}) => `<div class="doc" data-doc="${esc(d.archivo || d.titulo || "")}"><b>${esc(d.titulo || d.nombre || d.archivo)}</b><span>${d.afirma || d.descripcion ? inline(d.afirma || d.descripcion) + " · " : ""}${conProy ? esc(p.nombre) + " · " : ""}${d.actualizado ? fmtD(d.actualizado) : "sin fecha"}</span></div>`).join("");
+  return ds.map(({d, p}) => {
+    const deDev = p.desarrollo && (p.docs_desarrollo || {})[d.archivo];
+    const tit = deDev ? `<button type="button" class="more doc-ir" data-go="p-${esc(p.id)}-t-desarrollo">${esc(d.titulo || d.nombre || d.archivo)} → ${TX.tabDesarrollo}</button>` : `<b>${esc(d.titulo || d.nombre || d.archivo)}</b>`;
+    return `<div class="doc" data-doc="${esc(d.archivo || d.titulo || "")}">${tit}<span>${d.afirma || d.descripcion ? inline(d.afirma || d.descripcion) + " · " : ""}${conProy ? esc(p.nombre) + " · " : ""}${d.actualizado ? fmtD(d.actualizado) : "sin fecha"}</span></div>`;
+  }).join("");
 }
 // por qué un área o un proyecto no se muestra: el generador lo dice en «motivo»; sin motivo, se supone restringido. Del
 // responsable, solo el nombre: se quitan las notas entre paréntesis de su celda, que empiezan en minúscula
