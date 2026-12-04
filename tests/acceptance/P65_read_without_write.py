@@ -15,7 +15,7 @@ session of plugin-memoria, after the follow-up was stopped twice by the permissi
 The first two are tested by the instruction of the opening's «=== RESPONSE» (plugins/decisionbits-local/skills/session/open.py),
 on P47's sample root and roles (Ana builds); the third by the text of plugins/decisionbits-local/skills/development/SKILL.md. What
 the conversation does with the instruction is left to the verification, as for P47.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P65_read_without_write.py (0 pasa, 1 falla, 2 no se montó).
+Usage, from the repository's root: python3 -I tests/acceptance/P65_read_without_write.py (0 passes, 1 fails, 2 not set up).
 """
 import json, pathlib, sys
 
@@ -23,66 +23,66 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P47_titles import abrir, respuesta, sale_con_0, pasos, flow  # noqa: E402
 
-RAIZ_REPO = pathlib.Path(__file__).resolve().parents[2]
-PORTAL, REPOSITORIO = "ventas/portal", "muestra/portal"
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+PORTAL, REPOSITORY = "ventas/portal", "muestra/portal"
 PROYECTO_MD, GUIA = "ventas/portal/proyecto.md", "guia.md"
 ANA = "ana@muestra.mx"
-QUIEN = ("- Ana Pérez · ana@muestra.mx\n- Luis Gómez · sin cuenta\n",
-         "- Ana Pérez · ana@muestra.mx\n- Luis Gómez · luis@muestra.mx\n- Marta Ruiz · marta@muestra.mx\n"
-         "- Pablo Díaz · pablo@muestra.mx\n")
-BASE = [(GUIA,) + QUIEN,
+WHO = ("- Ana Pérez · ana@muestra.mx\n- Luis Gómez · sin cuenta\n",
+       "- Ana Pérez · ana@muestra.mx\n- Luis Gómez · luis@muestra.mx\n- Marta Ruiz · marta@muestra.mx\n"
+       "- Pablo Díaz · pablo@muestra.mx\n")
+BASE = [(GUIA,) + WHO,
         (PROYECTO_MD, "Acepta: Ana Pérez (ana@muestra.mx)\n", "Acepta: Marta Ruiz (marta@muestra.mx)\n"),
         (PROYECTO_MD, "Audita: Ana Pérez (ana@muestra.mx)\n", "Audita: Pablo Díaz (pablo@muestra.mx)\n")]
-LEER = "only to read"
-SOLO_LEE = ("follow-up", "status")          # what only reads, named in the step
-ESCRIBIR = ("with write access", "build")     # write is for building
-NO_PUDO = "could not be read"                       # what the refusal leaves said
-NO_ACTUAL = "current state"                    # the folder is not given as the current state
+READ = "only to read"
+ONLY_READS = ("follow-up", "status")         # what only reads, named in the step
+WRITE = ("with write access", "build")       # write is for building
+COULD_NOT = "could not be read"              # what the refusal leaves said
+NOT_CURRENT = "current state"                # the folder is not given as the current state
 
 
-def paso_del_repo(problemas):
-    rc, salida = abrir([PORTAL], ANA, BASE)
-    if not sale_con_0(rc, salida, f"con {ANA}", problemas):
+def repo_step(problems):
+    rc, output = abrir([PORTAL], ANA, BASE)
+    if not sale_con_0(rc, output, f"with {ANA}", problems):
         return None
-    texto = respuesta(salida, f"con {ANA}", problemas)
-    if texto is None:
+    text = respuesta(output, f"with {ANA}", problems)
+    if text is None:
         return None
-    con = [p for p in pasos(texto) if REPOSITORIO in p]
-    if not con:
-        problemas.append(f"con {ANA}, ningún paso de la RESPUESTA nombra «{REPOSITORIO}»")
+    found = [p for p in pasos(text) if REPOSITORY in p]
+    if not found:
+        problems.append(f"with {ANA}, no step of the RESPONSE names «{REPOSITORY}»")
         return None
-    return con[0]
+    return found[0]
 
 
-def dice(texto, frases, que, problemas):
-    for f in frases:
-        if f.lower() not in texto.lower():
-            problemas.append(f"{que} no dice «{f}»: {json.dumps(texto, ensure_ascii=False)[:500]}")
+def says(text, phrases, what, problems):
+    for f in phrases:
+        if f.lower() not in text.lower():
+            problems.append(f"{what} does not say «{f}»: {json.dumps(text, ensure_ascii=False)[:500]}")
 
 
-def escenarios(inf):
-    problemas = []
-    paso = paso_del_repo(problemas)
-    if paso is not None:
-        dice(paso, (LEER,) + SOLO_LEE + ESCRIBIR, "el paso que conecta el repositorio", problemas)
-    inf.escenario("Whoever builds connects to read when the request only reads", problemas)
+def scenarios(inf):
+    problems = []
+    step = repo_step(problems)
+    if step is not None:
+        says(step, (READ,) + ONLY_READS + WRITE, "the step that connects the repository", problems)
+    inf.escenario("Whoever builds connects to read when the request only reads", problems)
 
-    problemas = []
-    paso = paso_del_repo(problemas)
-    if paso is not None:
-        dice(paso, (NO_PUDO, NO_ACTUAL), "el paso que conecta el repositorio", problemas)
-    inf.escenario("A refusal leaves the follow-up honest", problemas)
+    problems = []
+    step = repo_step(problems)
+    if step is not None:
+        says(step, (COULD_NOT, NOT_CURRENT), "the step that connects the repository", problems)
+    inf.escenario("A refusal leaves the follow-up honest", problems)
 
-    problemas = []
-    skill = (RAIZ_REPO / "plugins/decisionbits-local/skills/development/SKILL.md").read_text(encoding="utf-8")
-    parrafo = next((l for l in skill.splitlines() if "follow_up.py" in l and "On request only" in l), "")
-    if not parrafo:
-        problemas.append("development/SKILL.md no tiene el párrafo del seguimiento («On request only» … follow_up.py)")
+    problems = []
+    skill = (REPO_ROOT / "plugins/decisionbits-local/skills/development/SKILL.md").read_text(encoding="utf-8")
+    paragraph = next((l for l in skill.splitlines() if "follow_up.py" in l and "On request only" in l), "")
+    if not paragraph:
+        problems.append("development/SKILL.md does not have the follow-up's paragraph («On request only» … follow_up.py)")
     else:
         # P69 (#2026-12-02-3) changed this one: the follow-up reads GitHub's API, which the read connection does not
         # reach, so it connects with write saying that it only reads; what is kept from P65 is the refusal's honesty
-        dice(parrafo, ("with write", "only reads", "could not read"), "el párrafo del seguimiento", problemas)
-    inf.escenario("The follow-up asks to read", problemas)
+        says(paragraph, ("with write", "only reads", "could not read"), "the follow-up's paragraph", problems)
+    inf.escenario("The follow-up asks to read", problems)
 
 
-flow.principal("P65", escenarios)
+flow.principal("P65", scenarios)

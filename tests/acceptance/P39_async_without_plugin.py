@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""P39 · A control without holes (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-26, en el plan).
+"""P39 · A control without holes (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-26, in the plan).
 
 - An async test pytest cannot run. Dado a scenarios pull request with an `async def` test and no async plugin, or with
   the plugin and without its mark, Cuando the control runs with pytest, Entonces it fails and says that the plugin or
   the mark is missing, not the piece.
 
-Contra la plantilla del workflow (pruebas-aceptacion.yml), con flow.py, como P30. El plugin async no se instala: en
-CI solo está pytest (8.3.5), así que el «plugin» es uno de pocas líneas en el conftest.py de la carpeta, que corre con
-asyncio las pruebas async que llevan su marca («asincrona») y deja pasar las demás, como hacen pytest-asyncio y anyio.
-Lo que dice el error se busca con pocas palabras, sin distinguir mayúsculas, en una misma línea de error: «async» y
-«plugin» o «marca»; en el caso con el plugin y sin su marca, «async» y «marca». Y ninguna línea de error culpa a la pieza
-(«pieza aún no», «se importa dentro»). Cómo se monta está en RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P39_async_without_plugin.py (0 pasa, 1 falla, 2 no se
-montó).
+Against the workflow's template (pruebas-aceptacion.yml), with flow.py, as P30. The async plugin is not installed: in CI
+there is only pytest (8.3.5), so the «plugin» is one of a few lines in the folder's conftest.py, which runs with asyncio
+the async tests that carry its mark («asincrona») and lets the others through, as pytest-asyncio and anyio do. What the
+error says is looked for with a few words, case-insensitive, in one same error line: «async» and «plugin» or «marca»;
+in the case with the plugin and without its mark, «async» and «marca». And no error line blames the piece («pieza aún
+no», «se importa dentro»). How it is set up is in RESUMEN.md.
+Usage, from the repository's root: python3 -I tests/acceptance/P39_async_without_plugin.py (0 passes, 1 fails, 2 not
+set up).
 """
 import pathlib, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import flow  # noqa: E402
 
-CULPA_A_LA_PIEZA = ("pieza aún no", "se importa dentro")
+BLAMES_THE_PIECE = ("pieza aún no", "se importa dentro")
 
-# el plugin async de mentira: corre con asyncio las pruebas async marcadas «asincrona»; las demás no las toca
+# the fake async plugin: runs with asyncio the async tests marked «asincrona»; it does not touch the others
 PLUGIN = ("import asyncio, inspect\n\nimport pytest\n\n\n"
           "def pytest_configure(config):\n"
           "    config.addinivalue_line('markers', 'asincrona: corre la prueba async con asyncio')\n\n\n"
@@ -33,37 +33,37 @@ PLUGIN = ("import asyncio, inspect\n\nimport pytest\n\n\n"
           "        asyncio.run(pyfuncitem.obj(**args))\n"
           "        return True\n")
 
-# sin plugin: la prueba lleva la marca de pytest-asyncio, que no está
-SIN_PLUGIN = ("import pytest\n\n\n"
-              "@pytest.mark.asyncio\n"
-              "async def test_hace_lo_nuevo():\n"
-              "    from app.pieza_que_aun_no_existe import lo_nuevo\n"
-              "    assert await lo_nuevo() == 1\n")
-
-# con el plugin y sin su marca
-SIN_MARCA = ("async def test_hace_lo_nuevo():\n"
+# without the plugin: the test carries pytest-asyncio's mark, which is not there
+NO_PLUGIN = ("import pytest\n\n\n"
+             "@pytest.mark.asyncio\n"
+             "async def test_hace_lo_nuevo():\n"
              "    from app.pieza_que_aun_no_existe import lo_nuevo\n"
              "    assert await lo_nuevo() == 1\n")
 
+# with the plugin and without its mark
+NO_MARK = ("async def test_hace_lo_nuevo():\n"
+           "    from app.pieza_que_aun_no_existe import lo_nuevo\n"
+           "    assert await lo_nuevo() == 1\n")
 
-def escenarios(inf):
-    acept, activas = flow.plantilla_activas()
-    base = {activas: "P01\n", f"{acept}/P01_alta.py": flow.sembrada("P01_alta", "pasa")}
-    for que, cabeza, claves in (("sin plugin async", {f"{acept}/P05_alta.py": SIN_PLUGIN}, ("plugin", "marca")),
-                                ("con el plugin y sin su marca", {f"{acept}/conftest.py": PLUGIN,
-                                                                  f"{acept}/P05_alta.py": SIN_MARCA}, ("marca",))):
+
+def scenarios(inf):
+    acc, active = flow.plantilla_activas()
+    base = {active: "P01\n", f"{acc}/P01_alta.py": flow.sembrada("P01_alta", "pasa")}
+    for what, head, words in (("no async plugin", {f"{acc}/P05_alta.py": NO_PLUGIN}, ("plugin", "marca")),
+                              ("with the plugin and without its mark", {f"{acc}/conftest.py": PLUGIN,
+                                                                         f"{acc}/P05_alta.py": NO_MARK}, ("marca",))):
         extra, _ = flow.marcas()
-        rc, salida = flow.comprobar(base, cabeza, "Escenarios · P05", extra, env_wf={"CORREDOR": "pytest"})
-        err = [l.lower() for l in flow.errores(salida)]
-        problemas = []
+        rc, output = flow.comprobar(base, head, "Escenarios · P05", extra, env_wf={"CORREDOR": "pytest"})
+        err = [l.lower() for l in flow.errores(output)]
+        problems = []
         if rc == 0:
-            problemas.append(f"el control quedó en verde con una prueba async {que}")
-        if not any("async" in l and any(c in l for c in claves) for l in err):
-            problemas.append("ninguna línea de error dice «async» y " + " o ".join(f"«{c}»" for c in claves))
-        culpan = [l for l in err if any(c in l for c in CULPA_A_LA_PIEZA)]
-        if culpan:
-            problemas.append(f"un error culpa a la pieza: {culpan[0][:160]}")
-        inf.escenario(f"An async test pytest cannot run ({que})", problemas, salida if problemas else "")
+            problems.append(f"the control stayed green with an async test, {what}")
+        if not any("async" in l and any(c in l for c in words) for l in err):
+            problems.append("no error line says «async» and " + " or ".join(f"«{c}»" for c in words))
+        blaming = [l for l in err if any(c in l for c in BLAMES_THE_PIECE)]
+        if blaming:
+            problems.append(f"an error blames the piece: {blaming[0][:160]}")
+        inf.escenario(f"An async test pytest cannot run ({what})", problems, output if problems else "")
 
 
-flow.principal("P39", escenarios)
+flow.principal("P39", scenarios)

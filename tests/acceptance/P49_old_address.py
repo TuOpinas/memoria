@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P49 · The connection recipe with the plugin's address (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-30, en el plan).
+"""P49 · The connection recipe with the plugin's address (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-30, in the plan).
 
 - The old address is said. Dado a root whose «Cómo conectarte» in `guia.md` gives `TuOpinas/memoria` after «Escribe
   exactamente:» and after `/plugin marketplace add`; Cuando `verify.sh` runs; Entonces one finding on `guia.md` says
@@ -9,158 +9,158 @@
 - Without a recipe, nothing new. Dado a `guia.md` without «Cómo conectarte», or with one that names no address; Cuando
   `verify.sh` runs; Entonces there is no finding about the recipe
 
-Por el contrato del encargo (campo 3): se copia la raíz de muestra tests/board/root/ a un directorio temporal, se
-pone en su guia.md la sección «## Cómo conectarte» de cada caso (antes de «## Versión del método» si existe, o al
-final) y se corre «bash plugins/decisionbits-local/verify.sh <copia>», que sale con 0 o 1 (la muestra trae otros hallazgos).
-Cada hallazgo es una línea «  <clase>  <ruta>  (<detalle>)». El de P49 es la línea cuya clase contiene «Cómo
-conectarte», con ruta guia.md y cuyo texto contiene la dirección vieja y la del plugin, sin distinguir mayúsculas. «No
-hay hallazgo de la receta» es que ninguna línea de la salida contenga «Cómo conectarte». Cómo se lee cada escenario
-está en RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P49_old_address.py (0 pasa, 1 falla, 2 no se montó).
+By the brief's contract (field 3): the sample root tests/board/root/ is copied to a temporary directory, each case's
+«## Cómo conectarte» section is put in its guia.md (before «## Versión del método» if there is one, or at the end) and
+«bash plugins/decisionbits-local/verify.sh <copy>» is run, which exits with 0 or 1 (the sample carries other findings).
+Each finding is a line «  <class>  <path>  (<detail>)». P49's is the line whose class contains «Cómo conectarte», with
+path guia.md and whose text contains the old address and the plugin's, case-insensitive. «No finding about the recipe»
+means no line of the output contains «Cómo conectarte». How each scenario is read is in RESUMEN.md.
+Usage, from the repository's root: python3 -I tests/acceptance/P49_old_address.py (0 passes, 1 fails, 2 not set up).
 """
 import json, pathlib, re, shutil, subprocess, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import flow  # noqa: E402  (solo Informe, Montaje, principal y la carpeta temporal)
+import flow  # noqa: E402  (only Informe, Montaje, principal and the temporary folder)
 
-RAIZ = pathlib.Path(__file__).resolve().parents[2]
-MUESTRA = RAIZ / "tests" / "board" / "root"
-VERIFICAR = RAIZ / "plugins" / "decisionbits-local" / "verify.sh"
-CLASE = "Cómo conectarte"
-VIEJA = "TuOpinas/memoria"
-PLUGIN_JSON = RAIZ / "plugins" / "decisionbits-local" / ".claude-plugin" / "plugin.json"
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SAMPLE = ROOT / "tests" / "board" / "root"
+VERIFY = ROOT / "plugins" / "decisionbits-local" / "verify.sh"
+CLASS = "Cómo conectarte"
+OLD = "TuOpinas/memoria"
+PLUGIN_JSON = ROOT / "plugins" / "decisionbits-local" / ".claude-plugin" / "plugin.json"
 
 
-def repositorio():
-    """«dueño/repositorio» de "repository" de plugin.json: la dirección del plugin sale de ahí, no de esta prueba."""
+def repository():
+    """«owner/repository» of plugin.json's "repository": the plugin's address comes from there, not from this test."""
     if not PLUGIN_JSON.is_file():
-        raise flow.Montaje(f"no está {PLUGIN_JSON.relative_to(RAIZ)}")
+        raise flow.Montaje(f"{PLUGIN_JSON.relative_to(ROOT)} is not there")
     url = json.loads(PLUGIN_JSON.read_text(encoding="utf-8")).get("repository")
     m = re.match(r"^https://github\.com/([^/\s]+/[^/\s]+?)/?$", url or "")
     if not m:
-        raise flow.Montaje(f"«repository» de plugin.json no es https://github.com/<dueño>/<repositorio>: {url!r}")
+        raise flow.Montaje(f"plugin.json's «repository» is not https://github.com/<owner>/<repository>: {url!r}")
     return m.group(1)
 
 
-PLUGIN = repositorio()
+PLUGIN = repository()
 
 
-def receta(paso3, marketplace):
-    """La sección con la forma de la receta que escribe la skill new (campo 5 del encargo)."""
+def recipe(step3, marketplace):
+    """The section with the shape of the recipe the skill new writes (field 5 of the brief)."""
     return ("## Cómo conectarte\n\n"
             "1. Abre Claude Code en la carpeta de la organización.\n"
             "2. Añade el marketplace del plugin.\n"
-            f"3. Escribe exactamente: `{paso3}`\n\n"
+            f"3. Escribe exactamente: `{step3}`\n\n"
             f"    /plugin marketplace add {marketplace}\n"
             "    /plugin install memoria@memoria-marketplace\n")
 
 
-SIN_DIRECCION = ("## Cómo conectarte\n\n"
-                 "Pide a quien administra la carpeta que te dé acceso y que te diga cómo instalar el plugin.\n")
+NO_ADDRESS = ("## Cómo conectarte\n\n"
+              "Pide a quien administra la carpeta que te dé acceso y que te diga cómo instalar el plugin.\n")
 
 
-def verificar(seccion):
-    """Copia la muestra, pone la sección en su guia.md (None: sin sección) y corre verify.sh. Devuelve (rc, salida)."""
-    if not MUESTRA.is_dir() or not (MUESTRA / "guia.md").is_file():
-        raise flow.Montaje(f"no está la raíz de muestra {MUESTRA.relative_to(RAIZ)} con su guia.md")
+def verify(section):
+    """Copies the sample, puts the section in its guia.md (None: no section) and runs verify.sh. Returns (rc, output)."""
+    if not SAMPLE.is_dir() or not (SAMPLE / "guia.md").is_file():
+        raise flow.Montaje(f"the sample root {SAMPLE.relative_to(ROOT)} with its guia.md is not there")
     if not shutil.which("bash"):
-        raise flow.Montaje("no hay bash")
-    copia = flow._tmp("raiz", carpeta=True) / "raiz"
-    shutil.copytree(MUESTRA, copia)
-    guia = copia / "guia.md"
-    texto = guia.read_text(encoding="utf-8")
-    if re.search(r"^##\s+Cómo conectarte", texto, re.M):
-        raise flow.Montaje("la guia.md de la muestra ya trae «## Cómo conectarte»: estas pruebas ponen la suya")
-    if seccion is not None:
-        m = re.search(r"^## Versión del método", texto, re.M)
+        raise flow.Montaje("there is no bash")
+    copy = flow._tmp("raiz", carpeta=True) / "raiz"
+    shutil.copytree(SAMPLE, copy)
+    guide = copy / "guia.md"
+    text = guide.read_text(encoding="utf-8")
+    if re.search(r"^##\s+Cómo conectarte", text, re.M):
+        raise flow.Montaje("the sample's guia.md already carries «## Cómo conectarte»: these tests put their own")
+    if section is not None:
+        m = re.search(r"^## Versión del método", text, re.M)
         if m:
-            texto = texto[:m.start()] + seccion + "\n" + texto[m.start():]
+            text = text[:m.start()] + section + "\n" + text[m.start():]
         else:
-            texto = texto.rstrip("\n") + "\n\n" + seccion
-        guia.write_text(texto, encoding="utf-8")
-    r = subprocess.run(["bash", str(VERIFICAR), str(copia)], cwd=RAIZ, capture_output=True, text=True,
+            text = text.rstrip("\n") + "\n\n" + section
+        guide.write_text(text, encoding="utf-8")
+    r = subprocess.run(["bash", str(VERIFY), str(copy)], cwd=ROOT, capture_output=True, text=True,
                        errors="replace", stdin=subprocess.DEVNULL, timeout=240)
     return r.returncode, r.stdout + r.stderr
 
 
-def de_la_receta(salida):
-    return [l for l in salida.splitlines() if CLASE in l]
+def about_the_recipe(output):
+    return [l for l in output.splitlines() if CLASS in l]
 
 
-def hallazgos_de_la_receta(salida):
-    """Las líneas de hallazgo («  <clase>  <ruta>  (<detalle>)») que nombran la receta, antes de la primera «Nota:»."""
-    antes = salida.split("\nNota:", 1)[0]
-    return [l for l in antes.splitlines() if l.startswith("  ") and CLASE in l]
+def recipe_findings(output):
+    """The finding lines («  <class>  <path>  (<detail>)») that name the recipe, before the first «Nota:»."""
+    before = output.split("\nNota:", 1)[0]
+    return [l for l in before.splitlines() if l.startswith("  ") and CLASS in l]
 
 
-def sale_bien(problemas, que, rc, salida):
+def exits_well(problems, what, rc, output):
     if rc not in (0, 1):
-        ultimas = " | ".join(l.strip() for l in salida.splitlines() if l.strip())[-300:]
-        problemas.append(f"{que}: verify.sh salió con {rc}, no con 0 o 1 ({ultimas})")
+        last = " | ".join(l.strip() for l in output.splitlines() if l.strip())[-300:]
+        problems.append(f"{what}: verify.sh exited with {rc}, not with 0 or 1 ({last})")
         return False
-    if "Traceback" in salida or not ("findings:" in salida or "meets the contract" in salida):
-        ultimas = " | ".join(l.strip() for l in salida.splitlines() if l.strip())[-300:]
-        problemas.append(f"{que}: verify.sh no terminó su revisión ({ultimas})")
+    if "Traceback" in output or not ("findings:" in output or "meets the contract" in output):
+        last = " | ".join(l.strip() for l in output.splitlines() if l.strip())[-300:]
+        problems.append(f"{what}: verify.sh did not finish its check ({last})")
         return False
     return True
 
 
-def sin_hallazgo(problemas, que, seccion):
-    rc, salida = verificar(seccion)
-    if sale_bien(problemas, que, rc, salida):
-        for l in de_la_receta(salida):
-            problemas.append(f"{que}: hay una línea sobre la receta: {l.strip()[:200]}")
+def no_finding(problems, what, section):
+    rc, output = verify(section)
+    if exits_well(problems, what, rc, output):
+        for l in about_the_recipe(output):
+            problems.append(f"{what}: there is a line about the recipe: {l.strip()[:200]}")
 
 
-def con_hallazgo(problemas, que, seccion, vieja):
-    """Exactamente un hallazgo «Cómo conectarte» sobre guia.md, que nombra la dirección vieja y la del plugin."""
-    rc, salida = verificar(seccion)
-    if not sale_bien(problemas, que, rc, salida):
+def with_finding(problems, what, section, old):
+    """Exactly one «Cómo conectarte» finding on guia.md, which names the old address and the plugin's."""
+    rc, output = verify(section)
+    if not exits_well(problems, what, rc, output):
         return
-    lineas = hallazgos_de_la_receta(salida)
-    if not lineas:
-        problemas.append(f"{que}: ninguna línea de la salida de verify.sh contiene «{CLASE}»")
+    lines = recipe_findings(output)
+    if not lines:
+        problems.append(f"{what}: no line of verify.sh's output contains «{CLASS}»")
         return
-    if len(lineas) > 1:
-        problemas.append(f"{que}: {len(lineas)} líneas contienen «{CLASE}», no una: "
-                         + " | ".join(l.strip()[:120] for l in lineas))
-    l = lineas[0]
-    partes = re.split(r"\s{2,}", l.strip(), maxsplit=2)
-    if len(partes) < 2 or CLASE not in partes[0]:
-        problemas.append(f"{que}: la línea no es un hallazgo «  <clase>  <ruta>  (<detalle>)» con «{CLASE}» en la "
-                         f"clase: {l.strip()[:200]}")
+    if len(lines) > 1:
+        problems.append(f"{what}: {len(lines)} lines contain «{CLASS}», not one: "
+                        + " | ".join(l.strip()[:120] for l in lines))
+    l = lines[0]
+    parts = re.split(r"\s{2,}", l.strip(), maxsplit=2)
+    if len(parts) < 2 or CLASS not in parts[0]:
+        problems.append(f"{what}: the line is not a finding «  <class>  <path>  (<detail>)» with «{CLASS}» in the "
+                        f"class: {l.strip()[:200]}")
         return
-    if partes[1] != "guia.md":
-        problemas.append(f"{que}: el hallazgo es sobre «{partes[1]}», no sobre guia.md: {l.strip()[:200]}")
-    for d in (vieja, PLUGIN):
+    if parts[1] != "guia.md":
+        problems.append(f"{what}: the finding is about «{parts[1]}», not about guia.md: {l.strip()[:200]}")
+    for d in (old, PLUGIN):
         if d.lower() not in l.lower():
-            problemas.append(f"{que}: el hallazgo no dice «{d}»: {l.strip()[:200]}")
+            problems.append(f"{what}: the finding does not say «{d}»: {l.strip()[:200]}")
 
 
-def escenarios(inf):
-    # 1 · TuOpinas/memoria tras «Escribe exactamente:» y tras «/plugin marketplace add»: un hallazgo sobre guia.md que
-    #     dice las dos direcciones
-    problemas = []
-    con_hallazgo(problemas, "con TuOpinas/memoria en los dos sitios", receta(VIEJA, VIEJA), VIEJA)
-    inf.escenario("The old address is said", problemas)
+def scenarios(inf):
+    # 1 · TuOpinas/memoria after «Escribe exactamente:» and after «/plugin marketplace add»: one finding on guia.md that
+    #     says the two addresses
+    problems = []
+    with_finding(problems, "with TuOpinas/memoria in both places", recipe(OLD, OLD), OLD)
+    inf.escenario("The old address is said", problems)
 
-    # 2 · decisionbits/plugins, y Decisionbits/Plugins: ningún hallazgo de la receta. Añadido: con la vieja, el hallazgo
-    #     sale (sin esto la fila pasaría hoy, que no hay hallazgo de la receta con ninguna dirección)
-    problemas = []
-    sin_hallazgo(problemas, "con decisionbits/plugins", receta(PLUGIN, PLUGIN))
-    sin_hallazgo(problemas, "con Decisionbits/Plugins", receta("Decisionbits/Plugins", "Decisionbits/Plugins"))
-    con_hallazgo(problemas, "control: con TuOpinas/memoria", receta(VIEJA, VIEJA), VIEJA)
-    inf.escenario("The current address says nothing", problemas)
+    # 2 · decisionbits/plugins, and Decisionbits/Plugins: no finding about the recipe. Added: with the old one, the
+    #     finding comes out (without this the row would pass today, when there is no finding about the recipe with any
+    #     address)
+    problems = []
+    no_finding(problems, "with decisionbits/plugins", recipe(PLUGIN, PLUGIN))
+    no_finding(problems, "with Decisionbits/Plugins", recipe("Decisionbits/Plugins", "Decisionbits/Plugins"))
+    with_finding(problems, "control: with TuOpinas/memoria", recipe(OLD, OLD), OLD)
+    inf.escenario("The current address says nothing", problems)
 
-    # 3 · guia.md sin «Cómo conectarte», y con la sección sin ninguna dirección: ningún hallazgo de la receta. Añadido:
-    #     el mismo control que en el 2
-    problemas = []
-    sin_hallazgo(problemas, "sin «Cómo conectarte»", None)
-    sin_hallazgo(problemas, "con «Cómo conectarte» sin dirección", SIN_DIRECCION)
-    con_hallazgo(problemas, "control: con TuOpinas/memoria", receta(VIEJA, VIEJA), VIEJA)
-    inf.escenario("Without a recipe, nothing new", problemas)
+    # 3 · guia.md without «Cómo conectarte», and with the section with no address: no finding about the recipe. Added:
+    #     the same control as in 2
+    problems = []
+    no_finding(problems, "without «Cómo conectarte»", None)
+    no_finding(problems, "with «Cómo conectarte» with no address", NO_ADDRESS)
+    with_finding(problems, "control: with TuOpinas/memoria", recipe(OLD, OLD), OLD)
+    inf.escenario("Without a recipe, nothing new", problems)
 
 
 if __name__ == "__main__":
-    flow.principal("P49", escenarios)
+    flow.principal("P49", scenarios)

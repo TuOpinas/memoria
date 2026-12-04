@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P29 · Roles that fit any project (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-25, en el plan).
+"""P29 · Roles that fit any project (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-25, in the plan).
 
 - «Audita: nadie» is not something missing. Dado a «Desarrollo» section with «Audita: nadie», Cuando its session opens,
   Entonces the opening gives no warning about it.
@@ -11,251 +11,252 @@
 - The templates carry the roles. Dado the kit's templates, Cuando a project is set up from them, Entonces the section
   explains the four role lines, and the repository's rules say to stop and ask whoever accepts.
 
-Por dos entradas. La apertura de sesión (plugins/decisionbits-local/skills/session/open.py) sobre la raíz de muestra de
-P05_readers.py (MUESTRA), escrita en una carpeta temporal con los cambios del escenario, y sus líneas «Desarrollo:» de
-la sección «=== WARNINGS». Y el lector de la sección, por la interfaz pública de packages/context-core
-(context_core.development: development_section y missing_pieces), que se importa dentro de cada prueba. Las plantillas
-del kit (seccion-desarrollo.md y claude-md.md) se leen como texto. Cómo se monta cada escenario está en RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P29_roles.py (0 pasa, 1 falla, 2 no se montó).
+Through two inputs. The session opening (plugins/decisionbits-local/skills/session/open.py) on P05_readers.py's sample
+root (MUESTRA), written in a temporary folder with the scenario's changes, and its «Desarrollo:» lines of the
+«=== WARNINGS» section. And the section's reader, through packages/context-core's public interface
+(context_core.development: development_section and missing_pieces), imported inside each test. The kit's templates
+(seccion-desarrollo.md and claude-md.md) are read as text. How each scenario is set up is in RESUMEN.md.
+Usage, from the repository's root: python3 -I tests/acceptance/P29_roles.py (0 passes, 1 fails, 2 not set up).
 """
 import atexit, json, pathlib, re, shutil, subprocess, sys, tempfile
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta ni en lib/ del plugin
-AQUI = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI))
-from P05_readers import MUESTRA, flow  # noqa: E402  (la raíz de muestra; flujo: Informe, principal y Montaje)
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder nor in the plugin's lib/
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from P05_readers import MUESTRA, flow  # noqa: E402  (the sample root; flow: Informe, principal and Montaje)
 
-REPO = AQUI.parents[1]
-ABRIR = REPO / "plugins" / "decisionbits-local" / "skills" / "session" / "open.py"
-CONTEXT_CORE = REPO / "plugins" / "decisionbits-local" / "lib"   # P58: el paquete vive en el plugin
-PLANTILLAS = REPO / "plugins" / "decisionbits-local" / "skills" / "development" / "templates"
-CUENTA = "ana@muestra.mx"
+REPO = HERE.parents[1]
+OPEN = REPO / "plugins" / "decisionbits-local" / "skills" / "session" / "open.py"
+CONTEXT_CORE = REPO / "plugins" / "decisionbits-local" / "lib"   # P58: the package lives in the plugin
+TEMPLATES = REPO / "plugins" / "decisionbits-local" / "skills" / "development" / "templates"
+ACCOUNT = "ana@muestra.mx"
 PORTAL = "ventas/portal"
 PROYECTO_MD = "ventas/portal/proyecto.md"
 ROLES = ("Acepta", "Audita", "Construye", "Administra")
-LINEA = {r: f"{r}: Ana Pérez (ana@muestra.mx)\n" for r in ROLES}   # cómo dice cada rol la muestra
-RECIBE = "Recibe: Ana Pérez (ana@muestra.mx)\n"
-CINCO = ("Acepta", "Audita", "Construye", "Recibe")   # the four roles since 2.0.0
+LINE = {r: f"{r}: Ana Pérez (ana@muestra.mx)\n" for r in ROLES}   # how the sample states each role
+RECEIVES = "Recibe: Ana Pérez (ana@muestra.mx)\n"
+FOUR = ("Acepta", "Audita", "Construye", "Recibe")   # the four roles since 2.0.0
 
 
-def cambiar(texto, cambios, donde):
-    for viejo, nuevo in cambios:
-        if texto.count(viejo) != 1:
-            raise flow.Montaje(f"{donde} de la muestra no tiene una sola vez «{viejo.strip()[:60]}»")
-        texto = texto.replace(viejo, nuevo)
-    return texto
+def change(text, changes, where):
+    for old, new in changes:
+        if text.count(old) != 1:
+            raise flow.Montaje(f"the sample's {where} does not have «{old.strip()[:60]}» exactly once")
+        text = text.replace(old, new)
+    return text
 
 
-def abrir(cambios=()):
-    """Escribe MUESTRA en una carpeta temporal, cambia su ventas/portal/proyecto.md ((texto que está una sola vez, texto
-    nuevo)) y abre la sesión del portal con la apertura del plugin, desde la raíz del repositorio. Devuelve (código, salida)."""
-    if not ABRIR.is_file():
-        raise flow.Montaje(f"no está la apertura de sesión en {ABRIR}")
+def open_session(changes=()):
+    """Writes MUESTRA in a temporary folder, changes its ventas/portal/proyecto.md ((text that is there once, new
+    text)) and opens the portal's session with the plugin's opening, from the repository's root. Returns (code, output)."""
+    if not OPEN.is_file():
+        raise flow.Montaje(f"the session opening is not at {OPEN}")
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="aceptacion-p29-"))
     atexit.register(shutil.rmtree, tmp, True)
-    raiz = tmp / "raiz"
-    for ruta, texto in MUESTRA.items():
-        (raiz / ruta).parent.mkdir(parents=True, exist_ok=True)
-        (raiz / ruta).write_text(cambiar(texto, cambios, ruta) if ruta == PROYECTO_MD else texto, encoding="utf-8")
-    # sin tope propio: lo pone run.py, que corta la corrida entera y la da por no corrida (2), no por fallada
-    r = subprocess.run([sys.executable, "-I", str(ABRIR), str(raiz), PORTAL, "--cuenta", CUENTA], cwd=str(REPO),
+    root = tmp / "raiz"
+    for path, text in MUESTRA.items():
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(change(text, changes, path) if path == PROYECTO_MD else text, encoding="utf-8")
+    # no limit of its own: run.py sets it, which cuts the whole run and counts it as not run (2), not as failed
+    r = subprocess.run([sys.executable, "-I", str(OPEN), str(root), PORTAL, "--cuenta", ACCOUNT], cwd=str(REPO),
                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        errors="replace")
     return r.returncode, r.stdout
 
 
-def avisos_desarrollo(rc, salida, problemas):
-    """Las líneas de «=== WARNINGS» que empiezan por «Desarrollo:» (sin la viñeta); None (con el porqué) si no hay sección."""
+def development_warnings(rc, output, problems):
+    """The «=== WARNINGS» lines that start with «Desarrollo:» (without the bullet); None (with the reason) if there is no section."""
     if rc != 0:
-        ultimas = [l for l in (salida or "").splitlines() if l.strip()][-3:]
-        problemas.append(f"la apertura salió con {rc}, no con 0: {' | '.join(ultimas)}")
+        last = [l for l in (output or "").splitlines() if l.strip()][-3:]
+        problems.append(f"the opening exited with {rc}, not with 0: {' | '.join(last)}")
         return None
-    dentro, visto, out = False, False, []
-    for l in salida.splitlines():
+    inside, seen, out = False, False, []
+    for l in output.splitlines():
         if l.startswith("=== "):
-            if dentro:
+            if inside:
                 break
-            dentro = l.startswith("=== WARNINGS")
-            visto = visto or dentro
+            inside = l.startswith("=== WARNINGS")
+            seen = seen or inside
             continue
-        if dentro:
+        if inside:
             t = re.sub(r"^\s*[-*]\s+", "", l).strip()
             if t.startswith("Desarrollo:"):
                 out.append(t)
-    if not visto:
-        problemas.append("la apertura no imprimió ninguna sección «=== WARNINGS»")
+    if not seen:
+        problems.append("the opening printed no «=== WARNINGS» section")
         return None
     return out
 
 
-def lector(texto):
-    """La sección leída por la interfaz pública de context_core, importada aquí y no arriba del archivo:
-    (sección, piezas que faltan). existe(ruta) siempre es True: las rutas de la muestra no se juzgan aquí."""
+def reader(text):
+    """The section read through context_core's public interface, imported here and not at the top of the file:
+    (section, missing pieces). exists(path) is always True: the sample's paths are not judged here."""
     if not (CONTEXT_CORE / "context_core").is_dir():
-        raise flow.Montaje(f"no está el paquete context_core en {CONTEXT_CORE}")
+        raise flow.Montaje(f"the context_core package is not at {CONTEXT_CORE}")
     if str(CONTEXT_CORE) not in sys.path:
         sys.path.insert(0, str(CONTEXT_CORE))
     from context_core.development import development_section, missing_pieces
-    s = development_section(texto)
-    return s, list(missing_pieces(s, lambda ruta: True))
+    s = development_section(text)
+    return s, list(missing_pieces(s, lambda path: True))
 
 
-def seccion(cambios=()):
-    return lector(cambiar(MUESTRA[PROYECTO_MD], cambios, PROYECTO_MD))
+def section(changes=()):
+    return reader(change(MUESTRA[PROYECTO_MD], changes, PROYECTO_MD))
 
 
-def claves(faltan):
-    return [getattr(m, "key", None) for m in faltan]
+def keys(missing):
+    return [getattr(m, "key", None) for m in missing]
 
 
-def personas(lista):
-    return [(getattr(p, "name", None), getattr(p, "email", None)) for p in (lista or [])]
+def people(items):
+    return [(getattr(p, "name", None), getattr(p, "email", None)) for p in (items or [])]
 
 
-def sin_aviso(problemas, rol, faltan, avisos):
-    if rol in claves(faltan):
-        m = [m for m in faltan if getattr(m, "key", None) == rol][0]
-        problemas.append(f"el lector da «{rol}» como pieza que falta (reason = {getattr(m, 'reason', None)!r})")
-    if avisos is not None:
-        for a in avisos:
-            if rol in a:
-                problemas.append(f"un aviso de la apertura nombra «{rol}»: {a[:200]}")
+def no_warning(problems, role, missing, warnings):
+    if role in keys(missing):
+        m = [m for m in missing if getattr(m, "key", None) == role][0]
+        problems.append(f"the reader gives «{role}» as a missing piece (reason = {getattr(m, 'reason', None)!r})")
+    if warnings is not None:
+        for a in warnings:
+            if role in a:
+                problems.append(f"a warning of the opening names «{role}»: {a[:200]}")
 
 
-def con_aviso(problemas, rol, faltan, avisos):
-    if rol not in claves(faltan):
-        problemas.append(f"el lector no da «{rol}» como pieza que falta: keys = {json.dumps(claves(faltan), ensure_ascii=False)}")
-    if avisos is not None and not any(rol in a for a in avisos):
-        problemas.append(f"ninguna línea «Desarrollo:» de los avisos nombra «{rol}»: {json.dumps(avisos, ensure_ascii=False)}")
+def with_warning(problems, role, missing, warnings):
+    if role not in keys(missing):
+        problems.append(f"the reader does not give «{role}» as a missing piece: keys = {json.dumps(keys(missing), ensure_ascii=False)}")
+    if warnings is not None and not any(role in a for a in warnings):
+        problems.append(f"no «Desarrollo:» line of the warnings names «{role}»: {json.dumps(warnings, ensure_ascii=False)}")
 
 
-def plantilla(nombre):
-    p = PLANTILLAS / nombre
+def template(name):
+    p = TEMPLATES / name
     if not p.is_file():
-        raise flow.Montaje(f"no está la plantilla {p.relative_to(REPO)}")
+        raise flow.Montaje(f"the template {p.relative_to(REPO)} is not there")
     return p.read_text(encoding="utf-8")
 
 
-def bloque_ejemplo(texto):
-    """Las líneas del primer bloque de código («```») de la plantilla de la sección."""
-    m = re.search(r"^```[^\n]*\n(.*?)^```", texto, re.S | re.M)
+def example_block(text):
+    """The lines of the section template's first code block («```»)."""
+    m = re.search(r"^```[^\n]*\n(.*?)^```", text, re.S | re.M)
     return m.group(1).splitlines() if m else []
 
 
-def vinetas_roles(texto):
-    """{rol: texto de su viñeta «- **Rol:** …»} de las viñetas que siguen a la línea «Qué hace cada rol»."""
-    lineas = texto.splitlines()
-    i = next((k for k, l in enumerate(lineas) if "Qué hace cada rol" in l or "What each role does" in l), None)
+def role_bullets(text):
+    """{role: text of its bullet «- **Role:** …»} of the bullets that follow the «Qué hace cada rol» line."""
+    lines = text.splitlines()
+    i = next((k for k, l in enumerate(lines) if "Qué hace cada rol" in l or "What each role does" in l), None)
     if i is None:
         return None
-    out, empezadas = {}, False
-    for l in lineas[i + 1:]:
+    out, started = {}, False
+    for l in lines[i + 1:]:
         if not l.strip():
-            if empezadas:
+            if started:
                 break
             continue
         m = re.match(r"^\s*-\s+\*\*([^*:]+):\*\*(.*)$", l)
         if m:
-            empezadas = True
+            started = True
             out[m.group(1).strip()] = m.group(2).strip()
-        elif l.lstrip().startswith("-") or not empezadas:
-            if empezadas:
+        elif l.lstrip().startswith("-") or not started:
+            if started:
                 break
-        else:   # continuación de la viñeta anterior
-            ultimo = list(out)[-1]
-            out[ultimo] += " " + l.strip()
+        else:   # continuation of the previous bullet
+            last = list(out)[-1]
+            out[last] += " " + l.strip()
     return out
 
 
-def escenarios(inf):
-    # 1 · «Audita: nadie» no es algo que falte: ni en el lector (su lista de personas es [] y no falta) ni en la
-    #     apertura. Vale con cualquier mayúscula: «Nadie» y «NADIE» son filas añadidas
-    for nadie in ("nadie", "Nadie", "NADIE"):
-        cambios = [(LINEA["Audita"], f"Audita: {nadie}\n")]
-        problemas = []
-        s, faltan = seccion(cambios)
+def scenarios(inf):
+    # 1 · «Audita: nadie» is not something missing: neither in the reader (its list of people is [] and it is not
+    #     missing) nor in the opening. Any capitals do: «Nadie» and «NADIE» are added rows
+    for nobody in ("nadie", "Nadie", "NADIE"):
+        changes = [(LINE["Audita"], f"Audita: {nobody}\n")]
+        problems = []
+        s, missing = section(changes)
         roles = getattr(s, "roles", None)
         if not isinstance(roles, dict) or "Audita" not in roles:
-            problemas.append(f"el lector no trae el rol «Audita» en s.roles: {roles!r}")
+            problems.append(f"the reader does not carry the role «Audita» in s.roles: {roles!r}")
         elif roles["Audita"] != []:
-            problemas.append(f"con «Audita: {nadie}», s.roles['Audita'] no es [] sino "
-                             f"{json.dumps(personas(roles['Audita']), ensure_ascii=False)}")
-        sin_aviso(problemas, "Audita", faltan, avisos_desarrollo(*abrir(cambios), problemas))
-        inf.escenario(f"«Audita: nadie» no es algo que falte («Audita: {nadie}»)", problemas)
+            problems.append(f"with «Audita: {nobody}», s.roles['Audita'] is not [] but "
+                            f"{json.dumps(people(roles['Audita']), ensure_ascii=False)}")
+        no_warning(problems, "Audita", missing, development_warnings(*open_session(changes), problems))
+        inf.escenario(f"«Audita: nadie» is not something missing («Audita: {nobody}»)", problems)
 
-    # 2 · «Recibe» es opcional: sin la línea (la muestra tal cual) no avisa; con ella tampoco, y la persona se lee como la
-    #     de los otros roles (mismo nombre y correo que la misma persona escrita en «Acepta:», que en la muestra es ella)
-    problemas = []
-    s, faltan = seccion()
-    sin_aviso(problemas, "Recibe", faltan, avisos_desarrollo(*abrir(), problemas))
-    cambios = [(LINEA["Administra"], LINEA["Administra"] + RECIBE)]
-    s, faltan = seccion(cambios)
-    sin_aviso(problemas, "Recibe", faltan, avisos_desarrollo(*abrir(cambios), problemas))
+    # 2 · «Recibe» is optional: without the line (the sample as it is) it does not warn; with it neither, and the person
+    #     is read as that of the other roles (same name and e-mail as the same person written in «Acepta:», who in the
+    #     sample is her)
+    problems = []
+    s, missing = section()
+    no_warning(problems, "Recibe", missing, development_warnings(*open_session(), problems))
+    changes = [(LINE["Administra"], LINE["Administra"] + RECEIVES)]
+    s, missing = section(changes)
+    no_warning(problems, "Recibe", missing, development_warnings(*open_session(changes), problems))
     roles = getattr(s, "roles", None)
     if not isinstance(roles, dict) or "Recibe" not in roles:
-        problemas.append(f"con «{RECIBE.strip()}», el lector no trae «Recibe» en s.roles: claves = "
-                         f"{json.dumps(sorted(roles) if isinstance(roles, dict) else roles, ensure_ascii=False)}")
+        problems.append(f"with «{RECEIVES.strip()}», the reader does not carry «Recibe» in s.roles: keys = "
+                        f"{json.dumps(sorted(roles) if isinstance(roles, dict) else roles, ensure_ascii=False)}")
     else:
-        esperado = personas((roles.get("Acepta") or [])[:1])
-        if not esperado or esperado[0][0] != "Ana Pérez":
-            raise flow.Montaje(f"la muestra no lee «Acepta» como Ana Pérez: {esperado!r}")
-        if personas(roles["Recibe"]) != esperado:
-            problemas.append(f"s.roles['Recibe'] es {json.dumps(personas(roles['Recibe']), ensure_ascii=False)}, y la "
-                             f"misma persona en «Acepta» se lee {json.dumps(esperado, ensure_ascii=False)}")
-    inf.escenario("«Recibe» es opcional", problemas)
+        expected = people((roles.get("Acepta") or [])[:1])
+        if not expected or expected[0][0] != "Ana Pérez":
+            raise flow.Montaje(f"the sample does not read «Acepta» as Ana Pérez: {expected!r}")
+        if people(roles["Recibe"]) != expected:
+            problems.append(f"s.roles['Recibe'] is {json.dumps(people(roles['Recibe']), ensure_ascii=False)}, and the "
+                            f"same person in «Acepta» reads {json.dumps(expected, ensure_ascii=False)}")
+    inf.escenario("«Recibe» is optional", problems)
 
-    # 3 · Los otros dos siguen contando: cada uno con su línea vacía avisa, en el lector y en la apertura. Desde la
-    #     2.0.0 (P52) «Audita» vacía no avisa (es opcional) ni «Administra» (sale de la sección)
-    for rol in ("Acepta", "Construye"):
-        cambios = [(LINEA[rol], f"{rol}:\n")]
-        problemas = []
-        s, faltan = seccion(cambios)
-        con_aviso(problemas, rol, faltan, avisos_desarrollo(*abrir(cambios), problemas))
-        inf.escenario(f"Los otros dos siguen contando («{rol}» vacía)", problemas)
-    for rol in ("Audita", "Administra"):
-        cambios = [(LINEA[rol], f"{rol}:\n")]
-        problemas = []
-        s, faltan = seccion(cambios)
-        sin_aviso(problemas, rol, faltan, avisos_desarrollo(*abrir(cambios), problemas))
-        inf.escenario(f"«{rol}» vacía no avisa", problemas)
+    # 3 · The other two still count: each with its line empty warns, in the reader and in the opening. Since 2.0.0
+    #     (P52) an empty «Audita» does not warn (it is optional) nor «Administra» (it leaves the section)
+    for role in ("Acepta", "Construye"):
+        changes = [(LINE[role], f"{role}:\n")]
+        problems = []
+        s, missing = section(changes)
+        with_warning(problems, role, missing, development_warnings(*open_session(changes), problems))
+        inf.escenario(f"The other two still count («{role}» empty)", problems)
+    for role in ("Audita", "Administra"):
+        changes = [(LINE[role], f"{role}:\n")]
+        problems = []
+        s, missing = section(changes)
+        no_warning(problems, role, missing, development_warnings(*open_session(changes), problems))
+        inf.escenario(f"An empty «{role}» does not warn", problems)
 
-    # 4 · Las plantillas llevan los roles: la sección explica las cuatro líneas de rol y las reglas del repositorio
-    #     dicen que se pare y pregunte a quien acepta (desde la 2.0.0, la plantilla está en inglés)
-    problemas = []
-    sec = plantilla("development-section.md")
-    ejemplo = bloque_ejemplo(sec)
-    if not ejemplo:
-        problemas.append("seccion-desarrollo.md no tiene un bloque de ejemplo («```»)")
-    for rol in CINCO:
-        if ejemplo and not any(l.startswith(rol + ":") for l in ejemplo):
-            problemas.append(f"el bloque de ejemplo de seccion-desarrollo.md no tiene una línea «{rol}:»")
-    vin = vinetas_roles(sec)
-    if vin is None:
-        problemas.append("seccion-desarrollo.md no tiene «What each role does»")
-        vin = {}
-    for rol in CINCO:
-        if rol not in vin:
-            problemas.append(f"bajo «What each role does» no hay una viñeta «- **{rol}:**» (hay: {', '.join(vin) or 'ninguna'})")
-        elif not vin[rol].strip():
-            problemas.append(f"la viñeta «- **{rol}:**» de «Qué hace cada rol» no tiene texto detrás del nombre")
-    if "Audita" in vin:
-        a = vin["Audita"].lower()
+    # 4 · The templates carry the roles: the section explains the four role lines and the repository's rules say to
+    #     stop and ask whoever accepts (since 2.0.0, the template is in English)
+    problems = []
+    sec = template("development-section.md")
+    example = example_block(sec)
+    if not example:
+        problems.append("seccion-desarrollo.md has no example block («```»)")
+    for role in FOUR:
+        if example and not any(l.startswith(role + ":") for l in example):
+            problems.append(f"seccion-desarrollo.md's example block has no «{role}:» line")
+    bullets = role_bullets(sec)
+    if bullets is None:
+        problems.append("seccion-desarrollo.md has no «What each role does»")
+        bullets = {}
+    for role in FOUR:
+        if role not in bullets:
+            problems.append(f"under «What each role does» there is no «- **{role}:**» bullet (there are: {', '.join(bullets) or 'none'})")
+        elif not bullets[role].strip():
+            problems.append(f"the «- **{role}:**» bullet of «What each role does» has no text after the name")
+    if "Audita" in bullets:
+        a = bullets["Audita"].lower()
         if "nadie" not in a:
-            problemas.append(f"la viñeta de Audita no dice «nadie»: {vin['Audita'][:200]}")
+            problems.append(f"Audita's bullet does not say «nadie»: {bullets['Audita'][:200]}")
         for f in ("da el sí", "decide en los puntos de control", "merges", "decides at the checkpoints"):
             if f in a:
-                problemas.append(f"la viñeta de Audita todavía dice «{f}»")
-    if "Acepta" in vin:
+                problems.append(f"Audita's bullet still says «{f}»")
+    if "Acepta" in bullets:
         for f in ("checkpoints", "merging is the yes"):
-            if f not in vin["Acepta"].lower():
-                problemas.append(f"la viñeta de Acepta no dice «{f}»: {vin['Acepta'][:200]}")
-    cmd = plantilla("claude-md.md").lower()
+            if f not in bullets["Acepta"].lower():
+                problems.append(f"Acepta's bullet does not say «{f}»: {bullets['Acepta'][:200]}")
+    cmd = template("claude-md.md").lower()
     # 2.0.0: the template is rewritten in English (shared-memory/plugin-memoria#2026-12-01-8); the role is the same
     if "ask whoever accepts" not in cmd:
-        problemas.append("claude-md.md no dice «ask whoever accepts»")
+        problems.append("claude-md.md does not say «ask whoever accepts»")
     if "ask whoever audits" in cmd or "pregunta a quien audita" in cmd:
-        problemas.append("claude-md.md todavía dice «ask whoever audits»")
-    inf.escenario("Las plantillas llevan los roles", problemas)
+        problems.append("claude-md.md still says «ask whoever audits»")
+    inf.escenario("The templates carry the roles", problems)
 
 
-flow.principal("P29", escenarios)
+flow.principal("P29", scenarios)

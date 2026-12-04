@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""P39 · A control without holes (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-26, en el plan).
+"""P39 · A control without holes (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-26, in the plan).
 
 - What already passed still passes. Dado an active piece whose tests pass, with each of the three runners, Cuando a pull
   request of code runs the control, Entonces it is green.
 
-Contra la plantilla del workflow (pruebas-aceptacion.yml), con flow.py, como P30: con pytest, con un Vitest de mentira
-(un guion de node en node_modules/.bin/vitest que escribe un informe con la forma del de Vitest) y con un corredor
-propio de pocas líneas. Con pytest, además del caso simple, uno con lo que un proyecto de verdad pone en las pruebas
-que pasan: una fixture del conftest.py, una prueba async con su plugin y su marca, y una parametrizada. Es un seguro:
-lo que arregla P39 no puede poner en rojo pruebas que pasan. Cómo se monta está en RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P39_what_already_passed.py (0 pasa, 1 falla, 2 no se
-montó).
+Against the workflow's template (pruebas-aceptacion.yml), with flow.py, as P30: with pytest, with a fake Vitest (a node
+script in node_modules/.bin/vitest that writes a report shaped as Vitest's) and with a project's own runner of a few
+lines. With pytest, besides the simple case, one with what a real project puts in tests that pass: a fixture of the
+conftest.py, an async test with its plugin and its mark, and a parametrized one. It is a safeguard: what P39 fixes
+cannot turn tests that pass red. How it is set up is in RESUMEN.md.
+Usage, from the repository's root: python3 -I tests/acceptance/P39_what_already_passed.py (0 passes, 1 fails, 2 not
+set up).
 """
 import json, pathlib, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import flow  # noqa: E402
 
-CODIGO = {"app/main.py": "x = 2\n"}
-CORREDOR_PROPIO = "scripts/corredor-aceptacion"
-SUFIJO = "_test.go"
+CODE = {"app/main.py": "x = 2\n"}
+OWN_RUNNER = "scripts/corredor-aceptacion"
+SUFFIX = "_test.go"
 
-# con pytest: un conftest.py con una fixture y un plugin async de pocas líneas (corre con asyncio las pruebas async
-# marcadas «asincrona»), y pruebas que lo usan
+# with pytest: a conftest.py with a fixture and an async plugin of a few lines (runs with asyncio the async tests marked
+# «asincrona»), and tests that use it
 CONFTEST = ("import asyncio, inspect\n\nimport pytest\n\n\n"
             "def pytest_configure(config):\n"
             "    config.addinivalue_line('markers', 'asincrona: corre la prueba async con asyncio')\n\n\n"
@@ -36,110 +36,110 @@ CONFTEST = ("import asyncio, inspect\n\nimport pytest\n\n\n"
             "@pytest.fixture\n"
             "def muestra():\n"
             "    return {'uno': 1}\n")
-CON_FIXTURE = ("import os\n\nimport pytest\n\n\n"
-               "def _marca(n):\n"
-               "    with open(os.environ['MARCAS'], 'a', encoding='utf-8') as f:\n"
-               "        f.write(n + ' ' + str(os.getpid()) + '\\n')\n\n\n"
-               "def test_con_fixture(muestra):\n"
-               "    _marca('fixture')\n"
-               "    assert muestra['uno'] == 1\n\n\n"
-               "@pytest.mark.asincrona\n"
-               "async def test_async_con_su_marca(muestra):\n"
-               "    _marca('async')\n"
-               "    assert muestra['uno'] == 1\n\n\n"
-               "@pytest.mark.parametrize('n', [1, 2])\n"
-               "def test_parametrizada(n):\n"
-               "    _marca('param' + str(n))\n"
-               "    assert n > 0\n")
+WITH_FIXTURE = ("import os\n\nimport pytest\n\n\n"
+                "def _marca(n):\n"
+                "    with open(os.environ['MARCAS'], 'a', encoding='utf-8') as f:\n"
+                "        f.write(n + ' ' + str(os.getpid()) + '\\n')\n\n\n"
+                "def test_con_fixture(muestra):\n"
+                "    _marca('fixture')\n"
+                "    assert muestra['uno'] == 1\n\n\n"
+                "@pytest.mark.asincrona\n"
+                "async def test_async_con_su_marca(muestra):\n"
+                "    _marca('async')\n"
+                "    assert muestra['uno'] == 1\n\n\n"
+                "@pytest.mark.parametrize('n', [1, 2])\n"
+                "def test_parametrizada(n):\n"
+                "    _marca('param' + str(n))\n"
+                "    assert n > 0\n")
 
 
-def vitest_falso(estados):
-    """Un node_modules/.bin/vitest de mentira. estados: {ruta relativa: "passed" | "failed"}. Toma los archivos que le
-    piden, deja una marca por cada uno en $MARCAS y escribe en --outputFile.json un informe con la forma del de Vitest."""
+def fake_vitest(states):
+    """A fake node_modules/.bin/vitest. states: {relative path: "passed" | "failed"}. It takes the files it is asked
+    for, leaves a mark for each in $MARCAS and writes in --outputFile.json a report shaped as Vitest's."""
     return ("#!/usr/bin/env node\n"
             "const fs = require('fs'), path = require('path');\n"
-            f"const ESTADOS = {json.dumps(estados)};\n"
-            "const args = process.argv.slice(2); let salida = null; const filtros = [];\n"
+            f"const STATES = {json.dumps(states)};\n"
+            "const args = process.argv.slice(2); let output = null; const filters = [];\n"
             "for (let i = 0; i < args.length; i++) {\n"
             "  const a = args[i];\n"
-            "  if (a.startsWith('--outputFile.json=')) salida = a.slice('--outputFile.json='.length);\n"
-            "  else if (a === '--outputFile.json') salida = args[++i];\n"
+            "  if (a.startsWith('--outputFile.json=')) output = a.slice('--outputFile.json='.length);\n"
+            "  else if (a === '--outputFile.json') output = args[++i];\n"
             "  else if (['--config', '-c', '--reporter', '--root', '-r', '--dir'].includes(a)) i++;\n"
             "  else if (a.startsWith('-')) {}\n"
-            "  else if (a === 'run' && filtros.length === 0 && i === 0) {}\n"
-            "  else filtros.push(a.replace(/^\\.\\//, ''));\n"
+            "  else if (a === 'run' && filters.length === 0 && i === 0) {}\n"
+            "  else filters.push(a.replace(/^\\.\\//, ''));\n"
             "}\n"
-            "if (!salida) { console.error('vitest de mentira: falta --outputFile.json'); process.exit(2); }\n"
-            "const tomados = Object.keys(ESTADOS).filter(r => !filtros.length || filtros.some(f => r.includes(f) || "
+            "if (!output) { console.error('fake vitest: --outputFile.json is missing'); process.exit(2); }\n"
+            "const taken = Object.keys(STATES).filter(r => !filters.length || filters.some(f => r.includes(f) || "
             "path.resolve(r).includes(f)));\n"
-            "const resultados = []; let falla = false;\n"
-            "for (const r of tomados) {\n"
+            "const results = []; let failing = false;\n"
+            "for (const r of taken) {\n"
             "  fs.appendFileSync(process.env.MARCAS, path.basename(r).replace(/\\.test\\.ts$/, '') + ' ' + process.pid + '\\n');\n"
-            "  const e = ESTADOS[r]; if (e === 'failed') falla = true;\n"
-            "  resultados.push({name: path.resolve(r), status: e, assertionResults: [{status: e, fullName: r + ' caso'}]});\n"
+            "  const e = STATES[r]; if (e === 'failed') failing = true;\n"
+            "  results.push({name: path.resolve(r), status: e, assertionResults: [{status: e, fullName: r + ' case'}]});\n"
             "}\n"
-            "fs.writeFileSync(salida, JSON.stringify({testResults: resultados}));\n"
-            "process.exit(falla ? 1 : 0);\n")
+            "fs.writeFileSync(output, JSON.stringify({testResults: results}));\n"
+            "process.exit(failing ? 1 : 0);\n")
 
 
-def corredor_falso(estados):
-    """Un corredor propio de pocas líneas: por cada archivo deja una marca y escribe su línea; sale con 0."""
-    casos = "".join(f"    {n}) echo \"{e} $f\" ;;\n" for n, e in estados.items())
+def fake_runner(states):
+    """A project's own runner of a few lines: for each file it leaves a mark and writes its line; it exits with 0."""
+    cases = "".join(f"    {n}) echo \"{e} $f\" ;;\n" for n, e in states.items())
     return ("#!/usr/bin/env bash\n"
             "for f in \"$@\"; do\n"
-            f"  n=$(basename \"$f\"); n=${{n%\"{SUFIJO}\"}}\n"
+            f"  n=$(basename \"$f\"); n=${{n%\"{SUFFIX}\"}}\n"
             "  echo \"$n $$\" >> \"$MARCAS\"\n"
-            "  case \"$n\" in\n" + casos +
+            "  case \"$n\" in\n" + cases +
             "    *) echo \"FALLA $f\" ;;\n"
             "  esac\n"
             "done\n"
             "exit 0\n")
 
 
-def juzga(inf, titulo, rc, salida, corrieron, esperadas):
-    problemas = [f"no corrió {n}" for n in esperadas if n not in corrieron] + flow.verde(rc, salida, "el control")
-    inf.escenario(f"What already passed still passes ({titulo})", problemas, salida if problemas else "")
+def judge(inf, title, rc, output, ran, expected):
+    problems = [f"{n} did not run" for n in expected if n not in ran] + flow.verde(rc, output, "the control")
+    inf.escenario(f"What already passed still passes ({title})", problems, output if problems else "")
 
 
-def escenarios(inf):
-    acept, activas = flow.plantilla_activas()
+def scenarios(inf):
+    acc, active = flow.plantilla_activas()
 
-    # pytest, simple: P05 y P06 activas, sus pruebas pasan
-    extra, leer = flow.marcas()
-    base = {activas: "P05\nP06\n",
-            f"{acept}/P05_alta.py": flow.sembrada("P05_alta", "pasa"),
-            f"{acept}/P06_baja.py": flow.sembrada("P06_baja", "pasa")}
-    rc, salida = flow.comprobar(base, CODIGO, "P09 · otra cosa", extra, env_wf={"CORREDOR": "pytest"})
-    juzga(inf, "pytest", rc, salida, {n for n, _ in leer()}, ("P05_alta", "P06_baja"))
+    # pytest, simple: P05 and P06 active, their tests pass
+    extra, read = flow.marcas()
+    base = {active: "P05\nP06\n",
+            f"{acc}/P05_alta.py": flow.sembrada("P05_alta", "pasa"),
+            f"{acc}/P06_baja.py": flow.sembrada("P06_baja", "pasa")}
+    rc, output = flow.comprobar(base, CODE, "P09 · something else", extra, env_wf={"CORREDOR": "pytest"})
+    judge(inf, "pytest", rc, output, {n for n, _ in read()}, ("P05_alta", "P06_baja"))
 
-    # Añadido · pytest con fixture del conftest.py, async con su plugin y su marca, y parametrizada
-    extra, leer = flow.marcas()
-    base = {activas: "P05\n", f"{acept}/conftest.py": CONFTEST, f"{acept}/P05_alta.py": CON_FIXTURE}
-    rc, salida = flow.comprobar(base, CODIGO, "P09 · otra cosa", extra, env_wf={"CORREDOR": "pytest"})
-    juzga(inf, "pytest, con fixture, async con su plugin y su marca, y parametrizada", rc, salida,
-          {n for n, _ in leer()}, ("fixture", "async", "param1", "param2"))
+    # Added · pytest with a fixture of the conftest.py, async with its plugin and its mark, and parametrized
+    extra, read = flow.marcas()
+    base = {active: "P05\n", f"{acc}/conftest.py": CONFTEST, f"{acc}/P05_alta.py": WITH_FIXTURE}
+    rc, output = flow.comprobar(base, CODE, "P09 · something else", extra, env_wf={"CORREDOR": "pytest"})
+    judge(inf, "pytest, with a fixture, async with its plugin and its mark, and parametrized", rc, output,
+          {n for n, _ in read()}, ("fixture", "async", "param1", "param2"))
 
     # Vitest
-    config = f"{acept}/vitest.config.ts"
+    config = f"{acc}/vitest.config.ts"
     bin_vitest = "node_modules/.bin/vitest"
-    base = {activas: "P05\nP06\n", config: "export default {}\n",
-            bin_vitest: vitest_falso({f"{acept}/P05_alta.test.ts": "passed", f"{acept}/P06_baja.test.ts": "passed"})}
+    base = {active: "P05\nP06\n", config: "export default {}\n",
+            bin_vitest: fake_vitest({f"{acc}/P05_alta.test.ts": "passed", f"{acc}/P06_baja.test.ts": "passed"})}
     for n in ("P05_alta", "P06_baja"):
-        base[f"{acept}/{n}.test.ts"] = "import { test } from 'vitest'\ntest('caso', () => {})\n"
-    extra, leer = flow.marcas()
-    rc, salida = flow.comprobar(base, CODIGO, "P09 · otra cosa", extra, env_wf={"CORREDOR": "vitest", "CONFIG": config},
-                                 ejecutables=(bin_vitest,))
-    juzga(inf, "Vitest", rc, salida, {n for n, _ in leer()}, ("P05_alta", "P06_baja"))
+        base[f"{acc}/{n}.test.ts"] = "import { test } from 'vitest'\ntest('case', () => {})\n"
+    extra, read = flow.marcas()
+    rc, output = flow.comprobar(base, CODE, "P09 · something else", extra, env_wf={"CORREDOR": "vitest", "CONFIG": config},
+                                ejecutables=(bin_vitest,))
+    judge(inf, "Vitest", rc, output, {n for n, _ in read()}, ("P05_alta", "P06_baja"))
 
-    # un corredor propio
-    base = {activas: "P05\nP06\n", CORREDOR_PROPIO: corredor_falso({"P05_alta": "PASA", "P06_baja": "PASA"})}
+    # a project's own runner
+    base = {active: "P05\nP06\n", OWN_RUNNER: fake_runner({"P05_alta": "PASA", "P06_baja": "PASA"})}
     for n in ("P05_alta", "P06_baja"):
-        base[f"{acept}/{n}{SUFIJO}"] = "// la corre el corredor propio\n"
-    extra, leer = flow.marcas()
-    rc, salida = flow.comprobar(base, CODIGO, "P09 · otra cosa", extra,
-                                 env_wf={"CORREDOR": "./" + CORREDOR_PROPIO, "SUFIJO": SUFIJO, "CONFIG": None},
-                                 ejecutables=(CORREDOR_PROPIO,))
-    juzga(inf, "corredor propio", rc, salida, {n for n, _ in leer()}, ("P05_alta", "P06_baja"))
+        base[f"{acc}/{n}{SUFFIX}"] = "// run by the project's own runner\n"
+    extra, read = flow.marcas()
+    rc, output = flow.comprobar(base, CODE, "P09 · something else", extra,
+                                env_wf={"CORREDOR": "./" + OWN_RUNNER, "SUFIJO": SUFFIX, "CONFIG": None},
+                                ejecutables=(OWN_RUNNER,))
+    judge(inf, "own runner", rc, output, {n for n, _ in read()}, ("P05_alta", "P06_baja"))
 
 
-flow.principal("P39", escenarios)
+flow.principal("P39", scenarios)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P31 · The kit set up, or said (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-25, en el plan).
+"""P31 · The kit set up, or said (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-25, in the plan).
 
 - The opening asks to check the repository. Dado a development project with «Repositorios: org/repo», Cuando its
   session opens, Entonces the opening's answer tells the session to check, in each repository it connects, the kit's
@@ -7,72 +7,72 @@
 - Nothing is said in other projects. Dado a project without the «Desarrollo» section, Cuando its session opens, Entonces
   the opening says nothing about it.
 
-Como P23: la apertura de sesión (plugins/decisionbits-local/skills/session/open.py) sobre la raíz de muestra de P05_readers.py
-(MUESTRA), escrita en una carpeta temporal, y lo que imprime en su sección «=== RESPONSE». Que la sesión compruebe de
-verdad el repositorio queda para la verificación: lo dice RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P31_kit_set_up.py (0 pasa, 1 falla, 2 no se montó).
+As P23: the session opening (plugins/decisionbits-local/skills/session/open.py) on P05_readers.py's sample root
+(MUESTRA), written in a temporary folder, and what it prints in its «=== RESPONSE» section. That the session really
+checks the repository is left to the verification: RESUMEN.md says so.
+Usage, from the repository's root: python3 -I tests/acceptance/P31_kit_set_up.py (0 passes, 1 fails, 2 not set up).
 """
 import atexit, json, pathlib, re, shutil, subprocess, sys, tempfile
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
-AQUI = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI))
-from P05_readers import MUESTRA, flow  # noqa: E402  (la raíz de muestra; flujo: Informe, principal y Montaje)
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from P05_readers import MUESTRA, flow  # noqa: E402  (the sample root; flow: Informe, principal and Montaje)
 
-REPO = AQUI.parents[1]
-ABRIR = REPO / "plugins" / "decisionbits-local" / "skills" / "session" / "open.py"
-CUENTA = "ana@muestra.mx"
-PORTAL, CAMPANA = "ventas/portal", "ventas/campana"   # con la sección «## Desarrollo» y sin ella
-REPOSITORIO = "muestra/portal"                         # el de «Repositorios:» del portal en la muestra
-PIDE = ("check", "CLAUDE.md", "control", "runner", "one line", "missing")
-EXACTAS = ("CLAUDE.md",)                               # se buscan con sus mayúsculas; las demás, sin distinguirlas
-NO_DICE = ("runner", "tests control")
+REPO = HERE.parents[1]
+OPEN = REPO / "plugins" / "decisionbits-local" / "skills" / "session" / "open.py"
+ACCOUNT = "ana@muestra.mx"
+PORTAL, CAMPAIGN = "ventas/portal", "ventas/campana"   # with the «## Desarrollo» section and without it
+REPOSITORY = "muestra/portal"                          # the portal's «Repositorios:» one in the sample
+ASKS = ("check", "CLAUDE.md", "control", "runner", "one line", "missing")
+EXACT = ("CLAUDE.md",)                                 # looked for with their capitals; the others, case-insensitive
+DOES_NOT_SAY = ("runner", "tests control")
 
 
-def abrir(proyecto):
-    """Escribe MUESTRA en una carpeta temporal y abre la sesión del proyecto con la apertura del plugin, desde la raíz
-    del repositorio. Devuelve (código de salida, salida)."""
-    if not ABRIR.is_file():
-        raise flow.Montaje(f"no está la apertura de sesión en {ABRIR}")
+def open_session(project):
+    """Writes MUESTRA in a temporary folder and opens the project's session with the plugin's opening, from the
+    repository's root. Returns (exit code, output)."""
+    if not OPEN.is_file():
+        raise flow.Montaje(f"the session opening is not at {OPEN}")
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="aceptacion-p31-"))
     atexit.register(shutil.rmtree, tmp, True)
-    raiz = tmp / "raiz"
-    for ruta, texto in MUESTRA.items():
-        (raiz / ruta).parent.mkdir(parents=True, exist_ok=True)
-        (raiz / ruta).write_text(texto, encoding="utf-8")
-    # sin tope propio: lo pone run.py, que corta la corrida entera y la da por no corrida (2), no por fallada
-    r = subprocess.run([sys.executable, "-I", str(ABRIR), str(raiz), proyecto, "--cuenta", CUENTA], cwd=str(REPO),
+    root = tmp / "raiz"
+    for path, text in MUESTRA.items():
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(text, encoding="utf-8")
+    # no limit of its own: run.py sets it, which cuts the whole run and counts it as not run (2), not as failed
+    r = subprocess.run([sys.executable, "-I", str(OPEN), str(root), project, "--cuenta", ACCOUNT], cwd=str(REPO),
                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                        errors="replace")
     return r.returncode, r.stdout
 
 
-def respuesta(rc, salida, problemas):
-    """El texto de la sección «=== RESPONSE…», hasta la siguiente «=== » o el final; None (con el porqué) si no la hay."""
+def response(rc, output, problems):
+    """The text of the «=== RESPONSE…» section, up to the next «=== » or the end; None (with the reason) if there is none."""
     if rc != 0:
-        ultimas = [l for l in (salida or "").splitlines() if l.strip()][-3:]
-        problemas.append(f"la apertura salió con {rc}, no con 0: {' | '.join(ultimas)}")
+        last = [l for l in (output or "").splitlines() if l.strip()][-3:]
+        problems.append(f"the opening exited with {rc}, not with 0: {' | '.join(last)}")
         return None
-    dentro, visto, out = False, False, []
-    for l in salida.splitlines():
+    inside, seen, out = False, False, []
+    for l in output.splitlines():
         if l.startswith("=== "):
-            if dentro:
+            if inside:
                 break
-            dentro = l.startswith("=== RESPONSE")
-            visto = visto or dentro
+            inside = l.startswith("=== RESPONSE")
+            seen = seen or inside
             continue
-        if dentro:
+        if inside:
             out.append(l)
-    if not visto:
-        problemas.append("la apertura no imprimió ninguna sección «=== RESPONSE»")
+    if not seen:
+        problems.append("the opening printed no «=== RESPONSE» section")
         return None
     return "\n".join(out)
 
 
-def pasos(texto):
-    """Los pasos numerados de la RESPUESTA: cada uno desde su línea «N. » hasta la siguiente o el final."""
+def steps(text):
+    """The RESPONSE's numbered steps: each from its «N. » line up to the next or the end."""
     out = []
-    for l in texto.splitlines():
+    for l in text.splitlines():
         if re.match(r"^\s*\d+\.\s", l):
             out.append(l.strip())
         elif out and l.strip():
@@ -80,41 +80,41 @@ def pasos(texto):
     return out
 
 
-def falta_en(paso):
-    return [f for f in PIDE if (f not in paso if f in EXACTAS else f.lower() not in paso.lower())]
+def missing_in(step):
+    return [f for f in ASKS if (f not in step if f in EXACT else f.lower() not in step.lower())]
 
 
-def escenarios(inf):
-    # 1 · La apertura pide comprobar el repositorio: el paso que nombra los repositorios, o uno junto a él, pide
-    #     comprobar las reglas del kit (CLAUDE.md), el control y su corredor, y decir en una línea lo que falta
-    problemas = []
-    texto = respuesta(*abrir(PORTAL), problemas)
-    if texto is not None:
-        todos = pasos(texto)
-        donde = [i for i, p in enumerate(todos) if REPOSITORIO in p]
-        if not donde:
-            problemas.append(f"ningún paso de la RESPUESTA nombra «{REPOSITORIO}»: pasos = {json.dumps(todos, ensure_ascii=False)}")
+def scenarios(inf):
+    # 1 · The opening asks to check the repository: the step that names the repositories, or one next to it, asks to
+    #     check the kit's rules (CLAUDE.md), the control and its runner, and to say in one line what is missing
+    problems = []
+    text = response(*open_session(PORTAL), problems)
+    if text is not None:
+        all_steps = steps(text)
+        where = [i for i, p in enumerate(all_steps) if REPOSITORY in p]
+        if not where:
+            problems.append(f"no step of the RESPONSE names «{REPOSITORY}»: steps = {json.dumps(all_steps, ensure_ascii=False)}")
         else:
-            i = donde[0]
-            junto = [todos[k] for k in (i, i - 1, i + 1) if 0 <= k < len(todos)]
-            if not any(not falta_en(p) for p in junto):
-                problemas.append(f"ni el paso que nombra «{REPOSITORIO}» ni uno junto a él dice todo lo que pide comprobar; "
-                                 f"al paso que lo nombra le falta {', '.join('«' + f + '»' for f in falta_en(todos[i]))}: "
-                                 f"{json.dumps(todos[i], ensure_ascii=False)[:300]}")
-    inf.escenario("La apertura pide comprobar el repositorio", problemas)
+            i = where[0]
+            near = [all_steps[k] for k in (i, i - 1, i + 1) if 0 <= k < len(all_steps)]
+            if not any(not missing_in(p) for p in near):
+                problems.append(f"neither the step that names «{REPOSITORY}» nor one next to it says all it asks to check; "
+                                f"the step that names it lacks {', '.join('«' + f + '»' for f in missing_in(all_steps[i]))}: "
+                                f"{json.dumps(all_steps[i], ensure_ascii=False)[:300]}")
+    inf.escenario("The opening asks to check the repository", problems)
 
-    # 2 · En otros proyectos no se dice nada: la campaña, sin «## Desarrollo». Que haya RESPUESTA con pasos, para que no
-    #     pase por no decir nada de nada
-    problemas = []
-    texto = respuesta(*abrir(CAMPANA), problemas)
-    if texto is not None:
-        if not pasos(texto):
-            problemas.append("la RESPUESTA de la campaña no tiene pasos numerados: no hay apertura que juzgar")
-        for f in NO_DICE:
-            for l in texto.splitlines():
+    # 2 · Nothing is said in other projects: the campaign, without «## Desarrollo». That there is a RESPONSE with steps,
+    #     so that it does not pass by saying nothing at all
+    problems = []
+    text = response(*open_session(CAMPAIGN), problems)
+    if text is not None:
+        if not steps(text):
+            problems.append("the campaign's RESPONSE has no numbered steps: there is no opening to judge")
+        for f in DOES_NOT_SAY:
+            for l in text.splitlines():
                 if f in l.lower():
-                    problemas.append(f"la RESPUESTA de la campaña, que no tiene «Desarrollo», dice «{f}»: {l.strip()[:200]}")
-    inf.escenario("En otros proyectos no se dice nada", problemas)
+                    problems.append(f"the RESPONSE of the campaign, which has no «Desarrollo», says «{f}»: {l.strip()[:200]}")
+    inf.escenario("Nothing is said in other projects", problems)
 
 
-flow.principal("P31", escenarios)
+flow.principal("P31", scenarios)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P26 · The plan by state (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-25, en el plan).
+"""P26 · The plan by state (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-25, in the plan).
 
 - States are told apart. Dado a follow-up that gives one piece as finished, one as under way and one with no state,
   Cuando the plan opens, Entonces the finished one is dimmed with a check and folded at the end of its column, the one
@@ -15,232 +15,233 @@
 - Without a follow-up, as today. Dado a project with no follow-up, Cuando the plan opens, Entonces every piece is drawn
   as in 1.29.1, with the warning it already gives.
 
-Por las dos entradas de F5: el generador del tablero sobre la raíz de muestra de P05_readers.py (plan.piezas[].grupo y
-tecnica; plan.fases[].horas_cierre, horas_total, piezas_total, piezas_hechas y horas_faltan), y la página del tablero
-(view.html) leída como texto, para la marca «técnica» (data-marca="tecnica"), los textos de la decisión pendiente y
-«Cierre de fase». El atenuado, la palomita, el plegado, el orden en la columna, lo que dice la cabecera de la fase y que
-la línea «Cierre de fase» salga al pie de la columna con sus horas quedan para la verificación: lo dice RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P26_plan_by_state.py (0 pasa, 1 falla, 2 no se montó).
+Through F5's two inputs: the board's generator on P05_readers.py's sample root (plan.piezas[].grupo and tecnica;
+plan.fases[].horas_cierre, horas_total, piezas_total, piezas_hechas and horas_faltan), and the board's page (view.html)
+read as text, for the «técnica» mark (data-marca="tecnica"), the pending decision's texts and «Cierre de fase». The
+dimming, the check, the folding, the order in the column, what the phase's header says and that the «Cierre de fase»
+line comes at the foot of the column with its hours are left to the verification: RESUMEN.md says so.
+Usage, from the repository's root: python3 -I tests/acceptance/P26_plan_by_state.py (0 passes, 1 fails, 2 not set up).
 """
 import pathlib, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from P05_readers import *  # noqa: E402,F401,F403  (la muestra, cómo se corre el generador y lo que dice la muestra: una sola copia)
+from P05_readers import *  # noqa: E402,F401,F403  (the sample, how the generator is run and what the sample says: one copy)
 
-VISTA = REPO / "plugins" / "decisionbits-local" / "skills" / "board" / "view.html"
-MARCA_TECNICA = 'data-marca="tecnica"'
-PENDIENTE, VENTANA_PENDIENTE = "decisión pendiente", "Decisión pendiente antes de construirla:"
-CIERRE = "Cierre de fase"
+VIEW = REPO / "plugins" / "decisionbits-local" / "skills" / "board" / "view.html"
+TECHNICAL_MARK = 'data-marca="tecnica"'
+PENDING, PENDING_WINDOW = "decisión pendiente", "Decisión pendiente antes de construirla:"
+CLOSE = "Cierre de fase"
 
-# «Horas» y «Para antes» en «Piezas», como en P22
-CABECERA_PIEZAS = ("| Pieza | Fase | Qué entrega |\n|---|---|---|",
-                   "| Pieza | Fase | Qué entrega | Horas | Para antes |\n|---|---|---|---|---|")
-FILA = {"P01": "| P01 · Lista de productos | F1 | La tienda muestra todos los productos con su categoría |",
-        "P02": "| P02 · Precios | F1 | Cada producto muestra su precio vigente |",
-        "P03": "| P03 · Pedido en línea | F2 | El cliente arma un pedido y lo paga |"}
-PARADA = "Que Ana Pérez apruebe la lista de precios"
+# «Horas» and «Para antes» in «Piezas», as in P22
+PIECES_HEADER = ("| Pieza | Fase | Qué entrega |\n|---|---|---|",
+                 "| Pieza | Fase | Qué entrega | Horas | Para antes |\n|---|---|---|---|---|")
+ROW = {"P01": "| P01 · Lista de productos | F1 | La tienda muestra todos los productos con su categoría |",
+       "P02": "| P02 · Precios | F1 | Cada producto muestra su precio vigente |",
+       "P03": "| P03 · Pedido en línea | F2 | El cliente arma un pedido y lo paga |"}
+STOP = "Que Ana Pérez apruebe la lista de precios"
 
-# «Horas de cierre» al final de «Fases»; y el estado de cada fase
-CABECERA_FASES = ("| Fase | Qué podrá hacer quién | Versión | Listo cuando | Estado |\n|---|---|---|---|---|",
-                  "| Fase | Qué podrá hacer quién | Versión | Listo cuando | Estado | Horas de cierre |\n|---|---|---|---|---|---|")
-FASE = {"F1": "| F1 · Catálogo | El cliente ve los productos y sus precios | 1.0.0 | P01 y P02 pasan | en curso |",
-        "F2": "| F2 · Pedidos | El cliente pide y paga en línea | 1.1.0 | P03 pasa | pendiente |"}
+# «Horas de cierre» at the end of «Fases»; and each phase's state
+PHASES_HEADER = ("| Fase | Qué podrá hacer quién | Versión | Listo cuando | Estado |\n|---|---|---|---|---|",
+                 "| Fase | Qué podrá hacer quién | Versión | Listo cuando | Estado | Horas de cierre |\n|---|---|---|---|---|---|")
+PHASE = {"F1": "| F1 · Catálogo | El cliente ve los productos y sus precios | 1.0.0 | P01 y P02 pasan | en curso |",
+         "F2": "| F2 · Pedidos | El cliente pide y paga en línea | 1.1.0 | P03 pasa | pendiente |"}
 
-# La última entrada de la muestra de P05: P01 «unida» (hecha: su pull request se unió), P02 «en curso», P03 no sale
-ULTIMA = "## 2026-11-20\n| Pieza | Estado |\n|---|---|\n| P01 | unida |\n| P02 | en curso |\n"
-# Esa entrada con P01 revertida: en curso, no hecha
-REVERTIDA = (SEGUIMIENTO, ULTIMA, ULTIMA.replace("| P01 | unida |", "| P01 | Revertida |"))
-SIN_SEGUIMIENTO = ([(PROYECTO_MD, f"Seguimiento: {SEGUIMIENTO}", "Seguimiento: por crear")], [SEGUIMIENTO])
-P03_ESCENARIO = ("- **Un pedido pagado queda registrado**\n  Dado un cliente con dos productos elegidos\n"
-                 "  Cuando paga su pedido\n  Entonces el pedido queda registrado como pagado\n")
-
-
-def piezas_con(celdas):
-    """«Horas» y «Para antes» detrás de «Qué entrega»: celdas = {pieza: (horas, para antes)}."""
-    return [(PLAN,) + CABECERA_PIEZAS] + [(PLAN, FILA[p], f"{FILA[p]} {h} | {pa} |") for p, (h, pa) in celdas.items()]
+# The last entry of P05's sample: P01 «unida» (finished: its pull request was merged), P02 «en curso», P03 absent
+LAST = "## 2026-11-20\n| Pieza | Estado |\n|---|---|\n| P01 | unida |\n| P02 | en curso |\n"
+# That entry with P01 reverted: under way, not finished
+REVERTED = (SEGUIMIENTO, LAST, LAST.replace("| P01 | unida |", "| P01 | Revertida |"))
+NO_FOLLOW_UP = ([(PROYECTO_MD, f"Seguimiento: {SEGUIMIENTO}", "Seguimiento: por crear")], [SEGUIMIENTO])
+P03_SCENARIO = ("- **Un pedido pagado queda registrado**\n  Dado un cliente con dos productos elegidos\n"
+                "  Cuando paga su pedido\n  Entonces el pedido queda registrado como pagado\n")
 
 
-def fases_con(cierre=None, estados=None):
-    """La tabla «Fases» con la columna «Horas de cierre» (cierre = {fase: celda}) y/o otro estado (estados = {fase: estado})."""
-    cambios = [(PLAN,) + CABECERA_FASES] if cierre is not None else []
-    for f, fila in FASE.items():
-        nueva = fila
-        if estados and f in estados:
-            nueva = nueva.rsplit("|", 2)[0] + f"| {estados[f]} |"
-        if cierre is not None:
-            nueva += f" {cierre[f]} |"
-        if nueva != fila:
-            cambios.append((PLAN, fila, nueva))
-    return cambios
+def pieces_with(cells):
+    """«Horas» and «Para antes» after «Qué entrega»: cells = {piece: (hours, para antes)}."""
+    return [(PLAN,) + PIECES_HEADER] + [(PLAN, ROW[p], f"{ROW[p]} {h} | {pa} |") for p, (h, pa) in cells.items()]
 
 
-def pagina():
-    if not VISTA.is_file():
-        raise flow.Montaje(f"no está la página del tablero en {VISTA}")
-    return VISTA.read_text(encoding="utf-8", errors="replace")
+def phases_with(close=None, states=None):
+    """The «Fases» table with the «Horas de cierre» column (close = {phase: cell}) and/or another state (states = {phase: state})."""
+    changes = [(PLAN,) + PHASES_HEADER] if close is not None else []
+    for f, row in PHASE.items():
+        new = row
+        if states and f in states:
+            new = new.rsplit("|", 2)[0] + f"| {states[f]} |"
+        if close is not None:
+            new += f" {close[f]} |"
+        if new != row:
+            changes.append((PLAN, row, new))
+    return changes
 
 
-def num_igual(problemas, que, visto, esperado):
-    bien = visto is None if esperado is None else (
-        isinstance(visto, (int, float)) and not isinstance(visto, bool) and abs(visto - esperado) < 1e-9)
-    if not bien:
-        problemas.append(f"{que} es {json.dumps(visto)}, y la muestra dice {json.dumps(esperado)}")
+def page():
+    if not VIEW.is_file():
+        raise flow.Montaje(f"the board's page is not at {VIEW}")
+    return VIEW.read_text(encoding="utf-8", errors="replace")
 
 
-def clave(problemas, que, fila, k, esperado, numero=False):
-    """fila[k] tiene que estar (también con null) y valer esperado."""
-    if not isinstance(fila, dict):
-        problemas.append(f"falta {que}")
-    elif k not in fila:
-        problemas.append(f"{que} no trae «{k}» (tiene que ser {json.dumps(esperado, ensure_ascii=False)})")
-    elif numero:
-        num_igual(problemas, f"«{k}» de {que}", fila[k], esperado)
+def same_number(problems, what, seen, expected):
+    ok = seen is None if expected is None else (
+        isinstance(seen, (int, float)) and not isinstance(seen, bool) and abs(seen - expected) < 1e-9)
+    if not ok:
+        problems.append(f"{what} is {json.dumps(seen)}, and the sample says {json.dumps(expected)}")
+
+
+def key(problems, what, row, k, expected, number=False):
+    """row[k] has to be there (null too) and equal expected."""
+    if not isinstance(row, dict):
+        problems.append(f"{what} is missing")
+    elif k not in row:
+        problems.append(f"{what} has no «{k}» (it has to be {json.dumps(expected, ensure_ascii=False)})")
+    elif number:
+        same_number(problems, f"«{k}» of {what}", row[k], expected)
     else:
-        igual(problemas, f"«{k}» de {que}", fila[k], esperado)
+        igual(problems, f"«{k}» of {what}", row[k], expected)
 
 
-def grupos(d, problemas, esperado):
-    vistas = por_clave(saca(d, "plan", "piezas"), "id")
-    for pid, g in esperado.items():
-        clave(problemas, f"la pieza {pid}", vistas.get(pid), "grupo", g)
+def groups(d, problems, expected):
+    seen = por_clave(saca(d, "plan", "piezas"), "id")
+    for pid, g in expected.items():
+        key(problems, f"piece {pid}", seen.get(pid), "grupo", g)
 
 
-def fases(d, problemas, esperado):
-    """esperado = {fase: {clave: valor}}; las de horas se comparan como números."""
-    vistas = por_clave(saca(d, "plan", "fases"), "id")
-    for fid, claves in esperado.items():
-        for k, v in claves.items():
-            clave(problemas, f"la fase {fid}", vistas.get(fid), k, v, numero=k.startswith("horas"))
+def phases(d, problems, expected):
+    """expected = {phase: {key: value}}; the hours ones are compared as numbers."""
+    seen = por_clave(saca(d, "plan", "fases"), "id")
+    for fid, keys in expected.items():
+        for k, v in keys.items():
+            key(problems, f"phase {fid}", seen.get(fid), k, v, number=k.startswith("horas"))
 
 
-def sin_aviso_de_cierre(d, problemas):
-    malos = [t for t in avisos(d, "plan") if "Horas de cierre" in t]
-    if malos:
-        problemas.append(f"sin la columna, un aviso del plan menciona «Horas de cierre»: {json.dumps(malos, ensure_ascii=False)}")
+def no_close_warning(d, problems):
+    bad = [t for t in avisos(d, "plan") if "Horas de cierre" in t]
+    if bad:
+        problems.append(f"without the column, a warning of the plan mentions «Horas de cierre»: {json.dumps(bad, ensure_ascii=False)}")
 
 
-def escenarios(inf):
-    # 1 · Los estados se distinguen: la muestra tal cual, P01 «unida» (hecha), P02 «en curso» y P03 sin estado en la
-    #     última entrada (pendiente)
-    problemas = []
-    d = pestana(*generar(), problemas)
+def scenarios(inf):
+    # 1 · States are told apart: the sample as it is, P01 «unida» (finished), P02 «en curso» and P03 with no state in
+    #     the last entry (pending)
+    problems = []
+    d = pestana(*generar(), problems)
     if d is not None:
-        grupos(d, problemas, {"P01": "hecha", "P02": "en_curso", "P03": "pendiente"})
-    inf.escenario("Los estados se distinguen", problemas)
+        groups(d, problems, {"P01": "hecha", "P02": "en_curso", "P03": "pendiente"})
+    inf.escenario("States are told apart", problems)
 
-    # 1b · Añadido: sin distinguir mayúsculas, «UNIDA» es hecha y «revertida» en curso; un estado que no es de esos
-    #      («pendiente») es pendiente. Y «ENTREGADA (1.0.0)» también es hecha
-    problemas = []
-    otra = "## 2026-11-20\n| Pieza | Estado |\n|---|---|\n| P01 | UNIDA |\n| P02 | revertida |\n| P03 | pendiente |\n"
-    d = pestana(*generar([(SEGUIMIENTO, ULTIMA, otra)]), problemas)
+    # 1b · Added: case-insensitive, «UNIDA» is finished and «revertida» under way; a state that is none of those
+    #      («pendiente») is pending. And «ENTREGADA (1.0.0)» is finished too
+    problems = []
+    other = "## 2026-11-20\n| Pieza | Estado |\n|---|---|\n| P01 | UNIDA |\n| P02 | revertida |\n| P03 | pendiente |\n"
+    d = pestana(*generar([(SEGUIMIENTO, LAST, other)]), problems)
     if d is not None:
-        grupos(d, problemas, {"P01": "hecha", "P02": "en_curso", "P03": "pendiente"})
-    otra = ULTIMA.replace("| P01 | unida |", "| P01 | ENTREGADA (1.0.0) |")
-    d = pestana(*generar([(SEGUIMIENTO, ULTIMA, otra)]), problemas)
+        groups(d, problems, {"P01": "hecha", "P02": "en_curso", "P03": "pendiente"})
+    other = LAST.replace("| P01 | unida |", "| P01 | ENTREGADA (1.0.0) |")
+    d = pestana(*generar([(SEGUIMIENTO, LAST, other)]), problems)
     if d is not None:
-        grupos(d, problemas, {"P01": "hecha"})
-    inf.escenario("Los estados se distinguen (unida, revertida, otro estado y entregada en mayúsculas)", problemas)
+        groups(d, problems, {"P01": "hecha"})
+    inf.escenario("States are told apart (merged, reverted, another state and delivered in capitals)", problems)
 
-    # 2 · La fase dice lo que le falta: P01 0.5 h (unida: hecha), P02 0.75 h (en curso), P03 1.5 h. Sin «Horas de
-    #     cierre». F1: 1.25 de total, faltan 0.75, 1 de 2 piezas hechas; F2: 1.5, faltan 1.5, 0 de 1. Con F1 cerrada,
-    #     le faltan 0. Añadido: con P01 «Revertida» no está hecha: F1 0 de 2 y faltan 1.25
-    problemas = []
-    horas = piezas_con({"P01": ("0.5", ""), "P02": ("0.75", ""), "P03": ("1.5", "")})
-    d = pestana(*generar(horas), problemas)
+    # 2 · The phase says what is left: P01 0.5 h (merged: finished), P02 0.75 h (under way), P03 1.5 h. No «Horas de
+    #     cierre». F1: 1.25 in total, 0.75 left, 1 of 2 pieces finished; F2: 1.5, 1.5 left, 0 of 1. With F1 closed,
+    #     0 left. Added: with P01 «Revertida» it is not finished: F1 0 of 2 and 1.25 left
+    problems = []
+    hours = pieces_with({"P01": ("0.5", ""), "P02": ("0.75", ""), "P03": ("1.5", "")})
+    d = pestana(*generar(hours), problems)
     if d is not None:
-        fases(d, problemas, {
+        phases(d, problems, {
             "F1": {"horas": 1.25, "horas_cierre": None, "horas_total": 1.25, "horas_faltan": 0.75, "piezas_total": 2,
                    "piezas_hechas": 1},
             "F2": {"horas": 1.5, "horas_cierre": None, "horas_total": 1.5, "horas_faltan": 1.5, "piezas_total": 1,
                    "piezas_hechas": 0}})
-        sin_aviso_de_cierre(d, problemas)
-    d = pestana(*generar(horas + fases_con(estados={"F1": "cerrada", "F2": "en curso"})), problemas)
+        no_close_warning(d, problems)
+    d = pestana(*generar(hours + phases_with(states={"F1": "cerrada", "F2": "en curso"})), problems)
     if d is not None:
-        fases(d, problemas, {"F1": {"horas_total": 1.25, "horas_faltan": 0}, "F2": {"horas_faltan": 1.5}})
-    d = pestana(*generar(horas + [REVERTIDA]), problemas)
+        phases(d, problems, {"F1": {"horas_total": 1.25, "horas_faltan": 0}, "F2": {"horas_faltan": 1.5}})
+    d = pestana(*generar(hours + [REVERTED]), problems)
     if d is not None:
-        fases(d, problemas, {"F1": {"horas_faltan": 1.25, "piezas_hechas": 0}})
-    inf.escenario("La fase dice lo que le falta", problemas)
+        phases(d, problems, {"F1": {"horas_faltan": 1.25, "piezas_hechas": 0}})
+    inf.escenario("The phase says what is left", problems)
 
-    # 2b · Añadido: sin horas en ninguna parte, el total y lo que falta son null, y las piezas se cuentan igual
-    problemas = []
-    d = pestana(*generar(), problemas)
+    # 2b · Added: with no hours anywhere, the total and what is left are null, and the pieces are counted the same
+    problems = []
+    d = pestana(*generar(), problems)
     if d is not None:
-        fases(d, problemas, {
+        phases(d, problems, {
             "F1": {"horas_total": None, "horas_faltan": None, "piezas_total": 2, "piezas_hechas": 1},
             "F2": {"horas_total": None, "horas_faltan": None, "piezas_total": 1, "piezas_hechas": 0}})
-        sin_aviso_de_cierre(d, problemas)
-    inf.escenario("La fase dice lo que le falta (sin horas)", problemas)
+        no_close_warning(d, problems)
+    inf.escenario("The phase says what is left (no hours)", problems)
 
-    # 3 · Una decisión pendiente se lee como tal: P02 lleva texto en «Para antes» y sigue llegando; la página trae el
-    #     rótulo «decisión pendiente» y el texto de la ventana
-    problemas = []
-    d = pestana(*generar(piezas_con({"P01": ("", ""), "P02": ("", PARADA), "P03": ("", "")})), problemas)
+    # 3 · A pending decision reads as one: P02 carries text in «Para antes» and it keeps arriving; the page carries the
+    #     «decisión pendiente» label and the window's text
+    problems = []
+    d = pestana(*generar(pieces_with({"P01": ("", ""), "P02": ("", STOP), "P03": ("", "")})), problems)
     if d is not None:
-        vistas = por_clave(saca(d, "plan", "piezas"), "id")
-        for pid, pa in (("P01", ""), ("P02", PARADA), ("P03", "")):
-            clave(problemas, f"la pieza {pid}", vistas.get(pid), "para_antes", pa)
-    # 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): la página del tablero ya no tiene columnas ni ventana de
-    # pieza, solo cada pieza con su estado; «Para antes» se sigue leyendo y lo pide la verificación, no la página
-    inf.escenario("Una decisión pendiente se lee como tal", problemas)
+        seen = por_clave(saca(d, "plan", "piezas"), "id")
+        for pid, pa in (("P01", ""), ("P02", STOP), ("P03", "")):
+            key(problems, f"piece {pid}", seen.get(pid), "para_antes", pa)
+    # 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): the board's page no longer has columns nor a piece window,
+    # only each piece with its state; «Para antes» is still read and the verification asks for it, not the page
+    inf.escenario("A pending decision reads as one", problems)
 
-    # 4 · El cierre de la fase se ve: «Horas de cierre» F1 «0,5» y F2 «1.5 h», con las horas de las piezas de 2 y P01
-    #     unida. F1: 1.25 + 0.5 = 1.75, faltan 0.75 + 0.5 = 1.25; F2: 1.5 + 1.5 = 3, faltan 3. La página trae
+    # 4 · The phase's close is seen: «Horas de cierre» F1 «0,5» and F2 «1.5 h», with the pieces' hours of 2 and P01
+    #     merged. F1: 1.25 + 0.5 = 1.75, left 0.75 + 0.5 = 1.25; F2: 1.5 + 1.5 = 3, left 3. The page carries
     #     «Cierre de fase»
-    problemas = []
-    d = pestana(*generar(horas + fases_con(cierre={"F1": "0,5", "F2": "1.5 h"})), problemas)
+    problems = []
+    d = pestana(*generar(hours + phases_with(close={"F1": "0,5", "F2": "1.5 h"})), problems)
     if d is not None:
-        fases(d, problemas, {
+        phases(d, problems, {
             "F1": {"horas": 1.25, "horas_cierre": 0.5, "horas_total": 1.75, "horas_faltan": 1.25},
             "F2": {"horas": 1.5, "horas_cierre": 1.5, "horas_total": 3, "horas_faltan": 3}})
-    # 2.0.0 (P61): sin columnas en la página, las horas del cierre se miran en los datos, no en «Cierre de fase»
-    inf.escenario("El cierre de la fase se ve", problemas)
+    # 2.0.0 (P61): with no columns on the page, the close's hours are looked at in the data, not in «Cierre de fase»
+    inf.escenario("The phase's close is seen", problems)
 
-    # 4b · Añadido: sin horas en las piezas, la celda vacía es null y «1» cuenta solo: F1 todo null; F2 cierre 1, total 1,
-    #      faltan 1
-    problemas = []
-    d = pestana(*generar(fases_con(cierre={"F1": "", "F2": "1"})), problemas)
+    # 4b · Added: with no hours in the pieces, the empty cell is null and «1» counts alone: F1 all null; F2 close 1,
+    #      total 1, left 1
+    problems = []
+    d = pestana(*generar(phases_with(close={"F1": "", "F2": "1"})), problems)
     if d is not None:
-        fases(d, problemas, {
+        phases(d, problems, {
             "F1": {"horas": None, "horas_cierre": None, "horas_total": None, "horas_faltan": None},
             "F2": {"horas": None, "horas_cierre": 1, "horas_total": 1, "horas_faltan": 1}})
-    inf.escenario("El cierre de la fase se ve (celda vacía, y sin horas en las piezas)", problemas)
+    inf.escenario("The phase's close is seen (empty cell, and no hours in the pieces)", problems)
 
-    # 5 · Una pieza técnica se marca: el bloque de P03 en «Hecha cuando» dice «Pieza técnica, sin escenarios» (con
-    #     mayúscula) en lugar de su escenario; P01 y P02 no. La página trae la marca de la tarjeta
-    problemas = []
-    d = pestana(*generar([(PLAN, P03_ESCENARIO, "Pieza técnica, sin escenarios.\n")]), problemas)
+    # 5 · A technical piece is marked: P03's block in «Hecha cuando» says «Pieza técnica, sin escenarios» (with a
+    #     capital) instead of its scenario; P01 and P02 do not. The page carries the card's mark
+    problems = []
+    d = pestana(*generar([(PLAN, P03_SCENARIO, "Pieza técnica, sin escenarios.\n")]), problems)
     if d is not None:
-        vistas = por_clave(saca(d, "plan", "piezas"), "id")
+        seen = por_clave(saca(d, "plan", "piezas"), "id")
         for pid, t in (("P01", False), ("P02", False), ("P03", True)):
-            clave(problemas, f"la pieza {pid}", vistas.get(pid), "tecnica", t)
-    # 2.0.0 (P61): sin tarjetas en la página, «técnica» se mira en los datos, no en la marca de la tarjeta
-    inf.escenario("Una pieza técnica se marca", problemas)
+            key(problems, f"piece {pid}", seen.get(pid), "tecnica", t)
+    # 2.0.0 (P61): with no cards on the page, «técnica» is looked at in the data, not in the card's mark
+    inf.escenario("A technical piece is marked", problems)
 
-    # 6 · Sin seguimiento, como hoy: «Seguimiento: por crear» y sin el archivo. Las piezas sin estado y con grupo null,
-    #     las fases con sus piezas, piezas_hechas y horas_faltan null, y el aviso del seguimiento que ya sale
-    problemas = []
-    d = pestana(*generar(*SIN_SEGUIMIENTO), problemas)
+    # 6 · Without a follow-up, as today: «Seguimiento: por crear» and no file. The pieces with no state and a null
+    #     group, the phases with their pieces, piezas_hechas and horas_faltan null, and the follow-up's warning that
+    #     already comes out
+    problems = []
+    d = pestana(*generar(*NO_FOLLOW_UP), problems)
     if d is not None:
-        igual(problemas, "las fases y sus piezas", [(saca(f, "id"), saca(f, "piezas")) for f in saca(d, "plan", "fases") or []],
+        igual(problems, "the phases and their pieces", [(saca(f, "id"), saca(f, "piezas")) for f in saca(d, "plan", "fases") or []],
               [(f[0], f[6]) for f in FASES])
-        vistas = por_clave(saca(d, "plan", "piezas"), "id")
-        igual(problemas, "las piezas del plan", sorted(vistas), sorted(PIEZAS))
-        for pid, p in vistas.items():
+        seen = por_clave(saca(d, "plan", "piezas"), "id")
+        igual(problems, "the plan's pieces", sorted(seen), sorted(PIEZAS))
+        for pid, p in seen.items():
             if p.get("estado") is not None or p.get("fecha_estado") is not None:
-                problemas.append(f"{pid} lleva estado sin haber seguimiento: {p.get('estado')!r}, {p.get('fecha_estado')!r}")
-        grupos(d, problemas, {p: None for p in PIEZAS})
-        fases(d, problemas, {"F1": {"piezas_total": 2, "piezas_hechas": None, "horas_faltan": None},
+                problems.append(f"{pid} carries a state with no follow-up: {p.get('estado')!r}, {p.get('fecha_estado')!r}")
+        groups(d, problems, {p: None for p in PIEZAS})
+        phases(d, problems, {"F1": {"piezas_total": 2, "piezas_hechas": None, "horas_faltan": None},
                              "F2": {"piezas_total": 1, "piezas_hechas": None, "horas_faltan": None}})
         if not avisos(d, "seguimiento"):
-            problemas.append("ningún aviso de la parte «seguimiento» dice que aún no hay seguimiento")
-        sin_aviso_de_cierre(d, problemas)
-    # Añadido: sin seguimiento pero con horas, lo que falta sigue siendo null (el total, no)
-    d = pestana(*generar(horas + SIN_SEGUIMIENTO[0], SIN_SEGUIMIENTO[1]), problemas)
+            problems.append("no warning of the «seguimiento» part says there is no follow-up yet")
+        no_close_warning(d, problems)
+    # Added: with no follow-up but with hours, what is left is still null (the total is not)
+    d = pestana(*generar(hours + NO_FOLLOW_UP[0], NO_FOLLOW_UP[1]), problems)
     if d is not None:
-        fases(d, problemas, {"F1": {"horas_total": 1.25, "horas_faltan": None}})
-    inf.escenario("Sin seguimiento, como hoy", problemas)
+        phases(d, problems, {"F1": {"horas_total": 1.25, "horas_faltan": None}})
+    inf.escenario("Without a follow-up, as today", problems)
 
 
-flow.principal("P26", escenarios)
+flow.principal("P26", scenarios)

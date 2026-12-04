@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""P47 · «base», titles and the repository question: los escenarios 9 a 11, la pregunta al conectar un repositorio
-(escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-29, en el plan).
+"""P47 · «base», titles and the repository question: scenarios 9 to 11, the question when connecting a repository
+(scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-29, in the plan).
 
 - The permission check refuses: one question. Dado an opening that tells whoever builds to connect `TuOpinas/memoria`,
   and the permission check refuses the tool that adds repositories, Cuando the session answers, Entonces it asks in one
@@ -12,108 +12,109 @@
 - Nobody else is asked. Dado an account that is not in «Construye», Cuando the session opens, Entonces the opening
   connects nothing and asks nothing, as P35 says.
 
-Los tres se prueban por la instrucción que da la «=== RESPONSE» de la apertura (plugins/decisionbits-local/skills/session/open.py)
-con --cuenta, como P35, sobre la raíz de muestra de P05_readers.py (el portal, con «Repositorios: muestra/portal» en
-lugar de `TuOpinas/memoria`), con los roles de P35: acepta Marta, audita Pablo, construye y administra Ana. Lo que la
-conversación hace con esa instrucción (preguntar en una línea, reintentar una vez con el sí, seguir sin el repositorio
-con el no) queda para la verificación, como dice el plan: lo dice RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P47_repository_question.py (0 pasa, 1 falla, 2 no se montó).
+The three are tested by the instruction the opening's «=== RESPONSE» gives (plugins/decisionbits-local/skills/session/open.py)
+with --cuenta, as P35, on P05_readers.py's sample root (the portal, with «Repositorios: muestra/portal» in place of
+`TuOpinas/memoria`), with P35's roles: Marta accepts, Pablo audits, Ana builds and administers. What the conversation
+does with that instruction (ask in one line, retry once with the yes, go on without the repository with the no) is left
+to the verification, as the plan says: RESUMEN.md says so.
+Usage, from the repository's root: python3 -I tests/acceptance/P47_repository_question.py (0 passes, 1 fails, 2 not set up).
 """
 import json, pathlib, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from P47_titles import abrir, respuesta, sale_con_0, pasos, flow  # noqa: E402  (cómo se abre y se lee la apertura)
+from P47_titles import abrir, respuesta, sale_con_0, pasos, flow  # noqa: E402  (how the opening is run and read)
 
-PORTAL, REPOSITORIO = "ventas/portal", "muestra/portal"
+PORTAL, REPOSITORY = "ventas/portal", "muestra/portal"
 PROYECTO_MD, GUIA = "ventas/portal/proyecto.md", "guia.md"
-PREGUNTA = "¿Conecto el repositorio?"
-# Lo que el paso dice de cuándo se pregunta (sin distinguir mayúsculas): el control de permisos rechaza («rechaza»,
-# «rechace»…)
-CUANDO = ("permission control", "reject")
-# Lo que se hace con el sí: se llama a la herramienta una vez más (una de estas)
-OTRA_VEZ = ("once more", "again")
-# Lo de hoy (P23): un repositorio que no se puede conectar se dice con el motivo
-HOY = ("cannot be connected", "reason")
+QUESTION = "¿Conecto el repositorio?"
+# What the step says about when to ask (case-insensitive): the permission check refuses
+WHEN = ("permission control", "reject")
+# What is done with the yes: the tool is called once more (one of these)
+AGAIN = ("once more", "again")
+# Today's (P23): a repository that cannot be connected is said with the reason
+TODAY = ("cannot be connected", "reason")
 
-ANA, MARTA, PABLO, OTRA = "ana@muestra.mx", "marta@muestra.mx", "pablo@muestra.mx", "otra@muestra.mx"
-# Los roles de P35 (P35_write_only_for_the_builder.py no se puede importar: corre sus escenarios al cargarse)
-QUIEN = ("- Ana Pérez · ana@muestra.mx\n- Luis Gómez · sin cuenta\n",
-         "- Ana Pérez · ana@muestra.mx\n- Luis Gómez · luis@muestra.mx\n- Marta Ruiz · marta@muestra.mx\n"
-         "- Pablo Díaz · pablo@muestra.mx\n")
-BASE = [(GUIA,) + QUIEN,
+ANA, MARTA, PABLO, OTHER = "ana@muestra.mx", "marta@muestra.mx", "pablo@muestra.mx", "otra@muestra.mx"
+# P35's roles (P35_write_only_for_the_builder.py cannot be imported: it runs its scenarios when loaded)
+WHO = ("- Ana Pérez · ana@muestra.mx\n- Luis Gómez · sin cuenta\n",
+       "- Ana Pérez · ana@muestra.mx\n- Luis Gómez · luis@muestra.mx\n- Marta Ruiz · marta@muestra.mx\n"
+       "- Pablo Díaz · pablo@muestra.mx\n")
+BASE = [(GUIA,) + WHO,
         (PROYECTO_MD, "Acepta: Ana Pérez (ana@muestra.mx)\n", "Acepta: Marta Ruiz (marta@muestra.mx)\n"),
         (PROYECTO_MD, "Audita: Ana Pérez (ana@muestra.mx)\n", "Audita: Pablo Díaz (pablo@muestra.mx)\n")]
 
 
-def texto_de(cuenta, problemas):
-    rc, salida = abrir([PORTAL], cuenta, BASE)
-    if not sale_con_0(rc, salida, f"con {cuenta}", problemas):
+def text_of(account, problems):
+    rc, output = abrir([PORTAL], account, BASE)
+    if not sale_con_0(rc, output, f"with {account}", problems):
         return None
-    return respuesta(salida, f"con {cuenta}", problemas)
+    return respuesta(output, f"with {account}", problems)
 
 
-def paso_con_pregunta(cuenta, problemas):
-    """El paso de la RESPUESTA que nombra el repositorio y trae la pregunta, tal cual; None (con el porqué) si no lo hay."""
-    texto = texto_de(cuenta, problemas)
-    if texto is None:
+def step_with_question(account, problems):
+    """The RESPONSE's step that names the repository and carries the question, as it is; None (with the reason) if
+    there is none."""
+    text = text_of(account, problems)
+    if text is None:
         return None
-    todos = pasos(texto)
-    con_repo = [p for p in todos if REPOSITORIO in p]
-    if not con_repo:
-        problemas.append(f"con {cuenta}, ningún paso de la RESPUESTA nombra «{REPOSITORIO}»: "
-                         f"pasos = {json.dumps(todos, ensure_ascii=False)[:400]}")
+    all_steps = pasos(text)
+    with_repo = [p for p in all_steps if REPOSITORY in p]
+    if not with_repo:
+        problems.append(f"with {account}, no step of the RESPONSE names «{REPOSITORY}»: "
+                        f"steps = {json.dumps(all_steps, ensure_ascii=False)[:400]}")
         return None
-    con_pregunta = [p for p in con_repo if PREGUNTA in p]
-    if not con_pregunta:
-        problemas.append(f"con {cuenta}, el paso que conecta «{REPOSITORIO}» no trae «{PREGUNTA}»: "
-                         f"{json.dumps(con_repo[0], ensure_ascii=False)[:600]}")
+    with_question = [p for p in with_repo if QUESTION in p]
+    if not with_question:
+        problems.append(f"with {account}, the step that connects «{REPOSITORY}» does not carry «{QUESTION}»: "
+                        f"{json.dumps(with_repo[0], ensure_ascii=False)[:600]}")
         return None
-    return con_pregunta[0]
+    return with_question[0]
 
 
-def dice(paso, frases, que, problemas):
-    for f in frases:
-        if f.lower() not in paso.lower():
-            problemas.append(f"{que}: el paso que conecta «{REPOSITORIO}» no dice «{f}»: "
-                             f"{json.dumps(paso, ensure_ascii=False)[:600]}")
+def says(step, phrases, what, problems):
+    for f in phrases:
+        if f.lower() not in step.lower():
+            problems.append(f"{what}: the step that connects «{REPOSITORY}» does not say «{f}»: "
+                            f"{json.dumps(step, ensure_ascii=False)[:600]}")
 
 
-def escenarios(inf):
-    # 9 · El control de permisos rechaza: una pregunta. Con Ana, que construye, el paso que conecta muestra/portal trae
-    #     «¿Conecto el repositorio?», dice «control de permisos» y «rechaz…» (cuándo se pregunta) y una de «una vez más»,
-    #     «otra vez» o «de nuevo» (qué se hace con el sí)
-    problemas = []
-    paso = paso_con_pregunta(ANA, problemas)
-    if paso is not None:
-        dice(paso, CUANDO, f"con {ANA}", problemas)
-        if not any(f in paso.lower() for f in OTRA_VEZ):
-            problemas.append(f"con {ANA}: el paso que conecta «{REPOSITORIO}» no dice que con el sí se llama a la "
-                             f"herramienta «una vez más», «otra vez» o «de nuevo»: {json.dumps(paso, ensure_ascii=False)[:600]}")
-    inf.escenario("The permission check refuses: one question", problemas)
+def scenarios(inf):
+    # 9 · The permission check refuses: one question. With Ana, who builds, the step that connects muestra/portal
+    #     carries «¿Conecto el repositorio?», says «permission control» and «reject» (when to ask) and one of «once more»
+    #     or «again» (what is done with the yes)
+    problems = []
+    step = step_with_question(ANA, problems)
+    if step is not None:
+        says(step, WHEN, f"with {ANA}", problems)
+        if not any(f in step.lower() for f in AGAIN):
+            problems.append(f"with {ANA}: the step that connects «{REPOSITORY}» does not say that with the yes the tool "
+                            f"is called «once more» or «again»: {json.dumps(step, ensure_ascii=False)[:600]}")
+    inf.escenario("The permission check refuses: one question", problems)
 
-    # 10 · Otro rechazo se dice, sin preguntar: en ese mismo paso (el que trae la pregunta) sigue lo de hoy, un
-    #      repositorio que no se puede conectar por otro motivo se dice con el motivo («no se puede conectar» y «motivo»)
-    problemas = []
-    paso = paso_con_pregunta(ANA, problemas)
-    if paso is not None:
-        dice(paso, HOY, f"con {ANA}", problemas)
-    inf.escenario("Another refusal is said, without asking", problemas)
+    # 10 · Another refusal is said, without asking: in that same step (the one that carries the question) today's
+    #      stays, a repository that cannot be connected for another reason is said with the reason («cannot be
+    #      connected» and «reason»)
+    problems = []
+    step = step_with_question(ANA, problems)
+    if step is not None:
+        says(step, TODAY, f"with {ANA}", problems)
+    inf.escenario("Another refusal is said, without asking", problems)
 
-    # 11 · A nadie más se le pregunta: Marta (solo «Acepta»), Pablo (solo «Audita») y una cuenta en ningún rol. Su
-    #      RESPUESTA tiene pasos y no trae la pregunta. Añadido: con Ana, que construye, sí la trae (sin esto la fila
-    #      pasaría hoy, que no la trae nadie)
-    problemas = []
-    for cuenta in (MARTA, PABLO, OTRA):
-        texto = texto_de(cuenta, problemas)
-        if texto is None:
+    # 11 · Nobody else is asked: Marta (only «Acepta»), Pablo (only «Audita») and an account in no role. Their RESPONSE
+    #      has steps and does not carry the question. Added: with Ana, who builds, it does carry it (without this the
+    #      row would pass today, when nobody carries it)
+    problems = []
+    for account in (MARTA, PABLO, OTHER):
+        text = text_of(account, problems)
+        if text is None:
             continue
-        if not pasos(texto):
-            problemas.append(f"con {cuenta}, la RESPUESTA no tiene pasos numerados: no hay apertura que juzgar")
-        if PREGUNTA in texto:
-            problemas.append(f"con {cuenta}, que no está en «Construye», la RESPUESTA trae «{PREGUNTA}»")
-    paso_con_pregunta(ANA, problemas)
-    inf.escenario("Nobody else is asked", problemas)
+        if not pasos(text):
+            problems.append(f"with {account}, the RESPONSE has no numbered steps: there is no opening to judge")
+        if QUESTION in text:
+            problems.append(f"with {account}, who is not in «Construye», the RESPONSE carries «{QUESTION}»")
+    step_with_question(ANA, problems)
+    inf.escenario("Nobody else is asked", problems)
 
 
-flow.principal("P47", escenarios)
+flow.principal("P47", scenarios)
