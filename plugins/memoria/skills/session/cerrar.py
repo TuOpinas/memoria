@@ -88,6 +88,12 @@ marca del tablero, sin recuadro de cierre). Lo que comprueba y por qué está en
 etiqueta de las que no son sesiones en su cabecera se rechaza, y una clave que no es de las de arriba, también: un nombre
 mal escrito no se pierde en silencio.
 
+La invitación a registrarse (2.0.0, P77): un cierre con «sesion» y --cuenta, cuando una apertura de esta conversación (el
+marcador de la carpeta temporal) le enseñó la invitación a esa cuenta, que es la de quien responde por el contexto, y
+guia.md aún no la apunta, escribe en guia.md la línea «Invitación a registrarse: AAAA-MM-DD» con la fecha de hoy en la
+zona de la organización, al final de la sección «Versión mínima del plugin» (sin ella, al final de guia.md), y nada más.
+guia.md va entonces en «escritos», y se registra antes de esta llamada como los archivos del proyecto.
+
 Lo primero, antes que todo lo demás (1.26): si guia.md tiene la sección «Versión mínima del plugin» y este script es de un
 plugin anterior a esa versión (ESTE_PLUGIN, que pone release.sh), o la sección no dice qué versión, no escribe nada, ni con
 --comprobar: imprime el JSON con «error» (el motivo en llano, con cómo actualizar), «solo_lectura», «version_minima» y
@@ -148,6 +154,8 @@ from context_core.compat import (registro_personas, fila_cuentas, con_archivados
                                  colaboran_en, escriben_en, nombre_de, es_sesion, es_mantenimiento, rastro_mantenimiento,
                                  descontado, clave_ruta, proyecto_terminado)
 from context_core.minimum import puerta_de_escritura, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
+# la invitación a registrarse (2.0.0, P77): el cierre de la sesión que la enseñó la apunta en guia.md
+from context_core.minimum import invitada, con_invitacion, invitacion_mostrada_a  # noqa: E402
 # lo cerrado fuera de la vista (2.0.0, P68): un proyecto cerrado va a <area>/_ARCHIVO/, un entregable reemplazado a
 # entregables/_ARCHIVO/, y nada de eso cambia su ruta lógica ni sus identificadores
 from context_core.archive import (resolver, conflictos, destino_archivo, destino_vuelta, tipo_de_cierre, en_archivo,  # noqa: E402
@@ -1224,6 +1232,11 @@ def main(argv):
                 t = con_bloque(t, "Estatus", est, alias=("Panorama", "Prioridades ahora"))
             return t, t != t0
         c.cambiar(pa, f_area)
+    # la invitación a registrarse (2.0.0, P77): si una apertura de esta conversación se la enseñó a esta cuenta, que es la de
+    # quien responde por el contexto (la apertura solo se la enseña a esa), el cierre lo apunta en guia.md, bajo «Versión
+    # mínima del plugin», con la fecha de hoy en la zona de la organización; solo esa línea, y solo al cerrar
+    if ses and cuenta and invitacion_mostrada_a(raiz) == cuenta and not invitada(_guia):
+        c.cambiar(raiz / "guia.md", lambda t, sm: (lambda n: (n, n != t))(con_invitacion(t, c.hoy)))
     c.guardar_estado()
     s["escritos"] = list(dict.fromkeys(s["escritos"]))   # un archivo, una vez, aunque lo escriban la rotación y la entrada
     if abierto and not sin_fechas and ses:   # a mitad de sesión no: lo que la sesión escribió solo se nombra al cerrar (1.26.4)

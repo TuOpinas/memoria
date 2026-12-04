@@ -18,7 +18,10 @@ from typing import Optional
 from .language import ES, Pack
 
 __all__ = ["version_tuple", "minimum_plugin_version", "plugin_may_write", "STRUCTURE_MINIMUM",
-           "VERSION_MINIMA_ESTRUCTURA", "RECETA_ACTUALIZAR", "puerta_de_escritura", "seccion_minima"]
+           "VERSION_MINIMA_ESTRUCTURA", "RECETA_ACTUALIZAR", "puerta_de_escritura", "seccion_minima",
+           "REGISTER_URL", "INVITATION_LABEL", "invitation", "invited", "with_invitation_line", "mark_invitation_shown",
+           "invitation_shown_to", "URL_REGISTRO", "ETIQUETA_INVITACION", "invitacion", "invitada", "con_invitacion",
+           "marcar_invitacion", "invitacion_mostrada_a"]
 
 # the minimum the current structure needs: what the migration writes, and what an opening calls «behind» (1.26: «Quién es
 # quién»; 1.26.8: the maintenance entries of sesiones.md, which an older plugin would count as sessions). Every structure
@@ -118,3 +121,94 @@ def puerta_de_escritura(version_plugin: str, guia: str) -> tuple:
     return False, txt, (f"Tu plugin memoria es la {version_plugin} y esta carpeta pide la {txt} o una más nueva para escribir: "
                         "puedes leer y consultar, pero no se escribe nada (ni sesiones, ni decisiones, ni documentos, ni el tablero) "
                         f"hasta que lo actualices: {RECETA_ACTUALIZAR}.")
+
+
+# ── the invitation to register (2.0.0, P77; decisionbits-product/plugin#2026-12-03-3) ────────────────────────────────
+# Once, to whoever answers for the context: when a root is mounted (skill `new`, which writes the line itself) and in the
+# first opening after updating to 2.0.0. The plugin sends nothing: the invitation is a sentence with a link. The root
+# remembers it with one line under «Versión mínima del plugin», where «Contador de uso:» lives, which `cerrar.py` writes
+# when the session that showed it closes; until then every opening of that account shows it again. Whether this
+# conversation showed it is a marker in the system's temp folder, keyed by the root's path, as the usage counter's.
+
+REGISTER_URL = "https://decisionbits.com/register"
+INVITATION_LABEL = "Invitación a registrarse"
+_INVITATION = {
+    "es": ("Para enterarte de los arreglos de seguridad, las versiones nuevas y la versión alojada de Decisionbits, "
+           "registra a {org} en " + REGISTER_URL + ". Es voluntario y el plugin no envía nada."),
+    "en": ("To hear about security fixes, new versions and the hosted version of Decisionbits, register {org} at "
+           + REGISTER_URL + ". It is optional, and the plugin sends nothing."),
+}
+_INVITED = re.compile(r"^[ \t]*[-*]?[ \t]*\**[ \t]*invitaci[oó]n a registrarse[ \t]*\**[ \t]*:", re.M | re.I)
+
+
+def invitation(org: str, lang: Pack = ES) -> str:
+    """The invitation, in the root's language, with the organization's name: one sentence and a link, under two lines."""
+    return _INVITATION.get(lang.code, _INVITATION["es"]).format(org=(org or "").strip() or "tu organización")
+
+
+def invited(guia: str) -> bool:
+    """guia.md already says when the invitation was shown («Invitación a registrarse: AAAA-MM-DD», any case, a bullet or bold)."""
+    return bool(_INVITED.search(guia or ""))
+
+
+def with_invitation_line(guia: str, date: str, lang: Pack = ES) -> str:
+    """guia.md with «Invitación a registrarse: <date>» on a line of its own at the end of «Versión mínima del plugin»,
+    after its version and after a «Contador de uso:» line, never right under the heading (the version is read from the
+    section's first paragraph); without the section, at the end of guia.md. Unchanged when the line is already there."""
+    if invited(guia):
+        return guia
+    line = f"{INVITATION_LABEL}: {date}"
+    name = _key(lang.minimum_plugin)
+    words = [w for w in name.split() if len(w) > 3]
+    heads = list(re.finditer(r"^[ \t]*#{1,6}[ \t]*(.*?)[ \t#]*$", guia, re.M))
+    for i, h in enumerate(heads):
+        k = _key(unicodedata.normalize("NFC", h.group(1)))
+        if not (k.startswith(name) or all(w in k for w in words[-2:])):
+            continue
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(guia)
+        before = guia[:end]
+        kept = before.rstrip("\r\n")
+        nl = "\r\n" if "\r\n" in guia else "\n"
+        tail = before[len(kept):] or nl
+        return kept + nl + line + tail + guia[end:]
+    nl = "\r\n" if "\r\n" in guia else "\n"
+    return (guia or "").rstrip("\r\n") + nl + nl + line + nl
+
+
+def _invitation_marker(root) -> str:
+    import hashlib, os, tempfile
+    key = hashlib.sha256(os.path.abspath(str(root)).encode("utf-8")).hexdigest()[:20]
+    return os.path.join(tempfile.gettempdir(), "decisionbits-invitacion-" + key)
+
+
+def mark_invitation_shown(root, account: str) -> None:
+    """This conversation's opening asked to show the invitation to `account`. Never raises."""
+    try:
+        with open(_invitation_marker(root), "w", encoding="utf-8") as f:
+            f.write((account or "").strip().lower())
+    except OSError:
+        pass
+
+
+def invitation_shown_to(root, max_age=None) -> str:
+    """The account an opening showed the invitation to, or «» if none. With `max_age` (seconds), only a marker written that
+    recently: the temp folder of a computer of one's own outlives a conversation, and an older marker is taken as another
+    conversation's, so the invitation shows again until a close records it."""
+    import os, time
+    path = _invitation_marker(root)
+    try:
+        if max_age is not None and time.time() - os.path.getmtime(path) > max_age:
+            return ""
+        with open(path, encoding="utf-8") as f:
+            return f.read().strip().lower()
+    except OSError:
+        return ""
+
+
+URL_REGISTRO = REGISTER_URL
+ETIQUETA_INVITACION = INVITATION_LABEL
+invitacion = invitation
+invitada = invited
+con_invitacion = with_invitation_line
+marcar_invitacion = mark_invitation_shown
+invitacion_mostrada_a = invitation_shown_to
