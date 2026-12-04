@@ -14,6 +14,12 @@ pure function paginaProyecto(D, id, ver) of the «paginas» block of view.html, 
 P59_home_without_tabs.py with a development project added here. This file keeps what P61's tests share (the sample root
 in a folder, how drawings.py and the generator are run over it, and the «D» with development): the other P61_* import
 it. That the page reads well top to bottom is left to the verification: RESUMEN.md says so.
+
+Superseded by F14B (Juanjo's board comments, 2026-12-04): the development part is now «Qué es», «Alcance», «Cómo
+funciona», «Reglas», «Prototipos» (and «Dibujos del diseño técnico» when there are drawings) and «Plan», which was «Fases
+y piezas»; the scope, the steps and the rules are looked for in their own sections, and the open items anywhere in the
+development part. A design from before 2.0.0 names what it lacks once, with no empty list; «Alcance» is no longer
+counted in that line, since it is now a section of its own (F14B_development_order.py tests its fallback).
 Usage, from the repository root: python3 -I tests/acceptance/P61_page_top_to_bottom.py (0 passes, 1 fails, 2 could not
 be set up).
 """
@@ -34,7 +40,7 @@ DELIVERABLES = "ventas/portal/entregables"
 DATA_PAGE = DELIVERABLES + "/modelo-de-datos.html"
 ARCH_PAGE = DELIVERABLES + "/arquitectura.html"
 ARCHITECTURE = DELIVERABLES + "/arquitectura.md"
-H_DEVELOPMENT = ["Qué es", "Prototipos", "Fases y piezas"]
+H_DEVELOPMENT = ["Qué es", "Alcance", "Cómo funciona", "Reglas", "Prototipos", "Plan"]   # F14B; before: Qué es, Prototipos, Fases y piezas
 DRAWING_KEYS = ("entidades", "conceptos", "componentes", "infraestructura", "grupos", "datos_disposicion",
                 "componentes_flujo", "infraestructura_contenedores", "sistema")
 
@@ -277,20 +283,24 @@ def check_data(d, problems):
 
 def check_page(h, problems, what):
     """The page of a development project with the data of dev_by_hand()."""
-    P59.check_order(problems, what, h, P59.H_PROJECT + H_DEVELOPMENT)   # the three, after «Últimas sesiones»
+    P59.check_order(problems, what, h, P59.H_PROJECT + H_DEVELOPMENT)   # after «Últimas sesiones» (F14B: six)
     no_drawing_or_tabs(problems, what, h)
     if any(t not in [x for x, _, _ in P59.headings(h)] for t in H_DEVELOPMENT):
         return   # without its sections there is nothing to look at inside: check_order() already said it
-    # «Qué es»
-    q = P59.section(h, "Qué es")
-    tq = P59.text_of(q)
-    for t in [P05.OBJETIVO] + P05.PASOS + [r["regla"] for r in P05.REGLAS] + OPEN_ITEMS:
-        if t not in tq:
-            problems.append(f"«Qué es» does not bring «{t}»")
-    items = lis(q)
+    # «Qué es» and, since F14B, «Alcance», «Cómo funciona» and «Reglas» in their own sections
+    dev = h[[s for x, s, _ in P59.headings(h) if x == "Qué es"][0]:]
+    for title, texts in (("Qué es", [P05.OBJETIVO]), ("Cómo funciona", P05.PASOS), ("Reglas", [r["regla"] for r in P05.REGLAS])):
+        tq = P59.text_of(P59.section(h, title))
+        for t in texts:
+            if t not in tq:
+                problems.append(f"«{title}» does not bring «{t}»")
+    for t in OPEN_ITEMS:
+        if t not in P59.text_of(dev):
+            problems.append(f"the development part does not bring the open item «{t}»")
+    items = lis(P59.section(h, "Alcance"))
     for t in SCOPE:
         if not any(t in i for i in items):
-            problems.append(f"«Qué es» does not bring the scope's point «{t}» as an <li>")
+            problems.append(f"«Alcance» does not bring the scope's point «{t}» as an <li>")
     # «Prototipos»: one per prototype; the one with a url, a link that opens outside
     protos = {a.get("data-proto"): (tag, a) for tag, a, _ in with_tag(P59.section(h, "Prototipos"), "data-proto")}
     for p in (PROTO_URL, PROTO_PATH):
@@ -301,15 +311,15 @@ def check_page(h, problems, what):
         if tag != "a" or a.get("href") != PROTO_URL["url"] or a.get("target") != "_blank" or "noopener" not in (a.get("rel") or "").split():
             problems.append(f"the prototype «{PROTO_URL['nombre']}» is <{tag} {a}>, not an <a href=\"{PROTO_URL['url']}\" "
                             "target=\"_blank\" rel=\"noopener\">")
-    # «Fases y piezas»
-    f = P59.section(h, "Fases y piezas")
+    # «Plan» («Fases y piezas» until F14B)
+    f = P59.section(h, "Plan")
     first = f.find("data-fase")
     date = f.find(FOLLOW_UP_DATE)
     if date < 0 or (first >= 0 and date > first):
-        problems.append(f"«Fases y piezas» does not say the follow-up's date ({FOLLOW_UP_DATE}) in its header, before the phases")
+        problems.append(f"«Plan» does not say the follow-up's date ({FOLLOW_UP_DATE}) in its header, before the phases")
     phases = {a.get("data-fase"): t for _, a, t in with_tag(f, "data-fase")}
     if sorted(phases) != ["F3", "F4"]:
-        problems.append(f"«Fases y piezas» brings data-fase {sorted(phases)}, not the two not closed [F3, F4]")
+        problems.append(f"«Plan» brings data-fase {sorted(phases)}, not the two not closed [F3, F4]")
     if "F3" in phases and not re.search(r"(?<!\d)[0-2] de 2 entregadas", phases["F3"]):
         problems.append(f"the phase F3 does not say «<n> de 2 entregadas»: «{phases['F3'][:120]}»")
     if "F4" in phases and not re.search(r"(?<!\d)0 de 1 entregadas", phases["F4"]):
@@ -320,12 +330,12 @@ def check_page(h, problems, what):
     pieces = {a.get("data-pieza"): a.get("data-estado") for _, a, _ in with_tag(f, "data-pieza")}
     for pid, state in STATES_BY_HAND.items():
         if pid not in pieces:
-            problems.append(f"«Fases y piezas» has no data-pieza=\"{pid}\"")
+            problems.append(f"«Plan» has no data-pieza=\"{pid}\"")
         elif pieces[pid] != state:
             problems.append(f"data-pieza=\"{pid}\" carries data-estado={json.dumps(pieces[pid])}, not {json.dumps(state)}")
     for pid in ("P01", "P02"):
         if pid in pieces:
-            problems.append(f"«Fases y piezas» lists {pid}, from a closed phase")
+            problems.append(f"«Plan» lists {pid}, from a closed phase")
 
 
 def scenarios(inf):
@@ -357,15 +367,16 @@ def scenarios(inf):
         tq = P59.text_of(q)
         if "Qué es" not in [t for t, _, _ in P59.headings(h)]:
             problems.append("with a design from before, the page of ventas--portal has no <h3> «Qué es»")
-        elif P05.OBJETIVO not in tq:
-            problems.append("with a design from before, «Qué es» does not bring the objective")
-        for part in ("Alcance", "Lo que está abierto"):
-            n = tq.count(part)
+        else:
+            if P05.OBJETIVO not in tq:
+                problems.append("with a design from before, «Qué es» does not bring the objective")
+            dev = h[[s for x, s, _ in P59.headings(h) if x == "Qué es"][0]:]   # F14B: the whole development part
+            n = P59.text_of(dev).count("Lo que está abierto")
             if n != 1:
-                problems.append(f"with a design without «{part}», «Qué es» says it {n} times: it must name it once, "
-                                "in the line of what is missing, with no empty section")
-        if empty_lists(q):
-            problems.append(f"with a design from before, «Qué es» brings empty lists: {empty_lists(q)}")
+                problems.append(f"with a design without «Lo que está abierto», the development part says it {n} times: it "
+                                "must name it once, in the line of what is missing, with no empty section")
+            if empty_lists(dev):
+                problems.append(f"with a design from before, the development part brings empty lists: {empty_lists(dev)}")
     # without the data yet (D.desarrollo without the project, or D without «desarrollo»): a loading line and no error
     for D, what in ((d_with_development(None), "without D.desarrollo[ventas--portal]"),
                     (d_with_development(None, with_key=False), "without D.desarrollo")):
