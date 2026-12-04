@@ -2,7 +2,7 @@
 
 Decisionbits Local is your organization's memory: a working method and per-project documentation that AI reads and teams build on. Its skills write and maintain a shared folder structure (Google Drive, OneDrive, iCloud or any other), with sessions, decisions and deliverables in Markdown, so that the folder is the memory AI reads before it helps anyone.
 
-What it writes in your folder is in Spanish. Since version 2.0.0 the skills have English names, and their text is moving to English; `review` and `development` already are.
+What it writes in your folder is in Spanish. Since version 2.0.0 its skills, scripts and texts are in English.
 
 ## Install
 

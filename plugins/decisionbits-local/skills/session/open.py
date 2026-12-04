@@ -1611,7 +1611,7 @@ for folder_, where_ in ((pc, "este proyecto"), (_F(active_area), f"el área {act
         m_ = CONFLICT.match(n_)
         if m_ and (folder_ / (m_.group("base") + ".md")).is_file():
             warnings.insert(0, f"Copia en conflicto en {where_}: «{n_}» junto a «{m_.group('base')}.md». Drive guardó dos versiones porque dos personas "
-                             f"escribieron a la vez; se juntan antes de seguir, como dice «Copias en conflicto» en close.md.")
+                             f"escribieron a la vez; se juntan antes de seguir, como dice «Copies in conflict» en close.md.")
 
 ctx = read(ROOT / "base" / "contexto.md")
 fc = front_matter(ctx)[0].get("actualizado") if ctx else None

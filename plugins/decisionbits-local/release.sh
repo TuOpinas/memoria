@@ -63,10 +63,10 @@ if [ -z "$HOOK_OUTPUT" ] || ! printf '%s' "$HOOK_OUTPUT" | grep -q 'Antes de gua
   echo "The start hook does not inject the instructions block (did the block's first or last line change in setup.md?). Fix it before publishing." >&2; exit 1
 fi
 # a single sentence for when the board is updated: if «al cerrar sesión» comes back to the places that copied it, it warns
-OLD_PHRASE="se pone al día (cada vez que|al) (su dueño )?cierr|puesta al d[ií]a al cerrar cada sesi|se regenera cada vez que esa persona cierra|(tablero|p[aá]gina) se pone al d[ií]a sola|al d[ií]a sola al abrir|al abrirlo tras un cierre|abre despu[eé]s de cerrar|lanza al abrirse"
+OLD_PHRASE="se pone al día (cada vez que|al) (su dueño )?cierr|puesta al d[ií]a al cerrar cada sesi|se regenera cada vez que esa persona cierra|(tablero|p[aá]gina) se pone al d[ií]a sola|al d[ií]a sola al abrir|al abrirlo tras un cierre|abre despu[eé]s de cerrar|lanza al abrirse|(is|gets) (brought )?up to date (each time|every time|when) [^.]{0,40}clos|updated (each time|every time|when) [^.]{0,40}clos|(board|page) (is brought up to date|updates) (by )?itself|up to date by itself"
 OLD_FOUND="$( { grep -nE "$OLD_PHRASE" "$PLUGIN_DIR/skills/board/SKILL.md" "$PLUGIN_DIR/skills/conventions/setup.md" "$PLUGIN_DIR/skills/new/SKILL.md" "$PLUGIN_DIR/skills/board/view.html" "$PLUGIN_DIR/skills/board-task/SKILL.md" "$PLUGIN_DIR/skills/board/regenerate.md" "$PLUGIN_DIR/skills/session/SKILL.md" "$PLUGIN_DIR/skills/session/close.md"; sed -n '1,/^## Versiones/p' "$README" | grep -nE "$OLD_PHRASE" | sed 's/^/README.md:/'; } 2>/dev/null || true)"
 if [ -n "$OLD_FOUND" ]; then
-  echo "Someone wrote again that the board is updated when a session closes; the canonical sentence lives in the rule «Se pone al día» of skills/board/SKILL.md:" >&2; printf '%s\n' "$OLD_FOUND" >&2; exit 1
+  echo "Someone wrote again that the board is updated when a session closes; the canonical sentence lives in the rule «It is brought up to date when whoever set it up asks» («Se pone al día cuando quien lo montó lo pide») of skills/board/SKILL.md:" >&2; printf '%s\n' "$OLD_FOUND" >&2; exit 1
 fi
 if ! grep -q "Versión del método: \*\*$CONTRACT_VER\*\*" "$CONTRACT"; then
   echo "The contract does not declare version $CONTRACT_VER. Fix it before publishing." >&2; exit 1

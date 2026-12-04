@@ -1,6 +1,6 @@
 # Etiqueta cada versión del plugin al llegar a main, sin que nadie lo haga a mano.
 # Las sesiones descargan los scripts del tablero desde la etiqueta v<versión> (skill board,
-# «Los archivos del plugin en la computadora»); sin ella caen a main, que deja de coincidir
+# «The plugin's files on the computer»); sin ella caen a main, que deja de coincidir
 # en cuanto main avanza. Si la etiqueta ya existe, no hace nada.
 name: Etiquetar la versión
 on:

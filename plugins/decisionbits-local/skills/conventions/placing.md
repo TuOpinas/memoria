@@ -12,7 +12,7 @@ If the project the material belongs to is restricted, all of it goes inside its 
 
 ## The questions, in order
 
-Stop at the first yes. They apply the contract: the one door of `fuentes/` (section 1), what separates a deliverable from the workshop (section 3), sensitive material (section 1, «Material sensible»).
+Stop at the first yes. They apply the contract: the one door of `fuentes/` (section 1), what separates a deliverable from the workshop (section 3), sensitive material (section 1, «Sensitive material»).
 
 1. **Is it a link?** A row in the project's `fuentes/inventario.md`: what it is, the link, what to keep in mind. The file is created with its table if it does not exist. No copy of the page unless the person asks.
 2. **Did someone outside the project's team produce it?** Exports, third-party PDFs, transcripts, emails, screenshots, and also a document that arrives already shaped as a deliverable. To the project's `fuentes/`, with a readable name, never edited, and no copy anywhere else in the root; if it is to be used as is, the deliverable is the document that cites it. Before saving, the signs of confidential information are checked: if there are any, I say so and propose the same project's `restringido/`, with its row in the public inventory; nothing moves without the yes. If the source already exists in another project of the area, the original is cited.

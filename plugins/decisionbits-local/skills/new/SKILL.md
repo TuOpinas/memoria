@@ -36,7 +36,7 @@ The other questions of each level are asked together, in one batch, in plain lan
 
 ## Adding someone who collaborates
 
-Whoever writes in an area or a project without being its responsible (`conventions`, section 1, «Quién colabora»). Ask for name and surname and the account they work with the AI with; without an account they are not declared, because it is what tells who writes. One sentence does it all: «añade a [nombre] con [correo] como colaborador de [área o proyecto]».
+Whoever writes in an area or a project without being its responsible (`conventions`, section 1, «Who collaborates»). Ask for name and surname and the account they work with the AI with; without an account they are not declared, because it is what tells who writes. One sentence does it all: «añade a [nombre] con [correo] como colaborador de [área o proyecto]».
 
 **With «Quién es quién» in `guia.md`** (roots mounted since 1.25):
 
@@ -54,7 +54,7 @@ In all three cases, remind in one line of the permission missing in the shared f
 
 Only if the folder has no `guia.md`. Done once per organization.
 
-Before mounting, look at where the folder lives. If it is going to be shared and is in Google Drive, recommend a shared drive of the organization and explain in two lines why, and how to give the permissions, as «La carpeta en Google Drive» in `setup.md` says; if the organization has no Google Workspace, a folder in the «Mi unidad» of whoever administers. Warn that on Windows a shared drive is streamed and not copied to disk, so it should be tried on one computer before adding the team. And say that everyone who will work in it needs the plugin `memoria` 1.25 or later: the root is born with «Quién es quién», and an earlier plugin would not know who writes in each area.
+Before mounting, look at where the folder lives. If it is going to be shared and is in Google Drive, recommend a shared drive of the organization and explain in two lines why, and how to give the permissions, as «The folder in Google Drive» in `setup.md` says; if the organization has no Google Workspace, a folder in the «Mi unidad» of whoever administers. Warn that on Windows a shared drive is streamed and not copied to disk, so it should be tried on one computer before adding the team. And say that everyone who will work in it needs the plugin `memoria` 1.25 or later: the root is born with «Quién es quién», and an earlier plugin would not know who writes in each area.
 
 ## The four questions
 
@@ -63,7 +63,7 @@ Before mounting, look at where the folder lives. If it is going to be shared and
 3. ¿Qué sistemas usáis a diario? Nombre y para qué, aunque sea una lista rápida
 4. ¿Hay ya una primera área con la que empezar, y de quién es?
 
-And one more, always asked because everything restricted hangs on it: «¿quién administra la carpeta compartida?». It has to be the organization's responsible or a person of their full trust, because whoever administers can remove any restriction; and it is the same person who answers for the context and owns the folder in Drive (contract, section 1, «Permisos en la carpeta compartida»). If they answer two different names, say it is one person and ask which. And the organization's time zone, if it is not Mexico City's (for example, Europe/Madrid): it goes in the «Zona horaria:» line of `guia.md`; if nobody says it, write America/Mexico_City.
+And one more, always asked because everything restricted hangs on it: «¿quién administra la carpeta compartida?». It has to be the organization's responsible or a person of their full trust, because whoever administers can remove any restriction; and it is the same person who answers for the context and owns the folder in Drive (contract, section 1, «Permissions in the shared folder»). If they answer two different names, say it is one person and ask which. And the organization's time zone, if it is not Mexico City's (for example, Europe/Madrid): it goes in the «Zona horaria:» line of `guia.md`; if nobody says it, write America/Mexico_City.
 
 ## What I write and where
 
@@ -126,7 +126,7 @@ primera vez que alguien con una versión nueva del plugin abre sesión o pone al
 Invitación a registrarse: AAAA-MM-DD
 ```
 
-**2. `metodo.md`.** An exact copy of the plugin's `metodo.md`, which is at the root of the plugin's folder, two levels above this skill, written in the root as «Los archivos del plugin en la computadora» in the `board` skill says (straight from the plugin with `device_commit_files`, never pasted). Not one line is edited: its first line carries the version and is what `session` compares when opening.
+**2. `metodo.md`.** An exact copy of the plugin's `metodo.md`, which is at the root of the plugin's folder, two levels above this skill, written in the root as «The plugin's files on the computer» in the `board` skill says (straight from the plugin with `device_commit_files`, never pasted). Not one line is edited: its first line carries the version and is what `session` compares when opening.
 
 **3. `base/contexto.md`.** A skeleton with the sections, each with its gap marked, for the context responsible to fill in their first session:
 
@@ -271,11 +271,11 @@ Sesión de: Ana Pérez · plugin <la versión del plugin>
 
 **5. The three folders** `entregables/`, `taller/` and `fuentes/`, empty. Without a console on the computer they are created with the Google Drive connector (annex `no-console.md` of `conventions`); without the connector, they appear with their first file.
 
-**6. The existing material** is moved to `fuentes/` with readable names, if the user has it at hand. If not, it stays as a next step. Links go to `fuentes/inventario.md`, one row per link; that file is only created if there are rows. Before saving each file, check whether it shows signs of confidential information (the list is in `conventions`, section 1, «Material sensible»); if it does, say so and propose taking it to `restringido/` with its row in the public `inventario.md`. The user decides.
+**6. The existing material** is moved to `fuentes/` with readable names, if the user has it at hand. If not, it stays as a next step. Links go to `fuentes/inventario.md`, one row per link; that file is only created if there are rows. Before saving each file, check whether it shows signs of confidential information (the list is in `conventions`, section 1, «Sensitive material»); if it does, say so and propose taking it to `restringido/` with its row in the public `inventario.md`. The user decides.
 
 **7. The project's line in the `Proyectos` block of `area.md`**: `` `nombre-del-proyecto/` — qué es ``, with no deliverables under it because none is vigente yet. It is the only thing touched in `area.md`.
 
-**8. If it builds software**, the `## Desarrollo` section at the end of `proyecto.md`, after `Quién participa`, in the form of `writing.md` (section 3, «Un proyecto de desarrollo»): its five keys («Repositorios», «Diseño», «Prototipos», «Acepta», «Construye») with what is already known (people as `Nombre Apellido (correo, @usuario)`) or `por crear`. Then offer, in one line, to create the design from the plugin's template (`skills/development/templates/design.md`) in `entregables/diseno.md`, as a draft with its `aportacion`, and to put its path in the section; the architecture and the plan are generated from the design and its prototypes when they are approved (skill `development`). The `CLAUDE.md` and the configuration are not created here.
+**8. If it builds software**, the `## Desarrollo` section at the end of `proyecto.md`, after `Quién participa`, in the form of `writing.md` (section 3, «A development project»): its five keys («Repositorios», «Diseño», «Prototipos», «Acepta», «Construye») with what is already known (people as `Nombre Apellido (correo, @usuario)`) or `por crear`. Then offer, in one line, to create the design from the plugin's template (`skills/development/templates/design.md`) in `entregables/diseno.md`, as a draft with its `aportacion`, and to put its path in the section; the architecture and the plan are generated from the design and its prototypes when they are approved (skill `development`). The `CLAUDE.md` and the configuration are not created here.
 
 ## What I answer when done
 

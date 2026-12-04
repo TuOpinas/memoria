@@ -26,7 +26,7 @@ Four checks, settled with the person in two or three lines, not an interrogation
 
 **Where does each thing come from?** Every claim that is not obvious traces to a file in `basado_en`. If something important comes only from today's conversation, it is first saved as a note in `taller/` and then cited: what lives only in the chat is lost. Every figure carries its date or source in the same paragraph.
 
-**Is there something not everyone should see?** If the material shows signs of confidential information (contract, section 1, «Material sensible»), I say so and propose taking it to `restringido/` with its row in the public inventory, and leaving in the deliverable only what is aggregated or anonymized. A deliverable is public surface: the person decides.
+**Is there something not everyone should see?** If the material shows signs of confidential information (contract, section 1, «Sensitive material»), I say so and propose taking it to `restringido/` with its row in the public inventory, and leaving in the deliverable only what is aggregated or anonymized. A deliverable is public surface: the person decides.
 
 ## What I write
 
