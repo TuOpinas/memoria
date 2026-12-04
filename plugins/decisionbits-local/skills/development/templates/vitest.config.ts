@@ -1,6 +1,6 @@
-// Ejemplo de CONFIG con «CORREDOR: vitest» (kit de desarrollo): va en la carpeta de las pruebas de aceptación
-// (tests/aceptacion/vitest.config.ts) y no lee nada de fuera de ella. envDir: los .env de la raíz no entran.
-// Si el package.json no lleva "type": "module", sirve igual con el nombre vitest.config.mts.
+// Example of CONFIG with «CORREDOR: vitest» (development kit): it goes in the acceptance tests folder
+// (tests/aceptacion/vitest.config.ts) and reads nothing from outside it. envDir: the root's .env files do not come in.
+// If package.json does not carry "type": "module", it works the same named vitest.config.mts.
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -8,5 +8,5 @@ const aqui = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
   envDir: aqui,
-  test: { dir: aqui }, // dir: el control pasa «--root .»
+  test: { dir: aqui }, // dir: the control passes «--root .»
 });

@@ -9,7 +9,7 @@ sesión lo apunta en guia.md («Invitación a registrarse: AAAA-MM-DD», bajo «
 cada «conversación» de estas pruebas es una carpeta temporal (TMPDIR) propia.
 
 - S1 (esencial) · A new root invites once. La plantilla de guia.md de skills/new/SKILL.md lleva, bajo «## Versión mínima
-  del plugin», «Invitación a registrarse: AAAA-MM-DD»; «Qué respondo al terminar» lleva la invitación, para quien responde
+  del plugin», «Invitación a registrarse: AAAA-MM-DD»; «What I answer when done» lleva la invitación, para quien responde
   por el contexto, con el enlace, en dos líneas como mucho y con el mismo texto que la apertura. Nada sale del
   contenedor: skills/new/ no tiene scripts, y una apertura que invita no pide más que las dos descargas de P78.
 - S2 (esencial) · The responsible's first opening with 2.0.0 invites once. La mínima y la completa de Ana (contexto común),
@@ -256,8 +256,8 @@ def plantilla_guia(texto):
 
 
 def al_terminar_raiz(texto):
-    """«Qué respondo al terminar» del nivel 1 (la raíz): la primera, hasta la raya que abre el nivel 2."""
-    m = re.search(r"^## Qué respondo al terminar\n(.*?)(?=^---\s*$|^# Nivel 2)", texto, re.M | re.S)
+    """«What I answer when done» del nivel 1 (la raíz): la primera, hasta la raya que abre el nivel 2."""
+    m = re.search(r"^## What I answer when done\n(.*?)(?=^---\s*$|^# Level 2)", texto, re.M | re.S)
     return m.group(1) if m else None
 
 
@@ -280,17 +280,17 @@ def raiz_nueva_invita(p):
         p.append("la sección «Versión mínima del plugin» de la plantilla no lleva «Invitación a registrarse: AAAA-MM-DD»")
     respuesta = al_terminar_raiz(texto)
     if respuesta is None:
-        raise Montaje("skills/new/SKILL.md no tiene «## Qué respondo al terminar» del nivel 1")
+        raise Montaje("skills/new/SKILL.md no tiene «## What I answer when done» del nivel 1")
     textos = invitacion_en(respuesta)
     de_skill = None
     if len(textos) != 1:
-        p.append(f"«Qué respondo al terminar» no lleva entre «» una invitación con {URL} ({len(textos)})")
+        p.append(f"«What I answer when done» no lleva entre «» una invitación con {URL} ({len(textos)})")
     else:
         de_skill = textos[0]
         if not cabe(de_skill):
             p.append(f"la invitación de new no cabe en dos líneas ({len(de_skill)} caracteres)")
         parrafo = next((x for x in respuesta.split("\n\n") if de_skill in x), "")
-        if not re.search(r"contexto", parrafo, re.I):
+        if not re.search(r"context", parrafo, re.I):
             p.append("el párrafo de la invitación en new no dice que va a quien responde por el contexto")
     # la apertura que invita: el mismo texto, y no pide más que las dos descargas del contador (P78)
     raiz = raiz_nueva()
@@ -385,7 +385,7 @@ def nunca_migrar(p):
     if not de_apertura:
         p.append("la apertura no trae la invitación: no hay texto que mirar")
     if not de_skill:
-        p.append("«Qué respondo al terminar» de new no trae la invitación: no hay texto que mirar")
+        p.append("«What I answer when done» de new no trae la invitación: no hay texto que mirar")
     for que, textos in (("la de la apertura", de_apertura), ("la de new", de_skill)):
         for t in textos:
             for termino in TERMINOS:
