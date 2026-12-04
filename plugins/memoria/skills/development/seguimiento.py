@@ -344,7 +344,8 @@ def outside_plan(repos, since, plan_ids):
 
 # ---------- the entry ----------
 def entry(date, asked_by, since, plan, st, published, outside, unread, accepts_known, prs=None):
-    titles = {p["id"]: p.get("titulo") or "" for p in plan["piezas"]}
+    # a «|» in a title would shift the table's cells for every reader: it goes as «/»
+    titles = {p["id"]: (p.get("titulo") or "").replace("|", "/") for p in plan["piezas"]}
     prs = prs or {}
     L = [f"## {date}", f"Pidió: {asked_by or 'sin decir'} · desde: {since or 'el principio'}", "",
          "| Pieza | Estado | Pull request |", "|---|---|---|"]
