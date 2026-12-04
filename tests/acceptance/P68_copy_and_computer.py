@@ -165,7 +165,7 @@ def copia_por_rondas(raiz, activo, p):
             p.append(f"mirror.py rutas salió con {rc}: {corto(out)}")
             return copia, pedidas
         rutas = [l.strip() for l in out.splitlines() if l.strip()]
-        if rutas == ["COMPLETA"]:
+        if rutas == ["COMPLETE"]:
             break
         pedidas += rutas
         for r in rutas:
@@ -189,7 +189,7 @@ def apertura_sobre_la_copia(p):
     rc, out = corre(ABRIR, copia, CAMPANA, "--cuenta", ANA, "--sin-fechas")
     if rc != 0:
         p.append(f"open.py sobre la copia salió con {rc}: {corto(out)}")
-    if not re.search(r"Le afecta una decisión de ventas/feria", bloque(out, "AVISOS")):
+    if not re.search(r"Le afecta una decisión de ventas/feria", bloque(out, "WARNINGS")):
         p.append(f"la decisión de ventas/feria, cerrada, no avisa a ventas/campana: AVISOS dice «{bloque(out, 'AVISOS')[:400]}»")
     # el área archivada que no llegó a la copia (la mínima no trae _ARCHIVO) sale como archivada, nunca como que falta
     copia2 = raiz.parent / "copia2" / "Prueba"

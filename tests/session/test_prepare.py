@@ -25,17 +25,17 @@ def prep(*a):
 print("prepare.py")
 c, o, _ = prep("$HOME/memoria", "skills/session/open.py")
 lineas = dict(l.split(" ", 1) for l in o.strip().split("\n"))
-ok(c == 0 and set(lineas) == {"VERSION", "METODO", "DESCARGA", "REINTENTO"}, "imprime VERSION, METODO, DESCARGA y REINTENTO (sin METODO_DESCARGA desde la 1.25.1: el método se escribe con device_commit_files)")
-ok('mkdir -p "$HOME/memoria"' in lineas["DESCARGA"], "deja $HOME sin expandir, entre comillas dobles, para que se expanda en la computadora")
-ok("/v" + lineas["VERSION"] + "/plugins/decisionbits-local/skills/session/open.py" in lineas["DESCARGA"] and "/main/plugins/decisionbits-local/" in lineas["REINTENTO"], "DESCARGA va a la etiqueta de la versión y REINTENTO a main")
+ok(c == 0 and set(lineas) == {"VERSION", "METHOD", "DOWNLOAD", "RETRY"}, "imprime VERSION, METODO, DESCARGA y REINTENTO (sin METODO_DESCARGA desde la 1.25.1: el método se escribe con device_commit_files)")
+ok('mkdir -p "$HOME/memoria"' in lineas["DOWNLOAD"], "deja $HOME sin expandir, entre comillas dobles, para que se expanda en la computadora")
+ok("/v" + lineas["VERSION"] + "/plugins/decisionbits-local/skills/session/open.py" in lineas["DOWNLOAD"] and "/main/plugins/decisionbits-local/" in lineas["RETRY"], "DESCARGA va a la etiqueta de la versión y REINTENTO a main")
 # comprimido (revisión de la 1.25.2, hallazgo 4): raw.githubusercontent.com sirve gzip, y cada script lleva context_core
-ok(all(l.count("curl -sfL --compressed ") == l.count("curl ") for l in (lineas["DESCARGA"], lineas["REINTENTO"])), "cada descarga pide el archivo comprimido (curl --compressed)")
-ok(lineas["METODO"] == (PLUGIN / "metodo.md").read_text(encoding="utf-8").split("\n")[0], "METODO es la primera línea del metodo.md del plugin")
+ok(all(l.count("curl -sfL --compressed ") == l.count("curl ") for l in (lineas["DOWNLOAD"], lineas["RETRY"])), "cada descarga pide el archivo comprimido (curl --compressed)")
+ok(lineas["METHOD"] == (PLUGIN / "metodo.md").read_text(encoding="utf-8").split("\n")[0], "METODO es la primera línea del metodo.md del plugin")
 
 tmp = pathlib.Path(tempfile.mkdtemp())
 d = tmp / "destino"
 c, o, _ = prep(str(d), "skills/session/open.py")
-cmd = o.split("DESCARGA ", 1)[1].split("\n")[0]
+cmd = o.split("DOWNLOAD ", 1)[1].split("\n")[0]
 d.mkdir()
 shutil.copy(PLUGIN / "skills/session/open.py", d / "open.py")
 shutil.copytree(PLUGIN / "lib" / "context_core", d / "context_core", ignore=shutil.ignore_patterns("__pycache__"))

@@ -12,7 +12,7 @@
 - Nobody else is asked. Dado an account that is not in «Construye», Cuando the session opens, Entonces the opening
   connects nothing and asks nothing, as P35 says.
 
-Los tres se prueban por la instrucción que da la «=== RESPUESTA» de la apertura (plugins/decisionbits-local/skills/session/open.py)
+Los tres se prueban por la instrucción que da la «=== RESPONSE» de la apertura (plugins/decisionbits-local/skills/session/open.py)
 con --cuenta, como P35, sobre la raíz de muestra de P05_readers.py (el portal, con «Repositorios: muestra/portal» en
 lugar de `TuOpinas/memoria`), con los roles de P35: acepta Marta, audita Pablo, construye y administra Ana. Lo que la
 conversación hace con esa instrucción (preguntar en una línea, reintentar una vez con el sí, seguir sin el repositorio
@@ -30,11 +30,11 @@ PROYECTO_MD, GUIA = "ventas/portal/proyecto.md", "guia.md"
 PREGUNTA = "¿Conecto el repositorio?"
 # Lo que el paso dice de cuándo se pregunta (sin distinguir mayúsculas): el control de permisos rechaza («rechaza»,
 # «rechace»…)
-CUANDO = ("control de permisos", "rechaz")
+CUANDO = ("permission control", "reject")
 # Lo que se hace con el sí: se llama a la herramienta una vez más (una de estas)
-OTRA_VEZ = ("una vez más", "otra vez", "de nuevo")
+OTRA_VEZ = ("once more", "again")
 # Lo de hoy (P23): un repositorio que no se puede conectar se dice con el motivo
-HOY = ("no se puede conectar", "motivo")
+HOY = ("cannot be connected", "reason")
 
 ANA, MARTA, PABLO, OTRA = "ana@muestra.mx", "marta@muestra.mx", "pablo@muestra.mx", "otra@muestra.mx"
 # Los roles de P35 (P35_write_only_for_the_builder.py no se puede importar: corre sus escenarios al cargarse)

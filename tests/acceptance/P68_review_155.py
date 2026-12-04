@@ -166,16 +166,16 @@ def fecha_de_la_pausa(p):
                           ("ventas/sigue", "dice en la frase siguiente que se revisa el 2099-01-15"),
                           ("ventas/lineas", "dice en la línea de abajo que se revisa el 2099-01-15")):
         rc, out = corre(ABRIR, raiz, proyecto, "--cuenta", ANA, "--sin-fechas")
-        if not bloque(out, "AVISOS") and rc != 0:
+        if not bloque(out, "WARNINGS") and rc != 0:
             p.append(f"open.py {proyecto} salió con {rc}: {corto(out)}")
-        if any("parado" in l.lower() for l in bloque(out, "AVISOS").splitlines()):
+        if any("parado" in l.lower() for l in bloque(out, "WARNINGS").splitlines()):
             p.append(f"{proyecto}, en pausa que {que}, recibe el aviso de proyecto parado")
     # una frase siguiente que habla de otra cosa no da la fecha de la pausa (revisión de #160)
     rc, out = corre(ABRIR, raiz, "ventas/otra", "--cuenta", ANA, "--sin-fechas")
-    if not [l for l in bloque(out, "AVISOS").splitlines() if "parado" in l.lower()]:
+    if not [l for l in bloque(out, "WARNINGS").splitlines() if "parado" in l.lower()]:
         p.append("ventas/otra, en pausa sin fecha de revisión (la frase siguiente habla del contrato), no recibe el aviso de proyecto parado")
     rc, out = corre(ABRIR, raiz, "ventas/vencida", "--cuenta", ANA, "--sin-fechas")
-    av = [l for l in bloque(out, "AVISOS").splitlines() if "parado" in l.lower()]
+    av = [l for l in bloque(out, "WARNINGS").splitlines() if "parado" in l.lower()]
     if not av:
         p.append(f"ventas/vencida, cuya revisión ({hoy(5)}) ya pasó, no recibe el aviso de proyecto parado (salió con {rc})")
     elif hoy(5) not in av[0]:

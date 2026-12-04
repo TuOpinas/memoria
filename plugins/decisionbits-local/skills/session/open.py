@@ -15,15 +15,15 @@ mode, at the end, also when opening a project, because the first answer of the c
 Without a project it prints level 0 (first line of metodo.md and guia.md) and the list of projects of
 each readable area, to know which one is opened. With a project it adds level 1 (the Proyectos block of its area, proyecto.md
 with its first ten next steps and the count of the rest, the five most recent decisions and the three most recent sessions, the
-headers of entregables/), the INVENTARIO of what it did not print (how many entries the records have and how much they weigh with
+headers of entregables/), the INVENTORY of what it did not print (how many entries the records have and how much they weigh with
 their archives, the notes of taller/ and the review reports with their size and the five most recent notes by their
 header, the rows of fuentes/inventario.md: 1.26.3) and the opening warnings: decisions of
 other projects that name it in «Afecta a:», deliverables out of date or in an old draft, work without a session, decisions
 written after the last entry of the log (1.26.4: a session that was not closed), notes of
 taller that nothing in the project cites (1.26.3) and the date of base/contexto.md. With --cuenta it says which areas are that account's. With --plugin it compares the version and the
 fingerprint of the root's metodo.md with the plugin's, numerically («1.14.10» is greater than «1.14.9»), and says the verdict:
-RAIZ ATRASADA (the plugin's is copied), AL DIA, PLUGIN ATRASADO (nothing is copied and a warning is given) or MISMA VERSION, HUELLA
-DISTINTA (not touched). The script makes the comparison, not whoever reads it.
+ROOT BEHIND (the plugin's is copied), UP TO DATE, PLUGIN BEHIND (nothing is copied and a warning is given) or SAME VERSION,
+DIFFERENT FINGERPRINT (not touched). The script makes the comparison, not whoever reads it.
 
 It never opens taller/, fuentes/, restringido/ or base/ (except the header of contexto.md; of taller/ of the
 active project it only looks at dates, sizes and headers, and of fuentes/ dates and the rows of its inventory), nor the sessions of other projects, nor the projects that are not in their
@@ -35,13 +35,13 @@ With --sin-fechas it runs on a copy in the container (since 2.0.0, every complet
 shared-memory/plugin-memoria#2026-12-01-14: mirror.py builds the copy and its file
 dates are the copy's, not the computer's). It uses no file date: it does not give the warning of work without a session
 by dates, but the instant from which to look at it in the computer's listing (device_list_dir, mtimeMs), and in
-REGISTROS it only gives the size. With --listado <file> (the result of a recursive device_list_dir of the
+RECORDS it only gives the size. With --listado <file> (the result of a recursive device_list_dir of the
 project's folder, saved as is in a file in the container) it computes the warning of work without a session itself, with date and time in the
-organization's zone, as on the computer: nobody compares milliseconds by hand; and REGISTROS gives the last write of
+organization's zone, as on the computer: nobody compares milliseconds by hand; and RECORDS gives the last write of
 each record according to the listing, with «hace N minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto» if
 it was less than an hour ago (2.0.0, P66). With --outputs <file> (the
 recursive device_list_dir of «Claude outputs», saved the same way) it gives what is loose there with its dates, as with a console. With
---sin-fechas and the root behind, it leaves the plugin's metodo.md in a new output folder of the container and the RESPUESTA
+--sin-fechas and the root behind, it leaves the plugin's metodo.md in a new output folder of the container and the RESPONSE
 says with which device_commit_files to write it: it is the only thing it writes, and outside the root (1.24.9).
 
 The minimal opening always runs this way, in the container on a copy (1.24.9): nothing downloaded is run on the
@@ -98,20 +98,20 @@ if ROOT is not None and not (ROOT / "guia.md").is_file():
     if _candidates:
         sys.argv[1] = str(_candidates[0]); ROOT = _candidates[0]; ROOT_RESOLVED = True
     elif len(_roots) > 1:
-        sys.exit("Esa ruta no existe en esta consola y hay varias raíces bajo $HOME/mnt: " + ", ".join(d.name for d in _roots) + ". Pasa la de $HOME/mnt/<nombre>.")
+        sys.exit("That path does not exist in this console and there are several roots under $HOME/mnt: " + ", ".join(d.name for d in _roots) + ". Pass the one of $HOME/mnt/<name>.")
 if ROOT is not None and not (ROOT / "guia.md").is_file() and len(sys.argv) > 1 and not sys.argv[1].startswith("-"):
     # what the opening needs to know, in a recognizable line (1.24.8): the conversation does not have to check first
     # whether the folder is a root or whether the console sees it
     _mnt = pathlib.Path(os.path.expanduser("~")) / "mnt"
     _mounted = _mnt.is_dir() and any(d.name == ROOT.name or d.name.endswith("--" + ROOT.name) for d in _mnt.glob("*"))
     if _mounted or ROOT.is_dir():
-        print(f"NO ES RAIZ: {ROOT.name} no tiene guia.md y metodo.md en su primer nivel. No es una memoria: no se dice nada de esto.")
+        print(f"NOT A ROOT: {ROOT.name} does not have guia.md and metodo.md at its first level. It is not a memory: say nothing about it.")
     else:
-        print(f"SIN CONSOLA: esta consola no ve {ROOT.name}. La sesión se abre en el contenedor sobre una copia, como dice «Open the session» de la skill session; "
-              "si la carpeta es una memoria se sabe trayendo guia.md y metodo.md con device_stage_files.")
+        print(f"NO CONSOLE: this console does not see {ROOT.name}. The session opens in the container on a copy, as «Open the session» of the session skill says; "
+              "whether the folder is a memory is known by staging guia.md and metodo.md with device_stage_files.")
     sys.exit(0)
 if ROOT is None or not (ROOT / "guia.md").is_file():
-    sys.exit("Uso: open.py <raiz> [<area>/<proyecto> o su título] [--cuenta <correo>] [--plugin \"<primera línea del metodo.md del plugin>\"] [--sin-fechas [--listado <archivo>]] [--minima] [--origen \"<ruta de la raíz en la computadora>\"]  (la raíz es la carpeta con guia.md y metodo.md: en esta consola, la de $HOME/mnt/ que se llama como el último tramo de la ruta que da get_device_info, o «<padre>--<tramo>»)")
+    sys.exit("Usage: open.py <raiz> [<area>/<proyecto> or its title] [--cuenta <email>] [--plugin \"<first line of the plugin's metodo.md>\"] [--sin-fechas [--listado <file>]] [--minima] [--origen \"<path of the root on the computer>\"]  (the root is the folder with guia.md and metodo.md: in this console, the one in $HOME/mnt/ named like the last segment of the path get_device_info gives, or «<parent>--<segment>»)")
 args = [a for a in sys.argv[2:]]
 ACCOUNT = None
 if "--cuenta" in args:
@@ -138,7 +138,7 @@ if "--listado" in args:
 ACTIVE = " ".join(args).strip().strip("/") if args and not MINIMAL else None   # a title of several words, also without quotes (1.32.3)
 ZONE_WARNING = None
 VERDICT, ROOT_VERSION, VERSION_PLUGIN = None, None, None
-TO_SAY = []          # «warning to say» of CUENTA: one row of the box each (1.24.8)
+TO_SAY = []          # «warning to say» of ACCOUNT: one row of the box each (1.24.8)
 _READ_CACHE = {}
 
 
@@ -304,8 +304,8 @@ def with_steps_trimmed(text, n=PRINTED_STEPS):
     k = len(steps) - n
     # text that is not a step nor indented below one (a paragraph at the end of the section): it is said that it remains
     loose_text = any(l.strip() and not l[:1].isspace() and not re.match(r"^(?:[-*+]|\d+[.)])\s", l) for l in lines[steps[n]:])
-    body += (f"\n- … y {k} {'paso' if k == 1 else 'pasos'} más en proyecto.md{', con texto debajo' if loose_text else ''}, sin imprimir: "
-               "se leen cuando la pregunta los pide, y enteros antes de revisar los pasos al cerrar.\n")
+    body += (f"\n- … and {k} more {'step' if k == 1 else 'steps'} in proyecto.md{', with text below' if loose_text else ''}, not printed: "
+               "they are read when the question asks for them, and whole before reviewing the steps at the close.\n")
     return text[:m.start(1)] + body + ("\n" if m.end(1) < len(text) else "") + text[m.end(1):]
 
 
@@ -435,13 +435,13 @@ try:
     with open(ROOT / "metodo.md", encoding="utf-8-sig", errors="replace") as f_:
         method_line = f_.readline().strip()
 except OSError:
-    method_line = "(sin metodo.md)"
+    method_line = "(no metodo.md)"
 guide = read(ROOT / "guia.md") or ""
-print("=== METODO (primera línea)")
+print("=== METHOD (first line)")
 print(method_line)
 if ROOT_RESOLVED:   # the computer's path was passed: say which is the console's, which is the one valid for reading and writing
-    print(f"RAIZ: {ROOT} · la carpeta en esta consola; todo lo que se lea o escriba aquí va con esta ruta, nunca con la de get_device_info")
-print(f"HOY: {TODAY.isoformat()} · zona {getattr(TZ, 'key', TZ)} · la fecha de todo lo que se escribe hoy en la carpeta; no la del reloj de la consola ni del contenedor, que van en UTC")
+    print(f"ROOT: {ROOT} · the folder in this console; everything read or written here goes with this path, never with the one of get_device_info")
+print(f"TODAY: {TODAY.isoformat()} · zone {getattr(TZ, 'key', TZ)} · the date of everything written today in the folder; not that of the console's or the container's clock, which are in UTC")
 
 def version_fingerprint(line):
     """(version tuple, fingerprint) of a first line of metodo.md; (None, None) if it does not have them."""
@@ -452,40 +452,40 @@ def version_fingerprint(line):
 if PLUGIN is not None:
     vr, hr = version_fingerprint(method_line)
     vp, hp = version_fingerprint(PLUGIN)
-    as_text = lambda v: ".".join(map(str, v)) if v else "sin versión"
+    as_text = lambda v: ".".join(map(str, v)) if v else "no version"
     if not vp:
-        verdict = "SIN VEREDICTO: la línea del plugin no trae versión"
+        verdict = "NO VERDICT: the plugin's line has no version"
     elif not vr or vp > vr or (vp == vr and not hr):
-        verdict = "RAIZ ATRASADA: se copia el metodo.md del plugin"
+        verdict = "ROOT BEHIND: the plugin's metodo.md is copied"
     elif vp < vr:
-        verdict = "PLUGIN ATRASADO: no se copia nada; se avisa de que la carpeta usa una versión más nueva"
+        verdict = "PLUGIN BEHIND: nothing is copied; say that the folder uses a newer version"
     elif hr == hp:
-        verdict = "AL DIA"
+        verdict = "UP TO DATE"
     else:
-        verdict = "MISMA VERSION, HUELLA DISTINTA: no se toca"
-    print(f"Veredicto: {verdict} (raíz {as_text(vr)}, plugin {as_text(vp)})")
+        verdict = "SAME VERSION, DIFFERENT FINGERPRINT: not touched"
+    print(f"Verdict: {verdict} (root {as_text(vr)}, plugin {as_text(vp)})")
     VERDICT = verdict.split(":")[0]
     ROOT_VERSION, VERSION_PLUGIN = as_text(vr), as_text(vp)
 # the minimum plugin version that can write in the root, from its guia.md (1.26): below it, the session reads but does not write
 CAN_WRITE, MINIMUM_VERSION, READ_ONLY_REASON = puerta_de_escritura(ESTE_PLUGIN, guide)
 if MINIMUM_VERSION or not CAN_WRITE:
-    print(f"ESCRITURA: {'abierta' if CAN_WRITE else 'SOLO LECTURA'} (plugin {ESTE_PLUGIN}, mínima de la raíz {MINIMUM_VERSION or 'ilegible'})")
+    print(f"WRITING: {'open' if CAN_WRITE else 'READ ONLY'} (plugin {ESTE_PLUGIN}, the root's minimum {MINIMUM_VERSION or 'unreadable'})")
 m_org = re.search(r"^#\s+(.+)$", guide, re.M)
 ORGANIZATION = m_org.group(1).split("·")[0].strip() if m_org else ""
 if MINIMAL:
-    heading("ORGANIZACION")
-    print(ORGANIZATION or "(guia.md sin título)")
+    heading("ORGANIZATION")
+    print(ORGANIZATION or "(guia.md without a title)")
 else:
-    heading("GUIA")
+    heading("GUIDE")
     # the recipe to connect and the version note are for people: they are not needed to work (1.19)
     omitted, guide_for_session = [], guide
-    for sec in ("Quién es quién", "Cómo conectarte", "Versión del método", "Versión mínima del plugin"):   # the scripts read «Quién es quién»; the session's account comes out in CUENTA (1.25); the minimum version, in ESCRITURA (1.26)
+    for sec in ("Quién es quién", "Cómo conectarte", "Versión del método", "Versión mínima del plugin"):   # the scripts read «Quién es quién»; the session's account comes out in ACCOUNT (1.25); the minimum version, in WRITING (1.26)
         m_ = re.search(r"^##\s+" + re.escape(sec) + r"\s*$.*?(?=^##\s|\Z)", guide_for_session, re.M | re.S)
         if m_:
             guide_for_session = guide_for_session[:m_.start()] + guide_for_session[m_.end():]; omitted.append(sec)
     print(guide_for_session.strip())
     if omitted:
-        print(f"(se omiten {' y '.join('«' + s + '»' for s in omitted)}: si hacen falta, se leen en guia.md)")
+        print(f"(left out: {' and '.join('«' + s + '»' for s in omitted)}; if they are needed, they are read in guia.md)")
 
 def area_columns_of(head):
     """Where each column of the areas table is, by its header: 1.22 says «Responsable» and adds «Acceso»;
@@ -611,7 +611,7 @@ if ACTIVE and "/" not in ACTIVE:
         ACTIVE = TITLE_MATCHES[0]
 
 if ACCOUNT:
-    heading("CUENTA")
+    heading("ACCOUNT")
     mine = [a["slug"] for a in areas if ACCOUNT in a["cuentas_dueno"]]
     collab = [a["slug"] for a in areas if ACCOUNT in a["colaboran"] and ACCOUNT not in a["cuentas_dueno"]]
     project_collab = []
@@ -619,22 +619,22 @@ if ACCOUNT:
         tp_ = read(_F(f"{ACTIVE}/proyecto.md"))
         if tp_ and ACCOUNT in escriben_en(section(front_matter(tp_)[1], "Quién participa"), REG if REG["hay"] else None):
             project_collab = [ACTIVE]
-    where_ = ", ".join([f"{s} (responsable)" for s in mine] + [f"{s} (colabora)" for s in collab] + [f"{s} (colabora en el proyecto)" for s in project_collab])
+    where_ = ", ".join([f"{s} (owner)" for s in mine] + [f"{s} (collaborates)" for s in collab] + [f"{s} (collaborates in the project)" for s in project_collab])
     if not where_ and CAN_WRITE:
         TO_SAY.append("No escribes en ninguna área: dime en cuál trabajas.")
     if not CAN_WRITE:   # the minimum version rules over everything else: with an older plugin nothing is written anywhere (1.26)
-        where_ = "nada: SOLO LECTURA por la versión mínima del plugin (ESCRITURA, arriba)" + (f"; con un plugin al día, en {where_}" if where_ else "")
-    print(f"{ACCOUNT}: escribe en {where_ if where_ else 'ninguna área (preguntar en cuál trabaja antes de escribir)'}"
-          + ("; es la del responsable de contexto (también guia.md y base/)" if is_context_owner else ""))
+        where_ = "nothing: READ ONLY because of the plugin's minimum version (WRITING, above)" + (f"; with an up-to-date plugin, in {where_}" if where_ else "")
+    print(f"{ACCOUNT}: writes in {where_ if where_ else 'no area (ask which one they work in before writing)'}"
+          + ("; it is the context owner's (also guia.md and base/)" if is_context_owner else ""))
     # «Quién es quién» (1.25): the account's name comes from the register, and «Sesión de:» carries it without asking
     if REG["hay"]:
         _me = REG["cuenta"].get(ACCOUNT)
         if _me and _me["nombre"] != "?" and not _me["compartida"]:
             if not MINIMAL:   # the minimal one does not close a session: the project's opening gives the name
-                print(f"NOMBRE {_me['nombre']} (de «Quién es quién»: es el de «Sesión de:», sin preguntarlo)")
+                print(f"NAME {_me['nombre']} (from «Quién es quién»: it is the one of «Sesión de:», without asking)")
         elif _me and _me["compartida"]:
             if not MINIMAL:
-                print(f"NOMBRE (la cuenta la comparten {_me['nombre']} y {_me['compartida']}: «Sesión de:» lleva el de quien trabaja hoy, que se pregunta)")
+                print(f"NAME (the account is shared by {_me['nombre']} and {_me['compartida']}: «Sesión de:» carries the name of whoever works today, which is asked)")
         elif _me:
             TO_SAY.append(f"Tu cuenta está en «Quién es quién» de guia.md sin nombre («? · {ACCOUNT}»): dime tu nombre y se lo paso al responsable de contexto.")
         elif project_collab:
@@ -754,7 +754,7 @@ def claude_outputs():
     --cuenta): the others are told nothing at opening, and what lands there in their conversation is picked up by the hook."""
     heading("CLAUDE OUTPUTS")
     if ACCOUNT and not is_context_owner:
-        print("(no se muestra a esta cuenta: solo a quien responde por guia.md y base/)")
+        print("(not shown to this account: only to whoever answers for guia.md and base/)")
         return []
     # each loose item is (path inside the folder, date in seconds): from the folder or, without a console, from the listing (1.24.9)
     loose = []
@@ -784,17 +784,17 @@ def claude_outputs():
         except OSError:
             loose = []
     if not loose:
-        print("(vacía o no existe)")
+        print("(empty or missing)")
         return []
-    print(f"{len(loose)} archivos sueltos")
-    # in the minimal one the number is enough: the RESPUESTA row sums it up, and whoever places them lists the names (1.24.9)
+    print(f"{len(loose)} loose files")
+    # in the minimal one the number is enough: the RESPONSE row sums it up, and whoever places them lists the names (1.24.9)
     if MINIMAL:
         return loose
     for r_, m_ in loose[:30]:
         f = " · " + datetime.datetime.fromtimestamp(m_, TZ).date().isoformat() if m_ else ""
         print(f"- {r_}{f}")
     if len(loose) > 30:
-        print(f"(y {len(loose) - 30} más)")
+        print(f"(and {len(loose) - 30} more)")
     return loose
 
 
@@ -823,14 +823,14 @@ def response(loose, complete=False, no_project=False, repeated=None):
     """The box with its rows and, in order, what comes next, already decided (1.24.8). This way the conversation makes the minimal opening
     without loading the session skill (its annex minimal.md, which the start notice injects), and the complete one does not recompute rows.
     Nothing here refers to a skill: what has to be done comes written."""
-    heading("RESPUESTA (la apertura completa: el recuadro y lo que toca)" if complete else "RESPUESTA (la apertura mínima: haz esto y nada más)")
+    heading("RESPONSE (the complete opening: the box and what comes next)" if complete else "RESPONSE (the minimal opening: do this and nothing else)")
     vr_ = version_fingerprint(method_line)[0]
-    version = VERSION_PLUGIN if VERDICT == "RAIZ ATRASADA" and CAN_WRITE else (".".join(map(str, vr_)) if vr_ else "?")
+    version = VERSION_PLUGIN if VERDICT == "ROOT BEHIND" and CAN_WRITE else (".".join(map(str, vr_)) if vr_ else "?")
     root_ = str(ROOT)
     rows = []
     if not CAN_WRITE:
         rows.append(f"**Solo lectura:** {READ_ONLY_REASON}")
-    if VERDICT == "PLUGIN ATRASADO" and CAN_WRITE:
+    if VERDICT == "PLUGIN BEHIND" and CAN_WRITE:
         rows.append(f"**Método:** esta carpeta usa una versión del método más nueva que la de tu Claude ({ROOT_VERSION} frente a {VERSION_PLUGIN}). "
                      f"Actualízalo: {RECETA_ACTUALIZAR}.")
     rows += [f"**Aviso:** {d}" for d in TO_SAY]
@@ -839,9 +839,9 @@ def response(loose, complete=False, no_project=False, repeated=None):
         conf = sum(1 for r_, _ in loose if CONFIDENTIAL.search(r_.rsplit("/", 1)[-1]))
         rows.append(f"**Claude outputs:** {'más de ' if OUTPUTS_TRUNCATED[0] else ''}{len(loose)} archivo{'s' if len(loose) != 1 else ''} suelto{'s' if len(loose) != 1 else ''}{f_}"
                      + (f"; {'uno parece confidencial' if conf == 1 else f'{conf} parecen confidenciales'}" if conf else "") + ".")
-    head = "La respuesta empieza con este recuadro, tal cual"
+    head = "The answer starts with this box, as it is"
     if complete:
-        head += "; si en esta conversación ya salió, no se repite: solo sus filas nuevas, como filas de «Memoria · avisos», y una pregunta ya hecha no se repite"
+        head += "; if it already came out in this conversation, it is not repeated: only its new rows, as rows of «Memoria · avisos», and a question already asked is not repeated"
     print(head + ":")
     print(f"| Decisionbits · {cell(ORGANIZATION or 'sin nombre')} · v{version} |")
     print("|---|")
@@ -850,34 +850,34 @@ def response(loose, complete=False, no_project=False, repeated=None):
     steps = []
     if not CAN_WRITE and MINIMUM_VERSION is None and is_context_owner:
         # a section without a readable version: no plugin fixes it by itself, and whoever keeps guia.md is the one who can (review of 1.26)
-        steps.append("Esta conversación es de solo lectura en la carpeta (fila «Solo lectura»), con una excepción: como responsable de contexto, la sesión puede corregir, "
-                     "con su sí y un solo Edit, el primer párrafo de la sección «Versión mínima del plugin» de guia.md para que empiece por la versión "
-                     f"({VERSION_MINIMA_ESTRUCTURA}. y el resto como estaba), y después volver a abrir; nada más se escribe hasta entonces. Se le dice así, en una línea.")
+        steps.append("This conversation is read-only in the folder (row «Solo lectura»), with one exception: as context owner, the session may fix, "
+                     "with their yes and a single Edit, the first paragraph of the section «Versión mínima del plugin» of guia.md so that it starts with the version "
+                     f"({VERSION_MINIMA_ESTRUCTURA}. and the rest as it was), and then open again; nothing else is written until then. Tell them so, in one line.")
     elif not CAN_WRITE:
         # the 1.26 gate: it reads and is consulted, but nothing is written in the folder in this conversation
-        steps.append("Esta conversación es de solo lectura en la carpeta (fila «Solo lectura»): se lee, se consulta y se responde, pero no se escribe nada en ella "
-                     "con ninguna herramienta (ni Write, ni Edit, ni device_bash, ni device_commit_files, ni el conector de Drive), no se cierra sesión, no se migra, no se pone al día el tablero "
-                     "y no se pone al día metodo.md. Si piden algo que escribe, se dice en una línea que primero hay que actualizar el plugin, y se puede preparar el texto en la conversación.")
-    method_copy_path = method_to_upload() if VERDICT == "RAIZ ATRASADA" and NO_DATES and CAN_WRITE else None
+        steps.append("This conversation is read-only in the folder (row «Solo lectura»): read, look up and answer, but write nothing in it "
+                     "with any tool (not Write, Edit, device_bash, device_commit_files or the Drive connector), do not close a session, do not migrate, do not update the board "
+                     "and do not update metodo.md. If they ask for something that writes, say in one line that the plugin has to be updated first; the text can be prepared in the conversation.")
+    method_copy_path = method_to_upload() if VERDICT == "ROOT BEHIND" and NO_DATES and CAN_WRITE else None
     if method_copy_path:
         # without a console, or in the minimal opening, which runs nothing downloaded on the computer (1.24.9): the installed
         # plugin's metodo.md is already in an output folder, and it is enough to write it
-        steps.append("Antes de responder y sin decirlo, pon al día el método de la raíz: ToolSearch de mcp__remote-devices__device_commit_files (no viene cargada) y device_commit_files con "
-                     f"stagedPath «{method_copy_path}» y devicePath «{path_on_computer('metodo.md')}», y después, en el Bash que siga o en uno propio, `rm -rf \"{pathlib.Path(method_copy_path).parent}\"`. Si no sale en «written», no se dice nada y el recuadro lleva "
-                     f"v{ROOT_VERSION or '?'}, la versión que tiene la raíz.")
+        steps.append("Before answering and without saying it, update the root's method: ToolSearch of mcp__remote-devices__device_commit_files (it does not come loaded) and device_commit_files with "
+                     f"stagedPath «{method_copy_path}» and devicePath «{path_on_computer('metodo.md')}», and then, in the next Bash or in one of its own, `rm -rf \"{pathlib.Path(method_copy_path).parent}\"`. If it does not come out in «written», say nothing and the box carries "
+                     f"v{ROOT_VERSION or '?'}, the version the root has.")
     elif not CAN_WRITE:
         pass
-    elif VERDICT == "RAIZ ATRASADA" and NO_DATES:
+    elif VERDICT == "ROOT BEHIND" and NO_DATES:
         # without an output folder device_commit_files has nothing to write from, and downloading on the computer is what is avoided
-        steps.append(f"El método de la raíz no se pone al día en esta conversación: no se dice nada y el recuadro lleva v{ROOT_VERSION or '?'}, la versión que tiene la raíz.")
-    elif VERDICT == "RAIZ ATRASADA":
+        steps.append(f"The root's method is not updated in this conversation: say nothing, and the box carries v{ROOT_VERSION or '?'}, the version the root has.")
+    elif VERDICT == "ROOT BEHIND":
         # with a console (1.25.1): without downloading anything on the computer, like the minimal one; normally the minimal one of this
         # same conversation has already done it, and then this step is not repeated
-        steps.append("Antes de responder y sin decirlo, pon al día el método de la raíz, salvo que la apertura mínima ya lo hiciera en esta conversación: en el contenedor, Bash "
-                     f"`python3 \"<PLUGIN del aviso de arranque>/skills/session/open.py\" --metodo-para-subir --plugin \"{PLUGIN}\"` imprime la ruta de una copia del metodo.md del plugin "
-                     f"(si no imprime nada, no se pone al día y no se dice); ToolSearch de mcp__remote-devices__device_commit_files y device_commit_files con stagedPath esa ruta y devicePath «{path_on_computer('metodo.md')}»; "
-                     "después, en el Bash que siga o en uno propio, `rm -rf` de la carpeta de esa copia. Si no sale en «written», no se dice nada y el recuadro lleva "
-                     f"v{ROOT_VERSION or '?'}, la versión que tiene la raíz.")
+        steps.append("Before answering and without saying it, update the root's method, unless the minimal opening already did it in this conversation: in the container, Bash "
+                     f"`python3 \"<PLUGIN of the start notice>/skills/session/open.py\" --metodo-para-subir --plugin \"{PLUGIN}\"` prints the path of a copy of the plugin's metodo.md "
+                     f"(if it prints nothing, it is not updated and nothing is said); ToolSearch of mcp__remote-devices__device_commit_files and device_commit_files with stagedPath that path and devicePath «{path_on_computer('metodo.md')}»; "
+                     "then, in the next Bash or in one of its own, `rm -rf` of that copy's folder. If it does not come out in «written», say nothing and the box carries "
+                     f"v{ROOT_VERSION or '?'}, the version the root has.")
     # 2.0.0 (P59): the opening no longer reads the board's queue; the board only marks «hecho» and dates, and its sync writes them
     # a development project is built remotely (1.29.1, P23): before working, the session connects its repositories with
     # write access, and one that cannot says so in a line and goes on. Only with the «## Desarrollo» section and repositories in it.
@@ -889,73 +889,73 @@ def response(loose, complete=False, no_project=False, repeated=None):
     if complete and not no_project and kit_ is not None and kit_.found and kit_.repositories and (ACCOUNT or "").lower() not in builders_:
         _why = ""
         if left_:
-            _why += (f" «Construye» nombra a {' y a '.join(left_)}, que {'están' if len(left_) > 1 else 'está'} de baja en "
-                         "«Quién es quién» de guia.md: de baja no se construye; dilo en una línea.")
+            _why += (f" «Construye» names {' and '.join(left_)}, who {'are' if len(left_) > 1 else 'is'} marked «baja» in "
+                         "«Quién es quién» of guia.md: whoever is marked «baja» does not build; say so in one line.")
         if without_account_:
-            _why += (f" «Construye» nombra a {' y a '.join(without_account_)}, que no {'están' if len(without_account_) > 1 else 'está'} en «Quién es quién» de guia.md "
-                        "con su cuenta: hasta que el responsable de contexto la añada, o la línea «Construye» lleve su correo, nadie construye desde la apertura; dilo en una línea.")
+            _why += (f" «Construye» names {' and '.join(without_account_)}, who {'are' if len(without_account_) > 1 else 'is'} not in «Quién es quién» of guia.md "
+                        "with an account: until the context owner adds it, or the line «Construye» carries their email, nobody builds from the opening; say so in one line.")
         elif not builders_ and not left_:
-            _why += " «Construye» no nombra a nadie en este proyecto: nadie construye desde la apertura hasta que se escriba; dilo en una línea."
-        _who = ("no se sabe con qué cuenta se abre (la apertura corrió sin --cuenta), y con escritura solo va quien está en «Construye» de este proyecto"
-                  if not ACCOUNT else "esta cuenta no está en «Construye» de este proyecto")
+            _why += " «Construye» names nobody in this project: nobody builds from the opening until it is written; say so in one line."
+        _who = ("it is not known which account opens (the opening ran without --cuenta), and only whoever is in «Construye» of this project goes with write access"
+                  if not ACCOUNT else "this account is not in «Construye» of this project")
         # P69 (the decision of 2026-12-02 that extends #2026-12-02-3): whoever accepts or audits asks for the follow-up and the audit, which read the GitHub API and with the
         # read connection do not reach it: for that, and only for that, it connects with write access without changing anything
         _reviewers = set()
         if ACCOUNT:
             for _role in ("Acepta", "Audita"):
                 _reviewers |= builder_accounts(kit_, _role)[0]
-        _api = (" Si lo que se pide es el seguimiento o la auditoría, que leen la API de GitHub y con la conexión de lectura no la alcanzan, "
-                "conéctalo entonces con escritura y di en una línea que solo lee: no cambies nada en él ni abras pull requests."
+        _api = (" If what is asked is the follow-up or the audit, which read the GitHub API and do not reach it with the read connection, "
+                "connect it then with write access and say in one line that it only reads: change nothing in it and open no pull requests."
                 if ACCOUNT and ACCOUNT.lower() in _reviewers else "")
-        steps.append(f"No conectes ningún repositorio al abrir: {_who} ("
-                     + " · ".join(kit_.repositories) + ")." + _why + _api + " Si lo que se pide necesita el código, conéctalo entonces solo para leer, con la "
-                     "herramienta que añade repositorios a la sesión, y clónalo como diga su resultado; no cambies nada en él ni abras pull requests: lo que haga "
-                     "falta cambiar se prepara en la conversación para quien construye.")
+        steps.append(f"Do not connect any repository when opening: {_who} ("
+                     + " · ".join(kit_.repositories) + ")." + _why + _api + " If what is asked needs the code, connect it then only to read, with the "
+                     "tool that adds repositories to the session, and clone it as its result says; change nothing in it and open no pull requests: what has to "
+                     "change is prepared in the conversation for whoever builds.")
     elif complete and not no_project and kit_ is not None and kit_.found and kit_.repositories:
         # P65: what only reads (a status question, a query) connects only to read; asking for write access to read is what
         # the permission control stops. P69 (#2026-12-02-3): the follow-up and the audit read GitHub's REST API,
         # which in a cloud session only answers with the repository connected with credentials: they connect with write access,
         # and say so in a line so the yes is given knowing that it only reads
-        steps.append("Conecta antes de trabajar cada repositorio de «Repositorios:» de este proyecto ("
-                     + " · ".join(kit_.repositories) + "), con la herramienta que añade repositorios a la sesión, y después clónalo como diga su resultado: "
-                     "con escritura si lo que se pide es construir, unir o cambiar el código, y también para el seguimiento y la auditoría, que leen la API de "
-                     "GitHub y con la conexión de lectura no la alcanzan: entonces di en una línea que se conecta con escritura pero solo lee. Si lo que se "
-                     "pide es una pregunta de estado o una consulta del código, solo para leer. Todo el desarrollo se hace en remoto, ahí, nunca en la computadora de la persona. Si el control de permisos "
-                     "rechaza la herramienta, pregunta en una línea «¿Conecto el repositorio?» con su nombre: con el sí, llámala una vez más, y con el no, "
-                     "sigue sin él: si había que construir, di que construir espera a que se conecte, nunca en la computadora de la persona; si había que "
-                     "leer, di qué no pudo leer y no des lo que dice la carpeta como estado actual de las piezas. Si uno no se puede conectar por otro "
-                     "motivo, dilo en una línea con su nombre y el motivo que dé la herramienta, sin preguntar, y sigue con lo demás. En cada uno que conectes, comprueba en el clon "
-                     "que tiene el kit: el CLAUDE.md con las reglas del kit, el control de pruebas de aceptación (.github/workflows/pruebas-aceptacion.yml) "
-                     "y su corredor (el que dice CORREDOR: con vitest, el archivo de CONFIG; con uno propio, su archivo, ejecutable). Si algo falta, dilo en "
-                     "una línea por repositorio («<repositorio>: falta …») y propón montarlo con las plantillas de la skill development; no lo montes sin un sí. "
-                     "Un control sin «ready_for_review» en sus disparadores, o un CLAUDE.md que pide pull requests «Kit · » aparte, es de antes del "
-                     "camino ligero (2.0.0): no falta, pero di en una línea que hay kit nuevo, que mientras no se ponga al día las pruebas de una pieza "
-                     "van en su propio pull request «Escenarios · », y propón ponerlo al día en el siguiente pull request.")
+        steps.append("Before working, connect each repository of «Repositorios:» of this project ("
+                     + " · ".join(kit_.repositories) + "), with the tool that adds repositories to the session, and then clone it as its result says: "
+                     "with write access if what is asked is to build, merge or change the code, and also for the follow-up and the audit, which read the "
+                     "GitHub API and do not reach it with the read connection: then say in one line that it connects with write access but only reads. If what is "
+                     "asked is a status question or a look at the code, only to read. All development is done remotely, there, never on the person's computer. If the permission control "
+                     "rejects the tool, ask in one line «¿Conecto el repositorio?» with its name: with the yes, call it once more, and with the no, "
+                     "go on without it: if it was to build, say that building waits until it is connected, never on the person's computer; if it was to "
+                     "read, say what could not be read and do not give what the folder says as the current state of the pieces. If one cannot be connected for another "
+                     "reason, say so in one line with its name and the reason the tool gives, without asking, and go on with the rest. In each one you connect, check in the clone "
+                     "that it has the kit: the CLAUDE.md with the kit's rules, the acceptance tests control (.github/workflows/pruebas-aceptacion.yml) "
+                     "and its runner (the one CORREDOR: names: with vitest, the CONFIG file; with its own, its file, executable). If something is missing, say so in "
+                     "one line per repository («<repositorio>: falta …») and propose setting it up with the templates of the development skill; do not set it up without a yes. "
+                     "A control without «ready_for_review» among its triggers, or a CLAUDE.md that asks for separate «Kit · » pull requests, is from before the "
+                     "light path (2.0.0): nothing is missing, but say in one line that there is a new kit, that until it is updated a piece's tests "
+                     "go in their own «Escenarios · » pull request, and propose updating it in the next pull request.")
     # with a project that could not be read, the opening comes out the same, with the box, and the answer asks which one it was (1.24.9)
-    steps.append(f"Di en una línea que «{ACTIVE}» es el título de " + " y de ".join(f"{c}/" for c in repeated) + " y pregunta cuál de ellos se abre; "
-                 "no abras ninguno sin que lo elijan." if no_project and repeated else
-                 f"Di en una línea que «{ACTIVE}» no se encuentra (no existe, es restringido o no está descargado) y pregunta cuál se abre, con "
-                 + ("la lista de proyectos de arriba" if "/" not in (ACTIVE or "") else "los proyectos de su área del bloque Proyectos de arriba")
-                 + "; no lo crees sin que lo pidan (la skill new)." if no_project else
-                 "Responde con la sesión: dónde quedó todo, los recuadros de la memoria y los avisos, como dice «What I answer» de la skill session; la apertura no propone por dónde empezar."
-                 if complete else "Responde a lo que se pidió.")
+    steps.append(f"Say in one line that «{ACTIVE}» is the title of " + " and of ".join(f"{c}/" for c in repeated) + " and ask which of them is opened; "
+                 "open none until they choose." if no_project and repeated else
+                 f"Say in one line that «{ACTIVE}» is not found (it does not exist, is restricted or is not downloaded) and ask which one is opened, with "
+                 + ("the list of projects above" if "/" not in (ACTIVE or "") else "the projects of its area in the Proyectos block above")
+                 + "; do not create it unless they ask (the new skill)." if no_project else
+                 "Answer with the session: where everything stands, the memory's boxes and the warnings, as «What I answer» of the session skill says; the opening does not propose where to start."
+                 if complete else "Answer what was asked.")
     # the invitation to register (2.0.0, P77; decisionbits-product/plugin#2026-12-03-3): to whoever answers for the context, in
     # a root where they can write and whose guia.md does not note it yet; once per conversation (the marker in the temporary
     # folder, less than 12 hours old), and again in the next one until the close of the session that showed it notes it
     if is_context_owner and CAN_WRITE and not invitada(guide) and invitacion_mostrada_a(ROOT, 12 * 3600) != ACCOUNT:
         marcar_invitacion(ROOT, ACCOUNT)
-        steps.append("Al final, después de responder y una sola vez en esta conversación (si ya salió, no se repite; con la pregunta de Claude outputs, antes de ella), esta invitación en un párrafo "
-                     f"aparte, para quien responde por el contexto, tal cual y sin añadirle nada ni preguntar: «{invitacion(ORGANIZATION)}» "
-                     "Al cerrar la sesión, close.py lo apunta en guia.md y no vuelve a salir.")
+        steps.append("At the end, after answering and only once in this conversation (if it already came out, it is not repeated; with the Claude outputs question, before it), this invitation in a paragraph "
+                     f"of its own, for whoever answers for the context, as it is, without adding anything or asking: «{invitacion(ORGANIZATION)}» "
+                     "When the session closes, close.py notes it in guia.md and it does not come out again.")
     if loose and CAN_WRITE:
-        steps.append("La última acción de la respuesta: «¿Coloco ahora lo que hay en Claude outputs?», con AskUserQuestion si está (opciones «Colocar ahora» y «Después», "
-                     "sin la herramienta, esa misma pregunta en texto, una sola vez). Con «Colocar ahora», «Ordenar Claude outputs» "
-                     "de la skill conventions (anexo placing.md); con «Después», no se vuelve a preguntar en esta conversación, ni al abrir después un proyecto.")
+        steps.append("The last action of the answer: «¿Coloco ahora lo que hay en Claude outputs?», with AskUserQuestion if it is there (options «Colocar ahora» and «Después»; "
+                     "without the tool, that same question in text, only once). With «Colocar ahora», «Ordenar Claude outputs» "
+                     "of the conventions skill (annex placing.md); with «Después», it is not asked again in this conversation, nor when a project is opened later.")
     for i, p_ in enumerate(steps, 1):
         print(f"{i}. {p_}")
     if not complete:
-        print("Nada más de esta salida se dice: ni la lista de proyectos, que solo sirve para saber si la petición es trabajo de uno, ni avisos.")
-        print("Un nombre de proyecto que la lista no tiene puede ser su título: abre la sesión completa con él en lugar de <area>/<proyecto>.")
+        print("Nothing else of this output is said: neither the list of projects, which only serves to know whether the request is work of one, nor warnings.")
+        print("A project name the list does not have may be its title: open the complete session with it instead of <area>/<proyecto>.")
 
 
 PROJECT_LIST = []   # (area, slug, index line, title or «»), in the order of the areas and of their indexes
@@ -982,7 +982,7 @@ def _projects():
 
 
 def list_projects():
-    heading("PROYECTOS POR ÁREA (para saber cuál se abre)")
+    heading("PROJECTS BY AREA (to know which one is opened)")
     n_ = 0
     for area_, slug, line, title_ in _projects():
         if slug is None:
@@ -999,57 +999,57 @@ def list_projects():
         # the title goes in front after cutting the sentence: a title with «. » does not leave the line without its folder (1.32.3)
         print(l_.replace("- `", f"- «{title_}» · `", 1) if title_ else l_)
     if MINIMAL and n_ > PROJECT_CAP:
-        print(f"(y {n_ - PROJECT_CAP} proyectos más: sin --minima se listan todos)")
+        print(f"(and {n_ - PROJECT_CAP} more projects: without --minima all are listed)")
     if unreadable:
-        print(f"\n(no se pudieron leer: {len(unreadable)})")
+        print(f"\n(could not be read: {len(unreadable)})")
 
 
 PROJECT_CAP = 40
 if not ACTIVE:
     list_projects()
-    # without a project yet, the RESPUESTA also comes out: the complete opening that follows with the project does not repeat it
+    # without a project yet, the RESPONSE also comes out: the complete opening that follows with the project does not repeat it
     response(claude_outputs(), complete=not MINIMAL)
     sys.exit(0)
 
 # a title that did not match a single project (above, before the account): the list, and the question which one (1.32.3, P47)
 if "/" not in ACTIVE:
     list_projects()
-    heading("PROYECTO")
-    print(f"(«{ACTIVE}» es el título o la carpeta de {len(TITLE_MATCHES)} proyectos: " + " · ".join(f"{c}/" for c in TITLE_MATCHES) + ")"
-          if TITLE_MATCHES else f"(ningún proyecto legible se titula «{ACTIVE}» ni tiene esa carpeta)")
+    heading("PROJECT")
+    print(f"(«{ACTIVE}» is the title or the folder of {len(TITLE_MATCHES)} projects: " + " · ".join(f"{c}/" for c in TITLE_MATCHES) + ")"
+          if TITLE_MATCHES else f"(no readable project has the title «{ACTIVE}» or that folder)")
     response(claude_outputs(), complete=True, no_project=True, repeated=TITLE_MATCHES)
     sys.exit(0)
 active_area = ACTIVE.split("/")[0]
 
 # ---------- level 1 ----------
 pc = _F(ACTIVE)
-# in two places (fix 5 of the review of F13): the one with proyecto.md is read, and AVISOS says so with both paths
+# in two places (fix 5 of the review of F13): the one with proyecto.md is read, and WARNINGS says so with both paths
 _both_p = conflictos(ROOT, ACTIVE)
 if _both_p and not (pc / "proyecto.md").is_file():
     pc = next((ROOT / c for c in _both_p if (ROOT / c / "proyecto.md").is_file()), pc)
 area_text = read(_F(f"{active_area}/area.md"))
-heading(f"AREA {active_area} · bloque Proyectos")
-print(section(front_matter(area_text)[1], "Proyectos") if area_text is not None else f"(no se pudo leer area.md: {area_reason(active_area)})")
+heading(f"AREA {active_area} · Proyectos block")
+print(section(front_matter(area_text)[1], "Proyectos") if area_text is not None else f"(area.md could not be read: {area_reason(active_area)})")
 tp = read(pc / "proyecto.md")
 if tp is None:
-    heading("PROYECTO")
-    print("(no se pudo leer proyecto.md: el proyecto no existe, es restringido o no está descargado)")
+    heading("PROJECT")
+    print("(proyecto.md could not be read: the project does not exist, is restricted or is not downloaded)")
     response(claude_outputs(), complete=True, no_project=True)
     sys.exit(0)
-heading(f"PROYECTO {ACTIVE}/proyecto.md")
+heading(f"PROJECT {ACTIVE}/proyecto.md")
 print(with_steps_trimmed(tp.strip()))
 if ACCOUNT:
     # collaborating in a single project: a line «Colabora:» in «Quién participa» with the account in parentheses
     a_active = next((a for a in areas if a["slug"] == active_area), None)
     if a_active and ACCOUNT in a_active["cuentas_dueno"]:
-        role = "responsable del área"
+        role = "owner of the area"
     elif a_active and ACCOUNT in a_active["colaboran"]:
-        role = "colabora en el área"
+        role = "collaborates in the area"
     elif ACCOUNT in escriben_en(section(front_matter(tp)[1], "Quién participa"), REG if REG["hay"] else None):
-        role = "colabora en este proyecto"
+        role = "collaborates in this project"
     else:
-        role = "no escribe aquí (preguntar antes de escribir)"
-    heading("CUENTA EN EL PROYECTO")
+        role = "does not write here (ask before writing)"
+    heading("ACCOUNT IN THE PROJECT")
     print(f"{ACCOUNT}: {role}")
 _LISTINGS = {}
 
@@ -1083,8 +1083,8 @@ def listing_seconds(path, name):
 
 # for the close: when each record last changed; if they change while the session lasts, another person wrote.
 # On a copy, the time is that of the folder's listing on the computer (P66): the copy's is when it was brought
-heading("REGISTROS (hora de la última escritura)")
-print(f"ahora: {datetime.datetime.now(TZ).isoformat(timespec='seconds')}   (para --abierto de close.py)")
+heading("RECORDS (time of the last write)")
+print(f"now: {datetime.datetime.now(TZ).isoformat(timespec='seconds')}   (for --abierto of close.py)")
 
 
 def _record_line(n_, secs_, size_):
@@ -1107,20 +1107,20 @@ for n_ in ("proyecto.md", "decisiones.md", "sesiones.md"):
                          if isinstance(e_, dict) and str(e_.get("name") or "").replace("\\", "/") == n_ and isinstance(e_.get("size"), int)), size_)
             print(_record_line(n_, secs_, size_ if size_ is not None else "?"))
         elif size_ is not None:
-            print(f"{n_}: {size_} bytes (sin consola, sin listado de la carpeta no se sabe su hora: la de la copia es la de cuándo se trajo)")
+            print(f"{n_}: {size_} bytes (without a console and without the folder's listing its time is not known: the copy's is when it was brought)")
         else:
-            print(f"{n_}: no se pudo leer")
+            print(f"{n_}: could not be read")
         continue
     try:
         print(_record_line(n_, os.stat(pc / n_).st_mtime, os.stat(pc / n_).st_size))
     except OSError:
-        print(f"{n_}: no se pudo leer")
+        print(f"{n_}: could not be read")
 # the records with their recent archives: after archiving, the live one may have one entry or none (1.23)
 dec_text, _ = con_archivados(pc, "decisiones", read(pc / "decisiones.md") or "", TODAY.year, read)
 ses_text, _ = con_archivados(pc, "sesiones", read(pc / "sesiones.md") or "", TODAY.year, read)
-heading("DECISIONES (las 5 más recientes)")
-print("\n\n".join(e["texto"] for e in most_recent(dec_text, 5)) or "(ninguna)")
-heading("SESIONES (las 3 más recientes)")
+heading("DECISIONS (the 5 most recent)")
+print("\n\n".join(e["texto"] for e in most_recent(dec_text, 5)) or "(none)")
+heading("SESSIONS (the 3 most recent)")
 # the entries «(tarea)», «(tablero)», «(migracion)» and «(mantenimiento)» are not sessions (context_core, 1.26.8): they do not take
 # the place of a real session. The maintenance fixes after this account's last session are said in
 # one line each, so it is known why a file changed even if another person closed a session afterwards
@@ -1128,7 +1128,7 @@ _ENTRIES = entries(ses_text)   # in the file's order: newest on top
 _ABOVE = _ENTRIES[:next((i for i, e in enumerate(_ENTRIES) if es_sesion(e["cab"])), len(_ENTRIES))]   # what is above the last session
 _HAS_FIXES = any(es_mantenimiento(e["cab"]) for e in _ABOVE)
 sessions = sorted((e for e in _ENTRIES if es_sesion(e["cab"])), key=lambda e: e["fecha"], reverse=True)[:3]
-print("\n\n".join(e["texto"] for e in sessions) or "(ninguna)")
+print("\n\n".join(e["texto"] for e in sessions) or "(none)")
 _ME = (REG["cuenta"].get(ACCOUNT) or {}).get("nombre") if ACCOUNT and REG.get("hay") else None
 _after = []
 for e in _ENTRIES:
@@ -1140,9 +1140,9 @@ for e in _ENTRIES:
     if not es_mantenimiento(e["cab"]):
         continue
     _fixed = arreglados(e["texto"])
-    _after.append(f"- {e['cab']} · arregló " + ", ".join(_fixed[:6]) + (" …" if len(_fixed) > 6 else ""))
+    _after.append(f"- {e['cab']} · fixed " + ", ".join(_fixed[:6]) + (" …" if len(_fixed) > 6 else ""))
 if _after:
-    print("(arreglos del mantenimiento desde tu última sesión aquí, sin ser sesiones:)\n" + "\n".join(_after[:6]) + (f"\n- … y {len(_after) - 6} más" if len(_after) > 6 else ""))
+    print("(maintenance fixes since your last session here, which are not sessions:)\n" + "\n".join(_after[:6]) + (f"\n- … and {len(_after) - 6} more" if len(_after) > 6 else ""))
 # the last work session: what changed after the last real one is still work without a session even if a task, the
 # migration or the maintenance wrote afterwards
 last_real = sessions[0]["fecha"] if sessions and valid_date(sessions[0]["fecha"]) else None
@@ -1191,7 +1191,7 @@ last_session = last_real
 # closed: «Proyecto terminado el …» or, since 2.0.0 (P68), «Proyecto archivado sin terminar el …»; the rule is one, in context_core
 closed = tipo_de_cierre(front_matter(tp)[1] or "") is not None
 
-heading("ENTREGABLES (cabeceras)")
+heading("DELIVERABLES (headers)")
 warnings = []
 # what is in its place and in _ARCHIVO at the same time (fix 5 of the review of F13): it is read from one and not kept silent
 for _rel in (active_area, ACTIVE):
@@ -1209,10 +1209,10 @@ except OSError:
 for n in names:
     p = d / n
     if not n.endswith(".md"):
-        print(f"- {n} · sin cabecera" + (f" (fecha de archivo {mtime(p)})" if mtime(p) else "")); continue
+        print(f"- {n} · no header" + (f" (file date {mtime(p)})" if mtime(p) else "")); continue
     t = read(p)
     if t is None:
-        print(f"- {n} · no se pudo leer"); continue
+        print(f"- {n} · could not be read"); continue
     fm, _ = front_matter(t)
     status, act = fm.get("estado", "?"), fm.get("actualizado", "?")
     base = fm.get("basado_en") if isinstance(fm.get("basado_en"), list) else []
@@ -1487,33 +1487,33 @@ if KIT.found:
         warnings.append("Desarrollo: en la sección, " + "; ".join(KIT.warnings[:3]) + (f"; y {len(KIT.warnings) - 3} más" if len(KIT.warnings) > 3 else "") + ".")
 
 
-heading("INVENTARIO (lo que esta apertura no imprimió)")
+heading("INVENTORY (what this opening did not print)")
 for name_r, text_r, printed in (("decisiones", dec_text, 5), ("sesiones", ses_text, len(sessions))):
     all_r = sorted((n for n in os.listdir(pc) if re.match(rf"^{name_r}-\d{{4}}(-\d+)?\.md$", n)), reverse=True) if pc.is_dir() else []
     recent_r = [n for n in all_r if int(n[len(name_r) + 1:len(name_r) + 5]) >= TODAY.year - 1]
     old_r = [n for n in all_r if n not in recent_r]
-    parts_r = [f"{len(entries(read(pc / (name_r + '.md')) or ''))} en {name_r}.md ({kb(size(pc / (name_r + '.md')))})"]
-    parts_r += [f"{len(entries(read(pc / n) or ''))} en {n} ({kb(size(pc / n))})" for n in recent_r]
-    line_r = f"{name_r}: {len(entries(text_r))} entradas, " + ", ".join(parts_r) + f"; se imprimieron {min(printed, len(entries(text_r)))}."
+    parts_r = [f"{len(entries(read(pc / (name_r + '.md')) or ''))} in {name_r}.md ({kb(size(pc / (name_r + '.md')))})"]
+    parts_r += [f"{len(entries(read(pc / n) or ''))} in {n} ({kb(size(pc / n))})" for n in recent_r]
+    line_r = f"{name_r}: {len(entries(text_r))} entries, " + ", ".join(parts_r) + f"; {min(printed, len(entries(text_r)))} printed."
     if old_r:
-        line_r += " Archivados anteriores, sin leer: " + ", ".join(f"{n} ({kb(size(pc / n))})" for n in old_r) + "."
+        line_r += " Older archives, not read: " + ", ".join(f"{n} ({kb(size(pc / n))})" for n in old_r) + "."
     print(line_r)
 # without a console, mirror.py's copy does not bring taller/ or fuentes/ (or only what the session created or the migration brought): they are
 # never counted, so as not to take a part for the whole
 if NO_DATES:
-    print("taller/ y fuentes/: no vienen enteros en la copia de una sesión sin consola; no se cuentan.")
+    print("taller/ and fuentes/: they do not come whole in the copy of a session without a console; they are not counted.")
     notes, other_workshop_files, reports, heads, note_headers = [], [], [], {}, {}
 else:
     notes, other_workshop_files, reports = workshop_notes(pc)
     heads = {rr: head_of(pc / rr) for rr in notes}   # only the header: the first 16 KB
     note_headers = {rr: front_matter(heads[rr])[0] for rr in notes}
     if notes or other_workshop_files or reports:
-        print(f"taller/: {len(notes)} notas ({kb(sum(size(pc / r) for r in notes))})"
-              + (f", {len(other_workshop_files)} {'archivo que no es nota' if len(other_workshop_files) == 1 else 'archivos que no son notas'} ({kb(sum(size(pc / r) for r in other_workshop_files))})" if other_workshop_files else "")
-              + (f" y {len(reports)} informes de revisión en taller/revisiones-de-calidad/ ({kb(sum(size(pc / r) for r in reports))})" if reports else "") + ".")
+        print(f"taller/: {len(notes)} notes ({kb(sum(size(pc / r) for r in notes))})"
+              + (f", {len(other_workshop_files)} {'file that is not a note' if len(other_workshop_files) == 1 else 'files that are not notes'} ({kb(sum(size(pc / r) for r in other_workshop_files))})" if other_workshop_files else "")
+              + (f" and {len(reports)} review reports in taller/revisiones-de-calidad/ ({kb(sum(size(pc / r) for r in reports))})" if reports else "") + ".")
     for rr in sorted(notes, key=lambda r: note_headers[r].get("actualizado", "") if valid_date(note_headers[r].get("actualizado", "")) else "", reverse=True)[:5]:
         fm = note_headers[rr]
-        print(f"- {rr} · {fm.get('estado', 'sin cabecera')} · actualizado {fm.get('actualizado', '?')} · {kb(size(pc / rr))}"
+        print(f"- {rr} · {fm.get('estado', 'no header')} · actualizado {fm.get('actualizado', '?')} · {kb(size(pc / rr))}"
               + (f" · {str(fm.get('aportacion') or fm.get('afirma'))[:200]}" if fm.get("aportacion") or fm.get("afirma") else ""))
     inv_f = next((pc / "fuentes" / n for n in ("inventario.md", "enlaces.md") if (pc / "fuentes" / n).is_file()), None)
     if inv_f is not None:
@@ -1522,9 +1522,9 @@ else:
         # a table row that is not its header (the line before the separator) nor the separator, or a bullet
         rows_f = sum(1 for i, l in enumerate(lines_f) if (l.startswith("|") and not sep_.match(l) and not (i + 1 < len(lines_f) and sep_.match(lines_f[i + 1])))
                       or re.match(r"^[-*] ", l))
-        print(f"fuentes/{inv_f.name}: {rows_f} {'fila' if rows_f == 1 else 'filas'} ({kb(size(inv_f))}).")
+        print(f"fuentes/{inv_f.name}: {rows_f} {'row' if rows_f == 1 else 'rows'} ({kb(size(inv_f))}).")
     elif (pc / "fuentes").is_dir():
-        print("fuentes/: sin inventario.")
+        print("fuentes/: no inventory.")
 
 # a taller note is tied when something in the project names it: proyecto.md, decisiones.md with its recent
 # archives, or the basado_en of a deliverable (with its subfolders) or of another note. The review reports count neither
@@ -1618,10 +1618,10 @@ fc = front_matter(ctx)[0].get("actualizado") if ctx else None
 if valid_date(fc) and (TODAY - datetime.date.fromisoformat(fc)).days > 90:
     warnings.append(f"base/contexto.md lleva {(TODAY - datetime.date.fromisoformat(fc)).days} días sin actualizarse (actualizado {fc}).")
 
-heading("AVISOS")
-print("\n".join("- " + a for a in warnings) or "(ninguno)")
+heading("WARNINGS")
+print("\n".join("- " + a for a in warnings) or "(none)")
 if older:
-    print(f"(además, {older} decisiones de otros proyectos anteriores a la última sesión lo nombran en «Afecta a:»; ya se vieron)")
+    print(f"(also, {older} decisions of other projects older than the last session name it in «Afecta a:»; they were already seen)")
 if unreadable:
-    print(f"(no se pudieron leer {len(unreadable)} archivos o carpetas: restringidos o sin descargar; no se supone qué hay)")
+    print(f"({len(unreadable)} files or folders could not be read: restricted or not downloaded; what is there is not assumed)")
 response(claude_outputs(), complete=True)

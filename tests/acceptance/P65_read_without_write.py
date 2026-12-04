@@ -12,7 +12,7 @@ session of plugin-memoria, after the follow-up was stopped twice by the permissi
   missing repository to read, never with write, and with the refusal says what it could not read. Changed by P69
   (#2026-12-02-3): the follow-up connects with write, saying that it only reads; the refusal's part is kept.
 
-The first two are tested by the instruction of the opening's «=== RESPUESTA» (plugins/decisionbits-local/skills/session/open.py),
+The first two are tested by the instruction of the opening's «=== RESPONSE» (plugins/decisionbits-local/skills/session/open.py),
 on P47's sample root and roles (Ana builds); the third by the text of plugins/decisionbits-local/skills/development/SKILL.md. What
 the conversation does with the instruction is left to the verification, as for P47.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P65_read_without_write.py (0 pasa, 1 falla, 2 no se montó).
@@ -33,11 +33,11 @@ QUIEN = ("- Ana Pérez · ana@muestra.mx\n- Luis Gómez · sin cuenta\n",
 BASE = [(GUIA,) + QUIEN,
         (PROYECTO_MD, "Acepta: Ana Pérez (ana@muestra.mx)\n", "Acepta: Marta Ruiz (marta@muestra.mx)\n"),
         (PROYECTO_MD, "Audita: Ana Pérez (ana@muestra.mx)\n", "Audita: Pablo Díaz (pablo@muestra.mx)\n")]
-LEER = "solo para leer"
-SOLO_LEE = ("seguimiento", "estado")          # what only reads, named in the step
-ESCRIBIR = ("con escritura", "construir")     # write is for building
-NO_PUDO = "no pudo leer"                       # what the refusal leaves said
-NO_ACTUAL = "estado actual"                    # the folder is not given as the current state
+LEER = "only to read"
+SOLO_LEE = ("follow-up", "status")          # what only reads, named in the step
+ESCRIBIR = ("with write access", "build")     # write is for building
+NO_PUDO = "could not be read"                       # what the refusal leaves said
+NO_ACTUAL = "current state"                    # the folder is not given as the current state
 
 
 def paso_del_repo(problemas):

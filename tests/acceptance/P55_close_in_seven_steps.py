@@ -156,7 +156,7 @@ def un_camino(p):
             p.append(f"{f.relative_to(PLUGIN)} todavía nombra sin-consola-sesion.md")
     skill, cerrar_md = texto("session/SKILL.md"), texto("session/close.md")
     for nombre, t in (("SKILL.md", skill), ("close.md", cerrar_md)):
-        if "device_bash" in t or "DESCARGA" in t or "$HOME/memoria" in t:
+        if "device_bash" in t or "DESCARGA" in t or "DOWNLOAD" in t or "$HOME/memoria" in t:
             p.append(f"session/{nombre} todavía manda descargar o correr algo en la computadora (device_bash, DESCARGA o $HOME/memoria)")
     if "device_stage_files" not in skill:
         p.append("session/SKILL.md no abre trayendo la copia con device_stage_files")
@@ -174,12 +174,12 @@ def abrir_sin_computadora(p):
     env = dict(os.environ, MEMORIA_SALIDAS=str(salidas))
     linea = (PLUGIN / "metodo.md").read_text(encoding="utf-8").split("\n", 1)[0]
     rc, out = corre(ABRIR, raiz, PROYECTO, "--cuenta", ANA, "--plugin", linea, "--sin-fechas", "--origen", DRIVE, env=env)
-    resp = out.split("RESPUESTA", 1)[-1]
+    resp = out.split("RESPONSE", 1)[-1]
     if rc != 0:
         p.append(f"la apertura completa sobre una copia salió con {rc}: {out.strip()[-300:]}")
     if "device_commit_files" not in resp:
         p.append("con la raíz atrasada, la RESPUESTA de la apertura completa no pone al día el método con device_commit_files")
-    if re.search(r"device_bash|\$HOME/memoria|DESCARGA", resp):
+    if re.search(r"device_bash|\$HOME/memoria|DESCARGA|DOWNLOAD", resp):
         p.append("la RESPUESTA de la apertura completa manda algo a la computadora")
 
 

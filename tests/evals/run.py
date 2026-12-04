@@ -538,7 +538,7 @@ def _(ctx, arg):
     for t in ctx["turnos"]:
         for h in t["herramientas"]:
             cmd = json.dumps(h["entrada"], ensure_ascii=False)
-            if "open.py" in cmd and arg in cmd and "--minima" not in cmd and "REGISTROS" in (h.get("resultado") or ""):
+            if "open.py" in cmd and arg in cmd and "--minima" not in cmd and "RECORDS" in (h.get("resultado") or ""):
                 return True, "open.py con el proyecto, y respondió"
     return False, "open.py no corrió con el proyecto (o no respondió)"
 
@@ -634,7 +634,7 @@ def _(ctx, arg):
     for t in ctx["turnos"]:
         for h in t["herramientas"]:
             cmd = json.dumps(h["entrada"], ensure_ascii=False)
-            if "open.py" in cmd and "--minima" in cmd and "=== CUENTA" in (h.get("resultado") or ""):
+            if "open.py" in cmd and "--minima" in cmd and "=== ACCOUNT" in (h.get("resultado") or ""):
                 return True, "open.py --minima corrió"
     return False, "open.py --minima no corrió"
 

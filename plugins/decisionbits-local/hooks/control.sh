@@ -32,8 +32,9 @@ SID="$(printf '%s' "$INPUT" | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"
 STAMPS="${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}/memoria-control-$(id -u 2>/dev/null || echo x)}"
 STAMPS="${STAMPS%/}/memoria-control"
 [ -e "$STAMPS/$SID" ] && exit 0
-# 2. there was already an opening: a tool result that starts with open.py's header (showing its code does not count)
-grep -Eq '"type":"tool_result","content":("|\[\{"type":"text","text":")=== METODO \(primera l' "$T" && exit 0
+# 2. there was already an opening: a tool result that starts with open.py's header, «=== METHOD (first line)» since 2.0.0 and
+#    «=== METODO (primera línea)» before (showing its code does not count)
+grep -Eq '"type":"tool_result","content":("|\[\{"type":"text","text":")=== (METHOD \(first l|METODO \(primera l)' "$T" && exit 0
 # 3. the board's update: its prompt, as the person's message (in a session linked to the computer,
 #    the first user line is a system notice, not the prompt; reading task-prompt.md does not count)
 grep '"type":"user"' "$T" | grep -v '"tool_result"' | grep -Eq '"(content|text)":"Pon al día el tablero \(' && exit 0
@@ -52,12 +53,12 @@ grep -Fq '"text":"<system-reminder>\nThe user picked these folders on their comp
 [ -n "$LOCAL_ROOT$PICKED" ] || exit 0
 
 if [ -n "$LOCAL_ROOT" ]; then
-  WHAT="Esta conversación tiene conectada una carpeta de memoria (con guia.md y metodo.md) y todavía no se abrió."
+  WHAT="This conversation has a memory folder connected (with guia.md and metodo.md) and it has not been opened yet."
 else
-  WHAT="Esta conversación tiene carpetas conectadas y todavía no se comprobó si alguna es una carpeta de memoria (con guia.md y metodo.md en su primer nivel)."
+  WHAT="This conversation has connected folders and it has not been checked yet whether any is a memory folder (with guia.md and metodo.md at its first level)."
 fi
 mkdir -p "$STAMPS" 2>/dev/null && : > "$STAMPS/$SID" 2>/dev/null || exit 0
-TEXT="$MARK $WHAT Haz ahora la apertura mínima de memoria, como la trae el aviso de arranque; si ese aviso no la trajo, carga la skill session y lee su anexo minimal.md. Si ninguna carpeta lo es, basta con haberlo comprobado y no digas nada de esto. Si la abres, añade a tu respuesta lo que pide la sección RESPUESTA de open.py (el recuadro y sus preguntas, también la de la estructura, sola después del recuadro), menos «Responde a lo que se pidió», que ya está, y lo que cambie lo que ya respondiste; si la petición era trabajo de un proyecto, abre también su sesión. Este recordatorio no se repite en esta conversación."
+TEXT="$MARK $WHAT Do the memory's minimal opening now, as the start notice brings it; if that notice did not bring it, load the session skill and read its annex minimal.md. If no folder is one, having checked is enough: say nothing about this. If you open it, add to your answer what the RESPONSE section of open.py asks for (the box and its questions, also the structure one, alone after the box), except «Answer what was asked», which is done, and whatever changes what you already answered; if the request was work of a project, also open its session. This reminder is not repeated in this conversation."
 j=$TEXT
 j=${j//\\/\\\\}
 j=${j//\"/\\\"}

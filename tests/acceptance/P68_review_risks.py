@@ -107,9 +107,9 @@ def dice_las_dos(texto):
 def suelta_se_dice(p):
     raiz = raiz_nueva(suelta(), ABRIR, MANTENIMIENTO, VERIFICAR)
     rc, out = corre(ABRIR, raiz, "ventas/campana", "--cuenta", ANA, "--sin-fechas")
-    if not dice_las_dos(bloque(out, "AVISOS")):
+    if not dice_las_dos(bloque(out, "WARNINGS")):
         p.append(f"AVISOS de open.py ventas/campana no nombra ventas/campana y ventas/_ARCHIVO/campana en una línea "
-                 f"(salió con {rc}): «{bloque(out, 'AVISOS').strip()[:300]}»")
+                 f"(salió con {rc}): «{bloque(out, 'WARNINGS').strip()[:300]}»")
     rc, out = mantenimiento(raiz)
     if not dice_las_dos(out):
         p.append(f"maintenance.py no nombra ventas/campana y ventas/_ARCHIVO/campana en una línea: {corto(out)}")
@@ -142,13 +142,13 @@ def pausa_con_fecha(p):
             ("ventas/sinfecha", "la pausa no tiene fecha de revisión",
              lambda l: re.search(r"sin fecha de revisi[oó]n|no tiene fecha de revisi[oó]n|no lleva fecha", l, re.I))):
         rc, out = corre(ABRIR, raiz, proyecto, "--cuenta", ANA, "--sin-fechas")
-        av = [l for l in bloque(out, "AVISOS").splitlines() if "parado" in l.lower()]
+        av = [l for l in bloque(out, "WARNINGS").splitlines() if "parado" in l.lower()]
         if not av:
             p.append(f"{proyecto} ({que}): AVISOS no trae el aviso de proyecto parado (salió con {rc})")
         elif not any(prueba(l) for l in av):
             p.append(f"{proyecto}: el aviso no dice que {que}: «{av[0][:220]}»")
     rc, out = corre(ABRIR, raiz, "ventas/viva", "--cuenta", ANA, "--sin-fechas")
-    if any("parado" in l.lower() for l in bloque(out, "AVISOS").splitlines()):
+    if any("parado" in l.lower() for l in bloque(out, "WARNINGS").splitlines()):
         p.append("ventas/viva, en pausa hasta el 2099-01-01, recibe el aviso de proyecto parado")
 
 

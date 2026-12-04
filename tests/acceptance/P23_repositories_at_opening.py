@@ -9,7 +9,7 @@
   the opening says nothing about repositories.
 
 Por la apertura de sesión (plugins/decisionbits-local/skills/session/open.py) sobre la raíz de muestra de P05_readers.py (MUESTRA),
-escrita en una carpeta temporal, y lo que imprime en su sección «=== RESPUESTA». Que la sesión conecte de verdad los
+escrita en una carpeta temporal, y lo que imprime en su sección «=== RESPONSE». Que la sesión conecte de verdad los
 repositorios queda para la verificación: lo dice RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P23_repositories_at_opening.py (0 pasa, 1 falla, 2 no se montó).
 """
@@ -54,7 +54,7 @@ def abrir(proyecto, cambios=()):
 
 
 def respuesta(rc, salida, problemas):
-    """El texto de la sección «=== RESPUESTA…», hasta la siguiente «=== » o el final; None (con el porqué) si no la hay."""
+    """El texto de la sección «=== RESPONSE…», hasta la siguiente «=== » o el final; None (con el porqué) si no la hay."""
     if rc != 0:
         ultimas = [l for l in (salida or "").splitlines() if l.strip()][-3:]
         problemas.append(f"la apertura salió con {rc}, no con 0: {' | '.join(ultimas)}")
@@ -64,12 +64,12 @@ def respuesta(rc, salida, problemas):
         if l.startswith("=== "):
             if dentro:
                 break
-            dentro = l.startswith("=== RESPUESTA")
+            dentro = l.startswith("=== RESPONSE")
             continue
         if dentro:
             out.append(l)
     if not dentro:
-        problemas.append("la apertura no imprimió ninguna sección «=== RESPUESTA»")
+        problemas.append("la apertura no imprimió ninguna sección «=== RESPONSE»")
         return None
     return "\n".join(out)
 
@@ -113,7 +113,7 @@ def escenarios(inf):
     if texto is not None:
         paso = paso_de(texto, ["muestra/portal"], problemas)
         if paso is not None:
-            contiene(problemas, paso, "con escritura", "antes de trabajar")
+            contiene(problemas, paso, "with write access", "before working")
     inf.escenario("La apertura nombra los repositorios que conectar", problemas)
 
     #     … y cada uno: con dos repositorios, los dos en el mismo paso
@@ -122,7 +122,7 @@ def escenarios(inf):
     if texto is not None:
         paso = paso_de(texto, ["muestra/portal", "muestra/api"], problemas)
         if paso is not None:
-            contiene(problemas, paso, "con escritura", "antes de trabajar")
+            contiene(problemas, paso, "with write access", "before working")
     inf.escenario("La apertura nombra los repositorios que conectar (dos repositorios)", problemas)
 
     # 2 · Un repositorio que no se puede conectar se dice: el mismo paso pide decirlo en una línea con el motivo, y seguir
@@ -131,7 +131,7 @@ def escenarios(inf):
     if texto is not None:
         paso = paso_de(texto, ["muestra/portal"], problemas)
         if paso is not None:
-            contiene(problemas, paso, "una línea", "motivo", "sigue")
+            contiene(problemas, paso, "one line", "reason", "go on")
     inf.escenario("Un repositorio que no se puede conectar se dice", problemas)
 
     # 3 · En otros proyectos no se dice nada: la campaña, sin «## Desarrollo». Que haya RESPUESTA con pasos, para que no
@@ -144,7 +144,7 @@ def escenarios(inf):
             problemas.append("la RESPUESTA de la campaña no tiene pasos numerados: no hay apertura que juzgar")
         # la apertura entera, no solo la RESPUESTA: el escenario dice que no dice nada
         for l in salida.splitlines():
-            for f in ("repositorio", "con escritura"):
+            for f in ("repositor", "with write access"):
                 if f in l.lower():
                     problemas.append(f"la apertura de la campaña, que no tiene «Desarrollo», dice «{f}»: {l.strip()[:200]}")
     inf.escenario("En otros proyectos no se dice nada", problemas)

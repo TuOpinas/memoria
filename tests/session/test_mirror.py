@@ -38,7 +38,7 @@ ACTIVO = "ventas/cuentas"
 rondas, pedidas = 0, []
 while rondas < 6:
     rc, out, err = corre(ESPEJO, "rutas", C, ACTIVO)
-    if rc != 0 or out.strip() == "COMPLETA":
+    if rc != 0 or out.strip() == "COMPLETE":
         break
     rondas += 1
     for r in out.split():
@@ -48,7 +48,7 @@ while rondas < 6:
             shutil.copy(R / r, C / r)
         else:   # device_stage_files rechaza la llamada por un archivo que no existe: se apunta y se repite sin él
             corre(ESPEJO, "falta", C, r)
-ok(out.strip() == "COMPLETA" and rondas == 3, f"tres rondas y COMPLETA (rondas: {rondas})")
+ok(out.strip() == "COMPLETE" and rondas == 3, f"tres rondas y COMPLETE (rondas: {rondas})")
 ok(not any(re.search(r"(^|/)(fuentes|taller|restringido)/", r) for r in pedidas), "no pide nada de fuentes/, taller/ ni restringido/")
 ok("ventas/cuentas/decisiones.md" in pedidas and "ventas/area.md" in pedidas, "pide area.md y los registros de los proyectos")
 ok(not any(r.startswith("ventas/oculto/") for r in pedidas), "no pide un proyecto que no está en el índice de su área")
@@ -74,7 +74,7 @@ PERM = PLUGIN / "skills" / "session" / "permissions.py"
 rp, pedidas_p = 0, []
 while rp < 4:
     rc, outp, _ = corre(ESPEJO, "permisos", C)
-    if rc != 0 or outp.strip() == "COMPLETA":
+    if rc != 0 or outp.strip() == "COMPLETE":
         break
     rp += 1
     for r in outp.split():
@@ -83,7 +83,7 @@ while rp < 4:
             (C / r).parent.mkdir(parents=True, exist_ok=True); shutil.copy(R / r, C / r)
         else:
             corre(ESPEJO, "falta", C, r)
-ok(outp.strip() == "COMPLETA" and rp == 1 and "operacion/soporte/proyecto.md" in pedidas_p and "personas/bonos/proyecto.md" in pedidas_p, f"«permisos» pide el proyecto.md de cada proyecto del índice en una ronda ({rp})")
+ok(outp.strip() == "COMPLETE" and rp == 1 and "operacion/soporte/proyecto.md" in pedidas_p and "personas/bonos/proyecto.md" in pedidas_p, f"«permisos» pide el proyecto.md de cada proyecto del índice en una ronda ({rp})")
 _, plan_r, _ = corre(PERM, R, "--plan"); _, plan_c, _ = corre(PERM, C, "--plan")
 norm = lambda o: sorted(l for l in o.split("\n") if l.startswith("- ") and not l.startswith("- restringido "))   # las restringido/ se buscan en Drive
 ok(norm(plan_r) == norm(plan_c) and "proyecto operacion/soporte/ (con «Colabora:»)" in plan_c, "permissions.py --plan sobre la copia ve los mismos proyectos que sobre la raíz")
@@ -95,7 +95,7 @@ ok(rc == 0, "open.py --sin-fechas corre sobre la copia" + (f": {err[-300:]}" if 
 
 
 def sin_lo_de_fechas(t):
-    t = re.sub(r"=== REGISTROS.*?(?====)", "", t, flags=re.S)
+    t = re.sub(r"=== RECORDS.*?(?====)", "", t, flags=re.S)
     # «Claude outputs» sin consola no está en la copia: se mira con device_list_dir (sale al final, en todos los modos)
     t = re.sub(r"=== CLAUDE OUTPUTS.*", "", t, flags=re.S)
     # taller/ y fuentes/ no vienen en la copia (1.26.3): sin consola el inventario no los cuenta ni avisa de notas sueltas
@@ -105,9 +105,9 @@ def sin_lo_de_fechas(t):
 
 
 ok(sin_lo_de_fechas(a_raiz) == sin_lo_de_fechas(a_copia), "dice lo mismo que en la computadora, salvo las fechas de archivo")
-ok("taller/ y fuentes/: no vienen enteros en la copia" in a_copia and "Notas de taller que nada cita" not in a_copia, "sin consola dice que el taller no se cuenta y no da el aviso de notas sueltas (1.26.3)")
+ok("taller/ and fuentes/: they do not come whole in the copy" in a_copia and "Notas de taller que nada cita" not in a_copia, "sin consola dice que el taller no se cuenta y no da el aviso de notas sueltas (1.26.3)")
 ok("mtimeMs mayor o igual que" in a_copia, "da el instante desde el que mirar el trabajo sin sesión en el listado")
-ok("bytes (sin consola" in a_copia and not re.search(r"proyecto\.md: 20\d\d-", a_copia), "REGISTROS sin la hora de la copia")
+ok("bytes (without a console" in a_copia and not re.search(r"proyecto\.md: 20\d\d-", a_copia), "REGISTROS sin la hora de la copia")
 # --listado: el listado de device_list_dir de la carpeta del proyecto, tal cual; open.py calcula el trabajo sin sesión
 import datetime as _dt
 _lst = tmp / "listado.json"
@@ -117,7 +117,7 @@ _lst.write_text(json.dumps({"entries": [{"name": "proyecto.md", "type": "file", 
                                          {"name": "restringido/oculto.md", "type": "file", "size": 9, "mtimeMs": _ahora},
                                          {"name": "decisiones.md", "type": "file", "size": 9, "mtimeMs": _ahora}]}), encoding="utf-8")
 rc, a_lst, err = corre(ABRIR, C, ACTIVO, "--cuenta", "ana@ejemplo.com", "--sin-fechas", "--listado", _lst)
-av = a_lst.split("=== AVISOS")[1] if "=== AVISOS" in a_lst else ""
+av = a_lst.split("=== WARNINGS")[1] if "=== WARNINGS" in a_lst else ""
 ok(rc == 0 and "Trabajo sin sesión por fecha de archivo" in av and "entregables/nuevo.md (" in av and "decisiones.md (" in av and "taller/viejo.md" not in av and "oculto" not in av and "mtimeMs" not in av,
    "con --listado, el trabajo sin sesión sale calculado, con fecha y hora, sin restringido/ ni lo de antes" + (f": {err[-200:]}" if rc else ""))
 for malo, que in (({"entries": [{"name": "entregables/nuevo.md", "type": "file", "mtimeMs": _ahora}]}, "sin proyecto.md: es el listado de otra carpeta"),
@@ -220,7 +220,7 @@ ok(rels == [S, f"{ACTIVO}/taller/nota.md"], f"devuelve lo registrado que cambió
 ok(next(x for x in ent if x["rel"] == S).get("expectedMtimeMs") == 1790000000123 and "expectedMtimeMs" not in next(x for x in ent if x["rel"].endswith("nota.md")),
    "con la fecha que protege lo que otra persona escribió, salvo en lo nuevo")
 ret = {x["rel"]: x["motivo"] for x in d["retenidos"]}
-ok(set(ret) == {G, P} and "vacío" in ret[G], f"retiene el .md vaciado y el que pierde su cabecera ({ret})")
+ok(set(ret) == {G, P} and "is empty" in ret[G], f"retiene el .md vaciado y el que pierde su cabecera ({ret})")
 ok(f"{ACTIVO}/decisiones.md" in d["sin_registrar"] and f"{ACTIVO}/taller/otra.md" in d["sin_registrar"], "avisa de lo que cambió sin registrar y no lo devuelve")
 ok(all(x["devicePath"].startswith(WIN + "\\ventas\\cuentas\\") for x in ent), "la ruta en la computadora con el separador de la raíz (Windows)")
 ok(all(pathlib.Path(x["stagedPath"]).is_file() for x in ent), "cada archivo en una carpeta de salidas nueva")
@@ -244,7 +244,7 @@ d2.write_text(f"---\nestado: vigente\n---\n# Decisiones\n\nArchivado: decisiones
 pedidas2, rondas2 = [], 0
 while rondas2 < 8:
     rc, out, err = corre(ESPEJO, "rutas", C2, ACTIVO)
-    if rc != 0 or out.strip() == "COMPLETA":
+    if rc != 0 or out.strip() == "COMPLETE":
         break
     rondas2 += 1
     for r in out.split():
@@ -253,7 +253,7 @@ while rondas2 < 8:
             (C2 / r).parent.mkdir(parents=True, exist_ok=True); shutil.copy(R2 / r, C2 / r)
         else:
             corre(ESPEJO, "falta", C2, r)
-ok(out.strip() == "COMPLETA" and f"ventas/cuentas/decisiones-{anio}.md" in pedidas2 and "ventas/cuentas/decisiones-2019.md" not in pedidas2,
+ok(out.strip() == "COMPLETE" and f"ventas/cuentas/decisiones-{anio}.md" in pedidas2 and "ventas/cuentas/decisiones-2019.md" not in pedidas2,
    f"una cuarta ronda trae los archivados de este año y del anterior que nombra «Archivado:», y no los viejos ({[r for r in pedidas2 if '-20' in r]})")
 o2 = subprocess.run([sys.executable, str(ABRIR), str(C2), ACTIVO, "--sin-fechas"], capture_output=True, text=True).stdout
 # con el listado de la carpeta del proyecto, también los archivados que «Archivado:» no nombra, de cualquier año
@@ -262,7 +262,7 @@ lst = tmp / "listado.json"
 lst.write_text(json.dumps({"entries": [{"name": n.name, "type": "file", "mtimeMs": 1} for n in (R2 / "ventas/cuentas").iterdir() if n.is_file()]}), encoding="utf-8")
 _, out4, _ = corre(ESPEJO, "rutas", C2, ACTIVO, "--listado", lst)
 ok(out4.split() == ["ventas/cuentas/decisiones-2018.md"], f"con --listado pide los archivados que faltan, de cualquier año, aunque «Archivado:» no los nombre ({out4.split()})")
-ok("(ninguna)" not in o2.split("=== DECISIONES")[1].split("=== SESIONES")[0], "y la apertura sin consola ve las decisiones archivadas")
+ok("(none)" not in o2.split("=== DECISIONS")[1].split("=== SESSIONS")[0], "y la apertura sin consola ve las decisiones archivadas")
 
 print("El año de la cuarta ronda, en la zona de la organización (1.24.2)")
 import importlib.util as _iu, datetime as _dt2

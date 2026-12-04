@@ -175,15 +175,15 @@ def seccion(out, nombre):
 
 
 def pasos_que_invitan(out):
-    return [l for l in seccion(out, "RESPUESTA").splitlines() if re.match(r"^\d+\. ", l) and "decisionbits.com/register" in l]
+    return [l for l in seccion(out, "RESPONSE").splitlines() if re.match(r"^\d+\. ", l) and "decisionbits.com/register" in l]
 
 
 def menciones(out):
     """Las líneas que hablan de registrarse, fuera de lo que la apertura copia de guia.md (=== GUIA) y del encabezado
     «=== REGISTROS», que es otra cosa."""
-    sin_guia = out.replace(seccion(out, "GUIA"), "")
-    return [l for l in sin_guia.splitlines() if not l.startswith("=== REGISTROS")
-            and ("decisionbits.com/register" in l or re.search(r"registr|invitaci[oó]n", l, re.I))]
+    sin_guia = out.replace(seccion(out, "GUIDE"), "")
+    return [l for l in sin_guia.splitlines() if not l.startswith("=== RECORDS")
+            and ("decisionbits.com/register" in l or re.search(r"registr|register|invitaci[oó]n|invitation", l, re.I))]
 
 
 def entrecomillados(texto):
@@ -222,8 +222,8 @@ def mira_paso(out, p, que):
         p.append(f"{que}: RESPUESTA lleva {len(pasos)} pasos con {URL} (se esperaba uno)")
         return None
     paso = pasos[0]
-    for falta, ok in (("«Invitación»", re.search(r"invitaci[oó]n", paso, re.I)), (URL, URL in paso),
-                      ("«después de responder»", "después de responder" in paso), ("«una sola vez»", "una sola vez" in paso)):
+    for falta, ok in (("«Invitación»", re.search(r"invitaci[oó]n|invitation", paso, re.I)), (URL, URL in paso),
+                      ("«after answering»", "after answering" in paso), ("«only once»", "only once" in paso)):
         if not ok:
             p.append(f"{que}: el paso de la invitación no dice {falta}: «{paso[:200]}»")
     textos = invitacion_en(paso)
@@ -322,8 +322,8 @@ def primera_apertura_invita(p):
                                 ("la mínima con metodo.md ya en 2.0.0", "2.0.0", True)):
         raiz = raiz_nueva(metodo=metodo)
         rc, out = abrir(raiz, entorno(raiz, "1"), minima=minima)
-        if rc != 0 or "ESCRITURA: abierta" not in out:
-            p.append(f"{que}: la apertura salió con {rc} o sin «ESCRITURA: abierta»: {out.strip()[-200:]}")
+        if rc != 0 or "WRITING: open" not in out:
+            p.append(f"{que}: la apertura salió con {rc} o sin «WRITING: open»: {out.strip()[-200:]}")
         mira_paso(out, p, que)
     # una sola vez por conversación: la mínima invita y la completa de la misma conversación ya no
     raiz = raiz_nueva()
@@ -346,7 +346,7 @@ def otra_cuenta(p):
     rc1, out1 = abrir(raiz, entorno(raiz, "beto-1"), cuenta=BETO, minima=True)
     env = entorno(raiz, "beto-2")
     rc2, out2 = abrir(raiz, env, cuenta=BETO)
-    if rc1 != 0 or rc2 != 0 or "=== PROYECTO" not in out2:
+    if rc1 != 0 or rc2 != 0 or "=== PROJECT" not in out2:
         p.append(f"las aperturas de Beto salieron con {rc1}/{rc2}: {out2.strip()[-200:]}")
     no_menciona(out1, p, "la mínima de Beto")
     no_menciona(out2, p, "la completa de Beto")
@@ -360,7 +360,7 @@ def otra_cuenta(p):
     no_menciona(out3, p, "la mínima de una cuenta que no está en «Quién es quién»")
     ro = raiz_nueva(minima="99.0.0")
     rc4, out4 = abrir(ro, entorno(ro, "1"), minima=True)
-    if "ESCRITURA: abierta" in out4:
+    if "WRITING: open" in out4:
         p.append("la raíz con «Versión mínima del plugin» 99.0.0 sale con escritura abierta: el caso no prueba nada")
     no_menciona(out4, p, "Ana en una raíz de solo lectura")
 
@@ -502,8 +502,8 @@ def la_raiz_lo_recuerda(p):
         if "guia.md" not in js.get("escritos", []):
             p.append(f"{que}: «guia.md» no está en «escritos»: {js.get('escritos')}")
         _, otra = abrir(raiz, entorno(raiz, "2"), minima=True)
-        if "ESCRITURA: abierta" not in otra:
-            p.append(f"{que}: después del cierre la apertura ya no dice «ESCRITURA: abierta»")
+        if "WRITING: open" not in otra:
+            p.append(f"{que}: después del cierre la apertura ya no dice «WRITING: open»")
         no_menciona(otra, p, f"{que}, la apertura siguiente de Ana")
     # c, d, e, g: lo que no escribe la línea
     for que, como in (("con --comprobar", "comprobar"), ("una decisión a mitad de sesión (sin «sesion»)", "decision"),

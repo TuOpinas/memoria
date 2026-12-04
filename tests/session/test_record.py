@@ -58,17 +58,17 @@ print("\nLa misma raíz en la forma de la 1.22 y en la de la 1.25")
 R2, _ = raiz_migrada(); R5, _ = raiz_125()
 def cuenta_de(raiz, c, *extra):
     o = subprocess.run([sys.executable, str(ABRIR), str(raiz), *extra, "--cuenta", c], capture_output=True, text=True).stdout
-    m = re.search(r"^=== CUENTA\n(.*?)(?=^===|\Z)", o, re.M | re.S)
+    m = re.search(r"^=== ACCOUNT\n(.*?)(?=^===|\Z)", o, re.M | re.S)
     return (m.group(1) if m else ""), o
 for c in ["ana@ejemplo.test", "beto@ejemplo.test", "carla@ejemplo.test", "eva@ejemplo.test", "dani@ejemplo.test"]:
     a2, _ = cuenta_de(R2, c); a5, o5 = cuenta_de(R5, c)
     l2 = re.search(r"^" + re.escape(c) + r": .*$", a2, re.M); l5 = re.search(r"^" + re.escape(c) + r": .*$", a5, re.M)
-    ok(l2 and l5 and l2.group(0) == l5.group(0), f"{c}: escribe en lo mismo ({l5.group(0)[len(c)+2:] if l5 else '—'})")
+    ok(l2 and l5 and l2.group(0) == l5.group(0), f"{c}: writes in lo mismo ({l5.group(0)[len(c)+2:] if l5 else '—'})")
     if c != "dani@ejemplo.test":
-        ok(re.search(r"^NOMBRE \S", a5, re.M) is not None, f"{c}: la apertura dice su nombre, para «Sesión de:»")
+        ok(re.search(r"^NAME \S", a5, re.M) is not None, f"{c}: la apertura dice su nombre, para «Sesión de:»")
 _, o5 = cuenta_de(R5, "dani@ejemplo.test", "operacion/soporte")
 _, o2 = cuenta_de(R2, "dani@ejemplo.test", "operacion/soporte")
-ok(("operacion/soporte (colabora en el proyecto)" in o5) == ("operacion/soporte (colabora en el proyecto)" in o2) and "operacion/soporte (colabora en el proyecto)" in o5, "quien colabora solo en un proyecto, por su nombre en «Colabora:»")
+ok(("operacion/soporte (collaborates in the project)" in o5) == ("operacion/soporte (collaborates in the project)" in o2) and "operacion/soporte (collaborates in the project)" in o5, "quien colabora solo en un proyecto, por su nombre en «Colabora:»")
 _, ox = cuenta_de(R5, "nadie@ejemplo.test")
 ok("no está en «Quién es quién»" in ox, "una cuenta que no está en el registro: la apertura lo dice (y dónde se corrige)")
 g = (R5 / "guia.md").read_text(encoding="utf-8")
@@ -76,7 +76,7 @@ g = (R5 / "guia.md").read_text(encoding="utf-8")
 _, oa = cuenta_de(R5, "ana@ejemplo.test")
 ok("sin nombre (eva@ejemplo.test)" in oa and "«sin confirmar»: Zoe Nueva" in oa, "al responsable de contexto se le dicen las cuentas sin nombre y las líneas «sin confirmar»")
 _, oe = cuenta_de(R5, "eva@ejemplo.test")
-ok("legal (colabora)" in oe and "sin nombre" in oe, "«? · cuenta» sigue escribiendo, y a esa persona se le pide su nombre")
+ok("legal (collaborates)" in oe and "sin nombre" in oe, "«? · cuenta» sigue escribiendo, y a esa persona se le pide su nombre")
 (R5 / "guia.md").write_text(g, encoding="utf-8")
 
 print("\nPermisos de Drive, igual en las dos formas")
@@ -97,7 +97,7 @@ pm.write_text(tp.replace("Colabora: Dani Prueba", "Colabora: Dani Prueba, Fede N
 pl6 = subprocess.run([sys.executable, str(PERM), str(R5), "--plan"], capture_output=True, text=True).stdout
 ok("ALTA" not in pl6 and "proyecto operacion/soporte/ (con «Colabora:»)" in pl6, "el plan de permisos ya no lista las altas provisionales: es cómo está escrito el registro, no un permiso (P57); las dice verify.sh")
 o_ = subprocess.run([sys.executable, str(ABRIR), str(R5), "--cuenta", "fede@ejemplo.test", "operacion/soporte"], capture_output=True, text=True).stdout
-ok("operacion/soporte (colabora en el proyecto)" in o_, "y mientras tanto esa persona ya escribe en el proyecto")
+ok("operacion/soporte (collaborates in the project)" in o_, "y mientras tanto esa persona ya escribe en el proyecto")
 v6 = subprocess.run(["bash", str(VERIF), str(R5)], capture_output=True, text=True).stdout
 ok("Fede Nuevo (fede@ejemplo.test) colabora en" in v6 and "nombre que no está en «Quién es quién»" not in v6, "verificar lo deja como nota, no como error")
 pm.write_text(tp.replace("Colabora: Dani Prueba", "Colabora: Dani Prueba, Fabi"), encoding="utf-8")
@@ -170,17 +170,17 @@ def linea(c, *extra):
     m_ = re.search(r"^" + re.escape(c) + r": .*$", a_, re.M)
     return (m_.group(0) if m_ else ""), o_
 con(g0.replace("- Dani Prueba · dani@ejemplo.test", "- Dani Prueba · dani@ejemplo.test · baja 2026-10-15"), tp0.replace("Colabora: Dani Prueba", "Colabora: Dani Prueba (dani@ejemplo.test)"))
-ok("ninguna área" in linea("dani@ejemplo.test", "operacion/soporte")[0], "quien está de baja no escribe aunque su correo siga junto a su nombre en el proyecto")
+ok("no area" in linea("dani@ejemplo.test", "operacion/soporte")[0], "quien está de baja no escribe aunque su correo siga junto a su nombre en el proyecto")
 con(g0.replace("- Dani Prueba · dani@ejemplo.test", "- Dani Prueba · dani@ejemplo.test · dado de baja el 2026-10-15"))
-ok("ninguna área" in linea("dani@ejemplo.test", "operacion/soporte")[0], "la baja escrita de otra forma («dado de baja el…») también vale")
+ok("no area" in linea("dani@ejemplo.test", "operacion/soporte")[0], "la baja escrita de otra forma («dado de baja el…») también vale")
 con(None, tp0.replace("Colabora: Dani Prueba", "Colabora: Carla Prueba (intrusa@otro.test)"))
-ok("ninguna área" in linea("intrusa@otro.test", "operacion/soporte")[0], "un correo junto al nombre de alguien del registro no da escritura a ese correo")
+ok("no area" in linea("intrusa@otro.test", "operacion/soporte")[0], "un correo junto al nombre de alguien del registro no da escritura a ese correo")
 v_ = subprocess.run(["bash", str(VERIF), str(R5)], capture_output=True, text=True).stdout
 ok("intrusa" not in v_, "y verificar no lo toma por un alta provisional")
 con(g0.replace("| Carla Prueba |", "| Carla Prueba, zzz@otra.test |"))
 ok("ventas" not in linea("zzz@otra.test")[0], "un correo suelto en Colabora que no está en el registro no da escritura")
 con(g0.replace("- Carla Prueba · carla@ejemplo.test", "- Carla Ortega y Gasset · carla@ejemplo.test").replace("| Carla Prueba |", "| Carla Ortega y Gasset |"))
-ok("ventas (colabora)" in linea("carla@ejemplo.test")[0], "un nombre con « y » se queda entero si así está en el registro")
+ok("ventas (collaborates)" in linea("carla@ejemplo.test")[0], "un nombre con « y » se queda entero si así está en el registro")
 con(g0.replace("- Eva Prueba · eva@ejemplo.test", "- Eva Prueba · eva@ejemplo.test\n- Ana Prueba · otra@ejemplo.test"))
 ok("ventas" not in linea("ana@ejemplo.test")[0] and "ventas" not in linea("otra@ejemplo.test")[0], "un nombre en dos líneas no es de nadie (falla cerrado)")
 q_ = subprocess.run([sys.executable, str(PERM), str(R5), "--drive", str(f)], capture_output=True, text=True).stdout
@@ -188,21 +188,21 @@ ok("otra@ejemplo.test figura" not in q_, "y la revisión de permisos no propone 
 con(g0.replace("| Eva Prueba | Ana Prueba y Beto Prueba | Restringida |", "| Eva Prueba | Ana Prueba y Beto Prueba |  |"))
 _, o_ = cuenta_de(R5, "carla@ejemplo.test"); ok("legal/ · restringida" in o_ or "legal · restringida" in o_ or re.search(r"legal/?\s*·\s*restringid", o_), "con «Colabora», un Acceso vacío deja el área restringida, no abierta")
 con(g0.replace("Contexto común: Ana Prueba", "Contexto común: Ana Prueba, que también administra la carpeta"))
-ok("responsable de contexto" in linea("ana@ejemplo.test")[0], "«Contexto común» con una coletilla tras la coma sigue reconociendo a quien responde")
+ok("the context owner's" in linea("ana@ejemplo.test")[0], "«Contexto común» con una coletilla tras la coma sigue reconociendo a quien responde")
 con(g0.replace("Contexto común: Ana Prueba", "Contexto común: Ana Pruebas"))
 ok("nadie responde por guia.md" in cuenta_de(R5, "ana@ejemplo.test")[1] and "«Ana Pruebas», en «Contexto común»" in subprocess.run(["bash", str(VERIF), str(R5)], capture_output=True, text=True).stdout, "un «Contexto común» que no está en el registro: lo dicen la apertura y verificar")
 for t_ in ("## Quién es Quién", "### Quién es quién", "## Quien es quien:"):
     con(g0.replace("## Quién es quién", t_))
-    ok("ventas (colabora)" in linea("carla@ejemplo.test")[0], f"el registro se reconoce con «{t_}»")
+    ok("ventas (collaborates)" in linea("carla@ejemplo.test")[0], f"el registro se reconoce con «{t_}»")
 con(g0.replace("| Colabora |", "| Colaboradores |"))
-ok("ventas (colabora)" in linea("carla@ejemplo.test")[0], "y la columna «Colaboradores»")
+ok("ventas (collaborates)" in linea("carla@ejemplo.test")[0], "y la columna «Colaboradores»")
 con(g0.replace("| Ana Prueba | Carla Prueba |", "| Ana Prueba, interina | Carla Prueba |"))
-l_, o_ = linea("ana@ejemplo.test"); ok("ventas (responsable)" in l_ and "va en «Qué es»" in o_, "un matiz tras la coma en Responsable: sigue siendo responsable, y se dice dónde va el matiz")
+l_, o_ = linea("ana@ejemplo.test"); ok("ventas (owner)" in l_ and "va en «Qué es»" in o_, "un matiz tras la coma en Responsable: sigue siendo responsable, y se dice dónde va el matiz")
 con(None, tp0.replace("Colabora: Dani Prueba", "Colabora: Dani Prueba, Fede Nuevo (fede@ejemplo.test)"))
 _, o_ = cuenta_de(R5, "fede@ejemplo.test", "operacion/soporte")
 ok("alta provisional" in o_ and "no escribes en ninguna área" not in o_, "quien entra por alta provisional oye que escribe en el proyecto, no que no escribe")
 con()
-ok(not re.search(r"^NOMBRE", cuenta_de(R5, "ana@ejemplo.test", "--minima")[0], re.M), "la apertura mínima no imprime NOMBRE (no cierra sesión)")
+ok(not re.search(r"^NAME", cuenta_de(R5, "ana@ejemplo.test", "--minima")[0], re.M), "la apertura mínima no imprime NOMBRE (no cierra sesión)")
 n_ = ns
 ok(n_["fila_cuentas"](["Área", "Qué es", "Quién la lee", "Acceso", "Responsable", "Colabora"], ["a", "b", "c"], n_["registro_personas"](g0))[0] == set(), "una fila corta no rompe nada")
 o3, j3 = tablero(R5, "ana@ejemplo.test")

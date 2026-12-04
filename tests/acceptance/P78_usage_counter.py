@@ -214,7 +214,7 @@ def cuenta_una_vez(p):
         p.append(f"la mínima y la completa piden {rutas}; se esperaban exactamente {esperadas}")
     if (rc1, rc2) != (rr1, rr2):
         p.append(f"los códigos de salida cambian con el servidor: {(rc1, rc2)} contra {(rr1, rr2)}")
-    if rc2 != 0 or "=== PROYECTO" not in out2:
+    if rc2 != 0 or "=== PROJECT" not in out2:
         p.append(f"la apertura completa no abrió el proyecto (salió con {rc2}): {out2.strip()[-300:]}")
     for que, a, b in (("la mínima", out1, ref1), ("la completa", out2, ref2)):
         if normal(a) != normal(b):

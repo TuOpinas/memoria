@@ -27,7 +27,7 @@ GENERADOR = PLUGIN / "skills" / "board" / "build_view.py"
 ANA, PEDRO, ROSA = "ana@prueba.mx", "pedro@prueba.mx", "rosa@prueba.mx"
 CABECERA = "---\nestado: vigente\nactualizado: 2026-11-20\n---\n"
 # lo que dice un lector cuando no encuentra algo
-NO_ESTA = re.compile(r"no existe|no se encuentra|no se pudo leer|sin carpeta|no está|no hay carpeta", re.I)
+NO_ESTA = re.compile(r"no existe|no se encuentra|no se pudo leer|sin carpeta|no está|no hay carpeta|does not exist|is not found|could not be read", re.I)
 _n = itertools.count(1)
 
 VENTAS = ("ventas", "Las ventas", "Ana Pérez")
@@ -180,7 +180,7 @@ def muestra():
 
 def avisos(raiz, proyecto):
     rc, out = corre(ABRIR, raiz, proyecto, "--cuenta", ANA, "--sin-fechas")
-    return rc, out, bloque(out, "AVISOS")
+    return rc, out, bloque(out, "WARNINGS")
 
 
 def tres_salidas(linea):

@@ -179,8 +179,8 @@ def sin_focos(p):
                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     if r.returncode != 0:
         p.append(f"open.py salió con {r.returncode}: {r.stdout.strip()[-200:]}")
-    resp = r.stdout.split("RESPUESTA", 1)[-1]
-    if re.search(r"propuesta de trabajo|focos|por cuál empezamos", resp, re.I):
+    resp = r.stdout.split("RESPONSE", 1)[-1]
+    if re.search(r"propuesta de trabajo|focos|por cuál empezamos|work proposal|focus|which one we start with", resp, re.I):
         p.append("la RESPUESTA de la apertura completa todavía pide proponer focos")
     skill = texto("session/SKILL.md")
     if re.search(r"Propuesta de trabajo|focos|por cuál empezamos", skill, re.I):

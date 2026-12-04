@@ -15,7 +15,7 @@ was declared new is returned, and never a .md that is empty, loses its header or
 
   mirror.py rutas <copia> [<area>/<proyecto>] [--listado <device_list_dir of the project's folder>]
       What to bring to open a session, in rounds: prints one path per line (relative to the root) of what is missing in the
-      copy, or COMPLETA. First round: guia.md, metodo.md and base/contexto.md; second: the area.md of each area of the
+      copy, or COMPLETE. First round: guia.md, metodo.md and base/contexto.md; second: the area.md of each area of the
       table of guia.md; third, only with a project: the decisiones.md of each project in its area's index (the only thing
       open.py reads of the others) and proyecto.md, decisiones.md and sesiones.md of the active project; fourth, the
       archived ones of this year and the previous one that the line «Archivado:» of those records names and, with
@@ -204,7 +204,7 @@ def declared_restricted(area_text):
 def clean(r):
     r = r.strip().replace("\\", "/").strip("/")
     if not r or any(p in ("", ".", "..") for p in r.split("/")):
-        raise SystemExit(f"Ruta no válida: «{r}» (va relativa a la raíz, sin «..»).")
+        raise SystemExit(f"Invalid path: «{r}» (it goes relative to the root, without «..»).")
     return r
 
 
@@ -309,7 +309,7 @@ def paths_to_bring(copy_dir, active, listing=None):
     if not round_:
         guide = read(copy_dir / "guia.md")
         if guide is None:
-            print("Sin guia.md en la copia: no es la raíz, o la cuenta no la lee.", file=sys.stderr)
+            print("No guia.md in the copy: it is not the root, or the account does not read it.", file=sys.stderr)
             return 1
         areas = areas_of(guide)
         rows.update(area_rows(guide))
@@ -349,7 +349,7 @@ def paths_to_bring(copy_dir, active, listing=None):
                 round_ += [F(r) for r in kit_paths(read(copy_dir / F(f"{active}/proyecto.md")) or "")
                           if not (set(r.split("/")[:-1]) & ({"restringido"} if r.startswith(active + "/") else set(OUTSIDE)))]
                 round_ = [r for r in dict.fromkeys(round_) if absent(r)]
-    print("\n".join(round_) if round_ else "COMPLETA")
+    print("\n".join(round_) if round_ else "COMPLETE")
     return 0
 
 
@@ -362,7 +362,7 @@ def permissions_to_bring(copy_dir):
     if not round_:
         guide = read(copy_dir / "guia.md")
         if guide is None:
-            print("Sin guia.md en la copia: no es la raíz, o la cuenta no la lee.", file=sys.stderr)
+            print("No guia.md in the copy: it is not the root, or the account does not read it.", file=sys.stderr)
             return 1
         areas = areas_of(guide)
         F = lambda r: physical(copy_dir, r, missing, search_on=False)   # its place or _ARCHIVO (P68), what a listing already knows
@@ -370,7 +370,7 @@ def permissions_to_bring(copy_dir):
         if not round_:
             for a in areas:
                 round_ += [F(f"{a}/{p}/proyecto.md") for p in projects_of(read(copy_dir / F(f"{a}/area.md"))) if absent(F(f"{a}/{p}/proyecto.md"))]
-    print("\n".join(round_) if round_ else "COMPLETA")
+    print("\n".join(round_) if round_ else "COMPLETE")
     return 0
 
 
@@ -385,10 +385,10 @@ def note_listing(copy_dir, folder, file):
     try:
         d = json.loads(pathlib.Path(file).read_text(encoding="utf-8"))
     except (OSError, ValueError) as ex:
-        print(f"No se lee el listado {file}: {ex}", file=sys.stderr)
+        print(f"The listing {file} cannot be read: {ex}", file=sys.stderr)
         return 2
     if isinstance(d, dict) and d.get("skeleton"):
-        print("Ese listado es solo de nombres (la carpeta no está conectada): no dice qué archivos hay.", file=sys.stderr)
+        print("That listing has names only (the folder is not connected): it does not say which files there are.", file=sys.stderr)
         return 2
     ents = [x for x in ((d.get("entries") if isinstance(d, dict) else d) or []) if isinstance(x, dict) and x.get("name")]
     pre = folder + "/" if folder else ""
@@ -403,7 +403,7 @@ def note_listing(copy_dir, folder, file):
         "cuando": time.time(),
     }
     save(copy_dir, e)
-    print(f"{folder or '.'}: {len(e['listados'][folder]['archivos'])} archivos")
+    print(f"{folder or '.'}: {len(e['listados'][folder]['archivos'])} files")
     return 0
 
 
@@ -503,7 +503,7 @@ def move_in_copy(copy_dir, old, a):
     old, a = clean(old), clean(a)
     src, dst = copy_dir / old, copy_dir / a
     if dst.exists():
-        print(f"Ya existe {a} en la copia: no se mueve.", file=sys.stderr)
+        print(f"{a} already exists in the copy: it is not moved.", file=sys.stderr)
         return 1
     if src.exists():
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -530,14 +530,14 @@ def mark_missing(copy_dir, rs):
 
 def register(copy_dir, args):
     if not args or len(args) % 3:
-        print("registrar va con tríos: <ruta> <mtimeMs> <bytes>", file=sys.stderr)
+        print("registrar takes triples: <ruta> <mtimeMs> <bytes>", file=sys.stderr)
         return 2
     copy_dir, e, bad = pathlib.Path(copy_dir), estado(copy_dir), []
     for i in range(0, len(args), 3):
         r, mt, by = clean(args[i]), int(float(args[i + 1])), int(args[i + 2])
         p = copy_dir / r
         if not p.is_file() or p.stat().st_size != by:
-            bad.append(f"{r} (en la copia: {p.stat().st_size if p.is_file() else 'no está'} bytes; en la computadora: {by})")
+            bad.append(f"{r} (in the copy: {p.stat().st_size if p.is_file() else 'missing'} bytes; on the computer: {by})")
             continue
         e["registrados"][r] = {"mtimeMs": mt, "bytes": by, "huella": digest(p),
                                "cabecera": p.read_bytes().lstrip(b"\xef\xbb\xbf").startswith(b"---")}
@@ -545,9 +545,9 @@ def register(copy_dir, args):
             e["nuevos"].remove(r)
     save(copy_dir, e)
     if bad:
-        print("Aún no llegó entero a la copia: espera unos segundos y vuelve a registrar " + "; ".join(bad), file=sys.stderr)
+        print("It has not arrived whole in the copy yet: wait a few seconds and register again " + "; ".join(bad), file=sys.stderr)
         return 3
-    print(f"{len(args) // 3} registrados")
+    print(f"{len(args) // 3} registered")
     return 0
 
 
@@ -555,7 +555,7 @@ def declare_new(copy_dir, rs):
     e = estado(copy_dir)
     for r in map(clean, rs):
         if r in e["registrados"]:
-            print(f"{r} ya existe en la computadora (se trajo y se registró): no es nuevo.", file=sys.stderr)
+            print(f"{r} already exists on the computer (it was staged and registered): it is not new.", file=sys.stderr)
             return 2
         if r not in e["nuevos"]:
             e["nuevos"].append(r)
@@ -568,11 +568,11 @@ def hold_reason(before_bytes, path, had_header):
     if path.suffix.lower() != ".md":
         return None
     if not t.strip():
-        return "está vacío"
+        return "is empty"
     if had_header and not t.lstrip(b"\xef\xbb\xbf").startswith(b"---"):
-        return "perdió su cabecera"
+        return "lost its header"
     if before_bytes and len(t) < before_bytes / 2:
-        return f"encoge de {before_bytes} a {len(t)} bytes"
+        return f"shrinks from {before_bytes} to {len(t)} bytes"
     return None
 
 
@@ -639,7 +639,7 @@ def give_back(copy_dir, device_root, force, outputs):
 
 def snapshot(copy_dir):
     quiet_snapshot(pathlib.Path(copy_dir))
-    print(f"{len(estado(copy_dir)['instantanea'])} archivos")
+    print(f"{len(estado(copy_dir)['instantanea'])} files")
     return 0
 
 
@@ -664,7 +664,7 @@ def done(copy_dir, rs):
             shutil.rmtree(s, ignore_errors=True)
         e["salidas"] = []
     save(copy_dir, e)
-    print(f"pendientes: {len(e['pendientes'])}")
+    print(f"pending: {len(e['pendientes'])}")
     return 0
 
 
@@ -679,7 +679,7 @@ def placeholders(copy_dir, list_file):
         if not p.exists():
             p.parent.mkdir(parents=True, exist_ok=True)
             p.touch(); n += 1
-    print(f"{n} marcadores")
+    print(f"{n} markers")
     return 0
 
 
@@ -741,7 +741,7 @@ def main(argv):
             elif rest[i] == "--salidas" and i + 1 < len(rest):
                 outputs = rest[i + 1]; i += 2
             else:
-                print(f"No entiendo «{rest[i]}».", file=sys.stderr)
+                print(f"I do not understand «{rest[i]}».", file=sys.stderr)
                 return 2
         return give_back(copy_dir, root, force, outputs)
     print(__doc__.strip(), file=sys.stderr)

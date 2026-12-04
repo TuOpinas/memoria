@@ -13,7 +13,7 @@
 
 Por dos entradas. La apertura de sesión (plugins/decisionbits-local/skills/session/open.py) sobre la raíz de muestra de
 P05_readers.py (MUESTRA), escrita en una carpeta temporal con los cambios del escenario, y sus líneas «Desarrollo:» de
-la sección «=== AVISOS». Y el lector de la sección, por la interfaz pública de packages/context-core
+la sección «=== WARNINGS». Y el lector de la sección, por la interfaz pública de packages/context-core
 (context_core.development: development_section y missing_pieces), que se importa dentro de cada prueba. Las plantillas
 del kit (seccion-desarrollo.md y claude-md.md) se leen como texto. Cómo se monta cada escenario está en RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P29_roles.py (0 pasa, 1 falla, 2 no se montó).
@@ -65,7 +65,7 @@ def abrir(cambios=()):
 
 
 def avisos_desarrollo(rc, salida, problemas):
-    """Las líneas de «=== AVISOS» que empiezan por «Desarrollo:» (sin la viñeta); None (con el porqué) si no hay sección."""
+    """Las líneas de «=== WARNINGS» que empiezan por «Desarrollo:» (sin la viñeta); None (con el porqué) si no hay sección."""
     if rc != 0:
         ultimas = [l for l in (salida or "").splitlines() if l.strip()][-3:]
         problemas.append(f"la apertura salió con {rc}, no con 0: {' | '.join(ultimas)}")
@@ -75,7 +75,7 @@ def avisos_desarrollo(rc, salida, problemas):
         if l.startswith("=== "):
             if dentro:
                 break
-            dentro = l.startswith("=== AVISOS")
+            dentro = l.startswith("=== WARNINGS")
             visto = visto or dentro
             continue
         if dentro:
@@ -83,7 +83,7 @@ def avisos_desarrollo(rc, salida, problemas):
             if t.startswith("Desarrollo:"):
                 out.append(t)
     if not visto:
-        problemas.append("la apertura no imprimió ninguna sección «=== AVISOS»")
+        problemas.append("la apertura no imprimió ninguna sección «=== WARNINGS»")
         return None
     return out
 

@@ -387,7 +387,7 @@ c, s = corre(RC, dict(base_, otros=[{"ruta": "ventas/cuentas/entregables/kit-cue
              "--cuenta", "ana@ejemplo.test")
 ABRIR_ = CERRAR.parent / "open.py"
 o_ = subprocess.run([sys.executable, str(ABRIR_), str(RC), "ventas/cuentas", "--cuenta", "ana@ejemplo.test"], capture_output=True, text=True).stdout
-av_ = next((l for l in o_.split("=== AVISOS")[1].split("\n") if "Notas de taller que nada cita" in l), "")
+av_ = next((l for l in o_.split("=== WARNINGS")[1].split("\n") if "Notas de taller que nada cita" in l), "")
 ok(c == 0 and "nota-nueva" not in av_ and "nota-de-base" not in av_, f"lo que el cierre ata, la apertura siguiente no lo avisa ({av_[:160]})")
 
 print("close.py: una decisión se escribe en cuanto se confirma (1.26.4)")

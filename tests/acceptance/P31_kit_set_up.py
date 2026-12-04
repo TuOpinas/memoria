@@ -8,7 +8,7 @@
   the opening says nothing about it.
 
 Como P23: la apertura de sesión (plugins/decisionbits-local/skills/session/open.py) sobre la raíz de muestra de P05_readers.py
-(MUESTRA), escrita en una carpeta temporal, y lo que imprime en su sección «=== RESPUESTA». Que la sesión compruebe de
+(MUESTRA), escrita en una carpeta temporal, y lo que imprime en su sección «=== RESPONSE». Que la sesión compruebe de
 verdad el repositorio queda para la verificación: lo dice RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P31_kit_set_up.py (0 pasa, 1 falla, 2 no se montó).
 """
@@ -24,9 +24,9 @@ ABRIR = REPO / "plugins" / "decisionbits-local" / "skills" / "session" / "open.p
 CUENTA = "ana@muestra.mx"
 PORTAL, CAMPANA = "ventas/portal", "ventas/campana"   # con la sección «## Desarrollo» y sin ella
 REPOSITORIO = "muestra/portal"                         # el de «Repositorios:» del portal en la muestra
-PIDE = ("comprueba", "CLAUDE.md", "control", "corredor", "una línea", "falta")
+PIDE = ("check", "CLAUDE.md", "control", "runner", "one line", "missing")
 EXACTAS = ("CLAUDE.md",)                               # se buscan con sus mayúsculas; las demás, sin distinguirlas
-NO_DICE = ("corredor", "control de pruebas")
+NO_DICE = ("runner", "tests control")
 
 
 def abrir(proyecto):
@@ -48,7 +48,7 @@ def abrir(proyecto):
 
 
 def respuesta(rc, salida, problemas):
-    """El texto de la sección «=== RESPUESTA…», hasta la siguiente «=== » o el final; None (con el porqué) si no la hay."""
+    """El texto de la sección «=== RESPONSE…», hasta la siguiente «=== » o el final; None (con el porqué) si no la hay."""
     if rc != 0:
         ultimas = [l for l in (salida or "").splitlines() if l.strip()][-3:]
         problemas.append(f"la apertura salió con {rc}, no con 0: {' | '.join(ultimas)}")
@@ -58,13 +58,13 @@ def respuesta(rc, salida, problemas):
         if l.startswith("=== "):
             if dentro:
                 break
-            dentro = l.startswith("=== RESPUESTA")
+            dentro = l.startswith("=== RESPONSE")
             visto = visto or dentro
             continue
         if dentro:
             out.append(l)
     if not visto:
-        problemas.append("la apertura no imprimió ninguna sección «=== RESPUESTA»")
+        problemas.append("la apertura no imprimió ninguna sección «=== RESPONSE»")
         return None
     return "\n".join(out)
 

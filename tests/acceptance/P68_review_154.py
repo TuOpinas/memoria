@@ -169,7 +169,7 @@ def archivados_en_el_area(p):
     rc, out = corre(ABRIR, copia, CAMPANA, "--cuenta", ANA, "--sin-fechas")
     if rc != 0:
         p.append(f"open.py sobre la copia salió con {rc}: {corto(out)}")
-    if not re.search(r"Le afecta una decisión de eventos/feria2025", bloque(out, "AVISOS")):
+    if not re.search(r"Le afecta una decisión de eventos/feria2025", bloque(out, "WARNINGS")):
         p.append(f"la decisión de eventos/feria2025, cerrada en eventos/_ARCHIVO, no avisa a ventas/campana: AVISOS dice "
                  f"«{bloque(out, 'AVISOS')[:400]}»")
 

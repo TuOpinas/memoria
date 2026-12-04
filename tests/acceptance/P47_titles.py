@@ -21,7 +21,7 @@ Juanjo Jiménez-Alfaro, 2026-11-29, en el plan).
 
 Por la apertura de sesión (plugins/decisionbits-local/skills/session/open.py) con --cuenta, como P23 y P35, sobre la raíz de muestra
 de P05_readers.py escrita en una carpeta temporal, con un área «shared-memory» añadida (TITULOS, abajo), y lo que
-imprime: la sección «=== PROYECTOS POR ÁREA», la sección «=== PROYECTO <ruta>» y la «=== RESPUESTA». Que la
+imprime: la sección «=== PROJECTS BY AREA», la sección «=== PROJECT <ruta>» y la «=== RESPONSE». Que la
 conversación lo diga así queda para la verificación: lo dice RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P47_titles.py (0 pasa, 1 falla, 2 no se montó).
 P47_repository_question.py importa de aquí cómo se abre y se lee la apertura.
@@ -118,9 +118,9 @@ def sale_con_0(rc, salida, que, problemas):
 
 
 def respuesta(salida, que, problemas):
-    texto = seccion(salida, "=== RESPUESTA")
+    texto = seccion(salida, "=== RESPONSE")
     if texto is None:
-        problemas.append(f"{que}: la apertura no imprimió ninguna sección «=== RESPUESTA»")
+        problemas.append(f"{que}: la apertura no imprimió ninguna sección «=== RESPONSE»")
     return texto
 
 
@@ -200,7 +200,7 @@ def abrir_t(argumentos, cuenta=ANA, contar=False):
 
 def minima(cuenta, problemas):
     """La apertura mínima sin proyecto (decisión shared-memory/plugin-memoria#2026-11-30): no abre ningún proyecto.md, y
-    una línea de lo que sigue a «=== RESPUESTA» dice «título» y «sesión completa» (un nombre que la petición usa y su
+    una línea de lo que sigue a «=== RESPONSE» dice «título» y «sesión completa» (un nombre que la petición usa y su
     lista no tiene se prueba como título con la apertura completa)."""
     que = f"con {cuenta}, sin proyecto, mínima"
     rc, salida, leidos = abrir_t(["--minima"], cuenta, contar=True)
@@ -210,20 +210,20 @@ def minima(cuenta, problemas):
         problemas.append(f"{que}: la apertura no llegó a imprimir cuántos proyecto.md abrió")
     elif leidos:
         problemas.append(f"{que}: la apertura abrió {leidos} archivo(s) «proyecto.md», y no abre ninguno")
-    if "=== RESPUESTA" not in salida:
-        problemas.append(f"{que}: la apertura no imprimió ninguna sección «=== RESPUESTA»")
+    if "=== RESPONSE" not in salida:
+        problemas.append(f"{que}: la apertura no imprimió ninguna sección «=== RESPONSE»")
         return
-    despues = salida.split("=== RESPUESTA", 1)[1].splitlines()
-    if not any("título" in l.lower() and "sesión completa" in l.lower() for l in despues):
-        problemas.append(f"{que}: ninguna línea después de «=== RESPUESTA» dice «título» y «sesión completa»: "
+    despues = salida.split("=== RESPONSE", 1)[1].splitlines()
+    if not any("title" in l.lower() and "complete session" in l.lower() for l in despues):
+        problemas.append(f"{que}: ninguna línea después de «=== RESPONSE» dice «título» y «sesión completa»: "
                          f"{json.dumps(chr(10).join(despues), ensure_ascii=False)[:500]}")
 
 
 def lista(salida, que, problemas):
-    """Las líneas de la sección «=== PROYECTOS POR ÁREA»; None (con el porqué) si no la hay."""
-    texto = seccion(salida, "=== PROYECTOS POR ÁREA")
+    """Las líneas de la sección «=== PROJECTS BY AREA»; None (con el porqué) si no la hay."""
+    texto = seccion(salida, "=== PROJECTS BY AREA")
     if texto is None:
-        problemas.append(f"{que}: la apertura no imprimió la sección «=== PROYECTOS POR ÁREA»")
+        problemas.append(f"{que}: la apertura no imprimió la sección «=== PROJECTS BY AREA»")
         return None
     return [l for l in texto.splitlines() if l.strip()]
 
@@ -245,10 +245,10 @@ def con_titulo(lineas, carpeta, titulo, que, problemas):
 
 
 def abre(rc, salida, carpeta, que, problemas):
-    """La apertura sale con 0 y trae «=== PROYECTO <carpeta>/proyecto.md». Devuelve el texto de esa sección o None."""
+    """La apertura sale con 0 y trae «=== PROJECT <carpeta>/proyecto.md». Devuelve el texto de esa sección o None."""
     if not sale_con_0(rc, salida, que, problemas):
         return None
-    cab = f"=== PROYECTO {carpeta}/proyecto.md"
+    cab = f"=== PROJECT {carpeta}/proyecto.md"
     if cab not in cabeceras(salida):
         problemas.append(f"{que}: la apertura no trae «{cab}»; sus secciones son "
                          f"{json.dumps(cabeceras(salida), ensure_ascii=False)[:400]}")
@@ -257,11 +257,11 @@ def abre(rc, salida, carpeta, que, problemas):
 
 
 def no_abre(rc, salida, que, problemas):
-    """Sale con 0, como hoy con una carpeta que no existe, y no trae ninguna sección «=== PROYECTO <ruta>». Devuelve la
+    """Sale con 0, como hoy con una carpeta que no existe, y no trae ninguna sección «=== PROJECT <ruta>». Devuelve la
     RESPUESTA o None."""
     if not sale_con_0(rc, salida, que, problemas):
         return None
-    abiertas = [c for c in cabeceras(salida) if c.startswith("=== PROYECTO ")]
+    abiertas = [c for c in cabeceras(salida) if c.startswith("=== PROJECT ")]
     if abiertas:
         problemas.append(f"{que}: la apertura abre un proyecto: {json.dumps(abiertas, ensure_ascii=False)}")
     return respuesta(salida, que, problemas)
@@ -271,7 +271,7 @@ def no_se_encuentra(texto, titulo, que, problemas):
     """La RESPUESTA dice que «<título>» no se encuentra y pregunta cuál se abre, como hoy con una carpeta que no existe."""
     if texto is None:
         return
-    for f in (f"«{titulo}»", "no se encuentra", "cuál se abre"):
+    for f in (f"«{titulo}»", "is not found", "which one is opened"):
         if f.lower() not in texto.lower():
             problemas.append(f"{que}: la RESPUESTA no dice «{f}»: {json.dumps(texto, ensure_ascii=False)[:500]}")
 
@@ -297,12 +297,12 @@ def escenarios(inf):
         por_carpeta = abre(*abrir_t([carpeta]), carpeta, f"con «{carpeta}»", problemas)
         por_titulo = abre(*abrir_t([titulo]), carpeta, f"con «{titulo}»", problemas)
         if por_carpeta is not None and por_titulo is not None and por_carpeta != por_titulo:
-            problemas.append(f"con «{titulo}», la sección «=== PROYECTO {carpeta}/proyecto.md» no es la misma que con "
+            problemas.append(f"con «{titulo}», la sección «=== PROJECT {carpeta}/proyecto.md» no es la misma que con "
                              f"«{carpeta}»")
     inf.escenario("The opening finds a project by its title", problemas)
 
     # 6 · Un título de dos proyectos no abre ninguno: «Website», el de ventas/sitio y el de shared-memory/website. Sale
-    #     con 0, sin «=== PROYECTO <ruta>», y la RESPUESTA nombra las dos carpetas y pide elegir, sin decir «no se
+    #     con 0, sin «=== PROJECT <ruta>», y la RESPUESTA nombra las dos carpetas y pide elegir, sin decir «no se
     #     encuentra» (eso es de un título que no existe)
     problemas = []
     texto = no_abre(*abrir_t(["Website"]), "con «Website»", problemas)
@@ -311,16 +311,16 @@ def escenarios(inf):
             if carpeta not in texto:
                 problemas.append(f"con «Website», la RESPUESTA no nombra «{carpeta}»: "
                                  f"{json.dumps(texto, ensure_ascii=False)[:500]}")
-        if not any(f in texto.lower() for f in ("cuál", "elige", "elegir")):
+        if not any(f in texto.lower() for f in ("which", "choose")):
             problemas.append(f"con «Website», la RESPUESTA no pide elegir («cuál», «elige» o «elegir»): "
                              f"{json.dumps(texto, ensure_ascii=False)[:500]}")
-        if "no se encuentra" in texto.lower():
+        if "is not found" in texto.lower():
             problemas.append(f"con «Website», que tienen dos proyectos, la RESPUESTA dice «no se encuentra», como con un "
                              f"título que no existe: {json.dumps(texto, ensure_ascii=False)[:500]}")
     inf.escenario("A title two projects share opens neither", problemas)
 
     # 7 · Un título que ningún proyecto tiene: «Ventas», que es el título del área, no de un proyecto. Como hoy con una
-    #     carpeta que no existe: sale con 0, sin «=== PROYECTO <ruta>», y la RESPUESTA dice que «Ventas» no se encuentra
+    #     carpeta que no existe: sale con 0, sin «=== PROJECT <ruta>», y la RESPUESTA dice que «Ventas» no se encuentra
     #     y pregunta cuál se abre
     problemas = []
     texto = no_abre(*abrir_t(["Ventas"]), "con «Ventas»", problemas)

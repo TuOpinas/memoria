@@ -11,7 +11,7 @@ echo "El hook de arranque"
 salida="$(CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/start.sh")"
 printf '%s' "$salida" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["hookSpecificOutput"]["hookEventName"]=="SessionStart"' 2>/dev/null; ok $? "emite JSON válido de SessionStart"
 version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$PLUGIN/.claude-plugin/plugin.json" | head -n 1)"
-printf '%s' "$salida" | grep -q "Plugin Decisionbits Local $version (decisionbits-local; hasta la 1.32.5, memoria: una skill pedida como memoria:<skill> es decisionbits-local:<skill>, con su nombre en inglés: sesion→session, tablero→board, tarea-tablero→board-task, calidad→review, consulta→ask; migrar→new, y entregable, revisar y donde-va→conventions)\."; ok $? "lleva el nombre del plugin, su versión ($version), el prefijo de antes y los nombres de antes de las skills (2.0.0)"
+printf '%s' "$salida" | grep -q "Plugin Decisionbits Local $version (decisionbits-local; until 1.32.5, memoria: a skill asked for as memoria:<skill> is decisionbits-local:<skill>, with its English name: sesion→session, tablero→board, tarea-tablero→board-task, calidad→review, consulta→ask; migrar→new, and entregable, revisar and donde-va→conventions)\."; ok $? "lleva el nombre del plugin, su versión ($version), el prefijo de antes y los nombres de antes de las skills (2.0.0)"
 printf '%s' "$salida" | grep -q 'Este proyecto trabaja sobre una memoria' && printf '%s' "$salida" | grep -q 'Antes de guardar algo'; ok $? "lleva el bloque de instrucciones entero, de la primera a la última línea"
 printf '%s' "$salida" | grep -q 'no-folder.md'; ok $? "nombra el anexo no-folder.md, que existe"; [ -f "$PLUGIN/skills/session/no-folder.md" ] || fallos=$((fallos+1))
 # 1.24.8: la apertura mínima viaja en el aviso, entera, desde su anexo (la conversación no carga la skill para ella)
@@ -21,7 +21,7 @@ printf '%s' "$salida" | grep -q "^PLUGIN $PLUGIN\$\|PLUGIN $PLUGIN\\\\n"; ok $? 
 # sin ninguna raíz en $HOME/mnt (la app de escritorio), una sola línea y sin descarga; con una, el aviso entero (800 desde P64: el mapa de nombres de antes creció)
 casa="$(mktemp -d)"; mkdir -p "$casa/mnt/Otra"
 corto="$(HOME="$casa" CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/start.sh")"
-printf '%s' "$corto" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert len(t) < 800 and "Ninguna de las carpetas montadas" in t and "minimal.md" in t and "\nDESCARGA " not in t' 2>/dev/null; ok $? "con una carpeta montada que no es raíz, una línea corta, sin descarga y con la salida para Drive en Windows"
+printf '%s' "$corto" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert len(t) < 800 and "None of the folders mounted" in t and "minimal.md" in t and "\nDOWNLOAD " not in t' 2>/dev/null; ok $? "con una carpeta montada que no es raíz, una línea corta, sin descarga y con la salida para Drive en Windows"
 mkdir -p "$casa/mnt"; rmdir "$casa/mnt/Otra"
 vacio="$(HOME="$casa" CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/start.sh")"
 printf '%s' "$vacio" | grep -q 'Apertura mínima, sin cargar'; ok $? "con \$HOME/mnt vacío (nada montado: Drive en Windows, o la nube) el aviso entero"
@@ -30,10 +30,10 @@ largo="$(HOME="$casa" CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/start.sh"
 printf '%s' "$largo" | grep -q 'Apertura mínima, sin cargar'; ok $? "con una raíz en \$HOME/mnt, el aviso entero"
 rm -rf "$casa"
 # 1.25.1: la descarga ya no viaja en el aviso (la skill session la calcula al abrir un proyecto); METODO sí, y sin python3 igual
-printf '%s' "$salida" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert "\nDESCARGA " not in t and "METODO_DESCARGA" not in t and "\nVERSION " not in t and "\nMETODO # Método de trabajo" in t' 2>/dev/null; ok $? "lleva METODO y no lleva DESCARGA, METODO_DESCARGA ni VERSION"
+printf '%s' "$salida" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert "\nDOWNLOAD " not in t and "METODO_DESCARGA" not in t and "\nVERSION " not in t and "\nMETHOD # Método de trabajo" in t' 2>/dev/null; ok $? "lleva METODO y no lleva DESCARGA, METODO_DESCARGA ni VERSION"
 sinpy="$(mktemp -d)"; for c in bash sed head tail grep printf cat dirname; do p="$(command -v $c)" && ln -s "$p" "$sinpy/$c"; done
 nopy="$(PATH="$sinpy" CLAUDE_PLUGIN_ROOT="$PLUGIN" "$(command -v bash)" "$PLUGIN/hooks/start.sh")"; rm -rf "$sinpy"
-printf '%s' "$nopy" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert "Antes de guardar algo" in t and "\nPLUGIN " in t and "\nMETODO # Método de trabajo" in t' 2>/dev/null; ok $? "sin python3 el aviso sale igual, con PLUGIN y METODO"
+printf '%s' "$nopy" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert "Antes de guardar algo" in t and "\nPLUGIN " in t and "\nMETHOD # Método de trabajo" in t' 2>/dev/null; ok $? "sin python3 el aviso sale igual, con PLUGIN y METODO"
 # copia del plugin con el bloque roto: el hook no inyecta nada, y release.sh lo detecta
 tmp="$(mktemp -d)"; mkdir -p "$tmp/repo/plugins" "$tmp/repo/.claude-plugin"
 cp -R "$PLUGIN" "$tmp/repo/plugins/decisionbits-local"; cp "$AQUI/../../.claude-plugin/marketplace.json" "$tmp/repo/.claude-plugin/"; cp "$AQUI/../../README.md" "$tmp/repo/"

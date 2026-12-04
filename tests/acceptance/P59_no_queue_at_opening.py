@@ -34,7 +34,7 @@ def respuesta_de_abrir(problemas):
     r = subprocess.run([sys.executable, "-I", str(ABRIR), str(raiz), "ventas/cuentas", "--cuenta", CUENTA,
                         "--plugin", primera, "--sin-fechas"], cwd=str(REPO), stdin=subprocess.DEVNULL,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", timeout=120)
-    m = re.search(r"^=== RESPUESTA.*?(?=^=== |\Z)", r.stdout, re.M | re.S)
+    m = re.search(r"^=== RESPONSE.*?(?=^=== |\Z)", r.stdout, re.M | re.S)
     if r.returncode != 0 or not m:
         problemas.append(f"open.py salió con {r.returncode} o sin «=== RESPUESTA»: {(r.stdout + r.stderr).strip()[-300:]}")
         return None
@@ -55,7 +55,7 @@ def escenarios(inf):
             problemas.append(f"session/SKILL.md aún dice «{frase}»")
     resp = respuesta_de_abrir(problemas)
     if resp is not None:
-        for palabra in ("cola", "list_artifacts", "db_query"):
+        for palabra in ("queue", "cola", "list_artifacts", "db_query"):
             if palabra in resp:
                 linea = next((l for l in resp.splitlines() if palabra in l), "")
                 problemas.append(f"la RESPUESTA de open.py dice «{palabra}»: «{linea.strip()[:160]}»")

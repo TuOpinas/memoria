@@ -124,8 +124,8 @@ def apertura_coincide(cuenta, proyecto, problemas):
     raiz = raiz_nueva()
     r = subprocess.run([sys.executable, "-I", str(ABRIR), str(raiz), proyecto, "--cuenta", cuenta], cwd=str(REPO),
                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
-    cuenta_sec = r.stdout.split("=== CUENTA EN EL PROYECTO", 1)[-1].split("===", 1)[0] if "=== CUENTA EN EL PROYECTO" in r.stdout else ""
-    if r.returncode != 0 or "no escribe aquí" in cuenta_sec or not cuenta_sec.strip():
+    cuenta_sec = r.stdout.split("=== ACCOUNT IN THE PROJECT", 1)[-1].split("===", 1)[0] if "=== ACCOUNT IN THE PROJECT" in r.stdout else ""
+    if r.returncode != 0 or "does not write here" in cuenta_sec or not cuenta_sec.strip():
         problemas.append(f"la apertura no dice que {cuenta} escribe en {proyecto}: código {r.returncode}, «{cuenta_sec.strip()[:200]}»")
 
 

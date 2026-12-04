@@ -25,7 +25,7 @@ GENERADOR = PLUGIN / "skills" / "board" / "build_view.py"
 ANA, PEDRO, ROSA = "ana@prueba.mx", "pedro@prueba.mx", "rosa@prueba.mx"
 CABECERA = "---\nestado: vigente\nactualizado: 2026-11-20\n---\n"
 # lo que dice un lector cuando no encuentra algo
-NO_ESTA = re.compile(r"no existe|no se encuentra|no se pudo leer|sin carpeta|no está|no hay carpeta", re.I)
+NO_ESTA = re.compile(r"no existe|no se encuentra|no se pudo leer|sin carpeta|no está|no hay carpeta|does not exist|is not found|could not be read", re.I)
 _n = itertools.count(1)
 
 VENTAS = ("ventas", "Las ventas", "Ana Pérez")
@@ -187,8 +187,8 @@ def se_lee_archivada(p):
     rc, out = corre(ABRIR, raiz, "eventos/feria2025", "--cuenta", ANA, "--sin-fechas")
     if rc != 0:
         p.append(f"open.py eventos/feria2025 salió con {rc}: {corto(out)}")
-    if not re.search(r"^=== PROYECTO eventos/feria2025/proyecto\.md\s*$", out or "", re.M):
-        p.append("open.py eventos/feria2025 no imprime «=== PROYECTO eventos/feria2025/proyecto.md»")
+    if not re.search(r"^=== PROJECT eventos/feria2025/proyecto\.md\s*$", out or "", re.M):
+        p.append("open.py eventos/feria2025 no imprime «=== PROJECT eventos/feria2025/proyecto.md»")
     falta = [l.strip() for l in (out or "").splitlines()
              if NO_ESTA.search(l) and re.search(r"eventos|feria2025|area\.md|proyecto\.md|el proyecto", l)]
     if falta:

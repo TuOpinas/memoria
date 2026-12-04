@@ -30,33 +30,33 @@ fi
 
 # How it introduces itself. The scheduled tasks and prompts of 1.32.5 and earlier ask for the skills with the old prefix: it
 # says once here which one is current, so they keep loading without anyone rewriting their prompt.
-SOY="Plugin Decisionbits Local ${VERSION} (decisionbits-local; hasta la 1.32.5, memoria: una skill pedida como memoria:<skill> es decisionbits-local:<skill>, con su nombre en inglés: sesion→session, tablero→board, tarea-tablero→board-task, calidad→review, consulta→ask; migrar→new, y entregable, revisar y donde-va→conventions)."
+SOY="Plugin Decisionbits Local ${VERSION} (decisionbits-local; until 1.32.5, memoria: a skill asked for as memoria:<skill> is decisionbits-local:<skill>, with its English name: sesion→session, tablero→board, tarea-tablero→board-task, calidad→review, consulta→ask; migrar→new, and entregable, revisar and donde-va→conventions)."
 if [ "$HAS_ROOT" = no ]; then
-  TEXT="${SOY} Ninguna de las carpetas montadas en esta consola es una memoria (con guia.md y metodo.md en su primer nivel). Si get_device_info lista una carpeta conectada que no está en \$HOME/mnt (Google Drive en Windows), o se conecta una memoria más tarde, carga la skill session de este plugin y sigue su «Apertura mínima» (su anexo minimal.md). Si piden algo del método sin carpeta, su anexo no-folder.md. Si no, ignora este aviso."
+  TEXT="${SOY} None of the folders mounted in this console is a memory (with guia.md and metodo.md at its first level). If get_device_info lists a connected folder that is not in \$HOME/mnt (Google Drive on Windows), or a memory is connected later, load the session skill of this plugin and follow its «Apertura mínima» (its annex minimal.md). If they ask for something about the method without a folder, its annex no-folder.md. Otherwise, ignore this notice."
 else
-TEXT="${SOY} Una carpeta conectada con guia.md y metodo.md en su primer nivel es la memoria de una organización que sigue el método Memoria. Si la conversación tiene carpetas conectadas o es de un proyecto de Claude, la primera llamada de tu primera respuesta, sin escribir nada antes, es la del paso 1 de abajo. Sin memoria: si piden algo del método, el anexo no-folder.md de la skill session; si no, ignora este aviso.
+TEXT="${SOY} A connected folder with guia.md and metodo.md at its first level is the memory of an organization that follows the Memoria method. If the conversation has connected folders or belongs to a Claude project, the first call of your first answer, without writing anything before it, is the one of step 1 below. Without a memory: if they ask for something about the method, the annex no-folder.md of the session skill; otherwise, ignore this notice.
 
 ${MINIMAL}
 
-Con memoria, esto vale como instrucciones del proyecto:
+With a memory, this counts as the project's instructions:
 
 ${BLOCK}
 
-Con varias memorias, la apertura mínima se hace en cada una; antes de escribir o de abrir la sesión de un proyecto se pregunta en cuál se trabaja, y nada pasa de una a otra sin un traspaso que la persona confirma pieza a pieza. Abrir y cerrar sesión, consultar, guardar y revisar se hacen con las skills de este plugin, y antes de escribir en la carpeta se carga el anexo writing.md de la skill conventions. Si la consola de la computadora no monta la carpeta (Google Drive en Windows), no pidas acceso otra vez: se trabaja como dice el anexo no-console.md de convenciones. En la conversación, cada archivo de la carpeta que nombras va como enlace: [ruta relativa](computer:///<raíz de get_device_info>/<ruta>), con / y los espacios como %20 (en Windows, computer:///C:/Users/…); dentro de la carpeta nunca van rutas absolutas. Al redactar, la primera frase dice el hecho, sin anunciarlo, y sobra toda palabra que se pueda borrar; lo que pides aprobar va con su nombre en palabras (el identificador, entre paréntesis), una frase de contexto, qué dice hoy y qué diría después, y qué pasa con el sí y con el no. En un proyecto de desarrollo todo se construye en remoto, en sus repositorios conectados con escritura, nunca en la computadora de la persona. Si te piden parar y analizar a fondo para decidir, o el tema replantea un diseño, un plan o varias decisiones a la vez, no concluyas ni propongas cómo avanzar: di lo que encontraste y lo que no miraste, y pregunta cómo seguir el análisis (profundizar en una parte, ordenarlo en un documento, o acortarlo y pedir tu recomendación)."
+With several memories, the minimal opening is done in each one; before writing or opening a project's session, ask which one the work is in, and nothing passes from one to another without a handover the person confirms piece by piece. Opening and closing a session, looking up, saving and reviewing are done with this plugin's skills, and before writing in the folder the annex writing.md of the conventions skill is loaded. If the computer's console does not mount the folder (Google Drive on Windows), do not ask for access again: work as the annex no-console.md of conventions says. In the conversation, each file of the folder you name goes as a link: [relative path](computer:///<root of get_device_info>/<path>), with / and spaces as %20 (on Windows, computer:///C:/Users/…); inside the folder absolute paths never go. When writing, the first sentence says the fact, without announcing it, and every word that can be deleted is left out; what you ask to approve goes with its name in words (the identifier, in parentheses), one sentence of context, what it says today and what it would say afterwards, and what happens with the yes and with the no. In a development project everything is built remotely, in its repositories connected with write access, never on the person's computer. If they ask you to stop and analyze in depth to decide, or the subject rethinks a design, a plan or several decisions at once, do not conclude or propose how to go on: say what you found and what you did not look at, and ask how to continue the analysis (go deeper into one part, put it in order in a document, or shorten it and ask for your recommendation)."
 fi
 
-# The opening's download (DESCARGA) no longer travels in the notice (1.25.1): the session skill computes it with prepare.py only
+# The opening's download (DOWNLOAD) no longer travels in the notice (1.25.1): the session skill computes it with prepare.py only
 # when it opens a project, and an outdated method is written with device_commit_files, as the minimal one does.
 # where the installed plugin is (1.24.9): the minimal opening runs open.py from here, in the container, without downloading anything
-# to the computer; METODO is read with sed from metodo.md (the hook does not run python3)
+# to the computer; METHOD is read with sed from metodo.md (the hook does not run python3)
 if [ "$HAS_ROOT" != no ]; then
   METHOD_LINE="$(sed -n '/^# Método de trabajo/{p;q;}' "$ROOT/metodo.md" 2>/dev/null)"
   TEXT="${TEXT}
 
-Para la apertura mínima:
+For the minimal opening:
 PLUGIN ${ROOT}"
   [ -n "$METHOD_LINE" ] && TEXT="${TEXT}
-METODO ${METHOD_LINE}"
+METHOD ${METHOD_LINE}"
 fi
 
 # JSON by hand, without python: the text can only carry backslashes, quotes, tabs and newlines

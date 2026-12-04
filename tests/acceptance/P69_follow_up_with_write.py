@@ -17,7 +17,7 @@ Contexto: follow_up.py y collect_github.py leen solo por la API REST de GitHub (
 esa API solo con el repositorio conectado con credenciales, y la conexión para leer da solo git anónimo: `gh api`
 contesta «GitHub access to this repository is not enabled for this session».
 
-El 1, el 3 y el 4 se prueban, como P65, por el paso de la «=== RESPUESTA» de la apertura (plugins/decisionbits-local/skills/
+El 1, el 3 y el 4 se prueban, como P65, por el paso de la «=== RESPONSE» de la apertura (plugins/decisionbits-local/skills/
 session/open.py) que nombra el repositorio, sobre la raíz de muestra de P47 con Ana construyendo (el 4 abriendo con
 Marta, que acepta, con Pablo, que audita, y con Luis, que no tiene ningún papel); el 2 corriendo
 plugins/decisionbits-local/skills/development/follow_up.py --save sobre una raíz de muestra (la de tests/session/
@@ -50,12 +50,12 @@ QUIEN = ("- Ana Pérez · ana@muestra.mx\n- Luis Gómez · sin cuenta\n",
 BASE = [(GUIA,) + QUIEN,
         (PROYECTO_MD, "Acepta: Ana Pérez (ana@muestra.mx)\n", "Acepta: Marta Ruiz (marta@muestra.mx)\n"),
         (PROYECTO_MD, "Audita: Ana Pérez (ana@muestra.mx)\n", "Audita: Pablo Díaz (pablo@muestra.mx)\n")]
-ESCRITURA = ("seguimiento", "auditoría", "con escritura", "solo lee")   # el seguimiento y la auditoría, con escritura
-LEER = "solo para leer"
-SOLO_LEER = ("pregunta de estado", "consulta")                          # lo que sigue para leer
-NO_PUDO, NO_ACTUAL = "no pudo leer", "estado actual"                    # lo que deja dicho el no (de P65)
-NADA_AL_ABRIR = "No conectes ningún repositorio al abrir"               # quien no construye no conecta al abrir
-NO_CAMBIA = "no cambies nada"                                           # y lo que conecte no lo cambia
+ESCRITURA = ("follow-up", "audit", "with write access", "only reads")   # el seguimiento y la auditoría, con escritura
+LEER = "only to read"
+SOLO_LEER = ("status question", "look at the code")                          # lo que sigue para leer
+NO_PUDO, NO_ACTUAL = "could not be read", "current state"                    # lo que deja dicho el no (de P65)
+NADA_AL_ABRIR = "Do not connect any repository when opening"               # quien no construye no conecta al abrir
+NO_CAMBIA = "change nothing"                                           # y lo que conecte no lo cambia
 
 # ---------- el seguimiento: el gh falso que rechaza como una sesión con el repositorio para leer ----------
 RECHAZO = "gh: GitHub access to this repository is not enabled for this session (HTTP 403)"
@@ -201,7 +201,7 @@ def escenarios(inf):
         dice(paso, ESCRITURA, "el paso que conecta el repositorio", problemas)
         dice(paso, (LEER,) + SOLO_LEER, "el paso que conecta el repositorio", problemas)
         para_leer = [c for c in clausulas(paso) if LEER in c.lower()]
-        con_seguimiento = [c for c in para_leer if "seguimiento" in c.lower()]
+        con_seguimiento = [c for c in para_leer if "follow-up" in c.lower()]
         if con_seguimiento:
             problemas.append(f"el paso que conecta el repositorio pone todavía el seguimiento entre lo que conecta "
                              f"«{LEER}»: {corto(con_seguimiento[0], 300)}")
@@ -286,7 +286,7 @@ def escenarios(inf):
             dice(paso, (NADA_AL_ABRIR,) + ESCRITURA + (NO_CAMBIA, LEER),
                  f"con {cuenta} ({papel}), el paso que nombra el repositorio", problemas)
     paso = paso_del_repo(problemas, LUIS)
-    if paso is not None and "con escritura" in paso.lower():
+    if paso is not None and "with write access" in paso.lower():
         problemas.append(f"con {LUIS} (sin papel), el paso que nombra el repositorio dice «con escritura»: "
                          f"{corto(paso)}")
     inf.escenario("Whoever accepts or audits connects with write for a follow-up or an audit", problemas)

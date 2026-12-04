@@ -175,7 +175,7 @@ def registros(raiz, lista=None):
     if lista is not None:
         args += ["--listado", lista]
     rc, out = corre(*args)
-    m = re.search(r"^=== REGISTROS.*?(?=^=== |\Z)", out, re.M | re.S)
+    m = re.search(r"^=== RECORDS.*?(?=^=== |\Z)", out, re.M | re.S)
     return rc, out, (m.group(0) if m else "")
 
 
@@ -379,7 +379,7 @@ def leer(ruta):
 
 def skill_dice_cuando(p):
     skill, cerrar_md = leer("session/SKILL.md"), leer("session/close.md")
-    if not re.search(r"REGISTROS.{0,300}(listado|listing|device_list_dir)|(listado|listing|device_list_dir).{0,300}REGISTROS", skill, re.S | re.I):
+    if not re.search(r"RECORDS.{0,300}(listado|listing|device_list_dir)|(listado|listing|device_list_dir).{0,300}RECORDS", skill, re.S | re.I):
         p.append("session/SKILL.md no dice que REGISTROS de la apertura sale del listado")
     ventanas = [cerrar_md[max(0, m.start() - 600): m.end() + 600] for m in re.finditer(r"--listado", cerrar_md)]
     ok = [v for v in ventanas

@@ -28,7 +28,7 @@ Los pasos no llevan fecha: de lo que espera se dice dónde está, no desde cuán
 
 ## Cómo
 
-1. **Los scripts.** Con Bash, en el contenedor: `python3 "<PLUGIN>/prepare.py" '$HOME/memoria' skills/session/maintenance.py verify.sh` (para el tema 7 solo, `verify.sh` y nada más). Con device_bash, en la computadora, un solo comando: lo que va detrás de «DESCARGA » y ` && cd "$HOME/memoria" && python3 maintenance.py "<RAIZ>" --cuenta <correo> --dias <7 o 31> --plugin <VERSION> > mant.txt; echo "mantenimiento: $?"; bash verify.sh "<RAIZ>" > ver.txt; echo "verificar: $?"; cat mant.txt; head -60 ver.txt; echo "verificar: $(grep -c '^  ' ver.txt) hallazgos"`. Si la descarga no pasa la comprobación, una vez con REINTENTO; si vuelve a fallar, no se sigue y se dice. RAIZ es `$HOME/mnt/<nombre de la carpeta>` (la línea RAIZ de `open.py` si la conversación la tiene). La salida va acotada: cada tema dice cuántos más hay, y `--tema <NOMBRE>` da uno entero cuando la persona lo pide.
+1. **Los scripts.** Con Bash, en el contenedor: `python3 "<PLUGIN>/prepare.py" '$HOME/memoria' skills/session/maintenance.py verify.sh` (para el tema 7 solo, `verify.sh` y nada más). Con device_bash, en la computadora, un solo comando: lo que va detrás de «DOWNLOAD » y ` && cd "$HOME/memoria" && python3 maintenance.py "<RAIZ>" --cuenta <correo> --dias <7 o 31> --plugin <VERSION> > mant.txt; echo "mantenimiento: $?"; bash verify.sh "<RAIZ>" > ver.txt; echo "verificar: $?"; cat mant.txt; head -60 ver.txt; echo "verificar: $(grep -c '^  ' ver.txt) hallazgos"`. Si la descarga no pasa la comprobación, una vez con RETRY; si vuelve a fallar, no se sigue y se dice. RAIZ es `$HOME/mnt/<nombre de la carpeta>` (la línea ROOT de `open.py` si la conversación la tiene). La salida va acotada: cada tema dice cuántos más hay, y `--tema <NOMBRE>` da uno entero cuando la persona lo pide.
    - `maintenance.py` sale con 0 si miró, 1 si a la raíz le falta `guia.md` (es lo primero que se arregla) y 2 si la ruta no es una raíz o un argumento está mal: con 2 se corrige la ruta o el comando, sin decírselo a la persona.
    - `verify.sh`: 0 cumple, 1 hay hallazgos, 2 no es una raíz.
    - Su sección CUENTA dice qué mira la cuenta, y ESCRITURA si se puede arreglar algo.
@@ -70,7 +70,7 @@ Tres hallazgos de una misma carpeta de área con mayúsculas o acento («área d
 **El rastro en la bitácora** (1.26.8). Lo que se mueve, se renombra, recibe cabecera o se le pone al día una cita dentro de un proyecto cambia de fecha; para que su siguiente apertura no lo dé como trabajo sin sesión y quien trabaja ahí sepa por qué cambió, cada proyecto con arreglos así deja una entrada «## AAAA-MM-DD (mantenimiento)» en su `sesiones.md`. La escribe `close.py`, nunca la conversación, y necesita la consola: sin ella el arreglo se hace igual, sin entrada, y se dice. Por proyecto, con `cambios.json` igual en las dos llamadas:
 
 ```json
-{"mantenimiento": {"nombre": "<NOMBRE de la apertura>", "arreglos": [
+{"mantenimiento": {"nombre": "<NAME de la apertura>", "arreglos": [
   {"ruta": "taller/a.md", "que": "cabecera"},
   {"ruta": "entregables/b.md", "que": "movido", "de": "b.md"},
   {"ruta": "entregables/c.md", "que": "cita"}]}}

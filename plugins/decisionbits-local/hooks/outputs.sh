@@ -21,7 +21,7 @@ HOME="${HOME:-}"
 INPUT="$(cat 2>/dev/null)" || exit 0
 EVENT="$(printf '%s' "$INPUT" | sed -n 's/.*"hook_event_name"[[:space:]]*:[[:space:]]*"\([A-Za-z]*\)".*/\1/p' | head -n 1)"
 MARK='[memoria-salidas]'
-WHERE="Guárdalo en su proyecto, en entregables/ o taller/ como borrador, y lo confidencial (contrato, propuesta con precio, currículum, datos de un cliente o de personas) en restringido/; si no está claro de qué proyecto es, pregúntalo, y si no es de ningún proyecto y la persona lo quiere para sí, pregúntale dónde lo quiere. Lo de paso va en el \$HOME de la consola, fuera de mnt/."
+WHERE="Save it in its project, in entregables/ or taller/ as a draft, and what is confidential (a contract, a proposal with a price, a resume, data of a client or of people) in restringido/; if it is not clear which project it belongs to, ask, and if it belongs to no project and the person wants it for themselves, ask them where they want it. What is temporary goes in the console's \$HOME, outside mnt/."
 
 json() { # json <event> <text>: in PreToolUse, the refusal with its reason; in PostToolUse, context for Claude
   local j
@@ -78,7 +78,7 @@ PreToolUse)
     case "$P" in "$HOME/mnt/outputs/"*) find_outputs; linked && IN_OUTPUTS=1 ;; esac
   fi
   [ -n "$IN_OUTPUTS" ] || exit 0
-  json PreToolUse "$MARK No se escribe en «Claude outputs»: no es parte de la memoria, nadie lo encuentra y en una carpeta compartida la lee todo el equipo. $WHERE"
+  json PreToolUse "$MARK Nothing is written in «Claude outputs»: it is not part of the memory, nobody finds it and, in a shared folder, the whole team reads it. $WHERE"
   ;;
 PostToolUse)
   find_outputs
@@ -105,16 +105,16 @@ PostToolUse)
       case "${f#"$d"/}" in .*|*/.*) continue ;; esac   # hidden files (.DS_Store, Drive temporaries) do not count
       line="${f#"$pre"}"
       b="$(basename "$f")"
-      [ -n "$COMMAND" ] && case "$COMMAND" in *"$b"*) line="$line (nombrado en tu comando)" ;; esac
+      [ -n "$COMMAND" ] && case "$COMMAND" in *"$b"*) line="$line (named in your command)" ;; esac
       NEW_FILES="$NEW_FILES$line"$'\n'
     done <<< "$n"
   done
   mv -f "$STAMP.$$" "$STAMP" 2>/dev/null || { rm -f "$STAMP.$$" 2>/dev/null; exit 0; }
   [ -n "$NEW_FILES" ] || exit 0
   LIST="$(printf '%s' "$NEW_FILES" | sed '/^$/d' | head -n 10 | sed 's/^/- /')"
-  json PostToolUse "$MARK Acaba de aparecer en «Claude outputs», que no es parte de la memoria y en una carpeta compartida la lee todo el equipo:
+  json PostToolUse "$MARK This just appeared in «Claude outputs», which is not part of the memory and, in a shared folder, the whole team reads:
 $LIST
-Lo que produjo esta conversación (lo nombrado en tu comando, o lo que sabes que hiciste) muévelo ahora a su proyecto, como dice el anexo placing.md de la skill conventions (lo de «Claude outputs»), y sigue: $WHERE Lo demás puede ser de otra conversación o de otra persona: no lo toques; si ya se dijo al abrir, no lo repitas."
+What this conversation produced (what your command named, or what you know you made) move it now to its project, as the annex placing.md of the conventions skill says (the part on «Claude outputs»), and go on: $WHERE The rest may be from another conversation or another person: do not touch it; if it was already said at the opening, do not repeat it."
   ;;
 esac
 exit 0

@@ -6,11 +6,11 @@ runs where the plugin is and prints four lines (since 1.25.1 the session skill r
 when opening a project, not the start notice, which no longer carries them):
 
   VERSION <the plugin's version>
-  METODO <first line of the plugin's metodo.md>
-  DESCARGA <command for device_bash: brings each file of the repository at that version and checks it>
-  REINTENTO <the same command with main instead of v<version>>
+  METHOD <first line of the plugin's metodo.md>
+  DOWNLOAD <command for device_bash: brings each file of the repository at that version and checks it>
+  RETRY <the same command with main instead of v<version>>
 
-Of DESCARGA and REINTENTO, what goes after the label and its space is used.
+Of DOWNLOAD and RETRY, what goes after the label and its space is used.
 
 A file that is already at the destination with the plugin's hash is not brought again. If a script imports context_core
 (since P58 it lives only once, in the plugin's lib/context_core), the download also brings the package to context_core/
@@ -82,7 +82,7 @@ def main(argv):
     for r in paths:
         p = os.path.join(plugin, r)
         if os.path.isabs(r) or ".." in r.split("/") or not os.path.isfile(p):
-            print(f"No está en el plugin: {r}", file=sys.stderr)
+            print(f"Not in the plugin: {r}", file=sys.stderr)
             return 1
         with open(p, "rb") as f:
             data = f.read()
@@ -97,11 +97,11 @@ def main(argv):
                     digests.append((f"context_core/{n}", f"lib/context_core/{n}", hashlib.sha256(f.read()).hexdigest()))
     names = [n for n, _, _ in digests]
     if len(set(names)) != len(names):
-        print("Dos rutas con el mismo nombre de archivo se pisarían en el destino", file=sys.stderr)
+        print("Two paths with the same file name would overwrite each other in the destination", file=sys.stderr)
         return 1
     # the destination goes in double quotes so that $HOME expands on the computer
     if '"' in dest or "`" in dest:
-        print("El destino no puede llevar comillas ni acentos graves", file=sys.stderr)
+        print("The destination cannot carry quotes or backticks", file=sys.stderr)
         return 1
 
     def command(ref):
@@ -115,9 +115,9 @@ def main(argv):
         return " && ".join(parts)
 
     print(f"VERSION {version}")
-    print(f"METODO {method_line}")
-    print(f"DESCARGA {command('v' + version)}")
-    print(f"REINTENTO {command('main')}")
+    print(f"METHOD {method_line}")
+    print(f"DOWNLOAD {command('v' + version)}")
+    print(f"RETRY {command('main')}")
     return 0
 
 

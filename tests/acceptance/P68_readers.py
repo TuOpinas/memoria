@@ -27,7 +27,7 @@ GENERADOR = PLUGIN / "skills" / "board" / "build_view.py"
 ANA, PEDRO, ROSA = "ana@prueba.mx", "pedro@prueba.mx", "rosa@prueba.mx"
 CABECERA = "---\nestado: vigente\nactualizado: 2026-11-20\n---\n"
 # lo que dice un lector cuando no encuentra algo
-NO_ESTA = re.compile(r"no existe|no se encuentra|no se pudo leer|sin carpeta|no está|no hay carpeta", re.I)
+NO_ESTA = re.compile(r"no existe|no se encuentra|no se pudo leer|sin carpeta|no está|no hay carpeta|does not exist|is not found|could not be read", re.I)
 _n = itertools.count(1)
 
 VENTAS = ("ventas", "Las ventas", "Ana Pérez")
@@ -195,15 +195,15 @@ def la_apertura(raiz, p):
     rc, out = corre(ABRIR, raiz, "ventas/feria", "--cuenta", ANA, "--sin-fechas")
     if rc != 0:
         p.append(f"la apertura: open.py ventas/feria salió con {rc}: {corto(out)}")
-    if not re.search(r"^=== PROYECTO ventas/feria/proyecto\.md\s*$", out or "", re.M):
-        p.append("la apertura: open.py ventas/feria no imprime «=== PROYECTO ventas/feria/proyecto.md»")
+    if not re.search(r"^=== PROJECT ventas/feria/proyecto\.md\s*$", out or "", re.M):
+        p.append("la apertura: open.py ventas/feria no imprime «=== PROJECT ventas/feria/proyecto.md»")
     falta = dice_que_falta(out, "feria", "proyecto.md", "el proyecto")
     if falta:
         p.append(f"la apertura dice que ventas/feria no está: «{falta[0][:200]}»")
     rc, out = corre(ABRIR, raiz, "ventas/campana", "--cuenta", ANA, "--sin-fechas")
     if rc != 0:
         p.append(f"la apertura: open.py ventas/campana salió con {rc}: {corto(out)}")
-    falta = dice_que_falta(bloque(out, "AVISOS"), "viejo.md")
+    falta = dice_que_falta(bloque(out, "WARNINGS"), "viejo.md")
     if falta:
         p.append(f"la apertura de ventas/campana da por perdido viejo.md: «{falta[0][:200]}»")
 
@@ -246,7 +246,7 @@ def la_copia(raiz, p):
             p.append(f"la copia: mirror.py rutas salió con {rc}: {corto(out)}")
             return
         rutas = [l.strip() for l in out.splitlines() if l.strip()]
-        if rutas == ["COMPLETA"]:
+        if rutas == ["COMPLETE"]:
             break
         pedidas += rutas
         for r in rutas:

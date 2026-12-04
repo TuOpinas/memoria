@@ -113,7 +113,7 @@ def mapa_de_nombres(p):
     soy = llano(m.group(1)) if m else ""
     if "migrar→new" not in soy:
         p.append("el aviso de arranque no dice migrar→new")
-    if not re.search(r"entregable, revisar y donde-va→conventions", soy):
+    if not re.search(r"entregable, revisar and donde-va→conventions", soy):
         p.append("el aviso de arranque no dice entregable, revisar y donde-va→conventions")
 
 

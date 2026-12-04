@@ -36,9 +36,9 @@ corre "$tmp/casa-vacia" "$(conv a "$pregunta" "$respuesta")"; calla; ok $? "sin 
 corre "$tmp/casa-vacia" "$(conv a2 "$pegada" "$codigo" "$respuesta")"; calla; ok $? "sin carpetas, aunque la conversación pegue o muestre la frase del aviso de carpetas, no dice nada"
 corre "$tmp/casa-codigo" "$(conv b "$pregunta" "$respuesta")"; calla; ok $? "con carpetas en la computadora pero ninguna memoria no dice nada"
 corre "$tmp/casa-memoria" "$(conv c "$pregunta" "$respuesta")"; recuerda; ok $? "con una memoria conectada (ruta con espacios) y sin apertura deja el recordatorio, sin error"
-grep -q 'apertura mínima' "$tmp/out"; ok $? "y dice qué hacer"
+grep -q 'minimal opening' "$tmp/out"; ok $? "y dice qué hacer"
 corre "$tmp/casa-vacia" "$(conv d "$elegidas" "$respuesta")"; recuerda; ok $? "en la nube, con carpetas elegidas y sin apertura, recuerda comprobarlo"
-grep -q 'Si ninguna carpeta lo es' "$tmp/out"; ok $? "y deja seguir sin más si ninguna es una memoria"
+grep -q 'If no folder is one' "$tmp/out"; ok $? "y deja seguir sin más si ninguna es una memoria"
 # 1.24.8: get_device_info listó carpetas conectadas que la consola no monta (Google Drive en Windows) y nadie las miró
 vistas='{"type":"user","message":{"role":"user","content":[{"tool_use_id":"t3","type":"tool_result","content":"{\"platform\":\"win32\",\"connectedFolders\":[\"G:\\\\Unidades compartidas\\\\Acme\"]}"}]}}'
 corre "$tmp/casa-codigo" "$(conv d2 "$pregunta" "$miro" "$vistas" "$respuesta")"; recuerda; ok $? "con carpetas conectadas que la consola no monta, vistas con get_device_info y sin apertura, recuerda"

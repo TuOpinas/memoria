@@ -14,7 +14,7 @@
   name is not in «Quién es quién», no account gets it and the opening says why.
 
 Por la apertura de sesión (plugins/decisionbits-local/skills/session/open.py) con --cuenta, sobre la raíz de muestra de
-P05_readers.py escrita en una carpeta temporal, como P23, y lo que imprime en su sección «=== RESPUESTA». Que la sesión
+P05_readers.py escrita en una carpeta temporal, como P23, y lo que imprime en su sección «=== RESPONSE». Que la sesión
 conecte de verdad los repositorios, y con qué permiso, queda para la verificación: lo dice RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P35_write_only_for_the_builder.py (0 pasa, 1 falla, 2 no se montó).
 """
@@ -30,8 +30,8 @@ ABRIR = REPO / "plugins" / "decisionbits-local" / "skills" / "session" / "open.p
 PORTAL = "ventas/portal"
 PROYECTO_MD, GUIA = "ventas/portal/proyecto.md", "guia.md"
 REPOSITORIO = "muestra/portal"
-ESCRITURA, LECTURA = "con escritura", "solo para leer"
-PALABRA = "escritura"   # para quien no construye, la RESPUESTA no la dice en ninguna forma
+ESCRITURA, LECTURA = "with write access", "only to read"
+PALABRA = "write"   # para quien no construye, la RESPUESTA no la dice en ninguna forma
 # P69: quien acepta o audita en la raíz de muestra (Marta y Pablo); el seguimiento y la auditoría conectan con escritura
 SEGUIMIENTO_CON_ESCRITURA = {"marta@muestra.mx", "pablo@muestra.mx"}
 
@@ -79,7 +79,7 @@ def abrir(cuenta, cambios=()):
 
 
 def respuesta(cuenta, cambios, problemas):
-    """El texto de la sección «=== RESPUESTA…» de la apertura con esa cuenta; None (con el porqué) si no la hay."""
+    """El texto de la sección «=== RESPONSE…» de la apertura con esa cuenta; None (con el porqué) si no la hay."""
     rc, salida = abrir(cuenta, cambios)
     if rc != 0:
         ultimas = [l for l in (salida or "").splitlines() if l.strip()][-3:]
@@ -90,12 +90,12 @@ def respuesta(cuenta, cambios, problemas):
         if l.startswith("=== "):
             if dentro:
                 break
-            dentro = l.startswith("=== RESPUESTA")
+            dentro = l.startswith("=== RESPONSE")
             continue
         if dentro:
             out.append(l)
     if not dentro:
-        problemas.append(f"con {cuenta}, la apertura no imprimió ninguna sección «=== RESPUESTA»")
+        problemas.append(f"con {cuenta}, la apertura no imprimió ninguna sección «=== RESPONSE»")
         return None
     return "\n".join(out)
 
@@ -121,7 +121,7 @@ def con_escritura(cuenta, cambios, problemas):
     if not con_repo:
         problemas.append(f"con {cuenta}, ningún paso de la RESPUESTA nombra «{REPOSITORIO}»: "
                          f"pasos = {json.dumps(todos, ensure_ascii=False)[:400]}")
-    elif not any(ESCRITURA in p.lower() and "antes de trabajar" in p.lower() for p in con_repo):
+    elif not any(ESCRITURA in p.lower() and "before working" in p.lower() for p in con_repo):
         problemas.append(f"con {cuenta}, el paso que nombra «{REPOSITORIO}» no pide conectarlo «{ESCRITURA}» «antes de "
                          f"trabajar»: {json.dumps(con_repo[0], ensure_ascii=False)[:400]}")
 
@@ -139,7 +139,7 @@ def sin_escritura(cuenta, cambios, problemas):
         # follow-up or an audit, only when asked and saying that it only reads. That one sentence is set aside; the
         # word anywhere else, and with an account in no role anywhere at all, still fails
         if cuenta.lower() in SEGUIMIENTO_CON_ESCRITURA:
-            l = re.sub(r"Si lo que se pide es el seguimiento o la auditoría[^.]*?solo lee:[^.]*\.", "", l)
+            l = re.sub(r"If what is asked is the follow-up or the audit[^.]*?only reads:[^.]*\.", "", l)
         if PALABRA in l.lower():
             problemas.append(f"con {cuenta}, que no construye, la RESPUESTA dice «{PALABRA}»: {l.strip()[:300]}")
     return texto
