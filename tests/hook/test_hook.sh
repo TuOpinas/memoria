@@ -15,7 +15,7 @@ printf '%s' "$salida" | grep -q "Plugin Decisionbits Local $version (decisionbit
 printf '%s' "$salida" | grep -q 'Este proyecto trabaja sobre una memoria' && printf '%s' "$salida" | grep -q 'Antes de guardar algo'; ok $? "lleva el bloque de instrucciones entero, de la primera a la última línea"
 printf '%s' "$salida" | grep -q 'no-folder.md'; ok $? "nombra el anexo no-folder.md, que existe"; [ -f "$PLUGIN/skills/session/no-folder.md" ] || fallos=$((fallos+1))
 # 1.24.8: la apertura mínima viaja en el aviso, entera, desde su anexo (la conversación no carga la skill para ella)
-printf '%s' "$salida" | grep -q 'Apertura mínima, sin cargar la skill session' && printf '%s' "$salida" | grep -q '6\. Si la petición es trabajo de un proyecto'; ok $? "lleva la apertura mínima de minimal.md, de la primera a la última línea"
+printf '%s' "$salida" | grep -q 'Minimal opening, without loading the session skill' && printf '%s' "$salida" | grep -q '6\. If the request is work of a project'; ok $? "lleva la apertura mínima de minimal.md, de la primera a la última línea"
 # 1.24.9: la apertura mínima corre open.py en el contenedor desde PLUGIN, también sin python3 en el hook, con METODO
 printf '%s' "$salida" | grep -q "^PLUGIN $PLUGIN\$\|PLUGIN $PLUGIN\\\\n"; ok $? "lleva PLUGIN, la ruta del plugin instalado"
 # sin ninguna raíz en $HOME/mnt (la app de escritorio), una sola línea y sin descarga; con una, el aviso entero (800 desde P64: el mapa de nombres de antes creció)
@@ -24,10 +24,10 @@ corto="$(HOME="$casa" CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/start.sh"
 printf '%s' "$corto" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert len(t) < 800 and "None of the folders mounted" in t and "minimal.md" in t and "\nDOWNLOAD " not in t' 2>/dev/null; ok $? "con una carpeta montada que no es raíz, una línea corta, sin descarga y con la salida para Drive en Windows"
 mkdir -p "$casa/mnt"; rmdir "$casa/mnt/Otra"
 vacio="$(HOME="$casa" CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/start.sh")"
-printf '%s' "$vacio" | grep -q 'Apertura mínima, sin cargar'; ok $? "con \$HOME/mnt vacío (nada montado: Drive en Windows, o la nube) el aviso entero"
+printf '%s' "$vacio" | grep -q 'Minimal opening, without loading'; ok $? "con \$HOME/mnt vacío (nada montado: Drive en Windows, o la nube) el aviso entero"
 mkdir -p "$casa/mnt/Acme"; : > "$casa/mnt/Acme/guia.md"; : > "$casa/mnt/Acme/metodo.md"
 largo="$(HOME="$casa" CLAUDE_PLUGIN_ROOT="$PLUGIN" bash "$PLUGIN/hooks/start.sh")"
-printf '%s' "$largo" | grep -q 'Apertura mínima, sin cargar'; ok $? "con una raíz en \$HOME/mnt, el aviso entero"
+printf '%s' "$largo" | grep -q 'Minimal opening, without loading'; ok $? "con una raíz en \$HOME/mnt, el aviso entero"
 rm -rf "$casa"
 # 1.25.1: la descarga ya no viaja en el aviso (la skill session la calcula al abrir un proyecto); METODO sí, y sin python3 igual
 printf '%s' "$salida" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert "\nDOWNLOAD " not in t and "METODO_DESCARGA" not in t and "\nVERSION " not in t and "\nMETHOD # Método de trabajo" in t' 2>/dev/null; ok $? "lleva METODO y no lleva DESCARGA, METODO_DESCARGA ni VERSION"

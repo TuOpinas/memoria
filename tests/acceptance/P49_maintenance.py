@@ -7,8 +7,8 @@
   account, it is said as the context owner's
 
 Por el contrato del encargo (campo 3): en plugins/decisionbits-local/skills/session/maintenance.md, la tabla que sigue a
-«**Uno a uno, con su pregunta**» tiene una fila cuya primera celda contiene «Cómo conectarte» y cuya segunda celda
-contiene «reemplazo exacto» y «Del responsable de contexto». Que la conversación lo haga así queda para la verificación
+«**One by one, with its question**» tiene una fila cuya primera celda contiene «Cómo conectarte» y cuya segunda celda
+contiene «exact replacement» y «The context owner's». Que la conversación lo haga así queda para la verificación
 en pantalla. Cómo se lee el escenario está en RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P49_maintenance.py (0 pasa, 1 falla, 2 no se montó).
 """
@@ -20,7 +20,7 @@ import flow  # noqa: E402  (solo Informe, Montaje y principal)
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 MANTENIMIENTO = RAIZ / "plugins" / "decisionbits-local" / "skills" / "session" / "maintenance.md"
-ANCLA = "**Uno a uno, con su pregunta**"
+ANCLA = "**One by one, with its question**"
 
 
 def tabla():
@@ -47,7 +47,7 @@ def tabla():
 
 def escenarios(inf):
     # 5 · Una fila de la tabla «Uno a uno» con «Cómo conectarte» en la primera celda y «reemplazo exacto» y «Del
-    #     responsable de contexto» en la segunda
+    #     responsable de contexto» en la segunda (en inglés desde P62: «exact replacement» y «The context owner's»)
     problemas = []
     filas = tabla()
     if filas is None:
@@ -56,9 +56,9 @@ def escenarios(inf):
         suyas = [f for f in filas if f and "Cómo conectarte" in f[0]]
         if not suyas:
             problemas.append("ninguna fila de la tabla «Uno a uno» tiene «Cómo conectarte» en su primera celda")
-        elif not any(len(f) > 1 and "reemplazo exacto" in f[1] and "Del responsable de contexto" in f[1] for f in suyas):
-            problemas.append("la fila de «Cómo conectarte» no dice en su segunda celda «reemplazo exacto» y «Del "
-                             "responsable de contexto»: " + " | ".join(" | ".join(f)[:200] for f in suyas))
+        elif not any(len(f) > 1 and "exact replacement" in f[1] and "The context owner's" in f[1] for f in suyas):
+            problemas.append("la fila de «Cómo conectarte» no dice en su segunda celda «exact replacement» y «The "
+                             "context owner's»: " + " | ".join(" | ".join(f)[:200] for f in suyas))
     inf.escenario("The maintenance fixes it with the yes", problemas)
 
 

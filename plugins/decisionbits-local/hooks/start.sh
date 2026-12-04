@@ -13,8 +13,8 @@ BLOCK="$(sed -n '/^Este proyecto trabaja sobre una memoria/,/^Antes de guardar a
 
 # The minimal opening lives in its annex of the session skill (1.24.8): it is injected here so the conversation does not have
 # to load the whole skill just to open. Like the block: if it lost its last line, nothing is injected.
-MINIMAL="$(sed -n '/^Apertura mínima, sin cargar la skill session/,/^6\. Si la petición es trabajo de un proyecto/p' "$ROOT/skills/session/minimal.md" 2>/dev/null)"
-printf '%s\n' "$MINIMAL" | tail -n 1 | grep -q '^6\. Si la petición' || exit 0
+MINIMAL="$(sed -n '/^Minimal opening, without loading the session skill/,/^6\. If the request is work of a project/p' "$ROOT/skills/session/minimal.md" 2>/dev/null)"
+printf '%s\n' "$MINIMAL" | tail -n 1 | grep -q '^6\. If the request' || exit 0
 
 # In the desktop app the connected folders are mounted under $HOME/mnt: if some folder is mounted and none is a root,
 # one line is enough (1.24.8). With nothing mounted it is unknown (the cloud linked to the computer mounts nothing here, and Google
@@ -32,7 +32,7 @@ fi
 # says once here which one is current, so they keep loading without anyone rewriting their prompt.
 SOY="Plugin Decisionbits Local ${VERSION} (decisionbits-local; until 1.32.5, memoria: a skill asked for as memoria:<skill> is decisionbits-local:<skill>, with its English name: sesion→session, tablero→board, tarea-tablero→board-task, calidad→review, consulta→ask; migrar→new, and entregable, revisar and donde-va→conventions)."
 if [ "$HAS_ROOT" = no ]; then
-  TEXT="${SOY} None of the folders mounted in this console is a memory (with guia.md and metodo.md at its first level). If get_device_info lists a connected folder that is not in \$HOME/mnt (Google Drive on Windows), or a memory is connected later, load the session skill of this plugin and follow its «Apertura mínima» (its annex minimal.md). If they ask for something about the method without a folder, its annex no-folder.md. Otherwise, ignore this notice."
+  TEXT="${SOY} None of the folders mounted in this console is a memory (with guia.md and metodo.md at its first level). If get_device_info lists a connected folder that is not in \$HOME/mnt (Google Drive on Windows), or a memory is connected later, load the session skill of this plugin and follow its «Minimal opening» (its annex minimal.md). If they ask for something about the method without a folder, its annex no-folder.md. Otherwise, ignore this notice."
 else
 TEXT="${SOY} A connected folder with guia.md and metodo.md at its first level is the memory of an organization that follows the Memoria method. If the conversation has connected folders or belongs to a Claude project, the first call of your first answer, without writing anything before it, is the one of step 1 below. Without a memory: if they ask for something about the method, the annex no-folder.md of the session skill; otherwise, ignore this notice.
 

@@ -1,6 +1,6 @@
 ---
 name: escenarios
-description: Turns a piece's approved Given/When/Then scenarios into acceptance tests that fail, reading of the code only what its brief names. Launched by the desarrollo skill; not used on its own.
+description: Turns a piece's approved Given/When/Then scenarios into acceptance tests that fail, reading of the code only what its brief names. Launched by the development skill; not used on its own.
 model: opus
 effort: medium
 ---

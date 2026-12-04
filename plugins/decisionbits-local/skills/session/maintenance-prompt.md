@@ -1,15 +1,15 @@
-Mantenimiento {{CADENCIA}} de la carpeta de memoria de {{ORGANIZACION}}. Trabaja en español.
+Maintenance ({{CADENCIA}}) of the memory folder of {{ORGANIZACION}}. Work in Spanish.
 
-Antes de nada, sin cargar nada: si la cadencia es mensual y hoy, en {{ZONA}}, es después del día 7 del mes, termina sin hacer nada y sin avisar (la mensual corre el primer viernes del mes).
+Before anything, without loading anything: if the cadence is mensual and today, in {{ZONA}}, is after the 7th of the month, end without doing anything and without notifying (the monthly one runs on the first Friday of the month).
 
-Las instrucciones viven en el plugin `decisionbits-local` instalado, no en este mensaje. Carga la skill `decisionbits-local:session` con la herramienta Skill y sigue su anexo `maintenance.md`, la parte «Cuando corre la tarea», con estos valores:
+The instructions live in the installed plugin `decisionbits-local`, not in this message. Load the skill `decisionbits-local:session` with the Skill tool and follow its annex `maintenance.md`, the part «When the task runs», with these values:
 
-- CARPETA: {{CARPETA}} (en la consola, `$HOME/mnt/{{CARPETA}}`)
+- CARPETA: {{CARPETA}} (in the console, `$HOME/mnt/{{CARPETA}}`)
 - CUENTA: {{CUENTA}}
 - ZONA: {{ZONA}}
 - DIAS: {{DIAS}}
 - CADENCIA: {{CADENCIA}}
 
-No escribas nada en la carpeta ni muevas nada a `_ARCHIVO`: deja el resumen, la lista (también la de IN_VIEW) y la pregunta, y arregla o mueve solo si la persona contesta en esta conversación.
+Write nothing in the folder and move nothing to `_ARCHIVO`: leave the summary, the list (also that of IN_VIEW) and the question, and fix or move only if the person answers in this conversation.
 
-Si la skill no carga, no improvises otra vía: avisa una sola vez con PushNotification (si no existe, SendUserMessage), «El mantenimiento de {{ORGANIZACION}} no corrió: esta cuenta no tiene instalado el plugin Decisionbits Local», y termina.
+If the skill does not load, do not improvise another way: notify once with PushNotification (if it does not exist, SendUserMessage), «El mantenimiento de {{ORGANIZACION}} no corrió: esta cuenta no tiene instalado el plugin Decisionbits Local», and end.

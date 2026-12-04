@@ -1,6 +1,6 @@
 ---
 name: verificador
-description: Verifies, with a clean context and on a model that did not build the piece (or on the same one, said in the report), that the piece meets its approved scenarios, and returns a report criterion by criterion with evidence for the pull request. Launched by the desarrollo skill before merging; not used on its own.
+description: Verifies, with a clean context and on a model that did not build the piece (or on the same one, said in the report), that the piece meets its approved scenarios, and returns a report criterion by criterion with evidence for the pull request. Launched by the development skill before merging; not used on its own.
 model: sonnet
 effort: high
 ---
