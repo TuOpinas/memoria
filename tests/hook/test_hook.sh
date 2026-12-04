@@ -36,7 +36,7 @@ nopy="$(PATH="$nopydir" CLAUDE_PLUGIN_ROOT="$PLUGIN" "$(command -v bash)" "$PLUG
 printf '%s' "$nopy" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert "Antes de guardar algo" in t and "\nPLUGIN " in t and "\nMETHOD # Método de trabajo" in t' 2>/dev/null; ok $? "without python3 the notice comes out the same, with PLUGIN and METODO"
 # a copy of the plugin with the block broken: the hook injects nothing, and release.sh detects it
 tmp="$(mktemp -d)"; mkdir -p "$tmp/repo/plugins" "$tmp/repo/.claude-plugin"
-cp -R "$PLUGIN" "$tmp/repo/plugins/decisionbits-local"; cp "$HERE/../../.claude-plugin/marketplace.json" "$tmp/repo/.claude-plugin/"; cp "$HERE/../../README.md" "$tmp/repo/"
+cp -R "$PLUGIN" "$tmp/repo/plugins/decisionbits-local"; cp "$HERE/../../.claude-plugin/marketplace.json" "$tmp/repo/.claude-plugin/"; cp "$HERE/../../README.md" "$HERE/../../CHANGELOG.md" "$tmp/repo/"
 copy="$tmp/repo/plugins/decisionbits-local"
 sed -i.bak 's/^Antes de guardar algo/Antes de guardar nada/' "$copy/skills/conventions/setup.md"
 broken="$(CLAUDE_PLUGIN_ROOT="$copy" bash "$copy/hooks/start.sh")"
