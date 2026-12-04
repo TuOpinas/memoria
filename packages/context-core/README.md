@@ -4,7 +4,7 @@ The Memoria method as records: one Python package that the plugin scripts, the h
 (step 0 of `shared-memory/product-design/entregables/hosted-path.md`). Python 3.9 or later, no dependencies.
 
 Since P58 (shared-memory/plugin-memoria#2026-12-01-12) the package lives once, as ordinary source, inside the plugin, in
-`plugins/memoria/lib/context_core/`, with its `pyproject.toml` beside it in `plugins/memoria/lib/`: the scripts import it
+`plugins/decisionbits-local/lib/context_core/`, with its `pyproject.toml` beside it in `plugins/decisionbits-local/lib/`: the scripts import it
 from there, and the server installs it from that subdirectory at a release tag. This folder keeps its tests, its schema
 and `inline.py`.
 

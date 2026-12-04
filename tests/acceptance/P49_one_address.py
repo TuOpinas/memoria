@@ -4,9 +4,9 @@
 - One address in one place. Dado the repository in the plugin's `plugin.json`; Cuando the tests run; Entonces the
   address `verify.sh` compares with is the same, so moving the repository again changes both or fails
 
-Por el contrato del encargo (campo 3): plugins/memoria/verify.sh tiene exactamente una línea
+Por el contrato del encargo (campo 3): plugins/decisionbits-local/verify.sh tiene exactamente una línea
 «REPO_PLUGIN = "<dueño>/<repositorio>"», y su valor es igual, sin distinguir mayúsculas, al final de la ruta de
-"repository" de plugins/memoria/.claude-plugin/plugin.json («https://github.com/<dueño>/<repositorio>»). De verify.sh
+"repository" de plugins/decisionbits-local/.claude-plugin/plugin.json («https://github.com/<dueño>/<repositorio>»). De verify.sh
 solo se busca esa línea. Cómo se lee el escenario está en RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P49_one_address.py (0 pasa, 1 falla, 2 no se montó).
 """
@@ -17,8 +17,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import flow  # noqa: E402  (solo Informe, Montaje y principal)
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
-VERIFICAR = RAIZ / "plugins" / "memoria" / "verify.sh"
-PLUGIN_JSON = RAIZ / "plugins" / "memoria" / ".claude-plugin" / "plugin.json"
+VERIFICAR = RAIZ / "plugins" / "decisionbits-local" / "verify.sh"
+PLUGIN_JSON = RAIZ / "plugins" / "decisionbits-local" / ".claude-plugin" / "plugin.json"
 LINEA = re.compile(r'^\s*REPO_PLUGIN = "([^"/\s]+/[^"/\s]+)"\s*(#.*)?$')
 
 

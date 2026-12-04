@@ -13,7 +13,7 @@ Jiménez-Alfaro, 2026-12-02, in the coordinating session of plugin-memoria).
   Cuando they describe what the acceptance control does not close, Entonces both say that «red first» is checked only
   while the pull request is a draft, and that the «Review:» line is checked only for being there.
 
-The reader is the public interface of context_core.development (plugins/memoria/lib); the templates, the skills and
+The reader is the public interface of context_core.development (plugins/decisionbits-local/lib); the templates, the skills and
 the agents are read as text.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P67_kit_up_to_date.py (0 pasa, 1 falla, 2 no se montó).
 """
@@ -25,7 +25,7 @@ sys.path.insert(0, str(AQUI))
 from P05_readers import flow  # noqa: E402
 
 REPO = AQUI.parents[1]
-PLUGIN = REPO / "plugins" / "memoria"
+PLUGIN = REPO / "plugins" / "decisionbits-local"
 PLANTILLAS = PLUGIN / "skills" / "development" / "templates"
 SECCION = """# Portal
 

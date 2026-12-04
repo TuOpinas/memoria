@@ -1,7 +1,7 @@
 """Arnés común de las pruebas de aceptación de P01–P03 (no es una prueba: run.py solo corre los archivos que empiezan
 por una pieza y «_»).
 
-Lo que se prueba es la plantilla del workflow del kit de desarrollo, plugins/memoria/skills/development/templates/
+Lo que se prueba es la plantilla del workflow del kit de desarrollo, plugins/decisionbits-local/skills/development/templates/
 pruebas-aceptacion.yml, como la correría GitHub en un pull request: se monta un repositorio de git temporal con la base y
 la cabeza del pull request, y se corren, en orden, los pasos «run:» del workflow con su «env:» de arriba, el «env:» de
 cada paso y lo que GitHub pone en ${{ … }} (base, cabeza y título del pull request). Con comprobar(env_wf=…) la prueba
@@ -27,7 +27,7 @@ cuenta como error.
 import atexit, itertools, os, pathlib, re, shutil, signal, subprocess, sys, tempfile, traceback
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
-YML = RAIZ / "plugins" / "memoria" / "skills" / "development" / "templates" / "acceptance-tests.yml"
+YML = RAIZ / "plugins" / "decisionbits-local" / "skills" / "development" / "templates" / "acceptance-tests.yml"
 WORKFLOW = ".github/workflows/pruebas-aceptacion.yml"
 
 

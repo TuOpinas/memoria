@@ -6,14 +6,14 @@ paragraph, the archives) is compared with its 1.25.1 copy in test_compat.py and 
 import pathlib, re, sys, unittest, unicodedata, datetime, os
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
 sys.path[:0] = [str(LIB), str(REPO / "tests")]
 
 from context_core import parse  # noqa: E402
 import common  # noqa: E402
 
-GEN = REPO / "plugins" / "memoria" / "skills" / "board" / "build_view.py"
+GEN = REPO / "plugins" / "decisionbits-local" / "skills" / "board" / "build_view.py"
 NAMES = ["fecha_valida", "fechas_en", "frontmatter", "seccion", "bullets", "clave_nombre", "_titulo", "cuentas",
          "registro_personas", "persona", "nombres_de", "restringida_celda", "prioridades_area", "parse_decisiones",
          "ref_decision", "parse_sesiones", "parse_indice_proyectos", "colaboran_en", "cuentas_de_nombres",

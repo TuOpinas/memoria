@@ -4,7 +4,7 @@ field can carry a line a reader would take for something else."""
 import pathlib, re, sys, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
 sys.path.insert(0, str(LIB))
 

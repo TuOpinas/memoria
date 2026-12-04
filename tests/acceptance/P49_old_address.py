@@ -11,7 +11,7 @@
 
 Por el contrato del encargo (campo 3): se copia la raíz de muestra tests/board/root/ a un directorio temporal, se
 pone en su guia.md la sección «## Cómo conectarte» de cada caso (antes de «## Versión del método» si existe, o al
-final) y se corre «bash plugins/memoria/verify.sh <copia>», que sale con 0 o 1 (la muestra trae otros hallazgos).
+final) y se corre «bash plugins/decisionbits-local/verify.sh <copia>», que sale con 0 o 1 (la muestra trae otros hallazgos).
 Cada hallazgo es una línea «  <clase>  <ruta>  (<detalle>)». El de P49 es la línea cuya clase contiene «Cómo
 conectarte», con ruta guia.md y cuyo texto contiene la dirección vieja y la del plugin, sin distinguir mayúsculas. «No
 hay hallazgo de la receta» es que ninguna línea de la salida contenga «Cómo conectarte». Cómo se lee cada escenario
@@ -26,10 +26,10 @@ import flow  # noqa: E402  (solo Informe, Montaje, principal y la carpeta tempor
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 MUESTRA = RAIZ / "tests" / "board" / "root"
-VERIFICAR = RAIZ / "plugins" / "memoria" / "verify.sh"
+VERIFICAR = RAIZ / "plugins" / "decisionbits-local" / "verify.sh"
 CLASE = "Cómo conectarte"
 VIEJA = "TuOpinas/memoria"
-PLUGIN_JSON = RAIZ / "plugins" / "memoria" / ".claude-plugin" / "plugin.json"
+PLUGIN_JSON = RAIZ / "plugins" / "decisionbits-local" / ".claude-plugin" / "plugin.json"
 
 
 def repositorio():

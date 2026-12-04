@@ -45,7 +45,7 @@ def escenarios(inf):
     problemas = []
     # la sesión ya no lee la cola
     if (SESION / "queue.md").exists():
-        problemas.append("plugins/memoria/skills/session/queue.md sigue existiendo")
+        problemas.append("plugins/decisionbits-local/skills/session/queue.md sigue existiendo")
     skill = SESION / "SKILL.md"
     if not skill.is_file():
         raise flow.Montaje(f"no está {skill}")
@@ -60,7 +60,7 @@ def escenarios(inf):
                 linea = next((l for l in resp.splitlines() if palabra in l), "")
                 problemas.append(f"la RESPUESTA de open.py dice «{palabra}»: «{linea.strip()[:160]}»")
     if (BOARD / "barrido.py").exists():
-        problemas.append("plugins/memoria/skills/board/barrido.py sigue existiendo")
+        problemas.append("plugins/decisionbits-local/skills/board/barrido.py sigue existiendo")
     # la sincronización: las clases que salen y un «hecho» de un paso de decidir van a «fuera», sin tocar la raíz
     raiz = raiz_copia()
     antes = bytes_de(raiz)

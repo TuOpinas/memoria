@@ -11,7 +11,7 @@ la base y la cabeza del pull request.
 import os, pathlib, re, subprocess, sys, tempfile
 
 AQUI = pathlib.Path(__file__).resolve().parent
-YML = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "development" / "templates" / "acceptance-tests.yml"
+YML = AQUI.parent.parent / "plugins" / "decisionbits-local" / "skills" / "development" / "templates" / "acceptance-tests.yml"
 fallos = 0
 
 

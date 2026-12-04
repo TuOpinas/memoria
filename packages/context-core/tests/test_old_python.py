@@ -2,7 +2,7 @@
 must parse as 3.9 and use nothing newer."""
 import ast, pathlib, unittest
 
-PKG = pathlib.Path(__file__).resolve().parents[3] / "plugins" / "memoria" / "lib" / "context_core"
+PKG = pathlib.Path(__file__).resolve().parents[3] / "plugins" / "decisionbits-local" / "lib" / "context_core"
 NEWER = ("match ", "kw_only=", "slots=True", "zip(strict", "removeprefix", "TypeAlias", "ParamSpec")
 
 

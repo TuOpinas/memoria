@@ -38,7 +38,7 @@ import atexit, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
 AQUI = pathlib.Path(__file__).resolve().parent
 REPO = AQUI.parents[1]
-PLUGIN = REPO / "plugins" / "memoria"
+PLUGIN = REPO / "plugins" / "decisionbits-local"
 SKILLS = PLUGIN / "skills"
 SESION = SKILLS / "session"
 CERRAR, ABRIR, ESPEJO = SESION / "close.py", SESION / "open.py", PLUGIN / "mirror.py"

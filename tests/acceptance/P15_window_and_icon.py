@@ -10,7 +10,7 @@
 - The mark is an icon. Dado a development project in the index, Cuando the board lists it, Entonces it carries an icon
   with the text «Proyecto de desarrollo» for screen readers and as its tooltip, not the word.
 
-Es una pieza de pantalla. La prueba lee la página del tablero (plugins/memoria/skills/board/view.html) como texto, sin
+Es una pieza de pantalla. La prueba lee la página del tablero (plugins/decisionbits-local/skills/board/view.html) como texto, sin
 abrirla, y comprueba solo lo que se ve así: que tiene un elemento <dialog, el atributo aria-label="Proyecto de desarrollo"
 (el de la marca) y el texto «Sin detalle». El clic, el foco que entra y vuelve, Esc, el clic fuera y que el icono se vea quedan para la verificación:
 lo dice RESUMEN.md.
@@ -22,11 +22,11 @@ sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P05_readers import *  # noqa: E402,F401,F403  (REPO, flow: una sola copia)
 
-VISTA = REPO / "plugins" / "memoria" / "skills" / "board" / "view.html"
+VISTA = REPO / "plugins" / "decisionbits-local" / "skills" / "board" / "view.html"
 # 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): en el tablero una pieza ya no abre ventana (es una marca con su
 # estado); la ventana del detalle se queda en las páginas del modelo de datos y de la arquitectura, para sus cajas, y los
 # escenarios 1 a 3 la buscan ahí. El icono (4) sigue en el tablero.
-DIBUJO = REPO / "plugins" / "memoria" / "skills" / "development" / "drawing.html"
+DIBUJO = REPO / "plugins" / "decisionbits-local" / "skills" / "development" / "drawing.html"
 VENTANA, MARCA, NADA = "<dialog", 'aria-label="Proyecto de desarrollo"', "Sin detalle"
 
 

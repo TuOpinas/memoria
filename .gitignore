@@ -2,8 +2,8 @@
 .fuse_hidden*
 __pycache__/
 .claude/
-pruebas/evals/resultados/
+tests/evals/resultados/
 
 # setuptools output: never committed (F12 review)
-plugins/memoria/lib/build/
-plugins/memoria/lib/*.egg-info/
+plugins/decisionbits-local/lib/build/
+plugins/decisionbits-local/lib/*.egg-info/

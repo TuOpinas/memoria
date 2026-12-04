@@ -7,7 +7,7 @@ los decidió él el mismo día, en la sesión que encargó estas pruebas).
 - Added: the first move into `_ARCHIVO` raises the root's «Versión mínima del plugin».
 - Added: a move whose destination already exists is refused.
 
-Por close.py y open.py (plugins/memoria/skills/session/), como subprocesos con «python3 -I», sobre una raíz pequeña escrita
+Por close.py y open.py (plugins/decisionbits-local/skills/session/), como subprocesos con «python3 -I», sobre una raíz pequeña escrita
 aquí en una carpeta temporal. Cómo se lee cada caso está en RESUMEN.md, sección P68.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P68_close_moves.py (0 pasa, 1 falla, 2 no se montó).
 """
@@ -19,7 +19,7 @@ sys.path.insert(0, str(AQUI))
 import flow  # noqa: E402  (solo Informe, Montaje y principal)
 
 REPO = AQUI.parents[1]
-PLUGIN = REPO / "plugins" / "memoria"
+PLUGIN = REPO / "plugins" / "decisionbits-local"
 SESION = PLUGIN / "skills" / "session"
 CERRAR, ABRIR, MANTENIMIENTO, PERMISOS = (SESION / n for n in ("close.py", "open.py", "maintenance.py", "permissions.py"))
 ESPEJO, VERIFICAR = PLUGIN / "mirror.py", PLUGIN / "verify.sh"

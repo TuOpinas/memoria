@@ -23,7 +23,7 @@ from html.parser import HTMLParser  # noqa: E402
 
 AQUI = pathlib.Path(__file__).resolve().parent
 REPO = AQUI.parents[1]
-PLUGIN = REPO / "plugins" / "memoria"
+PLUGIN = REPO / "plugins" / "decisionbits-local"
 BOARD = PLUGIN / "skills" / "board"
 SESION = PLUGIN / "skills" / "session"
 VISTA = BOARD / "view.html"

@@ -6,7 +6,7 @@ Uso: python3 tests/board/test_texts.py
 """
 import json, pathlib, shutil, subprocess, sys, tempfile
 AQUI = pathlib.Path(__file__).resolve().parent
-T = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "board"
+T = AQUI.parent.parent / "plugins" / "decisionbits-local" / "skills" / "board"
 tmp = pathlib.Path(tempfile.mkdtemp()); R = tmp / "raiz"
 shutil.copytree(AQUI / "root", R)
 dec = R / "archivo" / "historia" / "decisiones.md"

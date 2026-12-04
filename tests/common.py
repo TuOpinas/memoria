@@ -82,7 +82,7 @@ def raiz_migrada(cuenta="ana@ejemplo.test", nombre="Ana Prueba"):
     return r, json.loads(p.stdout)
 
 
-GV = PRUEBAS.parent / "plugins" / "memoria" / "skills" / "board" / "build_view.py"
+GV = PRUEBAS.parent / "plugins" / "decisionbits-local" / "skills" / "board" / "build_view.py"
 
 
 def dos_corridas(raiz, tmp, fuera=False):

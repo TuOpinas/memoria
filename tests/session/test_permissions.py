@@ -6,7 +6,7 @@ Uso: python3 tests/session/test_permissions.py
 import json, pathlib, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from common import guia_122
 AQUI = pathlib.Path(__file__).resolve().parent
-P = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "session" / "permissions.py"
+P = AQUI.parent.parent / "plugins" / "decisionbits-local" / "skills" / "session" / "permissions.py"
 R = AQUI.parent / "board" / "root"
 fallos = 0
 def ok(c, t):

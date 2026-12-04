@@ -21,7 +21,7 @@ import pathlib, re, sys, unicodedata
 sys.dont_write_bytecode = True
 AQUI = pathlib.Path(__file__).resolve().parent
 REPO = AQUI.parents[1]
-PLUGIN = REPO / "plugins" / "memoria"
+PLUGIN = REPO / "plugins" / "decisionbits-local"
 SKILLS = PLUGIN / "skills"
 SALEN = ("migrar", "entregable", "revisar", "donde-va")
 ANEXOS = {

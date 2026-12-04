@@ -6,7 +6,7 @@ Uso: python3 tests/session/test_close.py
 import importlib.util, json, os, pathlib, shutil, subprocess, sys, tempfile, threading, time
 
 AQUI = pathlib.Path(__file__).resolve().parent
-CERRAR = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "session" / "close.py"
+CERRAR = AQUI.parent.parent / "plugins" / "decisionbits-local" / "skills" / "session" / "close.py"
 fallos = 0
 
 

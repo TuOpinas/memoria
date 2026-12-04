@@ -68,7 +68,7 @@ jobs:
           python3 -m pip install -q pytest==8.3.5
           python3 --version
           fallos=0
-          for f in tests/session/probar_*.py tests/acceptance/test_control.py; do
+          for f in tests/session/test_*.py tests/acceptance/test_control.py; do
             echo "== $f"
             python3 "$f" || fallos=$((fallos + 1))
           done
@@ -84,7 +84,7 @@ jobs:
           done
           copia="$RUNNER_TEMP/raiz-aplicar"; rm -rf "$copia"; cp -R tests/board/root "$copia"
           echo "== tests/board/apply.py"
-          python3 tests/board/apply.py plugins/memoria/skills/board/apply_changes.py "$copia" || fallos=$((fallos + 1))
+          python3 tests/board/apply.py plugins/decisionbits-local/skills/board/apply_changes.py "$copia" || fallos=$((fallos + 1))
           [ "$fallos" -eq 0 ] || { echo "$fallos prueba(s) del tablero fallaron"; exit 1; }
   tablero:
     runs-on: ubuntu-24.04   # ubuntu-latest pasó a 26.04 el 2026-11-03 y setup-python no tiene ahí el 3.9

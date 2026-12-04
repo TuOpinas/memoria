@@ -6,7 +6,7 @@ Uso: python3 tests/session/test_record.py
 """
 import json, pathlib, re, subprocess, sys, tempfile, unicodedata
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from common import raiz_migrada, raiz_125
-PL = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "memoria"
+PL = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "decisionbits-local"
 ABRIR, PERM, VERIF = PL / "skills/session/open.py", PL / "skills/session/permissions.py", PL / "verify.sh"
 fallos = 0
 def ok(c, t):

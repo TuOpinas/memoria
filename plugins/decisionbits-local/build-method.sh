@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generates plugins/memoria/metodo.md, the one page every root carries beside guia.md (P56, 2.0.0).
+# Generates plugins/decisionbits-local/metodo.md, the one page every root carries beside guia.md (P56, 2.0.0).
 # It is for whoever works in the folder without the plugin (Gemini, another AI, or nobody): the layout,
 # the rules that keep the folder from breaking, and how to open, decide and close by hand. The full
 # contract stays in the plugin (skills/conventions/) and on decisionbits.com; it is not copied to the root.

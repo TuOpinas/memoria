@@ -23,7 +23,7 @@ sys.path.insert(0, str(AQUI))
 import flow  # noqa: E402  (solo Informe, principal y Montaje: la línea «RESULTADO:» y la salida 2 si no se monta)
 
 REPO = AQUI.parents[1]
-GENERADOR = REPO / "plugins" / "memoria" / "skills" / "board" / "build_view.py"
+GENERADOR = REPO / "plugins" / "decisionbits-local" / "skills" / "board" / "build_view.py"
 PORTAL, CAMPANA = "ventas--portal", "ventas--campana"   # con la sección «## Desarrollo» y sin ella
 PROYECTO_MD = "ventas/portal/proyecto.md"
 DISENO = "ventas/portal/entregables/diseno.md"
@@ -89,7 +89,7 @@ def pestana(rc, salida, sal, problemas, dibujos_tambien=True):
     return d
 
 
-DIBUJOS = REPO / "plugins" / "memoria" / "skills" / "development" / "drawings.py"
+DIBUJOS = REPO / "plugins" / "decisionbits-local" / "skills" / "development" / "drawings.py"
 
 
 def dibujos(raiz, d):

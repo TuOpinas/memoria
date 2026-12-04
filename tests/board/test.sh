@@ -5,7 +5,7 @@
 # Uso: tests/board/test.sh [carpeta-de-salida]   (por defecto, una carpeta temporal)
 set -eu
 AQUI="$(cd "$(dirname "$0")" && pwd)"
-TABLERO="$AQUI/../../plugins/memoria/skills/board"
+TABLERO="$AQUI/../../plugins/decisionbits-local/skills/board"
 OUT="${1:-$(mktemp -d)}"
 VERSION="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$TABLERO/../../.claude-plugin/plugin.json" 2>/dev/null | head -n 1)"
 mkdir -p "$OUT/capturas"

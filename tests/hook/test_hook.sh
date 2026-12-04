@@ -4,7 +4,7 @@
 # Uso: tests/hook/test_hook.sh
 set -u
 AQUI="$(cd "$(dirname "$0")" && pwd)"
-PLUGIN="$AQUI/../../plugins/memoria"
+PLUGIN="$AQUI/../../plugins/decisionbits-local"
 fallos=0
 ok() { if [ "$1" = 0 ]; then echo "  bien  $2"; else echo "  FALLA $2"; fallos=$((fallos+1)); fi; }
 echo "El hook de arranque"
@@ -36,8 +36,8 @@ nopy="$(PATH="$sinpy" CLAUDE_PLUGIN_ROOT="$PLUGIN" "$(command -v bash)" "$PLUGIN
 printf '%s' "$nopy" | python3 -c 'import json,sys; t=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert "Antes de guardar algo" in t and "\nPLUGIN " in t and "\nMETODO # Método de trabajo" in t' 2>/dev/null; ok $? "sin python3 el aviso sale igual, con PLUGIN y METODO"
 # copia del plugin con el bloque roto: el hook no inyecta nada, y release.sh lo detecta
 tmp="$(mktemp -d)"; mkdir -p "$tmp/repo/plugins" "$tmp/repo/.claude-plugin"
-cp -R "$PLUGIN" "$tmp/repo/plugins/memoria"; cp "$AQUI/../../.claude-plugin/marketplace.json" "$tmp/repo/.claude-plugin/"; cp "$AQUI/../../README.md" "$tmp/repo/"
-copia="$tmp/repo/plugins/memoria"
+cp -R "$PLUGIN" "$tmp/repo/plugins/decisionbits-local"; cp "$AQUI/../../.claude-plugin/marketplace.json" "$tmp/repo/.claude-plugin/"; cp "$AQUI/../../README.md" "$tmp/repo/"
+copia="$tmp/repo/plugins/decisionbits-local"
 sed -i.bak 's/^Antes de guardar algo/Antes de guardar nada/' "$copia/skills/conventions/setup.md"
 roto="$(CLAUDE_PLUGIN_ROOT="$copia" bash "$copia/hooks/start.sh")"
 [ -z "$roto" ]; ok $? "con el bloque roto el hook no inyecta nada (y release.sh lo detecta antes de publicar)"

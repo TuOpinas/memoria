@@ -4,7 +4,7 @@ solo lo pequeño (lo marcado, los cierres, la marca de la publicación)."""
 import json, pathlib, subprocess, sys, tempfile, shutil
 
 AQUI = pathlib.Path(__file__).resolve().parent
-TABLERO = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "board"
+TABLERO = AQUI.parent.parent / "plugins" / "decisionbits-local" / "skills" / "board"
 GEN, PLAN, DATOS, VISTA = (TABLERO / n for n in ("build_view.py", "upload_plan.py", "data.py", "view.html"))
 fallos = []
 

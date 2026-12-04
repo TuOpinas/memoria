@@ -28,9 +28,9 @@ sys.path.insert(0, str(AQUI))
 import flow  # noqa: E402  (Informe, principal y Montaje)
 from P05_readers import MUESTRA, PROYECTO_MD, PLAN, SEGUIMIENTO, REPO  # noqa: E402  (la raíz de muestra: una sola copia)
 
-SCRIPTS = REPO / "plugins" / "memoria" / "skills" / "development"
+SCRIPTS = REPO / "plugins" / "decisionbits-local" / "skills" / "development"
 RECOGER, AUDITAR = SCRIPTS / "collect_github.py", SCRIPTS / "audit.py"
-LECTOR = REPO / "plugins" / "memoria" / "lib"   # context_core.dev_view.read_follow_up: lo que lee el tablero
+LECTOR = REPO / "plugins" / "decisionbits-local" / "lib"   # context_core.dev_view.read_follow_up: lo que lee el tablero
 REPOSITORIO, PROYECTO = "muestra/portal", "ventas/portal"
 DESDE = "2026-11-16"
 CONFIG = "ventas/portal/entregables/configuracion.md"

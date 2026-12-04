@@ -13,7 +13,7 @@
   account in «Quién es quién» of `guia.md`, Cuando that account opens the session, Entonces it gets write access; if the
   name is not in «Quién es quién», no account gets it and the opening says why.
 
-Por la apertura de sesión (plugins/memoria/skills/session/open.py) con --cuenta, sobre la raíz de muestra de
+Por la apertura de sesión (plugins/decisionbits-local/skills/session/open.py) con --cuenta, sobre la raíz de muestra de
 P05_readers.py escrita en una carpeta temporal, como P23, y lo que imprime en su sección «=== RESPUESTA». Que la sesión
 conecte de verdad los repositorios, y con qué permiso, queda para la verificación: lo dice RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P35_write_only_for_the_builder.py (0 pasa, 1 falla, 2 no se montó).
@@ -26,7 +26,7 @@ sys.path.insert(0, str(AQUI))
 from P05_readers import MUESTRA, flow  # noqa: E402  (la raíz de muestra, una sola copia; flujo: Informe, principal y Montaje)
 
 REPO = AQUI.parents[1]
-ABRIR = REPO / "plugins" / "memoria" / "skills" / "session" / "open.py"
+ABRIR = REPO / "plugins" / "decisionbits-local" / "skills" / "session" / "open.py"
 PORTAL = "ventas/portal"
 PROYECTO_MD, GUIA = "ventas/portal/proyecto.md", "guia.md"
 REPOSITORIO = "muestra/portal"

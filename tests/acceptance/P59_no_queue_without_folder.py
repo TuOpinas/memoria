@@ -19,7 +19,7 @@ sys.path.insert(0, str(AQUI))
 import flow  # noqa: E402  (solo Informe, Montaje y principal)
 
 REPO = AQUI.parents[1]
-SKILLS = REPO / "plugins" / "memoria" / "skills"
+SKILLS = REPO / "plugins" / "decisionbits-local" / "skills"
 SIN_CARPETA = SKILLS / "session" / "no-folder.md"
 CONVENCIONES = SKILLS / "conventions" / "SKILL.md"
 # lo que manda algo a la cola del tablero: la colección, la forma de una nota y el anexo que P59 quitó

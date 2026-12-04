@@ -9,7 +9,7 @@ import json, pathlib, shutil, subprocess, sys, tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from common import dos_corridas as _dos_corridas
 AQUI = pathlib.Path(__file__).resolve().parent
-GV = AQUI.parents[1] / "plugins" / "memoria" / "skills" / "board" / "build_view.py"
+GV = AQUI.parents[1] / "plugins" / "decisionbits-local" / "skills" / "board" / "build_view.py"
 fallos = 0
 
 
@@ -37,7 +37,7 @@ def generar(parrafo, dos_veces=False, abrir=False):
     else:
         m = json.loads((tmp / "out" / "meta" / "estado.json").read_text(encoding="utf-8"))
     if abrir:
-        r = subprocess.run([sys.executable, str(AQUI.parents[1] / "plugins" / "memoria" / "skills" / "session" / "open.py"), str(raiz), "--minima", "--cuenta", "ana@ejemplo.test"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(AQUI.parents[1] / "plugins" / "decisionbits-local" / "skills" / "session" / "open.py"), str(raiz), "--minima", "--cuenta", "ana@ejemplo.test"], capture_output=True, text=True)
         m["_abrir"] = r.stdout
     m = m.get("data", m)
     shutil.rmtree(tmp)

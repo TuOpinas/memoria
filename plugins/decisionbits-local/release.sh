@@ -12,12 +12,12 @@ VERSION="${1:?Falta la versión, con el formato mayor.menor.parche}"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Versión mal formada: $VERSION" >&2; exit 1; }
 # los scripts corren en la computadora de cada persona, con su Python (3.10 en la consola de la app, 3.9 en un Mac): sin
 # comprobarlo con uno viejo, la 1.23.0 salió con un cierre que no arrancaba (1.23.1)
-COMPILA="$(cd "$(dirname "$0")" && pwd)/../../pruebas/probar_compila.py"
+COMPILA="$(cd "$(dirname "$0")" && pwd)/../../tests/test_compile.py"
 if [ -f "$COMPILA" ]; then   # fuera del repo (una copia del plugin en las pruebas) no hay tests/
   if ! command -v python3.9 >/dev/null && ! command -v python3.10 >/dev/null; then
     echo "Falta un Python viejo (3.9 o 3.10) para comprobar que los scripts corren en la computadora de cada persona: uv python install 3.9 3.10" >&2; exit 1
   fi
-  python3 "$COMPILA" >/dev/null || { echo "Algún script del plugin no compila con un Python viejo: corre pruebas/probar_compila.py y corrígelo antes de publicar." >&2; exit 1; }
+  python3 "$COMPILA" >/dev/null || { echo "Algún script del plugin no compila con un Python viejo: corre tests/test_compile.py y corrígelo antes de publicar." >&2; exit 1; }
 fi
 # context_core (paso 0 de la versión alojada): los scripts que lo usan lo llevan metido; lo metido tiene que ser lo que dice
 # el paquete, y el paquete pasar sus pruebas (también la de que corre con un Python viejo)
@@ -35,9 +35,9 @@ MARKETPLACE="$REPO_DIR/.claude-plugin/marketplace.json"
 CONTRATO="$PLUGIN_DIR/skills/conventions/SKILL.md"
 VISTA="$PLUGIN_DIR/skills/board/view.html"
 README="$REPO_DIR/README.md"
-REL_CONTRATO="plugins/memoria/skills/conventions"
+REL_CONTRATO="plugins/decisionbits-local/skills/conventions"
 MONTAJE="$PLUGIN_DIR/skills/conventions/setup.md"
-REL_MONTAJE="plugins/memoria/skills/conventions/setup.md"
+REL_MONTAJE="plugins/decisionbits-local/skills/conventions/setup.md"
 # los scripts que comparan su versión con la «Versión mínima del plugin» de guia.md llevan la suya en ESTE_PLUGIN (1.26)
 CON_VERSION=("$PLUGIN_DIR/skills/session/open.py" "$PLUGIN_DIR/skills/session/close.py" "$PLUGIN_DIR/skills/session/maintenance.py" "$PLUGIN_DIR/skills/board/apply_changes.py" "$PLUGIN_DIR/skills/board/build_view.py")
 # la versión que pide la estructura actual (la que escribe la migración): un plugin anterior a ella se dejaría a sí mismo en
@@ -80,10 +80,10 @@ grep -q 'const VERSION_TABLERO = "' "$VISTA" || { echo "view.html no tiene la l�
 [ -f "$PLUGIN_DIR/build-method.sh" ] || { echo "Falta build-method.sh" >&2; exit 1; }
 
 # qué cambió desde la publicación anterior (el último commit que tocó plugin.json), contando lo no commiteado
-PREV="$(git -C "$REPO_DIR" log -1 --format=%H -- plugins/memoria/.claude-plugin/plugin.json 2>/dev/null || true)"
+PREV="$(git -C "$REPO_DIR" log -1 --format=%H -- plugins/decisionbits-local/.claude-plugin/plugin.json 2>/dev/null || true)"
 TABLERO_CAMBIO=""; CONTRATO_CAMBIO=""; BLOQUE_CAMBIO=""
 if [ -n "$PREV" ]; then
-  DIF="$(git -C "$REPO_DIR" diff "$PREV" -- plugins/memoria/skills/board/ | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -v 'VERSION_TABLERO' || true)"
+  DIF="$(git -C "$REPO_DIR" diff "$PREV" -- plugins/decisionbits-local/skills/board/ | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -v 'VERSION_TABLERO' || true)"
   [ -n "$DIF" ] && TABLERO_CAMBIO=1
   git -C "$REPO_DIR" diff --quiet "$PREV" -- "$REL_CONTRATO" || CONTRATO_CAMBIO=1
   bloque() { sed -n '/^Este proyecto trabaja sobre una memoria/,/^Antes de guardar algo/p'; }
@@ -93,8 +93,8 @@ if [ -n "$PREV" ]; then
 fi
 # build_view.py cambió y FORMATO_DATOS no (1.24.3): los tableros reutilizarán los proyectos que ya tenían. Se avisa para
 # que quien publica decida si lo que sale para un proyecto o un área cambió; si cambió, que lo suba antes de publicar
-if [ -n "$PREV" ] && ! git -C "$REPO_DIR" diff --quiet "$PREV" -- plugins/memoria/skills/board/build_view.py \
-   && ! git -C "$REPO_DIR" diff "$PREV" -- plugins/memoria/skills/board/build_view.py | grep -q '^[+-]FORMATO_DATOS = ' \
+if [ -n "$PREV" ] && ! git -C "$REPO_DIR" diff --quiet "$PREV" -- plugins/decisionbits-local/skills/board/build_view.py \
+   && ! git -C "$REPO_DIR" diff "$PREV" -- plugins/decisionbits-local/skills/board/build_view.py | grep -q '^[+-]FORMATO_DATOS = ' \
    && [ "${2:-}" != "--formato-igual" ]; then
   echo "build_view.py cambió y FORMATO_DATOS no: los tableros reutilizarán sus proyectos sin releerlos." >&2
   echo "Si cambió lo que sale para un proyecto, un área o su taller, sube FORMATO_DATOS. Si no, confírmalo:" >&2
@@ -136,7 +136,7 @@ echo "     Compruébala después con:  git ls-remote --tags origin v$VERSION"
 echo "  1b. Sube a la release «uso» los tres archivos del contador de esta versión (si no, sus aperturas no se cuentan):"
 echo "     python3 scripts/assets_uso.py /tmp/uso-$VERSION $VERSION --solo-version && gh release upload uso /tmp/uso-$VERSION/* --repo decisionbits/plugins --clobber"
 echo "  2. Copiar metodo.md a cada raíz: se copia sola en la próxima sesión o sincronización de cualquier cuenta con el plugin nuevo."
-echo "     Compruébalo con:  head -1 plugins/memoria/metodo.md <raiz>/metodo.md"
+echo "     Compruébalo con:  head -1 plugins/decisionbits-local/metodo.md <raiz>/metodo.md"
 [ -n "$TABLERO_CAMBIO" ] && echo "  2b. El tablero cambió: cada tablero republica su página en la siguiente puesta al día (con el botón, con «sincroniza el tablero» o con la tarea diaria); si no, «actualiza el tablero»."
 [ -n "$CONTRATO_CAMBIO" ] && echo "  3. El contrato cambió: pasa verify.sh por cada raíz antes de darla por al día."
 [ -n "$BLOQUE_CAMBIO" ] && echo "  4. El bloque de instrucciones cambió. El hook de arranque lo inyecta solo al actualizar el plugin."

@@ -5,7 +5,7 @@ Uso: python3 tests/session/test_accounts.py
 """
 import pathlib, re, sys
 AQUI = pathlib.Path(__file__).resolve().parent
-PL = AQUI.parent.parent / "plugins" / "memoria"
+PL = AQUI.parent.parent / "plugins" / "decisionbits-local"
 sitios = [PL / "skills/session/open.py", PL / "skills/session/permissions.py", PL / "skills/session/close.py", PL / "skills/board/apply_changes.py", PL / "skills/board/build_view.py", PL / "verify.sh"]
 fallos = 0
 def ok(c, t):

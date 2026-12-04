@@ -18,7 +18,7 @@ sys.path.insert(0, str(AQUI))
 import flow  # noqa: E402  (solo Informe, Montaje y principal)
 
 REPO = AQUI.parents[1]
-PLUGIN = REPO / "plugins" / "memoria"
+PLUGIN = REPO / "plugins" / "decisionbits-local"
 SESION = PLUGIN / "skills" / "session"
 CERRAR, ABRIR, MANTENIMIENTO, PERMISOS = (SESION / n for n in ("close.py", "open.py", "maintenance.py", "permissions.py"))
 ESPEJO, VERIFICAR = PLUGIN / "mirror.py", PLUGIN / "verify.sh"

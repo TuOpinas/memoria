@@ -3,7 +3,7 @@ and on the cases of tests/session/test_accounts.py. The copy is the frozen 1.25.
 import pathlib, re, sys, unicodedata, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
 sys.path[:0] = [str(LIB), str(REPO / "tests")]
 

@@ -9,7 +9,7 @@ import datetime, json, os, pathlib, shutil, subprocess, sys, tempfile, time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from common import dos_corridas
 AQUI = pathlib.Path(__file__).resolve().parent
-GV = AQUI.parents[1] / "plugins" / "memoria" / "skills" / "board" / "build_view.py"
+GV = AQUI.parents[1] / "plugins" / "decisionbits-local" / "skills" / "board" / "build_view.py"
 PID, CARPETA = "ventas--cuentas", "ventas/cuentas"
 fallos = 0
 

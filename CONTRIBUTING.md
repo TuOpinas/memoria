@@ -4,7 +4,7 @@
 
 ## Issues
 
-Son bienvenidos. Di la versión del plugin (`plugins/memoria/.claude-plugin/plugin.json`), qué hiciste, qué esperabas y qué pasó. No pegues contenido de la carpeta de tu organización, ni correos, ni nombres de clientes: si hace falta un ejemplo, usa uno inventado. No hay compromiso de respuesta ni de plazo.
+Son bienvenidos. Di la versión del plugin (`plugins/decisionbits-local/.claude-plugin/plugin.json`), qué hiciste, qué esperabas y qué pasó. No pegues contenido de la carpeta de tu organización, ni correos, ni nombres de clientes: si hace falta un ejemplo, usa uno inventado. No hay compromiso de respuesta ni de plazo.
 
 ## Pull requests
 
@@ -12,7 +12,7 @@ Se aceptan para revisión, no para fusión automática.
 
 - Juanjo Jiménez-Alfaro los revisa y puede rechazarlos sin explicar el motivo. Que alguien revise un pull request no obliga a fusionarlo.
 - `main` está protegida y nadie más tiene permiso de escritura: todo entra por pull request, desde una rama `version-X-Y-Z` o una de tu fork. El pull request se abre en borrador desde el primer commit: las pruebas de una pieza van primero y después su código, y los cambios del kit van con el código (`CLAUDE.md`, regla 1).
-- Antes de abrirlo, corre lo de `tests/` que toque lo que cambias (con un Python 3.9 a mano, que `tests/test_compile.py` usa para comprobar que los scripts corren en la computadora de cada persona: `uv python install 3.9`) (`tests/session/`, `tests/board/`, `tests/hook/`, `tests/verify/`, y `tests/evals/test_checks.py` si cambias una comprobación de los evals, que no cuesta tokens), y `plugins/memoria/verify.sh` sobre una raíz de prueba si cambias el contrato. Los evals (`tests/evals/`) cuestan tokens y los corre quien publica.
+- Antes de abrirlo, corre lo de `tests/` que toque lo que cambias (con un Python 3.9 a mano, que `tests/test_compile.py` usa para comprobar que los scripts corren en la computadora de cada persona: `uv python install 3.9`) (`tests/session/`, `tests/board/`, `tests/hook/`, `tests/verify/`, y `tests/evals/test_checks.py` si cambias una comprobación de los evals, que no cuesta tokens), y `plugins/decisionbits-local/verify.sh` sobre una raíz de prueba si cambias el contrato. Los evals (`tests/evals/`) cuestan tokens y los corre quien publica.
 - Antes de marcarlo listo para revisión, su revisión con la skill `review`: un revisor buscando errores, o tres si toca algo delicado o difícil de revertir. El resultado va en la línea «Review:» de la descripción, sin archivo de informe. Lo que bloquea el objetivo se arregla en la misma rama; los arreglos no se revisan otra vez salvo que cambien el mecanismo.
 - No toques `metodo.md` a mano: se genera desde el plugin con `build-method.sh`.
 - Un cambio por pull request, con el porqué en la descripción.

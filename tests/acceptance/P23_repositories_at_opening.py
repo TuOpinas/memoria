@@ -8,7 +8,7 @@
 - Nothing is said in other projects. Dado a project without the «Desarrollo» section, Cuando its session opens, Entonces
   the opening says nothing about repositories.
 
-Por la apertura de sesión (plugins/memoria/skills/session/open.py) sobre la raíz de muestra de P05_readers.py (MUESTRA),
+Por la apertura de sesión (plugins/decisionbits-local/skills/session/open.py) sobre la raíz de muestra de P05_readers.py (MUESTRA),
 escrita en una carpeta temporal, y lo que imprime en su sección «=== RESPUESTA». Que la sesión conecte de verdad los
 repositorios queda para la verificación: lo dice RESUMEN.md.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P23_repositories_at_opening.py (0 pasa, 1 falla, 2 no se montó).
@@ -21,7 +21,7 @@ sys.path.insert(0, str(AQUI))
 from P05_readers import MUESTRA, flow  # noqa: E402  (la raíz de muestra, una sola copia; flujo: Informe, principal y Montaje)
 
 REPO = AQUI.parents[1]
-ABRIR = REPO / "plugins" / "memoria" / "skills" / "session" / "open.py"
+ABRIR = REPO / "plugins" / "decisionbits-local" / "skills" / "session" / "open.py"
 CUENTA = "ana@muestra.mx"
 PORTAL, CAMPANA = "ventas/portal", "ventas/campana"   # con la sección «## Desarrollo» y sin ella
 PROYECTO_MD = "ventas/portal/proyecto.md"

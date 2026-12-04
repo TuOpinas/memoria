@@ -8,7 +8,7 @@ import datetime, os, pathlib, re, subprocess, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from common import raiz_migrada
 
 AQUI = pathlib.Path(__file__).resolve().parent
-MANT = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "session" / "maintenance.py"
+MANT = AQUI.parent.parent / "plugins" / "decisionbits-local" / "skills" / "session" / "maintenance.py"
 MIG = AQUI.parent / "tools" / "migrate_structure.py"
 fallos = 0
 

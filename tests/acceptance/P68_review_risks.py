@@ -13,7 +13,7 @@ Jiménez-Alfaro el 3 de diciembre de 2026, en taller/encargo-arreglos-revision-F
 - The same responsible decides in both places. A closed project is moved by its project's responsible, in the
   maintenance and in the close; a deliverable by its area's.
 
-Por close.py, open.py, maintenance.py y verify.sh (plugins/memoria/), como subprocesos con «python3 -I», sobre
+Por close.py, open.py, maintenance.py y verify.sh (plugins/decisionbits-local/), como subprocesos con «python3 -I», sobre
 raíces pequeñas escritas aquí, con las piezas de P68_close_moves.py. Cómo se lee cada caso está en RESUMEN.md, sección P68.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P68_review_risks.py (0 pasa, 1 falla, 2 no se montó).
 """

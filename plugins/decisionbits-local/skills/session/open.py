@@ -379,7 +379,7 @@ def cuentas_que_construyen(kit, rol="Construye"):
 
 
 # --- el administrador principal: una sola persona (1.22.2) ---
-# La misma función en open.py y permissions.py (cada uno se descarga suelto); tests/session/probar_permisos.py comprueba
+# La misma función en open.py y permissions.py (cada uno se descarga suelto); tests/session/test_permissions.py comprueba
 # que las dos copias son idénticas. Recibe el texto de «Quién responde por qué» y {nombre en minúscula: cuentas} de la
 # tabla de áreas, y dice si quien administra la carpeta y quien responde por el contexto son la misma persona.
 def administrador_unico(quien, por_nombre):

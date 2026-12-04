@@ -5,7 +5,7 @@
   the data model and the architecture as one HTML page each, beside `arquitectura.md`, and the board links them like a
   prototype. A sync that does not regenerate the architecture does not touch them.
 
-Por drawings.py de la skill development (python3 -I plugins/memoria/skills/development/drawings.py <raíz> <área/proyecto>,
+Por drawings.py de la skill development (python3 -I plugins/decisionbits-local/skills/development/drawings.py <raíz> <área/proyecto>,
 y con --datos) sobre la raíz de muestra de P05_readers.py en una carpeta, y por el generador del tablero corrido después
 sobre esa misma raíz: lo que escribe en desarrollo/ventas--portal.json y si toca las dos páginas. Que los dibujos se vean
 bien queda para la verificación: lo dice RESUMEN.md.

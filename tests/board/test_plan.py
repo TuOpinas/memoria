@@ -7,7 +7,7 @@ def _plan(txt):
     r = json.loads(txt)
     return json.loads(open(r["plan"], encoding="utf-8").read()) if isinstance(r, dict) and r.get("plan") else r
 AQUI = pathlib.Path(__file__).resolve().parent
-TABLERO = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "board"
+TABLERO = AQUI.parent.parent / "plugins" / "decisionbits-local" / "skills" / "board"
 PLAN, PREPARAR = TABLERO / "upload_plan.py", TABLERO.parent.parent / "prepare.py"
 fallos = []
 def ok(c, m):

@@ -28,8 +28,8 @@ sys.path.insert(0, str(AQUI))
 from P05_readers import MUESTRA, PLAN, flow  # noqa: E402  (la muestra; flujo: Informe, principal y Montaje)
 
 REPO = AQUI.parents[1]
-CONTEXT_CORE = REPO / "plugins" / "memoria" / "lib"   # P58: el paquete vive en el plugin
-VISTA = REPO / "plugins" / "memoria" / "skills" / "board" / "view.html"
+CONTEXT_CORE = REPO / "plugins" / "decisionbits-local" / "lib"   # P58: el paquete vive en el plugin
+VISTA = REPO / "plugins" / "decisionbits-local" / "skills" / "board" / "view.html"
 MARCA = "data-esencial"
 SUFIJO = "(esencial)"
 

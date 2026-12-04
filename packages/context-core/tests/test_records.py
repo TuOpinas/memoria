@@ -4,7 +4,7 @@ Run: python3 -m unittest discover -s packages/context-core/tests (from the repos
 import pathlib, sys, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
 sys.path[:0] = [str(LIB), str(REPO / "tests")]
 

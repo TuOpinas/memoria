@@ -10,7 +10,7 @@ que avisa la apertura.
 import pathlib, re, shutil, subprocess, sys, tempfile
 
 AQUI = pathlib.Path(__file__).resolve().parent
-ABRIR = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "session" / "open.py"
+ABRIR = AQUI.parent.parent / "plugins" / "decisionbits-local" / "skills" / "session" / "open.py"
 fallos = 0
 
 

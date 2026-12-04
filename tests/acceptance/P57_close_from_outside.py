@@ -19,7 +19,7 @@ shared-memory/plugin-memoria#2026-12-01, punto 7 del alcance, y fila S5 de la re
 - Reading stays open. Dado that outside account, Cuando it opens the session (`open.py`), Entonces the opening runs and
   prints the project.
 
-Por close.py y open.py (plugins/memoria/skills/session/) sobre una raíz pequeña escrita aquí en una carpeta temporal.
+Por close.py y open.py (plugins/decisionbits-local/skills/session/) sobre una raíz pequeña escrita aquí en una carpeta temporal.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P57_close_from_outside.py (0 pasa, 1 falla, 2 no se montó).
 """
 import atexit, json, pathlib, shutil, subprocess, sys, tempfile
@@ -27,7 +27,7 @@ import atexit, json, pathlib, shutil, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
 AQUI = pathlib.Path(__file__).resolve().parent
 REPO = AQUI.parents[1]
-SESION = REPO / "plugins" / "memoria" / "skills" / "session"
+SESION = REPO / "plugins" / "decisionbits-local" / "skills" / "session"
 CERRAR, ABRIR = SESION / "close.py", SESION / "open.py"
 PROYECTO = "ventas/campana"
 

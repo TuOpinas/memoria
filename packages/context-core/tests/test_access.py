@@ -5,7 +5,7 @@ with its cases in tests/reference/acceso_1_25_1.py (review of 1.25.2, finding 10
 import itertools, pathlib, re, sys, unicodedata, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 sys.path.insert(0, str(LIB))
 
 from context_core import compat, parse, rules  # noqa: E402

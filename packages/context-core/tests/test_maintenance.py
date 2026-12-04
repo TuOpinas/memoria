@@ -3,7 +3,7 @@ import pathlib
 import sys
 import unittest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "plugins" / "memoria" / "lib"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "plugins" / "decisionbits-local" / "lib"))
 from context_core import rules  # noqa: E402
 
 FIX = ("2026-11-17 (mantenimiento)",
@@ -87,14 +87,14 @@ class TestOneList(unittest.TestCase):
     def test_page(self):
         import re
         from context_core.language import ES
-        html = (self.REPO / "plugins/memoria/skills/board/view.html").read_text(encoding="utf-8")
+        html = (self.REPO / "plugins/decisionbits-local/skills/board/view.html").read_text(encoding="utf-8")
         m = re.search(r"const esSesion = t => !/\\\(\(([a-z|]+)\)\\\)/i", html)
         self.assertIsNotNone(m, "view.html has no esSesion")
         self.assertEqual(set(m.group(1).split("|")), set(ES.non_session_tags))
 
     def test_no_copies_in_scripts(self):
         import re
-        for f in (self.REPO / "plugins/memoria").rglob("*.py"):
+        for f in (self.REPO / "plugins/decisionbits-local").rglob("*.py"):
             body = f.read_text(encoding="utf-8")
             body = re.sub(r"# --- context_core: generated.*?# --- end of context_core ---", "", body, flags=re.S)
             self.assertNotRegex(body, r"\(\((?:tarea|migracion)\|", f"{f.name} keeps its own list of entries that are not sessions")

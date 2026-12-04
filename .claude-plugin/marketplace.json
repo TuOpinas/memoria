@@ -8,7 +8,7 @@
     {
       "name": "decisionbits-local",
       "displayName": "Decisionbits Local",
-      "source": "./plugins/memoria",
+      "source": "./plugins/decisionbits-local",
       "description": "Your organization's memory: a working method and per-project documentation that AI reads and teams build on.",
       "version": "1.32.5"
     }

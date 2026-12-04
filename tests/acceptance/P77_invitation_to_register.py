@@ -31,7 +31,7 @@ import unicodedata
 sys.dont_write_bytecode = True
 AQUI = pathlib.Path(__file__).resolve().parent
 REPO = AQUI.parents[1]
-PLUGIN = REPO / "plugins" / "memoria"
+PLUGIN = REPO / "plugins" / "decisionbits-local"
 SESION = PLUGIN / "skills" / "session"
 NEW = PLUGIN / "skills" / "new"
 ABRIR, CERRAR, ESPEJO = SESION / "open.py", SESION / "close.py", PLUGIN / "mirror.py"

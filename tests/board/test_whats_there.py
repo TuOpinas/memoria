@@ -6,7 +6,7 @@ Uso: python3 tests/board/test_whats_there.py
 """
 import ast, datetime, pathlib, re, sys
 
-GV = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "memoria" / "skills" / "board" / "build_view.py"
+GV = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "decisionbits-local" / "skills" / "board" / "build_view.py"
 src = GV.read_text(encoding="utf-8")
 arbol = ast.parse(src)
 ns = {"re": re, "datetime": datetime, "SIN_FECHAS": False}

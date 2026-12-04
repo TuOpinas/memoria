@@ -9,7 +9,7 @@ tablero sin fechas no cambia por tocar fechas y sí por tocar contenido, y que d
 import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
 AQUI = pathlib.Path(__file__).resolve().parent
-PLUGIN = AQUI.parent.parent / "plugins" / "memoria"
+PLUGIN = AQUI.parent.parent / "plugins" / "decisionbits-local"
 ESPEJO, ABRIR = PLUGIN / "mirror.py", PLUGIN / "skills" / "session" / "open.py"
 GEN = PLUGIN / "skills" / "board" / "build_view.py"
 tmp = pathlib.Path(tempfile.mkdtemp())
@@ -289,7 +289,7 @@ ok(_em.rutas_del_kit(_pk) == ["otra/area/entregables/diseno.md", "ventas/x/entre
    "trae las rutas de la sección, sin «por crear», sin salir de la raíz, sin la clave repetida y sin lo de otra sección")
 # la misma lectura que context_core/development.py, que usa open.py: lo que una ve y la otra no, sin consola, saldría
 # como un archivo que no existe
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "plugins" / "memoria" / "lib"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "plugins" / "decisionbits-local" / "lib"))
 from context_core import development as _dev
 for _nom, _txt in (
         ("la forma normal", _pk),

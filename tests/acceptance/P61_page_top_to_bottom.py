@@ -27,7 +27,7 @@ import atexit, copy, json, os, re, shutil, subprocess, tempfile  # noqa: E402
 
 REPO = P05.REPO
 GENERADOR = P05.GENERADOR
-DIBUJOS = REPO / "plugins" / "memoria" / "skills" / "development" / "drawings.py"
+DIBUJOS = REPO / "plugins" / "decisionbits-local" / "skills" / "development" / "drawings.py"
 PORTAL_ID, PORTAL = "ventas--portal", "ventas/portal"
 ENTREGABLES = "ventas/portal/entregables"
 PAGINA_DATOS = ENTREGABLES + "/modelo-de-datos.html"

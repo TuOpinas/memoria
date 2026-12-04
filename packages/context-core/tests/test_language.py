@@ -6,7 +6,7 @@ that language reads restricted (review of 1.25.2, finding 9)."""
 import dataclasses, pathlib, shutil, sys, tempfile, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
 sys.path[:0] = [str(LIB)]
 

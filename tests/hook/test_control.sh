@@ -6,7 +6,7 @@
 # Uso: tests/hook/test_control.sh
 set -u
 AQUI="$(cd "$(dirname "$0")" && pwd)"
-CONTROL="$AQUI/../../plugins/memoria/hooks/control.sh"
+CONTROL="$AQUI/../../plugins/decisionbits-local/hooks/control.sh"
 fallos=0
 ok() { if [ "$1" = 0 ]; then echo "  bien  $2"; else echo "  FALLA $2"; fallos=$((fallos+1)); fi; }
 tmp="$(mktemp -d)"; mkdir -p "$tmp/casa-vacia" "$tmp/casa-codigo/mnt/Code" "$tmp/casa-memoria/mnt/Memoria TuOpinas"

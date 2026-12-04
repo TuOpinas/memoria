@@ -5,7 +5,7 @@
 # Uso: tests/hook/test_outputs.sh
 set -u
 AQUI="$(cd "$(dirname "$0")" && pwd)"
-SALIDAS="$AQUI/../../plugins/memoria/hooks/outputs.sh"
+SALIDAS="$AQUI/../../plugins/decisionbits-local/hooks/outputs.sh"
 fallos=0
 ok() { if [ "$1" = 0 ]; then echo "  bien  $2"; else echo "  FALLA $2"; fallos=$((fallos+1)); fi; }
 tmp="$(mktemp -d)"

@@ -3,7 +3,7 @@ changed file. Same results from load_root through the adapter as before it (test
 import os, pathlib, sys, tempfile, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 sys.path.insert(0, str(LIB))
 
 from context_core.storage import Conflict, FolderStorage, NotUTF8, OutsideRoot, Storage  # noqa: E402

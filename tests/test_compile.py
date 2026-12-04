@@ -10,7 +10,7 @@ Uso: python3 tests/test_compile.py
 """
 import pathlib, shutil, subprocess, sys
 
-PLUGIN = pathlib.Path(__file__).resolve().parents[1] / "plugins" / "memoria"
+PLUGIN = pathlib.Path(__file__).resolve().parents[1] / "plugins" / "decisionbits-local"
 COMPILA = """import sys, re
 f = sys.argv[1]
 src = open(f, encoding="utf-8").read()

@@ -246,7 +246,7 @@ KIT_RUTAS = ("configuracion de plataforma", "configuracion de repositorios", "di
 
 def rutas_del_kit(texto_proyecto):
     """Las rutas de la sección «## Desarrollo» de un proyecto.md (1.27), las que no dicen «por crear». Lee como
-    context_core/development.py, que es la lectura de verdad y la que usa open.py (tests/session/probar_espejo.py las
+    context_core/development.py, que es la lectura de verdad y la que usa open.py (tests/session/test_mirror.py las
     compara): encabezado y claves sin acentos ni mayúsculas, sin contar lo que va en un bloque de código, la primera vez
     que aparece cada clave y el destino de un enlace; si no, open.py daría por inexistente lo que no se trajo."""
     import unicodedata

@@ -12,7 +12,7 @@ cuatro scripts en ESTE_PLUGIN es la de plugin.json (la pone release.sh).
 import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
 AQUI = pathlib.Path(__file__).resolve().parent
-PL = AQUI.parent.parent / "plugins" / "memoria"
+PL = AQUI.parent.parent / "plugins" / "decisionbits-local"
 ABRIR, CERRAR = PL / "skills/session/open.py", PL / "skills/session/close.py"
 APLICAR, GENERAR = PL / "skills/board/apply_changes.py", PL / "skills/board/build_view.py"
 VERSION = json.loads((PL / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["version"]

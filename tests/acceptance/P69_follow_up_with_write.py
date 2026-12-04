@@ -17,10 +17,10 @@ Contexto: follow_up.py y collect_github.py leen solo por la API REST de GitHub (
 esa API solo con el repositorio conectado con credenciales, y la conexión para leer da solo git anónimo: `gh api`
 contesta «GitHub access to this repository is not enabled for this session».
 
-El 1, el 3 y el 4 se prueban, como P65, por el paso de la «=== RESPUESTA» de la apertura (plugins/memoria/skills/
+El 1, el 3 y el 4 se prueban, como P65, por el paso de la «=== RESPUESTA» de la apertura (plugins/decisionbits-local/skills/
 session/open.py) que nombra el repositorio, sobre la raíz de muestra de P47 con Ana construyendo (el 4 abriendo con
 Marta, que acepta, con Pablo, que audita, y con Luis, que no tiene ningún papel); el 2 corriendo
-plugins/memoria/skills/development/follow_up.py --save sobre una raíz de muestra (la de tests/session/
+plugins/decisionbits-local/skills/development/follow_up.py --save sobre una raíz de muestra (la de tests/session/
 test_follow_up.py, copiada) con un `gh` falso delante en el PATH que rechaza cada llamada como esa sesión. Lo que va
 más allá de los escenarios está marcado «Añadido». Lo que la conversación hace con la instrucción queda para la
 verificación, como en P47 y P65. Cómo se lee cada escenario está en RESUMEN.md.
@@ -34,7 +34,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P47_titles import abrir, respuesta, sale_con_0, pasos, flow  # noqa: E402  (ayudas de la prueba, no la pieza)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-DESARROLLO = REPO / "plugins" / "memoria" / "skills" / "development"
+DESARROLLO = REPO / "plugins" / "decisionbits-local" / "skills" / "development"
 SEGUIMIENTO = DESARROLLO / "follow_up.py"
 RECOGER = DESARROLLO / "collect_github.py"
 SKILL = DESARROLLO / "SKILL.md"

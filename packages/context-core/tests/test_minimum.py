@@ -3,7 +3,7 @@ with no version closes the gate instead of opening it, so a typo never lets an o
 import dataclasses, pathlib, sys, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 sys.path[:0] = [str(LIB)]
 
 from context_core import language, minimum as rules  # noqa: E402

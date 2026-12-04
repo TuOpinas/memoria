@@ -3,7 +3,7 @@
 tests/acceptance/run.py. No es una prueba de una pieza: run.py solo corre los archivos que empiezan por una pieza
 y «_».
 
-1. El control es la plantilla del kit (plugins/memoria/skills/development/templates/acceptance-tests.yml) con lo que
+1. El control es la plantilla del kit (plugins/decisionbits-local/skills/development/templates/acceptance-tests.yml) con lo que
    este repositorio rellena, y nada más: lo construye adaptar() y tiene que salir igual, línea por línea, sin contar el
    commit al que va fijada cada acción, que sube Dependabot en el workflow y no en la plantilla. Su cabecera lleva la
    huella del cuerpo de la plantilla de la que salió (sin su primer párrafo ni los commits): si la plantilla cambió
@@ -27,11 +27,11 @@ sys.path.insert(0, str(AQUI))
 import flow  # noqa: E402
 
 WF = RAIZ / ".github" / "workflows" / "pruebas-aceptacion.yml"
-PLANTILLA = RAIZ / "plugins" / "memoria" / "skills" / "development" / "templates" / "acceptance-tests.yml"
+PLANTILLA = RAIZ / "plugins" / "decisionbits-local" / "skills" / "development" / "templates" / "acceptance-tests.yml"
 A = "tests/acceptance"
 L = ".github/active-pieces.txt"
 CORRER = (AQUI / "run.py").read_text(encoding="utf-8")
-CODIGO = {"plugins/memoria/x.py": "x = 2\n"}
+CODIGO = {"plugins/decisionbits-local/x.py": "x = 2\n"}
 
 CABECERA = """# Las pruebas de aceptación de memoria: la plantilla del kit de desarrollo del plugin, con este repositorio en su
 # «env:» y su entorno, y nada más; test_control.py, junto al corredor, comprueba que es así. El corredor es propio,

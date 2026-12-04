@@ -14,7 +14,7 @@ Jiménez-Alfaro el 3 de diciembre de 2026, en taller/encargo-arreglos-revision-F
   `area.md` Estatus: the maintenance proposes rewriting the row as «Archivada el AAAA-MM-DD. …», with the yes of whoever
   answers for the common context.
 
-Por close.py, open.py y maintenance.py (plugins/memoria/skills/session/), como subprocesos con «python3 -I», sobre
+Por close.py, open.py y maintenance.py (plugins/decisionbits-local/skills/session/), como subprocesos con «python3 -I», sobre
 raíces pequeñas escritas aquí, con las piezas de P68_close_moves.py. Cómo se lee cada caso está en RESUMEN.md, sección P68.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P68_review_155.py (0 pasa, 1 falla, 2 no se montó).
 """

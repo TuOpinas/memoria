@@ -12,8 +12,8 @@ session of plugin-memoria, after the follow-up was stopped twice by the permissi
   missing repository to read, never with write, and with the refusal says what it could not read. Changed by P69
   (#2026-12-02-3): the follow-up connects with write, saying that it only reads; the refusal's part is kept.
 
-The first two are tested by the instruction of the opening's «=== RESPUESTA» (plugins/memoria/skills/session/open.py),
-on P47's sample root and roles (Ana builds); the third by the text of plugins/memoria/skills/development/SKILL.md. What
+The first two are tested by the instruction of the opening's «=== RESPUESTA» (plugins/decisionbits-local/skills/session/open.py),
+on P47's sample root and roles (Ana builds); the third by the text of plugins/decisionbits-local/skills/development/SKILL.md. What
 the conversation does with the instruction is left to the verification, as for P47.
 Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P65_read_without_write.py (0 pasa, 1 falla, 2 no se montó).
 """
@@ -74,7 +74,7 @@ def escenarios(inf):
     inf.escenario("A refusal leaves the follow-up honest", problemas)
 
     problemas = []
-    skill = (RAIZ_REPO / "plugins/memoria/skills/development/SKILL.md").read_text(encoding="utf-8")
+    skill = (RAIZ_REPO / "plugins/decisionbits-local/skills/development/SKILL.md").read_text(encoding="utf-8")
     parrafo = next((l for l in skill.splitlines() if "follow_up.py" in l and "On request only" in l), "")
     if not parrafo:
         problemas.append("development/SKILL.md no tiene el párrafo del seguimiento («On request only» … follow_up.py)")

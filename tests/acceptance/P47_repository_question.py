@@ -12,7 +12,7 @@
 - Nobody else is asked. Dado an account that is not in «Construye», Cuando the session opens, Entonces the opening
   connects nothing and asks nothing, as P35 says.
 
-Los tres se prueban por la instrucción que da la «=== RESPUESTA» de la apertura (plugins/memoria/skills/session/open.py)
+Los tres se prueban por la instrucción que da la «=== RESPUESTA» de la apertura (plugins/decisionbits-local/skills/session/open.py)
 con --cuenta, como P35, sobre la raíz de muestra de P05_readers.py (el portal, con «Repositorios: muestra/portal» en
 lugar de `TuOpinas/memoria`), con los roles de P35: acepta Marta, audita Pablo, construye y administra Ana. Lo que la
 conversación hace con esa instrucción (preguntar en una línea, reintentar una vez con el sí, seguir sin el repositorio

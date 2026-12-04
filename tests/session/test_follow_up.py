@@ -10,7 +10,7 @@ Use: python3 tests/session/test_follow_up.py
 import json, os, pathlib, shutil, subprocess, sys, tempfile
 
 AQUI = pathlib.Path(__file__).resolve().parent
-SCRIPT = AQUI.parent.parent / "plugins" / "memoria" / "skills" / "development" / "follow_up.py"
+SCRIPT = AQUI.parent.parent / "plugins" / "decisionbits-local" / "skills" / "development" / "follow_up.py"
 fallos = 0
 
 

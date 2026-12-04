@@ -33,7 +33,7 @@ import atexit, json, pathlib, re, shutil, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
 AQUI = pathlib.Path(__file__).resolve().parent
 REPO = AQUI.parents[1]
-SKILLS = REPO / "plugins" / "memoria" / "skills"
+SKILLS = REPO / "plugins" / "decisionbits-local" / "skills"
 SESION = SKILLS / "session"
 CERRAR, ABRIR = SESION / "close.py", SESION / "open.py"
 PROYECTO = "ventas/campana"

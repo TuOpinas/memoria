@@ -7,7 +7,7 @@ Uso: python3 tests/session/test_access.py
 """
 import json, pathlib, re, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from common import raiz_migrada, raiz_125
-PL = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "memoria"
+PL = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "decisionbits-local"
 fallos = 0
 def ok(c, t):
     global fallos
