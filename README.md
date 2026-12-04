@@ -79,7 +79,7 @@ Claude takes part: when it places material, adopts a folder, writes a deliverabl
 
 ## Status and support
 
-The method is alive: it changes often, and each version says in [CHANGELOG.md](CHANGELOG.md) what has to be done in each root. It is published as is, with no support or warranty of any kind, and no commitment of versions or compatibility. Whoever installs it answers for their folder and for their Drive's permissions.
+The method is alive: it changes often, and each version says in [CHANGELOG.md](CHANGELOG.md) what has to be done in each root. Support: support@decisionbits.com and this repository's [issues](https://github.com/decisionbits/plugins/issues). It is provided as is, without warranty (MIT, see «License») and with no commitment of versions or compatibility. Whoever installs it answers for their folder and for their Drive's permissions. Privacy policy of the plugin: https://decisionbits.com/privacy/local.
 
 **The plugin sends nothing of your folder to Decisionbits.** It has no server or connector of ours: it reads and writes `.md` files in the folder you connect, with the tools of your own Claude account, and you can read here everything that runs. Since 2.0.0, opening a session downloads two one-byte files from a public release of this repository so that GitHub counts installs and use. Nothing of the folder goes with them but a number from 0 to 511 computed from its title, from which the title cannot be recovered; like any download, GitHub sees the address it comes from. A root can turn it off (the plugin's [README](plugins/decisionbits-local/README.md#usage-counter) says how).
 
