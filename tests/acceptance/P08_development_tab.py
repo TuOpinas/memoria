@@ -1,150 +1,150 @@
 #!/usr/bin/env python3
-"""P08 · Board's Desarrollo tab: summary and plan (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-23, en el plan).
+"""P08 · Board's Desarrollo tab: summary and plan (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-23, in the plan).
 
-Los siete escenarios de «Hecha cuando», uno por uno: el resumen y el plan como tablero, el detalle de una fase, el de
-una pieza, la fecha de cada fuente, sin seguimiento, con la tabla de piezas ilegible, y la marca «Desarrollo».
+The seven scenarios of «Hecha cuando», one by one: the summary and the plan as a board, a phase's detail, a piece's,
+each source's date, without a follow-up, with the pieces table unreadable, and the «Desarrollo» mark.
 
-Por la única entrada de las cuatro piezas de F2: el generador del tablero sobre la raíz de muestra de P05_readers.py, y lo que
-escribe en desarrollo/ventas--portal.json y en proyectos/. Lo que solo se ve en pantalla (columnas, tarjetas, el clic que
-abre el detalle, la marca dondequiera que se lista el proyecto) queda para la verificación: lo dice RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P08_development_tab.py (0 pasa, 1 falla, 2 no se montó).
+Through the single entry of F2's four pieces: the board generator on P05_readers.py's sample root, and what it
+writes in desarrollo/ventas--portal.json and in proyectos/. What is only seen on screen (columns, cards, the click that
+opens the detail, the mark wherever the project is listed) is left for the verification: RESUMEN.md says so.
+Usage, from the repository root: python3 -I tests/acceptance/P08_development_tab.py (0 passes, 1 fails, 2 not set up).
 """
 import pathlib, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from P05_readers import *  # noqa: E402,F401,F403  (la muestra, cómo se corre el generador y lo que dice la muestra: una sola copia)
+from P05_readers import *  # noqa: E402,F401,F403  (the sample, how the generator is run and what the sample says: one single copy)
 
 
-def resumen(d, problemas):
-    """El resumen de la pestaña: objetivo, «Cómo funciona» en orden y reglas."""
-    igual(problemas, "el objetivo", saca(d, "diseno", "objetivo"), OBJETIVO)
-    igual(problemas, "«Cómo funciona», en orden", saca(d, "diseno", "como_funciona"), PASOS)
-    igual(problemas, "las reglas", saca(d, "diseno", "reglas"), REGLAS)
+def summary(d, problems):
+    """The tab's summary: objective, «Cómo funciona» in order and rules."""
+    igual(problems, "the objective", saca(d, "diseno", "objetivo"), OBJETIVO)
+    igual(problems, "«Cómo funciona», in order", saca(d, "diseno", "como_funciona"), PASOS)
+    igual(problems, "the rules", saca(d, "diseno", "reglas"), REGLAS)
 
 
-def escenarios(inf):
-    # 1 · La pestaña muestra el resumen y el plan como tablero: una columna por fase, en orden, con sus piezas, y el
-    #     estado del último seguimiento y su fecha
-    problemas = []
-    d = pestana(*generar(), problemas)
+def scenarios(rep):
+    # 1 · The tab shows the summary and the plan as a board: one column per phase, in order, with its pieces, and the
+    #     state from the last follow-up and its date
+    problems = []
+    d = pestana(*generar(), problems)
     if d is not None:
-        resumen(d, problemas)
-        igual(problemas, "las columnas del tablero (fases en orden, con sus piezas)",
+        summary(d, problems)
+        igual(problems, "the board's columns (phases in order, with their pieces)",
               [(saca(f, "id"), saca(f, "piezas")) for f in saca(d, "plan", "fases") or []], [(f[0], f[6]) for f in FASES])
-        vistas = por_clave(saca(d, "plan", "piezas"), "id")
+        seen = por_clave(saca(d, "plan", "piezas"), "id")
         for pid in PIEZAS:
-            if pid not in vistas:
-                problemas.append(f"no hay tarjeta de {pid}")
-        for pid, estado in ULTIMO.items():
-            igual(problemas, f"el estado de la tarjeta de {pid}", saca(vistas, pid, "estado"), estado)
-        igual(problemas, "la fecha del seguimiento", saca(d, "fuentes", "seguimiento", "fecha"), FECHA_ULTIMO)
-        if avisos(d, "plan"):   # con el plan entero no hay nada que avisar de él (lo contrario, en el escenario 6)
-            problemas.append(f"hay avisos del plan con el plan entero: {json.dumps(avisos(d, 'plan'), ensure_ascii=False)}")
-    inf.escenario("La pestaña muestra el resumen y el plan como tablero", problemas)
+            if pid not in seen:
+                problems.append(f"there is no card for {pid}")
+        for pid, state in ULTIMO.items():
+            igual(problems, f"the state of {pid}'s card", saca(seen, pid, "estado"), state)
+        igual(problems, "the follow-up's date", saca(d, "fuentes", "seguimiento", "fecha"), FECHA_ULTIMO)
+        if avisos(d, "plan"):   # with the whole plan there is nothing to warn about it (the opposite, in scenario 6)
+            problems.append(f"there are warnings about the plan with the whole plan: {json.dumps(avisos(d, 'plan'), ensure_ascii=False)}")
+    rep.escenario("The tab shows the summary and the plan as a board", problems)
 
-    # 2 · Una fase abre su detalle: en llano, qué podrá hacer quién, versión y «Listo cuando»
-    problemas = []
-    d = pestana(*generar(), problemas)
+    # 2 · A phase opens its detail: in plain words, who can do what, version and «Listo cuando»
+    problems = []
+    d = pestana(*generar(), problems)
     if d is not None:
-        vistas = por_clave(saca(d, "plan", "fases"), "id")
-        for fid, _, que_podra, version, listo, llano, _ in FASES:
-            f = vistas.get(fid)
+        seen = por_clave(saca(d, "plan", "fases"), "id")
+        for fid, _, who_can, version, done, plain, _ in FASES:
+            f = seen.get(fid)
             if f is None:
-                problemas.append(f"no está la fase {fid}")
+                problems.append(f"phase {fid} is missing")
                 continue
-            for campo, esperado in (("que_podra", que_podra), ("version", version), ("listo_cuando", listo)):
-                igual(problemas, f"«{campo}» de {fid}", f.get(campo), esperado)
-            if not isinstance(f.get("en_llano"), str) or llano not in f["en_llano"]:   # la frase; puede traer más
-                problemas.append(f"«en_llano» de {fid} no trae «{llano}»")
-    inf.escenario("Una fase abre su detalle", problemas)
+            for field, expected in (("que_podra", who_can), ("version", version), ("listo_cuando", done)):
+                igual(problems, f"«{field}» of {fid}", f.get(field), expected)
+            if not isinstance(f.get("en_llano"), str) or plain not in f["en_llano"]:   # the sentence; it may carry more
+                problems.append(f"«en_llano» of {fid} does not carry «{plain}»")
+    rep.escenario("A phase opens its detail", problems)
 
-    # 3 · Una pieza abre su detalle: qué entrega, sus escenarios y quién los aprobó
-    problemas = []
-    d = pestana(*generar(), problemas)
+    # 3 · A piece opens its detail: what it delivers, its scenarios and who approved them
+    problems = []
+    d = pestana(*generar(), problems)
     if d is not None:
-        vistas = por_clave(saca(d, "plan", "piezas"), "id")
-        for pid, (_, _, entrega, aprobo, escs) in PIEZAS.items():
-            p = vistas.get(pid)
+        seen = por_clave(saca(d, "plan", "piezas"), "id")
+        for pid, (_, _, delivers, approved, scens) in PIEZAS.items():
+            p = seen.get(pid)
             if p is None:
-                problemas.append(f"no está la pieza {pid}")
+                problems.append(f"piece {pid} is missing")
                 continue
-            for campo, esperado in (("entrega", entrega), ("aprobo", aprobo)):
-                igual(problemas, f"«{campo}» de {pid}", p.get(campo), esperado)
-            vistos = p.get("escenarios") or []
-            igual(problemas, f"los títulos de los escenarios de {pid}", [saca(e, "titulo") for e in vistos],
-                  [t for t, _ in escs])
-            for (titulo, lineas), e in zip(escs, vistos):
-                texto = saca(e, "texto") or ""
-                for linea in lineas:
-                    if not isinstance(texto, str) or linea not in texto:
-                        problemas.append(f"el texto del escenario «{titulo}» de {pid} no trae «{linea}»")
-    inf.escenario("Una pieza abre su detalle", problemas)
+            for field, expected in (("entrega", delivers), ("aprobo", approved)):
+                igual(problems, f"«{field}» of {pid}", p.get(field), expected)
+            shown = p.get("escenarios") or []
+            igual(problems, f"the titles of {pid}'s scenarios", [saca(e, "titulo") for e in shown],
+                  [t for t, _ in scens])
+            for (title, lines), e in zip(scens, shown):
+                text = saca(e, "texto") or ""
+                for line in lines:
+                    if not isinstance(text, str) or line not in text:
+                        problems.append(f"the text of {pid}'s scenario «{title}» does not carry «{line}»")
+    rep.escenario("A piece opens its detail", problems)
 
-    # 4 · Cada fuente dice su fecha: la del diseño, la del plan y la del seguimiento
-    problemas = []
-    d = pestana(*generar(), problemas)
+    # 4 · Each source says its date: the design's, the plan's and the follow-up's
+    problems = []
+    d = pestana(*generar(), problems)
     if d is not None:
-        for parte, campo, fecha in (("diseno", "actualizado", FECHA_DISENO), ("plan", "actualizado", FECHA_PLAN),
-                                    ("seguimiento", "fecha", FECHA_ULTIMO)):
-            f = saca(d, "fuentes", parte)
+        for part, field, date in (("diseno", "actualizado", FECHA_DISENO), ("plan", "actualizado", FECHA_PLAN),
+                                  ("seguimiento", "fecha", FECHA_ULTIMO)):
+            f = saca(d, "fuentes", part)
             if not isinstance(f, dict):
-                problemas.append(f"«fuentes.{parte}» es {json.dumps(f)}")
+                problems.append(f"«fuentes.{part}» is {json.dumps(f)}")
                 continue
-            igual(problemas, f"la fecha de «fuentes.{parte}»", f.get(campo), fecha)
-    inf.escenario("Cada fuente dice su fecha", problemas)
+            igual(problems, f"the date of «fuentes.{part}»", f.get(field), date)
+    rep.escenario("Each source says its date", problems)
 
-    # 5 · Sin seguimiento el plan se sigue viendo: «Seguimiento: por crear» y sin el archivo
-    problemas = []
+    # 5 · Without a follow-up the plan is still shown: «Seguimiento: por crear» and without the file
+    problems = []
     d = pestana(*generar([(PROYECTO_MD, f"Seguimiento: {SEGUIMIENTO}", "Seguimiento: por crear")], [SEGUIMIENTO]),
-                problemas)
+                problems)
     if d is not None:
-        fuentes = saca(d, "fuentes")
-        if not isinstance(fuentes, dict) or "seguimiento" not in fuentes or fuentes["seguimiento"] is not None:
-            problemas.append(f"«fuentes.seguimiento» no es null: {json.dumps(saca(fuentes, 'seguimiento'), ensure_ascii=False)}")
-        vistas = por_clave(saca(d, "plan", "piezas"), "id")
-        igual(problemas, "las piezas del plan", sorted(vistas), sorted(PIEZAS))
-        igual(problemas, "las fases del plan", [saca(f, "id") for f in saca(d, "plan", "fases") or []], [f[0] for f in FASES])
-        for pid, p in vistas.items():
+        sources = saca(d, "fuentes")
+        if not isinstance(sources, dict) or "seguimiento" not in sources or sources["seguimiento"] is not None:
+            problems.append(f"«fuentes.seguimiento» is not null: {json.dumps(saca(sources, 'seguimiento'), ensure_ascii=False)}")
+        seen = por_clave(saca(d, "plan", "piezas"), "id")
+        igual(problems, "the plan's pieces", sorted(seen), sorted(PIEZAS))
+        igual(problems, "the plan's phases", [saca(f, "id") for f in saca(d, "plan", "fases") or []], [f[0] for f in FASES])
+        for pid, p in seen.items():
             if p.get("estado") is not None or p.get("fecha_estado") is not None:
-                problemas.append(f"{pid} lleva estado sin haber seguimiento: {p.get('estado')!r}, {p.get('fecha_estado')!r}")
+                problems.append(f"{pid} carries a state with no follow-up: {p.get('estado')!r}, {p.get('fecha_estado')!r}")
         if not avisos(d, "seguimiento"):
-            problemas.append("ningún aviso de la parte «seguimiento» dice que aún no hay seguimiento")
-    inf.escenario("Sin seguimiento el plan se sigue viendo", problemas)
+            problems.append("no warning of the «seguimiento» part says there is no follow-up yet")
+    rep.escenario("Without a follow-up the plan is still shown", problems)
 
-    # 6 · Lo que no se puede leer se dice, y lo demás se pinta: la tabla de piezas del plan, ilegible
-    problemas = []
-    tabla = ("| Pieza | Fase | Qué entrega |\n|---|---|---|\n"
+    # 6 · What cannot be read is said, and the rest is drawn: the plan's pieces table, unreadable
+    problems = []
+    table = ("| Pieza | Fase | Qué entrega |\n|---|---|---|\n"
              "| P01 · Lista de productos | F1 | La tienda muestra todos los productos con su categoría |\n"
              "| P02 · Precios | F1 | Cada producto muestra su precio vigente |\n"
              "| P03 · Pedido en línea | F2 | El cliente arma un pedido y lo paga |\n")
-    d = pestana(*generar([(PLAN, tabla, "Pieza, fase y qué entrega: P01 en F1, P02 en F1 y P03 en F2.\n")]), problemas)
+    d = pestana(*generar([(PLAN, table, "Pieza, fase y qué entrega: P01 en F1, P02 en F1 y P03 en F2.\n")]), problems)
     if d is not None:
         if not avisos(d, "plan"):
-            problemas.append(f"ningún aviso de la parte «plan» dice que su tabla de piezas no se pudo leer: "
-                             f"avisos = {json.dumps(saca(d, 'avisos'), ensure_ascii=False)}")
-        resumen(d, problemas)
-    inf.escenario("Lo que no se puede leer se dice, y lo demás se pinta", problemas)
+            problems.append(f"no warning of the «plan» part says its pieces table could not be read: "
+                            f"warnings = {json.dumps(saca(d, 'avisos'), ensure_ascii=False)}")
+        summary(d, problems)
+    rep.escenario("What cannot be read is said, and the rest is drawn", problems)
 
-    # 7 · Los proyectos de desarrollo llevan una marca: el portal (con la sección) sí, la campaña (sin ella) no
-    problemas = []
-    rc, salida, sal = generar()
+    # 7 · Development projects carry a mark: the portal (with the section) does, the campaign (without it) does not
+    problems = []
+    rc, output, out = generar()
     if rc != 0:
-        problemas.append(f"el generador del tablero salió con {rc}, no con 0")
+        problems.append(f"the board generator exited with {rc}, not 0")
     else:
-        con, sin = leer(sal, "proyectos", PORTAL), leer(sal, "proyectos", CAMPANA)
-        if con is None or sin is None:
-            problemas.append("faltan proyectos/ventas--portal.json o proyectos/ventas--campana.json")
+        with_s, without_s = leer(out, "proyectos", PORTAL), leer(out, "proyectos", CAMPANA)
+        if with_s is None or without_s is None:
+            problems.append("proyectos/ventas--portal.json or proyectos/ventas--campana.json is missing")
         else:
-            if con.get("desarrollo") is not True:
-                problemas.append(f"el portal, con «## Desarrollo», no lleva la marca: «desarrollo» es {con.get('desarrollo')!r}")
-            if sin.get("desarrollo", False) is not False:
-                problemas.append(f"la campaña, sin la sección, lleva la marca: «desarrollo» es {sin.get('desarrollo')!r}")
-        if leer(sal, "desarrollo", PORTAL) is None:
-            problemas.append(f"el portal no tiene pestaña: no hay desarrollo/{PORTAL}.json")
-        if (sal / "desarrollo" / f"{CAMPANA}.json").exists():
-            problemas.append(f"la campaña, sin la sección, tiene pestaña: hay desarrollo/{CAMPANA}.json")
-    inf.escenario("Los proyectos de desarrollo llevan una marca", problemas)
+            if with_s.get("desarrollo") is not True:
+                problems.append(f"the portal, with «## Desarrollo», does not carry the mark: «desarrollo» is {with_s.get('desarrollo')!r}")
+            if without_s.get("desarrollo", False) is not False:
+                problems.append(f"the campaign, without the section, carries the mark: «desarrollo» is {without_s.get('desarrollo')!r}")
+        if leer(out, "desarrollo", PORTAL) is None:
+            problems.append(f"the portal has no tab: there is no desarrollo/{PORTAL}.json")
+        if (out / "desarrollo" / f"{CAMPANA}.json").exists():
+            problems.append(f"the campaign, without the section, has a tab: there is desarrollo/{CAMPANA}.json")
+    rep.escenario("Development projects carry a mark", problems)
 
 
-flow.principal("P08", escenarios)
+flow.principal("P08", scenarios)

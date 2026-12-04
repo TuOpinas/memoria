@@ -1,37 +1,38 @@
 #!/usr/bin/env python3
-"""Prueba el control de aceptación de este repositorio (.github/workflows/pruebas-aceptacion.yml) y su corredor propio,
-tests/acceptance/run.py. No es una prueba de una pieza: run.py solo corre los archivos que empiezan por una pieza
-y «_».
+"""Tests this repository's acceptance control (.github/workflows/pruebas-aceptacion.yml) and its own runner,
+tests/acceptance/run.py. It is not a piece's test: run.py only runs the files that start with a piece
+and «_».
 
-1. El control es la plantilla del kit (plugins/decisionbits-local/skills/development/templates/acceptance-tests.yml) con lo que
-   este repositorio rellena, y nada más: lo construye adaptar() y tiene que salir igual, línea por línea, sin contar el
-   commit al que va fijada cada acción, que sube Dependabot en el workflow y no en la plantilla. Su cabecera lleva la
-   huella del cuerpo de la plantilla de la que salió (sin su primer párrafo ni los commits): si la plantilla cambió
-   después (una versión que la cambia va antes que el «Kit · » que regenera el control, porque el control no deja juntar
-   un workflow con código), lo avisa y no falla mientras el control siga siendo lo que su huella dice; si no, alguien lo
-   tocó a mano, y falla. Quien lo toque a propósito y recalcule la huella pasa con el aviso: la huella ve un descuido. Lo que la plantilla decide lo prueban
-   test_acceptance_tests.py y las pruebas de aceptación de P01–P03 y P30.
-2. Con run.py como corredor propio, el control queda en verde o en rojo sobre pull requests de mentira, con el arnés
-   de flow.py.
-3. run.py, llamado con piezas como dice el CLAUDE.md, sale con 0, 1 o 2.
+1. The control is the kit's template (plugins/decisionbits-local/skills/development/templates/acceptance-tests.yml) with
+   what this repository fills in, and nothing more: adaptar() builds it and it must come out the same, line by line,
+   not counting the commit each action is pinned to, which Dependabot raises in the workflow and not in the template.
+   Its header carries the fingerprint of the body of the template it came from (without its first paragraph or the
+   commits): if the template changed afterwards (a version that changes it goes before the «Kit · » that regenerates the
+   control, because the control does not let a workflow go together with code), it warns and does not fail as long as
+   the control is still what its fingerprint says; if not, someone touched it by hand, and it fails. Whoever touches it
+   on purpose and recomputes the fingerprint passes with the warning: the fingerprint catches a slip. What the template
+   decides is tested by test_acceptance_tests.py and the acceptance tests of P01–P03 and P30.
+2. With run.py as its own runner, the control stays green or red on fake pull requests, with flow.py's
+   harness.
+3. run.py, called with pieces as the CLAUDE.md says, exits with 0, 1 or 2.
 
-Uso, desde la raíz del repositorio: python3 tests/acceptance/test_control.py (0 todo bien, 1 algo falla, 2 no se
-pudo montar: sin git o sin bash 4). Va en «Kit · » con el control: los dos están en la carpeta del kit o en él.
+Usage, from the repository root: python3 tests/acceptance/test_control.py (0 all good, 1 something fails, 2 could not
+be set up: without git or without bash 4). It goes in «Kit · » with the control: both are in the kit's folder or in it.
 """
 import hashlib, pathlib, re, subprocess, sys, tempfile
 
 sys.dont_write_bytecode = True
-AQUI = pathlib.Path(__file__).resolve().parent
-RAIZ = AQUI.parents[1]
-sys.path.insert(0, str(AQUI))
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
 import flow  # noqa: E402
 
-WF = RAIZ / ".github" / "workflows" / "pruebas-aceptacion.yml"
-PLANTILLA = RAIZ / "plugins" / "decisionbits-local" / "skills" / "development" / "templates" / "acceptance-tests.yml"
+WF = ROOT / ".github" / "workflows" / "pruebas-aceptacion.yml"
+TEMPLATE = ROOT / "plugins" / "decisionbits-local" / "skills" / "development" / "templates" / "acceptance-tests.yml"
 A = "tests/acceptance"
 L = ".github/active-pieces.txt"
-CORRER = (AQUI / "run.py").read_text(encoding="utf-8")
-CODIGO = {"plugins/decisionbits-local/x.py": "x = 2\n"}
+RUNNER = (HERE / "run.py").read_text(encoding="utf-8")
+CODE = {"plugins/decisionbits-local/x.py": "x = 2\n"}
 
 CABECERA = """# Las pruebas de aceptación de memoria: la plantilla del kit de desarrollo del plugin, con este repositorio en su
 # «env:» y su entorno, y nada más; test_control.py, junto al corredor, comprueba que es así. El corredor es propio,
@@ -54,173 +55,173 @@ CAMBIOS = [
 ]
 
 
-def cuerpo(plantilla):
-    """La plantilla sin su primer párrafo, que dice cómo se copia: lo que el control lleva de ella."""
-    lineas = plantilla.split("\n")
-    if "#" not in lineas:
+def body(template):
+    """The template without its first paragraph, which says how it is copied: what the control takes from it."""
+    lines = template.split("\n")
+    if "#" not in lines:
         raise ValueError("la plantilla ya no separa su primer párrafo con una línea «#»: pon al día adaptar()")
-    return "\n".join(lineas[lineas.index("#"):])
+    return "\n".join(lines[lines.index("#"):])
 
 
-def huella(texto):
-    """La huella del cuerpo de una plantilla, sin los commits de sus acciones."""
-    return hashlib.sha256(sin_commits(texto).encode("utf-8")).hexdigest()[:12]
+def fingerprint(text):
+    """The fingerprint of a template's body, without its actions' commits."""
+    return hashlib.sha256(without_commits(text).encode("utf-8")).hexdigest()[:12]
 
 
-def sin_commits(texto):
-    """Cada «uses: acción@commit  # vX» sin el commit ni la versión: los sube Dependabot en el workflow."""
-    return re.sub(r"(uses: [^@\s]+)@[0-9a-f]{40}([ \t]+#.*)?", r"\1@…", texto)
+def without_commits(text):
+    """Each «uses: action@commit  # vX» without the commit or the version: Dependabot raises them in the workflow."""
+    return re.sub(r"(uses: [^@\s]+)@[0-9a-f]{40}([ \t]+#.*)?", r"\1@…", text)
 
 
-def adaptar(plantilla):
-    """La plantilla con lo que rellena este repositorio: su cabecera, con la huella de la plantilla, el «env:» y el
-    entorno."""
-    texto = CABECERA.format(huella=huella(cuerpo(plantilla))) + cuerpo(plantilla)   # su primer párrafo dice cómo se copia: va el nuestro
-    for viejo, nuevo in CAMBIOS:
-        if texto.count(viejo) != 1:
-            raise ValueError(f"adaptar() ya no encuentra «{viejo.strip()[:60]}» en la plantilla: ponlo al día")
-        texto = texto.replace(viejo, nuevo)
-    return texto
+def adaptar(template):
+    """The template with what this repository fills in: its header, with the template's fingerprint, the «env:» and the
+    environment."""
+    text = CABECERA.format(huella=fingerprint(body(template))) + body(template)   # its first paragraph says how it is copied: ours goes
+    for old, new in CAMBIOS:
+        if text.count(old) != 1:
+            raise ValueError(f"adaptar() ya no encuentra «{old.strip()[:60]}» en la plantilla: ponlo al día")
+        text = text.replace(old, new)
+    return text
 
 
-def prueba(resultado):
-    """Un script de prueba mínimo para run.py: pasa, falla, se salta o sale sin su línea RESULTADO."""
-    if resultado == "rota":
+def test_script(result):
+    """A minimal test script for run.py: it passes, fails, is skipped or exits without its RESULTADO line."""
+    if result == "rota":
         return "import sys\nsys.exit(0)\n"
-    codigo = {"pasa": 0, "falla": 1, "saltada": 77}[resultado]
-    return f"import sys\nprint('RESULTADO: {resultado}')\nsys.exit({codigo})\n"
+    exit_code = {"pasa": 0, "falla": 1, "saltada": 77}[result]
+    return f"import sys\nprint('RESULTADO: {result}')\nsys.exit({exit_code})\n"
 
 
 def base(**extra):
-    d = {f"{A}/run.py": CORRER}
+    d = {f"{A}/run.py": RUNNER}
     d.update(extra)
     return d
 
 
-def caso(nombre, base_, cabeza, titulo, espera, mensaje=None, autor="persona"):
+def run_case(name, base_, head, title, expected, message=None, author="persona"):
     try:
-        rc, salida = flow.comprobar(base_, cabeza, titulo, autor=autor, ejecutables=[f"{A}/run.py"])
+        rc, output = flow.comprobar(base_, head, title, autor=author, ejecutables=[f"{A}/run.py"])
     except flow.Montaje as e:
         print(f"ERROR no se pudo montar: {e}")
         sys.exit(2)
-    errores = flow.errores(salida)
-    bien = (rc == 0) == (espera == "verde") and (mensaje is None or any(mensaje in l for l in errores))
-    print(("bien " if bien else "MAL  ") + f"{nombre} (esperaba {espera}, salió {rc})")
-    if not bien:
-        for l in (errores or salida.splitlines())[-4:]:
+    errors = flow.errores(output)
+    ok = (rc == 0) == (expected == "verde") and (message is None or any(message in l for l in errors))
+    print(("bien " if ok else "MAL  ") + f"{name} (esperaba {expected}, salió {rc})")
+    if not ok:
+        for l in (errors or output.splitlines())[-4:]:
             print("        | " + l[:200])
-    return bien
+    return ok
 
 
-def por_piezas():
-    """run.py con piezas: 0 si pasan, 1 si fallan o se saltan, 2 si no se pudieron correr."""
+def by_pieces():
+    """run.py with pieces: 0 if they pass, 1 if they fail or are skipped, 2 if they could not be run."""
     r = []
-    for nombre, archivos, espera in [("pasa", {"P05_x.py": "pasa"}, 0), ("falla", {"P05_x.py": "falla"}, 1),
+    for name, files, expected in [("pasa", {"P05_x.py": "pasa"}, 0), ("falla", {"P05_x.py": "falla"}, 1),
                                      ("se salta", {"P05_x.py": "saltada"}, 1), ("rota", {"P05_x.py": "rota"}, 2),
                                      ("sin archivos", {}, 2), ("H22a no toma H22", {"H22a_x.py": "pasa", "H22_x.py": "falla"}, 0),
                                      ("p05_y.py también es de P05", {"P05_x.py": "pasa", "p05_y.py": "falla"}, 1)]:
         d = pathlib.Path(tempfile.mkdtemp()) / A
         d.mkdir(parents=True)
-        (d / "run.py").write_text(CORRER, encoding="utf-8")
-        for f, que in archivos.items():
-            (d / f).write_text(prueba(que), encoding="utf-8")
-        pieza = "H22a" if "H22a_x.py" in archivos else "P05"
-        rc = subprocess.run([sys.executable, "-I", str(d / "run.py"), pieza], cwd=d.parents[1],
+        (d / "run.py").write_text(RUNNER, encoding="utf-8")
+        for f, what in files.items():
+            (d / f).write_text(test_script(what), encoding="utf-8")
+        piece = "H22a" if "H22a_x.py" in files else "P05"
+        rc = subprocess.run([sys.executable, "-I", str(d / "run.py"), piece], cwd=d.parents[1],
                             capture_output=True, text=True).returncode
-        bien = rc == espera
-        print(("bien " if bien else "MAL  ") + f"run.py {pieza}: {nombre} (esperaba {espera}, salió {rc})")
-        r.append(bien)
+        ok = rc == expected
+        print(("bien " if ok else "MAL  ") + f"run.py {piece}: {name} (esperaba {expected}, salió {rc})")
+        r.append(ok)
     return r
 
 
-def desadaptar(control):
-    """Lo que el control dice que tomó de la plantilla: sin su cabecera y con lo de este repositorio deshecho."""
-    m = re.match(re.escape(CABECERA.split("{huella}")[0]) + r"([0-9a-f]{12})\n", control)   # solo la de la cabecera
+def unadapt(control):
+    """What the control says it took from the template: without its header and with this repository's part undone."""
+    m = re.match(re.escape(CABECERA.split("{huella}")[0]) + r"([0-9a-f]{12})\n", control)   # only the header's
     if not m:
         return None, ""
-    texto = sin_commits(control[m.end():])
-    for viejo, nuevo in CAMBIOS:
-        viejo, nuevo = sin_commits(viejo), sin_commits(nuevo)
-        if texto.count(nuevo) != 1:
+    text = without_commits(control[m.end():])
+    for old, new in CAMBIOS:
+        old, new = without_commits(old), without_commits(new)
+        if text.count(new) != 1:
             return None, ""
-        texto = texto.replace(nuevo, viejo)
-    return m.group(1), texto
+        text = text.replace(new, old)
+    return m.group(1), text
 
 
-def comparar(plantilla, control, nombre, decir=print):
-    """True si el control es la plantilla adaptada, o la adaptada de una plantilla anterior que su huella nombra."""
+def compare(template, control, name, say=print):
+    """True if the control is the adapted template, or the adapted one of an earlier template its fingerprint names."""
     try:
-        esperado = adaptar(plantilla)
+        expected_text = adaptar(template)
     except ValueError:
-        esperado = None   # la plantilla cambió lo que adaptar() rellena: el control se mira contra su propia huella
-    if esperado is not None and sin_commits(control) == sin_commits(esperado):
-        decir(f"bien {nombre} es la plantilla con lo de este repositorio")
+        expected_text = None   # the template changed what adaptar() fills in: the control is checked against its own fingerprint
+    if expected_text is not None and without_commits(control) == without_commits(expected_text):
+        say(f"bien {name} es la plantilla con lo de este repositorio")
         return True
-    dice, tomado = desadaptar(control)
+    claimed, taken = unadapt(control)
     try:
-        otra = dice != huella(cuerpo(plantilla))
+        other = claimed != fingerprint(body(template))
     except ValueError:
-        otra = True
-    if dice and dice == huella(tomado) and otra:
-        antes = "pon al día adaptar() y " if esperado is None else ""
-        decir(f"::warning::{nombre} va detrás de la plantilla, que cambió después: {antes}regenéralo en un «Kit · » justo "
+        other = True
+    if claimed and claimed == fingerprint(taken) and other:
+        prefix = "pon al día adaptar() y " if expected_text is None else ""
+        say(f"::warning::{name} va detrás de la plantilla, que cambió después: {prefix}regenéralo en un «Kit · » justo "
               "después de esta versión, con «python3 tests/acceptance/test_control.py --escribe»")
         return True
-    decir(f"MAL  {nombre} no es la plantilla con lo de este repositorio: no se cambia a mano; genéralo con "
+    say(f"MAL  {name} no es la plantilla con lo de este repositorio: no se cambia a mano; genéralo con "
           "«python3 tests/acceptance/test_control.py --escribe»")
     return False
 
 
 def huella_y_commits():
-    """Un «Bump …» y una plantilla nueva pasan; un cambio a mano, no."""
-    plantilla = PLANTILLA.read_text(encoding="utf-8")
+    """A «Bump …» and a new template pass; a change by hand does not."""
+    template = TEMPLATE.read_text(encoding="utf-8")
     try:
-        control = adaptar(plantilla)
-    except ValueError as e:   # la plantilla cambió lo que se rellena: el control ya se miró contra su huella
+        control = adaptar(template)
+    except ValueError as e:   # the template changed what is filled in: the control was already checked against its fingerprint
         print(f"bien los casos de la huella esperan al «Kit · » que pone al día adaptar() ({e})")
         return []
-    nueva = plantilla + "# una línea nueva de la plantilla\n"
-    a_mano = control + "# una línea escrita a mano\n"
-    otra = re.search(r"Plantilla: ([0-9a-f]{12})", control).group(1)
-    sin_anclas = plantilla.replace("  ACEPTACION: tests/aceptacion", "  ACEPTACION: tests/acceptance")
+    new_template = template + "# una línea nueva de la plantilla\n"
+    by_hand = control + "# una línea escrita a mano\n"
+    other = re.search(r"Plantilla: ([0-9a-f]{12})", control).group(1)
+    without_anchors = template.replace("  ACEPTACION: tests/aceptacion", "  ACEPTACION: tests/acceptance")
     uses = re.search(r"uses: [^@\s]+@[0-9a-f]{40}", control)
     if not uses:
         raise SystemExit("El control ya no tiene acciones fijadas por commit: pon al día huella_y_commits().")
-    casos = [("un «Bump …» del commit de una acción", plantilla, re.sub(r"(uses: [^@\s]+@)[0-9a-f]{40}", r"\g<1>" + "0" * 40, control, count=1), True),
-             ("una plantilla nueva que cambia lo que se rellena", sin_anclas, control, True),
-             ("una plantilla nueva antes de regenerar", nueva, control, True),
-             ("un cambio a mano", plantilla, a_mano, False),
-             ("un cambio a mano con otra huella", plantilla, a_mano.replace(otra, "0" * 12), False),
-             ("una acción sin fijar a un commit", plantilla, re.sub(r"(uses: [^@\s]+@)[0-9a-f]{40}", r"\g<1>main", control, count=1), False)]
+    cases = [("un «Bump …» del commit de una acción", template, re.sub(r"(uses: [^@\s]+@)[0-9a-f]{40}", r"\g<1>" + "0" * 40, control, count=1), True),
+             ("una plantilla nueva que cambia lo que se rellena", without_anchors, control, True),
+             ("una plantilla nueva antes de regenerar", new_template, control, True),
+             ("un cambio a mano", template, by_hand, False),
+             ("un cambio a mano con otra huella", template, by_hand.replace(other, "0" * 12), False),
+             ("una acción sin fijar a un commit", template, re.sub(r"(uses: [^@\s]+@)[0-9a-f]{40}", r"\g<1>main", control, count=1), False)]
     r = []
-    for nombre, p, c, espera in casos:
-        bien = comparar(p, c, nombre, decir=lambda _: None) == espera
-        print(("bien " if bien else "MAL  ") + f"{nombre}: {'pasa' if espera else 'falla'}")
-        r.append(bien)
+    for name, p, c, expected in cases:
+        ok = compare(p, c, name, say=lambda _: None) == expected
+        print(("bien " if ok else "MAL  ") + f"{name}: {'pasa' if expected else 'falla'}")
+        r.append(ok)
     return r
 
 
 def main():
-    igual = comparar(PLANTILLA.read_text(encoding="utf-8"), WF.read_text(encoding="utf-8"), "el control")
+    same = compare(TEMPLATE.read_text(encoding="utf-8"), WF.read_text(encoding="utf-8"), "el control")
     flow.YML = WF
-    activa = lambda que, **x: base(**{L: "P05\n", f"{A}/P05_x.py": prueba(que)}, **x)
-    r = [igual,
-         caso("Activa que pasa, pull request de código", activa("pasa"), CODIGO, "P09 · otra", "verde"),
-         caso("Activa que falla", activa("falla"), CODIGO, "P09 · otra", "rojo", mensaje="P05"),
-         caso("Activa que se salta", activa("saltada"), CODIGO, "P09 · otra", "rojo", mensaje="no corrió"),
-         caso("Activa que sale sin su línea RESULTADO", activa("rota"), CODIGO, "P09 · otra", "rojo", mensaje="no corrió"),
-         caso("Escenarios cuyas pruebas fallan", base(), {f"{A}/P06_x.py": prueba("falla")}, "Escenarios · P06", "verde"),
-         caso("Escenarios cuyas pruebas ya pasan", base(), {f"{A}/P06_x.py": prueba("pasa")}, "Escenarios · P06", "rojo", mensaje="ya pasan"),
-         caso("Escenarios cuyas pruebas solo se saltan", base(), {f"{A}/P06_x.py": prueba("saltada")}, "Escenarios · P06", "rojo", mensaje="no fallaron como pruebas")]
+    active = lambda what, **x: base(**{L: "P05\n", f"{A}/P05_x.py": test_script(what)}, **x)
+    r = [same,
+         run_case("Activa que pasa, pull request de código", active("pasa"), CODE, "P09 · otra", "verde"),
+         run_case("Activa que falla", active("falla"), CODE, "P09 · otra", "rojo", message="P05"),
+         run_case("Activa que se salta", active("saltada"), CODE, "P09 · otra", "rojo", message="no corrió"),
+         run_case("Activa que sale sin su línea RESULTADO", active("rota"), CODE, "P09 · otra", "rojo", message="no corrió"),
+         run_case("Escenarios cuyas pruebas fallan", base(), {f"{A}/P06_x.py": test_script("falla")}, "Escenarios · P06", "verde"),
+         run_case("Escenarios cuyas pruebas ya pasan", base(), {f"{A}/P06_x.py": test_script("pasa")}, "Escenarios · P06", "rojo", message="ya pasan"),
+         run_case("Escenarios cuyas pruebas solo se saltan", base(), {f"{A}/P06_x.py": test_script("saltada")}, "Escenarios · P06", "rojo", message="no fallaron como pruebas")]
     r += huella_y_commits()
-    r += por_piezas()
+    r += by_pieces()
     print(f"{sum(r)} de {len(r)}")
     return 0 if all(r) else 1
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--escribe"]:
-        # con los commits de la plantilla: si Dependabot había subido alguno en el control, lo vuelve a subir
-        WF.write_text(adaptar(PLANTILLA.read_text(encoding="utf-8")), encoding="utf-8")
+        # with the template's commits: if Dependabot had raised any in the control, it raises it again
+        WF.write_text(adaptar(TEMPLATE.read_text(encoding="utf-8")), encoding="utf-8")
         sys.exit(0)
     sys.exit(main())

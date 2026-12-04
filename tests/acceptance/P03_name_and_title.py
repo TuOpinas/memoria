@@ -1,80 +1,80 @@
 #!/usr/bin/env python3
-"""P03 · «Has tests» by file name (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-22, en el plan).
+"""P03 · «Has tests» by file name (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-22, in the plan).
 
-- A test file must start with its piece. Dado a scenarios pull request with a test file that does not start with its
-  piece and «_», Cuando the check runs, Entonces it fails and says how to name the file.
-- A badly written title does not slip through. Dado P01 has tests in the folder, Cuando a code pull request titled
-  «P01: alta» runs the check, Entonces it fails and says the title must start «P01 · ».
+- A test file must start with its piece. Given a scenarios pull request with a test file that does not start with its
+  piece and «_», When the check runs, Then it fails and says how to name the file.
+- A badly written title does not slip through. Given P01 has tests in the folder, When a code pull request titled
+  «P01: alta» runs the check, Then it fails and says the title must start «P01 · ».
 
-Contra la plantilla del workflow (pruebas-aceptacion.yml), con pytest, el workflow entero sobre el pull request. Cómo se
-monta cada escenario, y lo que pide de más, está en RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P03_name_and_title.py (0 pasa, 1 falla, 2 no se montó).
+Against the workflow template (pruebas-aceptacion.yml), with pytest, the whole workflow on the pull request. How each
+scenario is set up, and what it asks beyond it, is in RESUMEN.md.
+Usage, from the repository root: python3 -I tests/acceptance/P03_name_and_title.py (0 passes, 1 fails, 2 not set up).
 """
 import pathlib, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import flow  # noqa: E402
 
-CODIGO = {"app/main.py": "x = 2\n"}
+CODE = {"app/main.py": "x = 2\n"}
 
 
-def escenarios(inf):
-    acept, activas = flow.plantilla_activas()
+def scenarios(rep):
+    accept, active = flow.plantilla_activas()
 
-    # 1 · El archivo de una prueba empieza por su pieza: «Escenarios · P1» trae un archivo bien nombrado, que falla
-    #     como debe, y otro mal nombrado
-    for malo in ("test_P1_extra.py", "P1extra.py", "extra_P1.py", "P2_extra.py"):
+    # 1 · A test's file starts with its piece: «Escenarios · P1» brings a well-named file, which fails as it should,
+    #     and a badly named one
+    for bad in ("test_P1_extra.py", "P1extra.py", "extra_P1.py", "P2_extra.py"):
         extra, _ = flow.marcas()
-        cabeza = {f"{acept}/P1_alta.py": flow.sembrada("P1_alta", "falla"),
-                  f"{acept}/{malo}": flow.sembrada("extra", "falla")}
-        rc, salida = flow.comprobar({}, cabeza, "Escenarios · P1", extra)
-        err = flow.errores(salida)
-        problemas = []
+        head = {f"{accept}/P1_alta.py": flow.sembrada("P1_alta", "falla"),
+                f"{accept}/{bad}": flow.sembrada("extra", "falla")}
+        rc, output = flow.comprobar({}, head, "Escenarios · P1", extra)
+        err = flow.errores(output)
+        problems = []
         if rc == 0:
-            problemas.append(f"el check pasó con {malo}, que no empieza por «P1_»")
-        if not any(malo in l and "P1_" in l.replace(malo, "") for l in err):
-            problemas.append(f"ningún error nombra a {malo} y dice que tiene que empezar por «P1_»")
-        inf.escenario(f"El archivo de una prueba empieza por su pieza ({malo})", problemas, salida if problemas else "")
+            problems.append(f"the check passed with {bad}, which does not start with «P1_»")
+        if not any(bad in l and "P1_" in l.replace(bad, "") for l in err):
+            problems.append(f"no error names {bad} and says it must start with «P1_»")
+        rep.escenario(f"A test's file starts with its piece ({bad})", problems, output if problems else "")
 
-    # 1 bis · Control: «Escenarios · P1» con su archivo bien nombrado, que falla porque la pieza no existe, y el
-    #         conftest.py de la carpeta, que no es de ninguna pieza, queda en verde
-    extra, leer = flow.marcas()
-    cabeza = {f"{acept}/P1_alta.py": flow.sembrada("P1_alta", "falla"), f"{acept}/conftest.py": "# lo que las pruebas comparten\n"}
-    rc, salida = flow.comprobar({}, cabeza, "Escenarios · P1", extra)
-    problemas = ([] if "P1_alta" in {n for n, _ in leer()} else ["P1_alta.py no corrió"]) + flow.verde(rc, salida)
-    inf.escenario("Un pull request de escenarios bien nombrado queda en verde", problemas, salida if problemas else "")
+    # 1 bis · Control: «Escenarios · P1» with its well-named file, which fails because the piece does not exist, and
+    #         the folder's conftest.py, which belongs to no piece, stays green
+    extra, read = flow.marcas()
+    head = {f"{accept}/P1_alta.py": flow.sembrada("P1_alta", "falla"), f"{accept}/conftest.py": "# lo que las pruebas comparten\n"}
+    rc, output = flow.comprobar({}, head, "Escenarios · P1", extra)
+    problems = ([] if "P1_alta" in {n for n, _ in read()} else ["P1_alta.py did not run"]) + flow.verde(rc, output)
+    rep.escenario("A well-named scenarios pull request stays green", problems, output if problems else "")
 
-    # 2 · Un título mal escrito no se cuela: la pieza tiene pruebas y el título no empieza por «<pieza> · »
-    for pieza, titulo in (("P01", "P01: alta"), ("P07", "P07: alta"), ("P01", "P01 - alta")):
+    # 2 · A badly written title does not slip through: the piece has tests and the title does not start «<piece> · »
+    for piece, title in (("P01", "P01: alta"), ("P07", "P07: alta"), ("P01", "P01 - alta")):
         extra, _ = flow.marcas()
-        base = {f"{acept}/{pieza}_alta.py": flow.sembrada(f"{pieza}_alta", "falla")}
-        rc, salida = flow.comprobar(base, CODIGO, titulo, extra)
-        err = flow.errores(salida)
-        problemas = []
+        base = {f"{accept}/{piece}_alta.py": flow.sembrada(f"{piece}_alta", "falla")}
+        rc, output = flow.comprobar(base, CODE, title, extra)
+        err = flow.errores(output)
+        problems = []
         if rc == 0:
-            problemas.append(f"el check pasó con el título «{titulo}»")
-        if not any(f"{pieza} · " in l for l in err):
-            problemas.append(f"ningún error dice que el título tiene que empezar «{pieza} · »")
-        inf.escenario(f"Un título mal escrito no se cuela («{titulo}»)", problemas, salida if problemas else "")
+            problems.append(f"the check passed with the title «{title}»")
+        if not any(f"{piece} · " in l for l in err):
+            problems.append(f"no error says the title must start «{piece} · »")
+        rep.escenario(f"A badly written title does not slip through («{title}»)", problems, output if problems else "")
 
-    # 2 bis · Control: el mismo título mal escrito, de una pieza que no tiene pruebas, no falla por el título. P1 no
-    #         tiene ningún archivo «P1_…»; sí los hay de P10 y uno de P01 que lleva «P1» en el nombre
+    # 2 bis · Control: the same badly written title, of a piece with no tests, does not fail for the title. P1 has
+    #         no «P1_…» file; there are P10's and one of P01's that has «P1» in its name
     extra, _ = flow.marcas()
-    base = {f"{acept}/P10_baja.py": flow.sembrada("P10_baja", "falla"),
-            f"{acept}/P01_usa_P1.py": flow.sembrada("P01_usa_P1", "falla")}
-    rc, salida = flow.comprobar(base, CODIGO, "P1: algo", extra)
-    inf.escenario("Un título así, de una pieza sin pruebas, no falla por el título", flow.verde(rc, salida),
-                  salida if rc else "")
+    base = {f"{accept}/P10_baja.py": flow.sembrada("P10_baja", "falla"),
+            f"{accept}/P01_usa_P1.py": flow.sembrada("P01_usa_P1", "falla")}
+    rc, output = flow.comprobar(base, CODE, "P1: algo", extra)
+    rep.escenario("Such a title, of a piece with no tests, does not fail for the title", flow.verde(rc, output),
+                  output if rc else "")
 
-    # 2 ter · Control: el pull request de la pieza, bien titulado, que la añade a la lista y cuyas pruebas pasan
-    extra, leer = flow.marcas()
-    base = {f"{acept}/P01_alta.py": flow.sembrada("P01_alta", "pasa")}
-    cabeza = dict(CODIGO)
-    cabeza[activas] = "P01\n"
-    rc, salida = flow.comprobar(base, cabeza, "P01 · alta", extra)
-    problemas = ([] if "P01_alta" in {n for n, _ in leer()} else ["P01_alta.py no corrió"]) + flow.verde(rc, salida)
-    inf.escenario("El pull request de la pieza, bien titulado, queda en verde", problemas, salida if problemas else "")
+    # 2 ter · Control: the piece's pull request, well titled, which adds it to the list and whose tests pass
+    extra, read = flow.marcas()
+    base = {f"{accept}/P01_alta.py": flow.sembrada("P01_alta", "pasa")}
+    head = dict(CODE)
+    head[active] = "P01\n"
+    rc, output = flow.comprobar(base, head, "P01 · alta", extra)
+    problems = ([] if "P01_alta" in {n for n, _ in read()} else ["P01_alta.py did not run"]) + flow.verde(rc, output)
+    rep.escenario("The piece's pull request, well titled, stays green", problems, output if problems else "")
 
 
-flow.principal("P03", escenarios)
+flow.principal("P03", scenarios)

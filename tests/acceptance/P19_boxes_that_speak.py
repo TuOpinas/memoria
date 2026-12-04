@@ -1,55 +1,55 @@
 #!/usr/bin/env python3
-"""P19 · Boxes that say what they are (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-23, en el plan).
+"""P19 · Boxes that say what they are (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-23, in the plan).
 
-- A box carries its short line. Dado a row of «Datos», «Componentes» or «Infraestructura» with «En corto», Cuando its
-  drawing opens, Entonces the box shows the name and, under it, that line.
-- Without the column nothing changes. Dado a design with no «En corto» column, Cuando its drawings open, Entonces each
+- A box carries its short line. Given a row of «Datos», «Componentes» or «Infraestructura» with «En corto», When its
+  drawing opens, Then the box shows the name and, under it, that line.
+- Without the column nothing changes. Given a design with no «En corto» column, When its drawings open, Then each
   box carries only its name and the tab does not warn.
-- Colour tells the role. Dado a drawing with boxes on the flow, a box that lines reach and none leave, and others,
-  Cuando it opens, Entonces the three kinds have different colours, and what is external goes with the others.
-- The legend names the roles. Dado a drawing with more than one colour, Cuando it opens, Entonces a legend under it
+- Colour tells the role. Given a drawing with boxes on the flow, a box that lines reach and none leave, and others,
+  When it opens, Then the three kinds have different colours, and what is external goes with the others.
+- The legend names the roles. Given a drawing with more than one colour, When it opens, Then a legend under it
   names each colour, and a box's window says its role in words.
 
-Por las dos entradas de F5: los tres primeros, por el generador del tablero sobre la raíz de muestra de P05_readers.py
-(en_corto y rol de cada elemento de diseno.entidades, componentes e infraestructura); el cuarto, por trazarDesarrollo
-(diseno) de la página, corrido con node como en P21_lines_that_follow.py (la leyenda). Los colores y que la ventana
-de una caja diga su rol quedan para la verificación: lo dice RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P19_boxes_that_speak.py (0 pasa, 1 falla, 2 no se montó).
+Through F5's two entries: the first three, through the board generator on P05_readers.py's sample root (en_corto and
+rol of each element of diseno.entidades, componentes and infraestructura); the fourth, through the page's
+trazarDesarrollo(diseno), run with node as in P21_lines_that_follow.py (the legend). The colours and a box's window
+saying its role are left for the verification: RESUMEN.md says so.
+Usage, from the repository root: python3 -I tests/acceptance/P19_boxes_that_speak.py (0 passes, 1 fails, 2 not set up).
 """
 import pathlib, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from P21_lines_that_follow import *  # noqa: E402,F401,F403  (la muestra de P05, cómo se saca y se corre el trazado, y la base de P20)
+from P21_lines_that_follow import *  # noqa: E402,F401,F403  (P05's sample, how the drawing is taken out and run, and P20's base)
 
-PARTES = ("entidades", "componentes", "infraestructura")
+PARTS = ("entidades", "componentes", "infraestructura")
 
-# «En corto» en otra posición en cada sección: segunda en «Datos», última en «Componentes», tercera en «Infraestructura»
-CORTO = {
+# «En corto» in another position in each section: second in «Datos», last in «Componentes», third in «Infraestructura»
+SHORT = {
     "entidades": {"cliente": "Quien compra", "pedido": "Una compra", "producto": "Lo que se vende", "categoria": ""},
     "componentes": {"Tienda web": "Donde se pide", "API": "Guarda pedidos", "Motor de pagos": "Cobra",
                     "Panel interno": ""},
     "infraestructura": {"Servidor web": "Sirve todo", "Base de datos": "", "Dominio": "La dirección"},
 }
-CON_CORTO = (
+WITH_SHORT = (
     [(DISENO, "| Entidad | Grupo | Qué es | Se relaciona con |\n|---|---|---|---|",
       "| Entidad | En corto | Grupo | Qué es | Se relaciona con |\n|---|---|---|---|---|")]
-    + [(DISENO, f"| {n} | {g} |", f"| {n} | {CORTO['entidades'][n]} | {g} |") for n, (g, _) in ENTIDADES.items()]
+    + [(DISENO, f"| {n} | {g} |", f"| {n} | {SHORT['entidades'][n]} | {g} |") for n, (g, _) in ENTIDADES.items()]
     + [(DISENO, "| Componente | Qué hace | Dónde vive | Conecta con |\n|---|---|---|---|",
         "| Componente | Qué hace | Dónde vive | Conecta con | En corto |\n|---|---|---|---|---|")]
     + [(DISENO, f"| muestra/portal:{d} | {c} |".replace("|  |", "| |"),
-        f"| muestra/portal:{d} | {c} | {CORTO['componentes'][n]} |".replace("|  |", "| |"))
+        f"| muestra/portal:{d} | {c} | {SHORT['componentes'][n]} |".replace("|  |", "| |"))
        for n, d, c in (("Tienda web", "web", "API"), ("API", "api", "Motor de pagos"), ("Motor de pagos", "pagos", ""),
                        ("Panel interno", "panel", "API · Motor de pagos"))]
     + [(DISENO, "| Pieza | Para qué | Dónde | Conecta con |\n|---|---|---|---|",
         "| Pieza | Para qué | En corto | Dónde | Conecta con |\n|---|---|---|---|---|")]
-    + [(DISENO, f"| {n} | {p} |", f"| {n} | {p} | {CORTO['infraestructura'][n]} |")
+    + [(DISENO, f"| {n} | {p} |", f"| {n} | {p} | {SHORT['infraestructura'][n]} |")
        for n, p in (("Servidor web", "Sirve la tienda y la API"), ("Base de datos", "Guarda clientes, pedidos y productos"),
                     ("Dominio", "La dirección de la tienda"))])
 
-# Los tres roles: «Componentes» con «Externo» y «Flujo: Tienda web → API»; Motor de pagos es externo; Buzón recibe y no
-# saca; Panel interno saca líneas sin estar en el flujo. «Datos» con la base de P20. La infraestructura, sin «Flujo:»
-CON_ROLES = CON_BASE + [
+# The three roles: «Componentes» with «Externo» and «Flujo: Tienda web → API»; Motor de pagos is external; Buzón receives
+# and sends nothing; Panel interno sends lines without being on the flow. «Datos» with P20's base. The infrastructure, without «Flujo:»
+WITH_ROLES = CON_BASE + [
     (DISENO, "| Componente | Qué hace | Dónde vive | Conecta con |\n|---|---|---|---|",
      "| Componente | Qué hace | Dónde vive | Externo | Conecta con |\n|---|---|---|---|---|"),
     (DISENO, "| muestra/portal:web | API |", "| muestra/portal:web | | API |"),
@@ -64,93 +64,93 @@ ROLES = {
     "entidades": {"cliente": "flujo", "pedido": "flujo", "producto": "flujo", "categoria": "resto"},
     "infraestructura": {"Servidor web": "flujo", "Base de datos": "destino", "Dominio": "flujo"},
 }
-# Para la leyenda: la misma, con la infraestructura sin conexiones (todo «resto»: un solo color)
-CON_UN_COLOR = CON_ROLES + [(DISENO, "| Nube · producción | Base de datos |", "| Nube · producción | |"),
+# For the legend: the same, with the infrastructure without connections (all «resto»: one single colour)
+WITH_ONE_COLOUR = WITH_ROLES + [(DISENO, "| Nube · producción | Base de datos |", "| Nube · producción | |"),
                             (DISENO, "| Registrador · producción | Servidor web |", "| Registrador · producción | |")]
 
 
-def elementos(d, parte):
-    return por_clave(saca(d, "diseno", parte), "nombre")
+def elements(d, part):
+    return por_clave(saca(d, "diseno", part), "nombre")
 
 
-def sin_aviso_de_corto(d, problemas):
-    malos = [t for t in avisos(d) if "En corto" in t]
-    if malos:
-        problemas.append(f"un aviso menciona «En corto»: {json.dumps(malos, ensure_ascii=False)}")
+def no_short_warning(d, problems):
+    bad = [t for t in avisos(d) if "En corto" in t]
+    if bad:
+        problems.append(f"a warning mentions «En corto»: {json.dumps(bad, ensure_ascii=False)}")
 
 
-def escenarios(inf):
-    # 1 · Una caja lleva su línea corta: cada fila de las tres secciones trae su «En corto» (vacía donde la celda lo está)
-    problemas = []
-    d = pestana(*generar(CON_CORTO), problemas)
+def scenarios(rep):
+    # 1 · A box carries its short line: each row of the three sections carries its «En corto» (empty where the cell is)
+    problems = []
+    d = pestana(*generar(WITH_SHORT), problems)
     if d is not None:
-        for parte, cortos in CORTO.items():
-            vistas = elementos(d, parte)
-            for nombre, corto in cortos.items():
-                if nombre not in vistas:
-                    problemas.append(f"falta «{nombre}» en {parte}")
+        for part, shorts in SHORT.items():
+            seen = elements(d, part)
+            for name, short in shorts.items():
+                if name not in seen:
+                    problems.append(f"«{name}» is missing in {part}")
                 else:
-                    igual(problemas, f"«en_corto» de «{nombre}» ({parte})", vistas[nombre].get("en_corto"), corto)
-    inf.escenario("Una caja lleva su línea corta", problemas)
+                    igual(problems, f"«en_corto» of «{name}» ({part})", seen[name].get("en_corto"), short)
+    rep.escenario("A box carries its short line", problems)
 
-    # 2 · Sin la columna nada cambia: la muestra tal cual; cada elemento con en_corto "" y ningún aviso de «En corto»
-    problemas = []
-    d = pestana(*generar(), problemas)
+    # 2 · Without the column nothing changes: the sample as it is; each element with en_corto "" and no «En corto» warning
+    problems = []
+    d = pestana(*generar(), problems)
     if d is not None:
-        for parte in PARTES:
-            vistas = elementos(d, parte)
-            if not vistas:
-                problemas.append(f"no hay elementos en {parte}")
-            for nombre, e in vistas.items():
+        for part in PARTS:
+            seen = elements(d, part)
+            if not seen:
+                problems.append(f"there are no elements in {part}")
+            for name, e in seen.items():
                 if "en_corto" not in e:
-                    problemas.append(f"«{nombre}» ({parte}) no trae «en_corto» (tiene que ser \"\")")
+                    problems.append(f"«{name}» ({part}) does not carry «en_corto» (it must be \"\")")
                 else:
-                    igual(problemas, f"«en_corto» de «{nombre}» ({parte})", e["en_corto"], "")
-        sin_aviso_de_corto(d, problemas)
-    inf.escenario("Sin la columna nada cambia", problemas)
+                    igual(problems, f"«en_corto» of «{name}» ({part})", e["en_corto"], "")
+        no_short_warning(d, problems)
+    rep.escenario("Without the column nothing changes", problems)
 
-    # 3 · El color dice el rol: en «Componentes» hay de los tres (flujo, destino y resto) y el externo va con el resto.
-    #     Añadido: lo mismo en «Datos» (la base es resto) y en la infraestructura, que no tiene «Flujo:»
-    problemas = []
-    d = pestana(*generar(CON_ROLES), problemas)
+    # 3 · Colour tells the role: in «Componentes» there are all three (flujo, destino and resto) and the external one
+    #     goes with the rest. Added: the same in «Datos» (the base is resto) and in the infrastructure, which has no «Flujo:»
+    problems = []
+    d = pestana(*generar(WITH_ROLES), problems)
     if d is not None:
-        for parte, roles in ROLES.items():
-            vistas = elementos(d, parte)
-            for nombre, rol in roles.items():
-                igual(problemas, f"«rol» de «{nombre}» ({parte})", saca(vistas, nombre, "rol"), rol)
-        distintos = {saca(elementos(d, "componentes"), n, "rol") for n in ROLES["componentes"]}
-        if distintos != {"flujo", "destino", "resto"}:
-            problemas.append(f"los roles de los componentes son {json.dumps(sorted(map(str, distintos)))}, no los tres")
-    inf.escenario("El color dice el rol", problemas)
+        for part, roles in ROLES.items():
+            seen = elements(d, part)
+            for name, role in roles.items():
+                igual(problems, f"«rol» of «{name}» ({part})", saca(seen, name, "rol"), role)
+        distinct = {saca(elements(d, "componentes"), n, "rol") for n in ROLES["componentes"]}
+        if distinct != {"flujo", "destino", "resto"}:
+            problems.append(f"the components' roles are {json.dumps(sorted(map(str, distinct)))}, not all three")
+    rep.escenario("Colour tells the role", problems)
 
-    # 4 · La leyenda nombra los roles: en cada dibujo con más de un rol, una entrada por rol con texto; con uno solo
-    #     (la infraestructura sin conexiones, toda «resto»), vacía
-    problemas = []
-    d = pestana(*generar(CON_UN_COLOR), problemas)
+    # 4 · The legend names the roles: in each drawing with more than one role, one entry per role with text; with only
+    #     one (the infrastructure without connections, all «resto»), empty
+    problems = []
+    d = pestana(*generar(WITH_ONE_COLOUR), problems)
     if d is not None:
-        t = trazar(saca(d, "diseno"), problemas)
+        t = trazar(saca(d, "diseno"), problems)
         if t is not None:
-            for vista, cuantos in (("componentes", 3), ("datos", 2), ("infraestructura", 1)):
-                v = dibujo(t, vista, problemas)
+            for view, how_many in (("componentes", 3), ("datos", 2), ("infraestructura", 1)):
+                v = dibujo(t, view, problems)
                 if v is None:
                     continue
                 roles = {c.get("rol") for c in v["cajas"] if isinstance(c, dict)}
-                if len(roles) != cuantos:
-                    problemas.append(f"las cajas de «{vista}» tienen {len(roles)} roles ({json.dumps(sorted(map(str, roles)))}), "
-                                     f"y la muestra pide {cuantos}")
-                ley = [x for x in v["leyenda"] if isinstance(x, dict)]
+                if len(roles) != how_many:
+                    problems.append(f"the boxes of «{view}» have {len(roles)} roles ({json.dumps(sorted(map(str, roles)))}), "
+                                    f"and the sample asks for {how_many}")
+                legend = [x for x in v["leyenda"] if isinstance(x, dict)]
                 if len(roles) <= 1:
                     if v["leyenda"]:
-                        problemas.append(f"«{vista}» tiene un solo color y su leyenda no está vacía: "
-                                         f"{json.dumps(v['leyenda'], ensure_ascii=False)}")
+                        problems.append(f"«{view}» has one single colour and its legend is not empty: "
+                                        f"{json.dumps(v['leyenda'], ensure_ascii=False)}")
                     continue
-                if sorted(str(x.get("rol")) for x in ley) != sorted(map(str, roles)) or len(ley) != len(v["leyenda"]):
-                    problemas.append(f"la leyenda de «{vista}» es {json.dumps(v['leyenda'], ensure_ascii=False)}, y no trae "
-                                     f"una entrada por cada rol del dibujo ({json.dumps(sorted(map(str, roles)))})")
-                vacias = [x.get("rol") for x in ley if not isinstance(x.get("texto"), str) or not x["texto"].strip()]
-                if vacias:
-                    problemas.append(f"en la leyenda de «{vista}», no tienen texto los roles {json.dumps(vacias)}")
-    inf.escenario("La leyenda nombra los roles", problemas)
+                if sorted(str(x.get("rol")) for x in legend) != sorted(map(str, roles)) or len(legend) != len(v["leyenda"]):
+                    problems.append(f"the legend of «{view}» is {json.dumps(v['leyenda'], ensure_ascii=False)}, and it does not "
+                                    f"carry one entry per role of the drawing ({json.dumps(sorted(map(str, roles)))})")
+                empty = [x.get("rol") for x in legend if not isinstance(x.get("texto"), str) or not x["texto"].strip()]
+                if empty:
+                    problems.append(f"in the legend of «{view}», the roles {json.dumps(empty)} have no text")
+    rep.escenario("The legend names the roles", problems)
 
 
-flow.principal("P19", escenarios)
+flow.principal("P19", scenarios)

@@ -1,77 +1,77 @@
 #!/usr/bin/env python3
-"""P01 · Exact piece selection (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-22, en el plan).
+"""P01 · Exact piece selection (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-22, in the plan).
 
-- Only the piece's own tests run. Dado active pieces P1 and P10 with `P1_alta.py` and `P10_baja.py`, Cuando the check
-  runs P1, Entonces only `P1_alta.py` runs.
-- A failure is named by its piece. Dado P1's test failing and P10's passing, Cuando the check runs, Entonces it fails and
+- Only the piece's own tests run. Given active pieces P1 and P10 with `P1_alta.py` and `P10_baja.py`, When the check
+  runs P1, Then only `P1_alta.py` runs.
+- A failure is named by its piece. Given P1's test failing and P10's passing, When the check runs, Then it fails and
   names P1.
 
-Contra la plantilla del workflow (pruebas-aceptacion.yml), con pytest: siempre el workflow entero sobre un pull request
-de código. Cómo se monta cada escenario, y lo que pide de más, está en RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P01_exact_selection.py (0 pasa, 1 falla, 2 no se montó).
+Against the workflow template (pruebas-aceptacion.yml), with pytest: always the whole workflow on a code pull request.
+How each scenario is set up, and what it asks beyond it, is in RESUMEN.md.
+Usage, from the repository root: python3 -I tests/acceptance/P01_exact_selection.py (0 passes, 1 fails, 2 not set up).
 """
 import pathlib, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import flow  # noqa: E402
 
-CODIGO = {"app/main.py": "x = 2\n"}
+CODE = {"app/main.py": "x = 2\n"}
 
 
-def escenarios(inf):
-    acept, activas = flow.plantilla_activas()
+def scenarios(rep):
+    accept, active = flow.plantilla_activas()
 
-    # 1 · Solo P1 está activa; P10 y AP1 tienen su prueba en la carpeta, que falla, y no cuentan todavía. La de P10
-    #     lleva «P1_» en el nombre de su función: elegir por lo que contiene el nombre, y no por cómo empieza el archivo,
-    #     la tomaría
-    extra, leer = flow.marcas()
-    base = {activas: "P1\n",
-            f"{acept}/P1_alta.py": flow.sembrada("P1_alta", "pasa"),
-            f"{acept}/P10_baja.py": flow.sembrada("P10_baja", "falla", funcion="test_P1_copia"),
-            f"{acept}/AP1_otra.py": flow.sembrada("AP1_otra", "falla")}
-    rc, salida = flow.comprobar(base, CODIGO, "P9 · otra cosa", extra)
-    corrieron = {n for n, _ in leer()}
-    problemas = []
-    if "P1_alta" not in corrieron:
-        problemas.append("P1_alta.py no corrió")
-    if "P10_baja" in corrieron:
-        problemas.append("P10_baja.py corrió: las pruebas de P1 tomaron también las de P10")
-    if "AP1_otra" in corrieron:
-        problemas.append("AP1_otra.py corrió: las pruebas de P1 tomaron las de otra pieza cuyo nombre contiene «P1_»")
-    problemas += flow.verde(rc, salida)
-    inf.escenario("Solo corren las pruebas de la pieza", problemas, salida if problemas else "")
+    # 1 · Only P1 is active; P10 and AP1 have their test in the folder, which fails, and they do not count yet. P10's
+    #     has «P1_» in its function's name: choosing by what the name contains, and not by how the file starts,
+    #     would take it
+    extra, read = flow.marcas()
+    base = {active: "P1\n",
+            f"{accept}/P1_alta.py": flow.sembrada("P1_alta", "pasa"),
+            f"{accept}/P10_baja.py": flow.sembrada("P10_baja", "falla", funcion="test_P1_copia"),
+            f"{accept}/AP1_otra.py": flow.sembrada("AP1_otra", "falla")}
+    rc, output = flow.comprobar(base, CODE, "P9 · otra cosa", extra)
+    ran = {n for n, _ in read()}
+    problems = []
+    if "P1_alta" not in ran:
+        problems.append("P1_alta.py did not run")
+    if "P10_baja" in ran:
+        problems.append("P10_baja.py ran: P1's tests also took P10's")
+    if "AP1_otra" in ran:
+        problems.append("AP1_otra.py ran: P1's tests took those of another piece whose name contains «P1_»")
+    problems += flow.verde(rc, output)
+    rep.escenario("Only the piece's tests run", problems, output if problems else "")
 
-    # 2 · El fallo nombra a su pieza (y, al revés, el de P10 nombra a P10 y no a P1)
-    nombre = {"P1": "P1_alta", "P10": "P10_baja"}
-    for falla, pasa in (("P1", "P10"), ("P10", "P1")):
-        extra, leer = flow.marcas()
-        base = {activas: "P1\nP10\n",
-                f"{acept}/{nombre[falla]}.py": flow.sembrada(nombre[falla], "falla"),
-                f"{acept}/{nombre[pasa]}.py": flow.sembrada(nombre[pasa], "pasa")}
-        rc, salida = flow.comprobar(base, CODIGO, "P9 · otra cosa", extra)
-        err = flow.errores(salida)
-        corrieron = {n for n, _ in leer()}
-        problemas = []
+    # 2 · The failure names its piece (and, the other way round, P10's names P10 and not P1)
+    name = {"P1": "P1_alta", "P10": "P10_baja"}
+    for failing, passing in (("P1", "P10"), ("P10", "P1")):
+        extra, read = flow.marcas()
+        base = {active: "P1\nP10\n",
+                f"{accept}/{name[failing]}.py": flow.sembrada(name[failing], "falla"),
+                f"{accept}/{name[passing]}.py": flow.sembrada(name[passing], "pasa")}
+        rc, output = flow.comprobar(base, CODE, "P9 · otra cosa", extra)
+        err = flow.errores(output)
+        ran = {n for n, _ in read()}
+        problems = []
         if rc == 0:
-            problemas.append(f"el check pasó con la prueba de {falla} fallando")
-        if nombre[falla] not in corrieron:
-            problemas.append(f"la prueba de {falla} ({nombre[falla]}.py) no llegó a correr: el check no falla porque falle ella")
-        if not flow.nombra(err, falla):
-            problemas.append(f"ningún error nombra a {falla}")
-        if flow.nombra(err, pasa):
-            problemas.append(f"un error nombra a {pasa}, cuyas pruebas pasan: {[l for l in err if pasa in l][:1]}")
-        inf.escenario(f"El fallo nombra a su pieza (falla {falla}, pasa {pasa})", problemas, salida if problemas else "")
+            problems.append(f"the check passed with {failing}'s test failing")
+        if name[failing] not in ran:
+            problems.append(f"{failing}'s test ({name[failing]}.py) never ran: the check does not fail because it fails")
+        if not flow.nombra(err, failing):
+            problems.append(f"no error names {failing}")
+        if flow.nombra(err, passing):
+            problems.append(f"an error names {passing}, whose tests pass: {[l for l in err if passing in l][:1]}")
+        rep.escenario(f"The failure names its piece ({failing} fails, {passing} passes)", problems, output if problems else "")
 
-    # 3 · Control: con las dos activas y pasando, el check queda en verde
-    extra, leer = flow.marcas()
-    base = {activas: "P1\nP10\n",
-            f"{acept}/P1_alta.py": flow.sembrada("P1_alta", "pasa"),
-            f"{acept}/P10_baja.py": flow.sembrada("P10_baja", "pasa")}
-    rc, salida = flow.comprobar(base, CODIGO, "P9 · otra cosa", extra)
-    corrieron = {n for n, _ in leer()}
-    problemas = [f"no corrió {n}.py" for n in ("P1_alta", "P10_baja") if n not in corrieron] + flow.verde(rc, salida)
-    inf.escenario("Con todas las pruebas pasando, el check queda en verde", problemas, salida if problemas else "")
+    # 3 · Control: with both active and passing, the check stays green
+    extra, read = flow.marcas()
+    base = {active: "P1\nP10\n",
+            f"{accept}/P1_alta.py": flow.sembrada("P1_alta", "pasa"),
+            f"{accept}/P10_baja.py": flow.sembrada("P10_baja", "pasa")}
+    rc, output = flow.comprobar(base, CODE, "P9 · otra cosa", extra)
+    ran = {n for n, _ in read()}
+    problems = [f"{n}.py did not run" for n in ("P1_alta", "P10_baja") if n not in ran] + flow.verde(rc, output)
+    rep.escenario("With every test passing, the check stays green", problems, output if problems else "")
 
 
-flow.principal("P01", escenarios)
+flow.principal("P01", scenarios)

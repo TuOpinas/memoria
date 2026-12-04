@@ -1,40 +1,39 @@
 #!/usr/bin/env python3
-"""P21 · Lines that can be followed (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-11-23, en el plan).
+"""P21 · Lines that can be followed (scenarios approved: Juanjo Jiménez-Alfaro, 2026-11-23, in the plan).
 
-- No line passes over a box. Dado the designs of product-design and plugin-memoria as samples, Cuando their three
-  drawings open, Entonces every line runs in right angles and crosses no box but the two it joins.
-- A verb sits on a free stretch. Dado a relation with its verb, Cuando the drawing opens, Entonces the verb overlaps no
+- No line passes over a box. Given the designs of product-design and plugin-memoria as samples, When their three
+  drawings open, Then every line runs in right angles and crosses no box but the two it joins.
+- A verb sits on a free stretch. Given a relation with its verb, When the drawing opens, Then the verb overlaps no
   box and no other verb.
-- Text keeps its size. Dado a drawing wider than the page, Cuando it opens, Entonces it scrolls sideways and its text is
+- Text keeps its size. Given a drawing wider than the page, When it opens, Then it scrolls sideways and its text is
   not drawn smaller than 13 px.
-- A long label wraps. Dado a box or a container whose label does not fit one line, Cuando the drawing opens, Entonces
+- A long label wraps. Given a box or a container whose label does not fit one line, When the drawing opens, Then
   the label takes a second line; if it still does not fit it is cut and the whole text is in its tooltip.
 
-Por las dos entradas de F5: el generador del tablero sobre la raíz de muestra de P05_readers.py, con las secciones
-«Componentes», «Datos» e «Infraestructura» de las dos muestras de abajo, y la función trazarDesarrollo(diseno) de la
-página del tablero (el bloque entre «// >>> trazado» y «// <<< trazado» de view.html), que se saca como texto y se corre
-con node sobre el «diseno» que dejó el generador. El desplazamiento de lado en pantalla queda para la verificación: lo
-dice RESUMEN.md.
-P19 y P20 importan de aquí cómo se saca y se corre el trazado y las dos muestras; P25, cómo se saca y se corre
-un bloque de la página.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P21_lines_that_follow.py (0 pasa, 1 falla, 2 no se montó).
+Through F5's two entries: the board generator on P05_readers.py's sample root, with the «Componentes», «Datos» and
+«Infraestructura» sections of the two samples below, and the function trazarDesarrollo(diseno) of the board's page
+(the block between «// >>> trazado» and «// <<< trazado» of view.html), which is taken out as text and run with node
+on the «diseno» the generator left. Sideways scrolling on screen is left for the verification: RESUMEN.md says so.
+P19 and P20 import from here how the drawing is taken out and run, and the two samples; P25, how a block of the page
+is taken out and run.
+Usage, from the repository root: python3 -I tests/acceptance/P21_lines_that_follow.py (0 passes, 1 fails, 2 not set up).
 """
 import pathlib, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from P05_readers import *  # noqa: E402,F401,F403  (la muestra, cómo se corre el generador y lo que dice la muestra: una sola copia)
+from P05_readers import *  # noqa: E402,F401,F403  (the sample, how the generator is run and what the sample says: one single copy)
 import atexit, json, re, shutil, subprocess, tempfile  # noqa: E402
 
 VISTA = REPO / "plugins" / "decisionbits-local" / "skills" / "board" / "view.html"
-# 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): el trazado se fue del tablero a la página de los dibujos de la
-# skill development (drawing.html), y estas pruebas lo leen ahí; los demás bloques siguen en la página del tablero
+# 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): the drawing left the board for the development skill's drawings
+# page (drawing.html), and these tests read it there; the other blocks stay in the board's page
 DIBUJO = REPO / "plugins" / "decisionbits-local" / "skills" / "development" / "drawing.html"
 INICIO, FIN = "// >>> trazado", "// <<< trazado"
 VISTAS = ("datos", "componentes", "infraestructura")
-TOL = 0.5   # px: lo que se perdona al tocar un borde
+TOL = 0.5   # px: what is forgiven when touching an edge
 
-# ---------- las dos muestras del encargo, tal cual (las secciones que lee el generador) ----------
+# ---------- the brief's two samples, as they are (the sections the generator reads) ----------
 MUESTRA_PLUGIN = '''## Componentes
 | Componente | Qué hace | Dónde vive | Externo | Conecta con |
 |---|---|---|---|---|
@@ -119,15 +118,15 @@ MUESTRA_PRODUCTO = '''## Componentes
 
 MUESTRAS = (("plugin-memoria", MUESTRA_PLUGIN), ("product-design", MUESTRA_PRODUCTO))
 
-# Para el rótulo largo: una caja más en «Componentes» de la muestra de P05, con un nombre de 70 letras
+# For the long label: one more box in «Componentes» of P05's sample, with a 70-letter name
 LARGO = "Servicio que concilia cada noche los pagos de la tienda con el banco XY"
 CON_LARGO = (DISENO, "| Panel interno | Donde la tienda prepara los pedidos | muestra/portal:panel | API · Motor de pagos |\n",
              "| Panel interno | Donde la tienda prepara los pedidos | muestra/portal:panel | API · Motor de pagos |\n"
              f"| {LARGO} | Cuadra lo cobrado | muestra/portal:conciliacion | Motor de pagos |\n")
 
 
-# Para P19 y P20, la base de P20 en la muestra de P05. Flujo cliente → pedido → producto; pedido y producto apuntan a categoria, que está fuera: categoria es la base.
-# categoria no apunta a nada, así que ninguna línea sale de ella. pedido → producto, con su verbo, es la otra relación
+# For P19 and P20, P20's base in P05's sample. Flow cliente → pedido → producto; pedido and producto point to categoria, which is outside: categoria is the base.
+# categoria points to nothing, so no line leaves it. pedido → producto, with its verb, is the other relation
 CON_BASE = [(DISENO, "| Lo que un cliente pide de una vez | producto (N:M) |",
              "| Lo que un cliente pide de una vez | producto (lleva) · categoria (de) |"),
             (DISENO, "| Lo que la tienda vende | categoria (N:1) |", "| Lo que la tienda vende | categoria (vive en) |"),
@@ -135,56 +134,56 @@ CON_BASE = [(DISENO, "| Lo que un cliente pide de una vez | producto (N:M) |",
              "\n\n**Flujo:** cliente → pedido → producto\n\nDetalle: ventas/portal/entregables/datos-detalle.md")]
 
 def con_muestra(texto):
-    """El cambio que pone en el diseño de la muestra de P05 las secciones «Componentes», «Datos» e «Infraestructura» de
-    una de las dos muestras, en sus sitios (el documento entero es el «texto que está una sola vez»)."""
-    viejo = MUESTRA[DISENO]
-    arriba, infra = texto.split("## Infraestructura\n", 1)
-    i, j = viejo.index("## Componentes\n"), viejo.index("## Conceptos\n")
-    nuevo = viejo[:i] + arriba.rstrip("\n") + "\n\n" + viejo[j:]
-    k, m = nuevo.index("## Infraestructura\n"), nuevo.index("## Prototipo\n")
-    nuevo = nuevo[:k] + "## Infraestructura\n" + infra.rstrip("\n") + "\n\n" + nuevo[m:]
-    return (DISENO, viejo, nuevo)
+    """The change that puts in the design of P05's sample the «Componentes», «Datos» and «Infraestructura» sections of
+    one of the two samples, in their places (the whole document is the «text that is there exactly once»)."""
+    old = MUESTRA[DISENO]
+    top, infra = texto.split("## Infraestructura\n", 1)
+    i, j = old.index("## Componentes\n"), old.index("## Conceptos\n")
+    new = old[:i] + top.rstrip("\n") + "\n\n" + old[j:]
+    k, m = new.index("## Infraestructura\n"), new.index("## Prototipo\n")
+    new = new[:k] + "## Infraestructura\n" + infra.rstrip("\n") + "\n\n" + new[m:]
+    return (DISENO, old, new)
 
 
-# ---------- sacar el bloque de la página y correrlo con node ----------
+# ---------- take the block out of the page and run it with node ----------
 _JS = r'''
 const fs = require("fs");
-const [bloqueF, nombre, argsF] = process.argv.slice(2);
-const salir = (o) => { process.stdout.write(JSON.stringify(o)); };
+const [blockF, name, argsF] = process.argv.slice(2);
+const done = (o) => { process.stdout.write(JSON.stringify(o)); };
 let f;
 try {
-  f = new Function(fs.readFileSync(bloqueF, "utf8") + "\n; return " + nombre + ";")();
-} catch (e) { salir({ _error: "el bloque no se pudo cargar: " + e }); process.exit(0); }
-if (typeof f !== "function") { salir({ _error: "el bloque no define la función " + nombre }); process.exit(0); }
+  f = new Function(fs.readFileSync(blockF, "utf8") + "\n; return " + name + ";")();
+} catch (e) { done({ _error: "the block could not be loaded: " + e }); process.exit(0); }
+if (typeof f !== "function") { done({ _error: "the block does not define the function " + name }); process.exit(0); }
 let r;
 try { r = f(...JSON.parse(fs.readFileSync(argsF, "utf8"))); }
-catch (e) { salir({ _error: nombre + "(...) lanzó: " + e }); process.exit(0); }
-salir({ _r: r === undefined ? null : r });
+catch (e) { done({ _error: name + "(...) threw: " + e }); process.exit(0); }
+done({ _r: r === undefined ? null : r });
 '''
 
 
 def bloque(problemas, inicio=INICIO, fin=FIN, funcion="trazarDesarrollo"):
-    """El texto entre la línea que empieza por «inicio» y la que empieza por «fin» de view.html (del trazado, de
-    drawing.html), o None con el porqué."""
-    pagina = DIBUJO if inicio == INICIO else VISTA
-    if not pagina.is_file():
-        raise flow.Montaje(f"no está la página en {pagina}")
-    lineas = pagina.read_text(encoding="utf-8", errors="replace").split("\n")
-    ini = [i for i, l in enumerate(lineas) if l.lstrip().startswith(inicio)]
-    fi = [i for i, l in enumerate(lineas) if l.lstrip().startswith(fin)]
-    if len(ini) != 1 or len(fi) != 1 or fi[0] <= ini[0]:
-        problemas.append(f"la página del tablero no trae un bloque entre una línea «{inicio}» y otra «{fin}» "
-                         f"(hay {len(ini)} de inicio y {len(fi)} de fin): no hay {funcion} que correr")
+    """The text between the line that starts with «inicio» and the one that starts with «fin» of view.html (the
+    drawing's, of drawing.html), or None with the reason why."""
+    page = DIBUJO if inicio == INICIO else VISTA
+    if not page.is_file():
+        raise flow.Montaje(f"the page is not at {page}")
+    lines = page.read_text(encoding="utf-8", errors="replace").split("\n")
+    starts = [i for i, l in enumerate(lines) if l.lstrip().startswith(inicio)]
+    ends = [i for i, l in enumerate(lines) if l.lstrip().startswith(fin)]
+    if len(starts) != 1 or len(ends) != 1 or ends[0] <= starts[0]:
+        problemas.append(f"the board's page does not carry a block between a line «{inicio}» and another «{fin}» "
+                         f"(there are {len(starts)} starts and {len(ends)} ends): there is no {funcion} to run")
         return None
-    return "\n".join(lineas[ini[0] + 1:fi[0]])
+    return "\n".join(lines[starts[0] + 1:ends[0]])
 
 
 def correr(inicio, fin, funcion, args, problemas):
-    """Saca de la página el bloque entre «inicio» y «fin», lo corre con node y devuelve lo que da funcion(*args),
-    o None con el porqué en problemas. Sin node en el PATH, la prueba no se monta."""
+    """Takes from the page the block between «inicio» and «fin», runs it with node and returns what funcion(*args)
+    gives, or None with the reason in problemas. Without node in the PATH, the test is not set up."""
     node = shutil.which("node")
     if not node:
-        raise flow.Montaje(f"no hay node en el PATH: {funcion} de la página se corre con él")
+        raise flow.Montaje(f"there is no node in the PATH: the page's {funcion} runs with it")
     b = bloque(problemas, inicio, fin, funcion)
     if b is None:
         return None
@@ -198,14 +197,14 @@ def correr(inicio, fin, funcion, args, problemas):
                            cwd=str(tmp), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                            text=True, errors="replace", timeout=60)
     except subprocess.TimeoutExpired:
-        problemas.append(f"{funcion}(...) pasó de 60 segundos")
+        problemas.append(f"{funcion}(...) took over 60 seconds")
         return None
     try:
         o = json.loads(([l for l in r.stdout.splitlines() if l.strip()] or [""])[-1])
         if not isinstance(o, dict):
             raise ValueError
     except ValueError:
-        problemas.append(f"node no devolvió lo que da {funcion} (salió con {r.returncode}): {r.stderr.strip()[-200:]}")
+        problemas.append(f"node did not return what {funcion} gives (exited with {r.returncode}): {r.stderr.strip()[-200:]}")
         return None
     if "_error" in o:
         problemas.append(o["_error"])
@@ -214,31 +213,31 @@ def correr(inicio, fin, funcion, args, problemas):
 
 
 def trazar(diseno, problemas):
-    """Lo que devuelve trazarDesarrollo(diseno) del bloque de la página, corrido con node, o None con el porqué."""
+    """What trazarDesarrollo(diseno) of the page's block returns, run with node, or None with the reason why."""
     if not isinstance(diseno, dict):
         if not shutil.which("node"):
-            raise flow.Montaje("no hay node en el PATH: el trazado de la página se corre con él")
-        problemas.append(f"«diseno» es {json.dumps(diseno, ensure_ascii=False)[:80]}: no hay qué trazar")
+            raise flow.Montaje("there is no node in the PATH: the page's drawing runs with it")
+        problemas.append(f"«diseno» is {json.dumps(diseno, ensure_ascii=False)[:80]}: there is nothing to draw")
         return None
     t = correr(INICIO, FIN, "trazarDesarrollo", [diseno], problemas)
     if t is None:
         return None
     if not isinstance(t, dict) or any(k not in t for k in VISTAS):
-        problemas.append(f"trazarDesarrollo(diseno) devolvió {json.dumps(t, ensure_ascii=False)[:120]}, no "
+        problemas.append(f"trazarDesarrollo(diseno) returned {json.dumps(t, ensure_ascii=False)[:120]}, not "
                          "{\"datos\", \"componentes\", \"infraestructura\"}")
         return None
     return t
 
 
 def dibujo(t, vista, problemas):
-    """La vista del trazado (datos, componentes o infraestructura) como dict, o None con el porqué."""
+    """The drawing's view (datos, componentes or infraestructura) as a dict, or None with the reason why."""
     v = t.get(vista)
     if not isinstance(v, dict):
-        problemas.append(f"el dibujo de «{vista}» es {json.dumps(v, ensure_ascii=False)[:80]}, y la sección tiene filas")
+        problemas.append(f"the drawing of «{vista}» is {json.dumps(v, ensure_ascii=False)[:80]}, and the section has rows")
         return None
-    for k, tipo in (("cajas", list), ("contenedores", list), ("lineas", list), ("verbos", list), ("leyenda", list)):
-        if not isinstance(v.get(k), tipo):
-            problemas.append(f"«{k}» del dibujo de «{vista}» es {json.dumps(v.get(k), ensure_ascii=False)[:80]}, no una lista")
+    for k, kind in (("cajas", list), ("contenedores", list), ("lineas", list), ("verbos", list), ("leyenda", list)):
+        if not isinstance(v.get(k), kind):
+            problemas.append(f"«{k}» of the drawing of «{vista}» is {json.dumps(v.get(k), ensure_ascii=False)[:80]}, not a list")
             return None
     return v
 
@@ -248,21 +247,21 @@ def num(*xs):
 
 
 def rect(o):
-    """(x, y, w, h) de un objeto del trazado, o None si no son números."""
+    """(x, y, w, h) of a drawing object, or None if they are not numbers."""
     if not isinstance(o, dict) or not num(o.get("x"), o.get("y"), o.get("w"), o.get("h")):
         return None
     return float(o["x"]), float(o["y"]), float(o["w"]), float(o["h"])
 
 
 def solapan(r1, r2):
-    """Si dos rectángulos comparten área (tocarse por el borde no cuenta)."""
+    """Whether two rectangles share area (touching at the edge does not count)."""
     ax, ay, aw, ah = r1
     bx, by, bw, bh = r2
     return min(ax + aw, bx + bw) - max(ax, bx) > TOL and min(ay + ah, by + bh) - max(ay, by) > TOL
 
 
 def cruza(p, q, r):
-    """Si el tramo recto p-q (horizontal o vertical) pasa por el interior de r."""
+    """Whether the straight stretch p-q (horizontal or vertical) passes through the inside of r."""
     x, y, w, h = r
     (x1, y1), (x2, y2) = p, q
     if abs(y1 - y2) <= TOL:   # horizontal
@@ -273,194 +272,195 @@ def cruza(p, q, r):
 
 
 def en(p, r):
-    """Si el punto p cae en el rectángulo r o a 12 px de él como mucho (el sitio de la punta de flecha)."""
+    """Whether the point p falls in the rectangle r or 12 px from it at most (the arrowhead's place)."""
     x, y, w, h = r
     return x - 12 <= p[0] <= x + w + 12 and y - 12 <= p[1] <= y + h + 12
 
 
 def ids(v):
-    """{titulo: id} de las cajas de un dibujo."""
+    """{title: id} of a drawing's boxes."""
     return {c.get("titulo"): c.get("id") for c in v["cajas"] if isinstance(c, dict)}
 
 
 def filas(dis, vista):
-    """Los nombres de las filas de la sección de una vista, y los pares (de, a) que se dibujan con línea (en «Datos», sin
-    los que van a la base ni los que salen de ella)."""
-    parte = {"datos": "entidades", "componentes": "componentes", "infraestructura": "infraestructura"}[vista]
-    vistas = [f for f in (saca(dis, parte) or []) if isinstance(f, dict) and isinstance(f.get("nombre"), str)]
-    nombres = [f["nombre"] for f in vistas]
-    pares = []
+    """The names of the rows of a view's section, and the pairs (from, to) drawn with a line (in «Datos», without
+    those going to the base or leaving it)."""
+    part = {"datos": "entidades", "componentes": "componentes", "infraestructura": "infraestructura"}[vista]
+    rows = [f for f in (saca(dis, part) or []) if isinstance(f, dict) and isinstance(f.get("nombre"), str)]
+    names = [f["nombre"] for f in rows]
+    pairs = []
     base = saca(dis, "datos_disposicion", "abajo") or [] if vista == "datos" else []
-    for f in vistas:
+    for f in rows:
         if vista == "datos" and f["nombre"] in base:
-            continue   # lo que sale de la base no se dibuja (P20: ninguna línea llega a ella ni sale de ella)
+            continue   # what leaves the base is not drawn (P20: no line reaches it or leaves it)
         if vista == "datos":
-            destinos = [r.get("con") for r in (f.get("relaciones") or []) if isinstance(r, dict) and r.get("base") is not True]
+            targets = [r.get("con") for r in (f.get("relaciones") or []) if isinstance(r, dict) and r.get("base") is not True]
         else:
-            destinos = list(f.get("conecta_con") or [])
-        pares += [(f["nombre"], c) for c in destinos if c in nombres]
-    return nombres, pares
+            targets = list(f.get("conecta_con") or [])
+        pairs += [(f["nombre"], c) for c in targets if c in names]
+    return names, pairs
 
 
 def hay_linea(v, a, b):
-    """Si alguna línea del dibujo une las cajas a y b (en cualquier sentido)."""
+    """Whether some line of the drawing joins boxes a and b (either way)."""
     return any(isinstance(l, dict) and {l.get("a"), l.get("b")} == {a, b} for l in v["lineas"])
 
 
 def rotulo(problemas, que, lineas, titulo, largo=False):
-    """Un rótulo de 1 o 2 líneas: entero en una; si no, en dos cuyo texto junto es el título; si tampoco, cortado con
-    «…» al final de la segunda. largo: tiene que ir en dos líneas."""
+    """A label of 1 or 2 lines: whole on one; if not, on two whose text together is the title; if not that either, cut
+    with «…» at the end of the second. largo: it must go on two lines."""
     if not isinstance(titulo, str) or not titulo.strip():
-        problemas.append(f"{que} no lleva «titulo» (el texto entero del tooltip)")
+        problemas.append(f"{que} carries no «titulo» (the tooltip's whole text)")
         return
     if not isinstance(lineas, list) or not 1 <= len(lineas) <= 2 or not all(isinstance(l, str) for l in lineas):
-        problemas.append(f"el rótulo de {que} es {json.dumps(lineas, ensure_ascii=False)}, no una lista de 1 o 2 líneas")
+        problemas.append(f"the label of {que} is {json.dumps(lineas, ensure_ascii=False)}, not a list of 1 or 2 lines")
         return
-    junto = " ".join(lineas)
+    joined = " ".join(lineas)
     if largo and len(lineas) != 2:
-        problemas.append(f"{que} tiene un nombre de {len(titulo)} letras y su rótulo va en una línea: "
+        problemas.append(f"{que} has a {len(titulo)}-letter name and its label goes on one line: "
                          f"{json.dumps(lineas, ensure_ascii=False)}")
     if len(lineas) == 1:
         if lineas[0] != titulo:
-            problemas.append(f"el rótulo de {que} es «{lineas[0]}» en una sola línea, y su título es «{titulo}»: "
-                             "si no cabe, pasa a una segunda línea antes de cortarse")
+            problemas.append(f"the label of {que} is «{lineas[0]}» on one single line, and its title is «{titulo}»: "
+                             "if it does not fit, it goes on to a second line before being cut")
         return
     if lineas[0].endswith("…"):
-        problemas.append(f"el rótulo de {que} se corta en la primera línea: {json.dumps(lineas, ensure_ascii=False)}")
+        problemas.append(f"the label of {que} is cut on the first line: {json.dumps(lineas, ensure_ascii=False)}")
         return
     norm = lambda s: re.sub(r"\s+", " ", s).strip()  # noqa: E731
     if lineas[1].endswith("…"):
-        visto = lineas[1][:-1].rstrip()
-        if not (norm(titulo).startswith(norm(lineas[0] + " " + visto)) or norm(titulo).startswith(norm(lineas[0] + visto))):
-            problemas.append(f"el rótulo cortado de {que} ({json.dumps(lineas, ensure_ascii=False)}) no es el comienzo de su "
-                             f"título «{titulo}»")
-    elif norm(junto) != norm(titulo) and "".join(lineas) != titulo:
-        problemas.append(f"las dos líneas del rótulo de {que} ({json.dumps(lineas, ensure_ascii=False)}) no son, juntas, su "
-                         f"título «{titulo}»")
+        shown = lineas[1][:-1].rstrip()
+        if not (norm(titulo).startswith(norm(lineas[0] + " " + shown)) or norm(titulo).startswith(norm(lineas[0] + shown))):
+            problemas.append(f"the cut label of {que} ({json.dumps(lineas, ensure_ascii=False)}) is not the start of its "
+                             f"title «{titulo}»")
+    elif norm(joined) != norm(titulo) and "".join(lineas) != titulo:
+        problemas.append(f"the two lines of the label of {que} ({json.dumps(lineas, ensure_ascii=False)}) are not, together, its "
+                         f"title «{titulo}»")
 
 
 def trazados(problemas_por, cuales=None):
-    """Genera la muestra de cada diseño y lo traza: {nombre: (diseno, trazado)}. Lo que falla va a problemas_por[nombre]."""
+    """Generates each design's sample and draws it: {name: (diseno, drawing)}. What fails goes to problemas_por[name]."""
     out = {}
-    for nombre, texto in MUESTRAS if cuales is None else cuales:
-        ps = problemas_por.setdefault(nombre, [])
-        d = pestana(*generar([con_muestra(texto)] if texto else [CON_LARGO]), ps)
-        dis = saca(d, "diseno") if d is not None else None
-        t = trazar(dis, ps) if d is not None else None
-        out[nombre] = (dis, t)
+    for name, text in MUESTRAS if cuales is None else cuales:
+        ps = problemas_por.setdefault(name, [])
+        d = pestana(*generar([con_muestra(text)] if text else [CON_LARGO]), ps)
+        des = saca(d, "diseno") if d is not None else None
+        t = trazar(des, ps) if d is not None else None
+        out[name] = (des, t)
     return out
 
 
-def escenarios(inf):
-    previos = {}
-    hechos = trazados(previos)   # las dos muestras, generadas y trazadas una vez para los cuatro escenarios
+def escenarios(rep):
+    earlier = {}
+    made = trazados(earlier)   # the two samples, generated and drawn once for the four scenarios
 
-    def cada_vista(problemas, mirar):
-        for nombre, (dis, t) in hechos.items():
-            problemas += [f"{nombre}: {p}" for p in previos[nombre]]
+    def each_view(problems, check):
+        for name, (des, t) in made.items():
+            problems += [f"{name}: {p}" for p in earlier[name]]
             if t is None:
                 continue
-            for vista in VISTAS:
-                v = dibujo(t, vista, problemas)
+            for view in VISTAS:
+                v = dibujo(t, view, problems)
                 if v is not None:
-                    mirar(f"{vista} de {nombre}", dis, vista, v, problemas)
+                    check(f"{view} of {name}", des, view, v, problems)
 
-    # 1 · Ninguna línea pasa por encima de una caja: en ángulo recto, y sin cruzar más caja que las dos que une.
-    #     Añadido: cada fila es una caja y cada relación o conexión que se dibuja tiene su línea, para que no pase vacío
-    def lineas(que, dis, vista, v, problemas):
-        nombres, pares = filas(dis, vista)
-        caja = ids(v)
-        faltan = [n for n in nombres if n not in caja]
-        if faltan:
-            problemas.append(f"en {que}, no hay caja con título {json.dumps(faltan, ensure_ascii=False)}")
-        for a, b in pares:
-            if a in caja and b in caja and not hay_linea(v, caja[a], caja[b]):
-                problemas.append(f"en {que}, «{a}» → «{b}» no tiene línea")
+    # 1 · No line passes over a box: in right angles, and crossing no box but the two it joins.
+    #     Added: each row is a box and each relation or connection that is drawn has its line, so that it does not pass empty
+    def lines(what, des, view, v, problems):
+        names, pairs = filas(des, view)
+        box = ids(v)
+        missing = [n for n in names if n not in box]
+        if missing:
+            problems.append(f"in {what}, there is no box titled {json.dumps(missing, ensure_ascii=False)}")
+        for a, b in pairs:
+            if a in box and b in box and not hay_linea(v, box[a], box[b]):
+                problems.append(f"in {what}, «{a}» → «{b}» has no line")
         rects = {c.get("id"): rect(c) for c in v["cajas"] if isinstance(c, dict)}
         for l in v["lineas"]:
             pts = l.get("puntos") if isinstance(l, dict) else None
             if not isinstance(pts, list) or len(pts) < 2 or not all(isinstance(p, list) and len(p) == 2 and num(*p) for p in pts):
-                problemas.append(f"en {que}, una línea no trae al menos dos puntos [x, y]: {json.dumps(l, ensure_ascii=False)[:120]}")
+                problems.append(f"in {what}, a line does not carry at least two points [x, y]: {json.dumps(l, ensure_ascii=False)[:120]}")
                 continue
             a, b = l.get("a"), l.get("b")
             if rects.get(a) is None or rects.get(b) is None:
-                problemas.append(f"en {que}, la línea {a} → {b} no une dos cajas del dibujo")
+                problems.append(f"in {what}, the line {a} → {b} does not join two boxes of the drawing")
                 continue
             if not en(pts[0], rects[a]) or not en(pts[-1], rects[b]):
-                problemas.append(f"en {que}, la línea {a} → {b} no sale de su caja o no llega a la otra")
+                problems.append(f"in {what}, the line {a} → {b} does not leave its box or does not reach the other")
             for p, q in zip(pts, pts[1:]):
                 if abs(p[0] - q[0]) > TOL and abs(p[1] - q[1]) > TOL:
-                    problemas.append(f"en {que}, la línea {a} → {b} tiene un tramo en diagonal: {p} → {q}")
+                    problems.append(f"in {what}, the line {a} → {b} has a diagonal stretch: {p} → {q}")
                     continue
                 for cid, r in rects.items():
                     if cid not in (a, b) and r is not None and cruza(p, q, r):
-                        problemas.append(f"en {que}, la línea {a} → {b} pasa por encima de la caja {cid} ({p} → {q})")
-    problemas = []
-    cada_vista(problemas, lineas)
-    inf.escenario("Ninguna línea pasa por encima de una caja", problemas)
+                        problems.append(f"in {what}, the line {a} → {b} passes over the box {cid} ({p} → {q})")
+    problems = []
+    each_view(problems, lines)
+    rep.escenario("No line passes over a box", problems)
 
-    # 2 · Un verbo va en un tramo libre: no se solapa con ninguna caja ni con otro verbo. Cada relación con verbo que
-    #     se dibuja (ni hacia la base ni desde ella) tiene el suyo (las dos muestras los llevan en «Datos»)
-    def verbos(que, dis, vista, v, problemas):
-        cajas = [(c.get("id"), rect(c)) for c in v["cajas"] if isinstance(c, dict)]
+    # 2 · A verb sits on a free stretch: it overlaps no box and no other verb. Each relation with a verb that is
+    #     drawn (neither towards the base nor from it) has its own (both samples carry them in «Datos»)
+    def verbs(what, des, view, v, problems):
+        boxes = [(c.get("id"), rect(c)) for c in v["cajas"] if isinstance(c, dict)]
         vs = [(x, rect(x)) for x in v["verbos"] if isinstance(x, dict)]
-        if vista == "datos":
-            caja = ids(v)
-            base = saca(dis, "datos_disposicion", "abajo") or []
-            for e in saca(dis, "entidades") or []:
+        if view == "datos":
+            box = ids(v)
+            base = saca(des, "datos_disposicion", "abajo") or []
+            for e in saca(des, "entidades") or []:
                 if not isinstance(e, dict) or e.get("nombre") in base:
-                    continue   # lo que sale de la base no se dibuja ni lleva verbo
+                    continue   # what leaves the base is neither drawn nor carries a verb
                 for r in e.get("relaciones") or []:
                     if isinstance(r, dict) and r.get("verbo") and r.get("base") is not True:
-                        a, b = caja.get(e.get("nombre")), caja.get(r.get("con"))
+                        a, b = box.get(e.get("nombre")), box.get(r.get("con"))
                         if not any({x.get("a"), x.get("b")} == {a, b} and x.get("t") == r["verbo"] for x, _ in vs):
-                            problemas.append(f"en {que}, «{e.get('nombre')}» → «{r.get('con')}» ({r['verbo']}) no tiene su verbo en «verbos»")
+                            problems.append(f"in {what}, «{e.get('nombre')}» → «{r.get('con')}» ({r['verbo']}) does not have its verb in «verbos»")
         for i, (x, r) in enumerate(vs):
             if r is None:
-                problemas.append(f"en {que}, el verbo {json.dumps(x, ensure_ascii=False)[:80]} no trae x, y, w, h")
+                problems.append(f"in {what}, the verb {json.dumps(x, ensure_ascii=False)[:80]} does not carry x, y, w, h")
                 continue
-            for cid, rc in cajas:
+            for cid, rc in boxes:
                 if rc is not None and solapan(r, rc):
-                    problemas.append(f"en {que}, el verbo «{x.get('t')}» ({x.get('a')} → {x.get('b')}) se solapa con la caja {cid}")
+                    problems.append(f"in {what}, the verb «{x.get('t')}» ({x.get('a')} → {x.get('b')}) overlaps the box {cid}")
             for y, r2 in vs[i + 1:]:
                 if r2 is not None and solapan(r, r2):
-                    problemas.append(f"en {que}, el verbo «{x.get('t')}» se solapa con el verbo «{y.get('t')}»")
-    problemas = []
-    cada_vista(problemas, verbos)
-    inf.escenario("Un verbo va en un tramo libre", problemas)
+                    problems.append(f"in {what}, the verb «{x.get('t')}» overlaps the verb «{y.get('t')}»")
+    problems = []
+    each_view(problems, verbs)
+    rep.escenario("A verb sits on a free stretch", problems)
 
-    # 3 · El texto guarda su tamaño: el tamaño de letra más pequeño de cada dibujo es de 13 px o más
-    def tamano(que, dis, vista, v, problemas):
+    # 3 · Text keeps its size: the smallest font size of each drawing is 13 px or more
+    def size(what, des, view, v, problems):
         if not num(v.get("px_min")) or v["px_min"] < 13:
-            problemas.append(f"en {que}, «px_min» es {json.dumps(v.get('px_min'))}, no 13 o más")
-    problemas = []
-    cada_vista(problemas, tamano)
-    inf.escenario("El texto guarda su tamaño", problemas)
+            problems.append(f"in {what}, «px_min» is {json.dumps(v.get('px_min'))}, not 13 or more")
+    problems = []
+    each_view(problems, size)
+    rep.escenario("Text keeps its size", problems)
 
-    # 4 · Un rótulo largo pasa a dos líneas, y si tampoco cabe se corta con el texto entero en su título: cada caja y
-    #     cada contenedor de las dos muestras, y una caja con un nombre de 70 letras en la muestra de P05
-    def rotulos(que, dis, vista, v, problemas):
+    # 4 · A long label goes on to two lines, and if it still does not fit it is cut with the whole text in its title:
+    #     every box and every container of the two samples, and a box with a 70-letter name in P05's sample
+    def labels(what, des, view, v, problems):
         for c in v["cajas"]:
             if isinstance(c, dict):
-                rotulo(problemas, f"la caja «{c.get('titulo')}» ({que})", c.get("nombre"), c.get("titulo"))
+                rotulo(problems, f"the box «{c.get('titulo')}» ({what})", c.get("nombre"), c.get("titulo"))
         for c in v["contenedores"]:
             if isinstance(c, dict):
-                rotulo(problemas, f"el contenedor «{c.get('titulo')}» ({que})", c.get("rotulo"), c.get("titulo"))
-    problemas = []
-    cada_vista(problemas, rotulos)
-    largo = {}
-    dis, t = trazados(largo, [("la muestra de P05 con un nombre largo", None)])["la muestra de P05 con un nombre largo"]
-    problemas += largo["la muestra de P05 con un nombre largo"]
+                rotulo(problems, f"the container «{c.get('titulo')}» ({what})", c.get("rotulo"), c.get("titulo"))
+    problems = []
+    each_view(problems, labels)
+    long_one = {}
+    key = "P05's sample with a long name"
+    des, t = trazados(long_one, [(key, None)])[key]
+    problems += long_one[key]
     if t is not None:
-        v = dibujo(t, "componentes", problemas)
+        v = dibujo(t, "componentes", problems)
         if v is not None:
             c = [c for c in v["cajas"] if isinstance(c, dict) and c.get("titulo") == LARGO]
             if not c:
-                problemas.append(f"en componentes, no hay caja con título «{LARGO}»")
+                problems.append(f"in componentes, there is no box titled «{LARGO}»")
             else:
-                rotulo(problemas, f"la caja de {len(LARGO)} letras", c[0].get("nombre"), c[0].get("titulo"), largo=True)
-    inf.escenario("Un rótulo largo pasa a dos líneas", problemas)
+                rotulo(problems, f"the {len(LARGO)}-letter box", c[0].get("nombre"), c[0].get("titulo"), largo=True)
+    rep.escenario("A long label goes on to two lines", problems)
 
 
-if __name__ == "__main__":   # P19 y P20 importan de aquí lo común
+if __name__ == "__main__":   # P19 and P20 import what is shared from here
     flow.principal("P21", escenarios)

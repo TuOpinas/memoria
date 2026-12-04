@@ -1,131 +1,132 @@
 #!/usr/bin/env -S python3 -I
-"""Corre las pruebas de aceptación de una o varias piezas.
+"""Runs the acceptance tests of one or several pieces.
 
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/run.py P01 [P02 …]
-Como corredor propio del control (.github/workflows/pruebas-aceptacion.yml): ./tests/acceptance/run.py <archivos>
+Usage, from the repository root: python3 -I tests/acceptance/run.py P01 [P02 …]
+As the control's own runner (.github/workflows/pruebas-aceptacion.yml): ./tests/acceptance/run.py <files>
 
-Con archivos, escribe una línea por archivo, «PASA <ruta>», «FALLA <ruta>» o «NO_CORRIO <ruta>», que es lo que lee el
-control, y sale con 0 si pudo correrlos, pasen o no, y con 2 si no le llegó ninguno. Una prueba saltada, una que no se
-pudo ejecutar o un archivo que no es una prueba de esta carpeta (<pieza>_<nombre>.py, suelto en ella) son NO_CORRIO: no
-cuentan como pasadas ni como fallos de prueba.
+With files, it writes one line per file, «PASA <path>», «FALLA <path>» or «NO_CORRIO <path>», which is what the
+control reads, and exits with 0 if it could run them, whether they pass or not, and with 2 if none reached it. A
+skipped test, one that could not be run or a file that is not a test of this folder (<piece>_<name>.py, loose in it)
+is NO_CORRIO: it counts neither as passed nor as a test failure.
 
-Corre, desde este mismo proceso, cada archivo .py de esta carpeta cuyo nombre empieza por «<PIEZA>_», sin distinguir mayúsculas (P1 no
-toma P10_…), cada uno con «python3 -I» y desde la raíz del repositorio. Un script sale con 0 si pasa, 1 si falla y 77 si
-se salta, y su última línea dice lo mismo: «RESULTADO: pasa», «RESULTADO: falla» o «RESULTADO: saltada». Termina con la
-lista de piezas que fallaron y, en la última línea, «N pasan · M fallan · K saltadas», que cuenta archivos de prueba, no
-escenarios.
+It runs, from this same process, each .py file of this folder whose name starts with «<PIECE>_», case-insensitive (P1 does
+not take P10_…), each one with «python3 -I» and from the repository root. A script exits with 0 if it passes, 1 if it
+fails and 77 if it is skipped, and its last line says the same: «RESULTADO: pasa», «RESULTADO: falla» or «RESULTADO:
+saltada». It ends with the list of pieces that failed and, on the last line, «N pasan · M fallan · K saltadas», which
+counts test files, not scenarios.
 
-Sale con 0 si todo pasa; con 1 si alguna prueba falla o se salta; con 2 si una pieza pedida no tiene ningún archivo o un
-script no se pudo ejecutar: no arrancó, salió con otro código (por ejemplo 2, que es como salen las de esta carpeta
-cuando no se pueden montar), pasó de 5 minutos o salió con 0, 1 o 77 sin su línea «RESULTADO:», que es lo que pasa con un error de sintaxis
-o un import roto. Así una prueba rota no cuenta como una que falla. El 2 manda sobre el 1.
+It exits with 0 if everything passes; with 1 if some test fails or is skipped; with 2 if a requested piece has no file or
+a script could not be run: it did not start, it exited with another code (for example 2, which is how the ones in this
+folder exit when they cannot be set up), it went over 5 minutes or it exited with 0, 1 or 77 without its «RESULTADO:»
+line, which is what happens with a syntax error or a broken import. So a broken test does not count as one that fails.
+The 2 wins over the 1.
 """
 import os, pathlib, re, signal, subprocess, sys
 
-AQUI = pathlib.Path(__file__).resolve().parent
-SALTADA = 77
-DICE = {0: "pasa", 1: "falla", SALTADA: "saltada"}
-LIMITE = 300   # segundos por archivo de prueba: uno colgado sale como «no se pudo ejecutar», con su nombre
+HERE = pathlib.Path(__file__).resolve().parent
+SKIPPED = 77
+SAYS = {0: "pasa", 1: "falla", SKIPPED: "saltada"}
+LIMIT = 300   # seconds per test file: a hung one comes out as «no se pudo ejecutar», with its name
 
 
-def ejecutar(f):
-    """Corre un archivo de prueba y devuelve «pasa», «falla», «saltada» o el motivo por el que no se pudo ejecutar."""
+def run_file(f):
+    """Runs a test file and returns «pasa», «falla», «saltada» or the reason why it could not be run."""
     try:
-        hijo = subprocess.Popen([sys.executable, "-I", str(f)], cwd=pathlib.Path.cwd(), stdin=subprocess.DEVNULL,
+        child = subprocess.Popen([sys.executable, "-I", str(f)], cwd=pathlib.Path.cwd(), stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
                                 start_new_session=True)
         try:
-            salida, _ = hijo.communicate(timeout=LIMITE)
+            output, _ = child.communicate(timeout=LIMIT)
         except subprocess.TimeoutExpired:
-            try:   # el grupo entero: también lo que la prueba lanzó
-                os.killpg(hijo.pid, signal.SIGKILL)
+            try:   # the whole group: also what the test launched
+                os.killpg(child.pid, signal.SIGKILL)
             except OSError:
                 pass
-            salida, _ = hijo.communicate()
-            sys.stdout.write(salida or "")
-            return f"no se pudo ejecutar: pasó de {LIMITE} segundos"
+            output, _ = child.communicate()
+            sys.stdout.write(output or "")
+            return f"no se pudo ejecutar: pasó de {LIMIT} segundos"
     except OSError as e:
         return f"no se pudo ejecutar: {e}"
-    rc = hijo.returncode
-    sys.stdout.write(salida)
-    lineas = [l.strip() for l in salida.splitlines() if l.strip()]
-    if rc not in DICE:
+    rc = child.returncode
+    sys.stdout.write(output)
+    lines = [l.strip() for l in output.splitlines() if l.strip()]
+    if rc not in SAYS:
         return f"no se pudo ejecutar (salió con {rc})"
-    if not lineas or lineas[-1] != "RESULTADO: " + DICE[rc]:
-        return f"no se pudo ejecutar (salió con {rc} sin su línea «RESULTADO: {DICE[rc]}»)"
-    return DICE[rc]
+    if not lines or lines[-1] != "RESULTADO: " + SAYS[rc]:
+        return f"no se pudo ejecutar (salió con {rc} sin su línea «RESULTADO: {SAYS[rc]}»)"
+    return SAYS[rc]
 
 
-def archivos_del_control(args):
-    """El corredor propio del control: una línea PASA, FALLA o NO_CORRIO por archivo, y 0 si pudo correrlos."""
+def control_files(args):
+    """The control's own runner: one PASA, FALLA or NO_CORRIO line per file, and 0 if it could run them."""
     for a in args:
         f = pathlib.Path(a)
-        es_prueba = (f.is_file() and f.resolve().parent == AQUI and f.suffix == ".py"
+        is_test = (f.is_file() and f.resolve().parent == HERE and f.suffix == ".py"
                      and re.match(r"[A-Za-z]+[0-9]+[A-Za-z]?_.", f.name) is not None)
-        if not es_prueba:
-            print(f"== {a}: no es un archivo de prueba de {AQUI.name}/ (<pieza>_<nombre>.py)")
+        if not is_test:
+            print(f"== {a}: no es un archivo de prueba de {HERE.name}/ (<pieza>_<nombre>.py)")
             print(f"NO_CORRIO {a}")
             continue
         print(f"== {a}", flush=True)
-        r = ejecutar(f)
+        r = run_file(f)
         print("   " + r)
         print(("PASA " if r == "pasa" else "FALLA " if r == "falla" else "NO_CORRIO ") + a, flush=True)
     return 0
 
 
-def _fin(pasan, fallan, saltadas, rc):
-    print(f"{pasan} pasan · {fallan} fallan · {saltadas} saltadas")
+def _end(passed, failed, skipped, rc):
+    print(f"{passed} pasan · {failed} fallan · {skipped} saltadas")
     return rc
 
 
 def main(args):
     if not args:
         print(__doc__.strip().split("\n\n")[1])
-        return _fin(0, 0, 0, 2)
+        return _end(0, 0, 0, 2)
     if any(a.endswith(".py") for a in args):
-        return archivos_del_control(args)
-    piezas = []
+        return control_files(args)
+    pieces = []
     for a in args:
         if not re.fullmatch(r"[A-Za-z]+[0-9]+[A-Za-z]?", a):
             print(f"«{a}» no es un identificador de pieza (P01).")
-            return _fin(0, 0, 0, 2)
+            return _end(0, 0, 0, 2)
         p = re.sub(r"[a-z]+(?=[0-9])", lambda m: m.group(0).upper(), a)
         p = p[:-1] + p[-1].lower() if p[-1].isalpha() else p
-        if p not in piezas:
-            piezas.append(p)
-    pasan = fallan = saltadas = 0
-    mal, piezas_fallan, piezas_saltadas, rotas = False, [], [], []
-    for pieza in piezas:
-        archivos = sorted(p for p in AQUI.iterdir()   # sin mayúsculas, como el control: p05_x.py es de P05
-                          if p.is_file() and p.suffix == ".py" and p.name.lower().startswith(pieza.lower() + "_"))
-        if not archivos:
-            print(f"== {pieza}: no hay ningún archivo {pieza}_*.py en {AQUI.name}/")
-            mal = True
+        if p not in pieces:
+            pieces.append(p)
+    passed = failed = skipped = 0
+    broken, failing_pieces, skipped_pieces, unrunnable = False, [], [], []
+    for piece in pieces:
+        files = sorted(p for p in HERE.iterdir()   # case-insensitive, like the control: p05_x.py is P05's
+                          if p.is_file() and p.suffix == ".py" and p.name.lower().startswith(piece.lower() + "_"))
+        if not files:
+            print(f"== {piece}: no hay ningún archivo {piece}_*.py en {HERE.name}/")
+            broken = True
             continue
-        for f in archivos:
-            print(f"== {pieza} · {f.name}", flush=True)
-            r = ejecutar(f)
+        for f in files:
+            print(f"== {piece} · {f.name}", flush=True)
+            r = run_file(f)
             if r == "pasa":
-                pasan += 1
+                passed += 1
             elif r == "falla":
-                fallan += 1
-                if pieza not in piezas_fallan:
-                    piezas_fallan.append(pieza)
+                failed += 1
+                if piece not in failing_pieces:
+                    failing_pieces.append(piece)
             elif r == "saltada":
-                saltadas += 1
-                if pieza not in piezas_saltadas:
-                    piezas_saltadas.append(pieza)
+                skipped += 1
+                if piece not in skipped_pieces:
+                    skipped_pieces.append(piece)
             else:
-                mal = True
-                rotas.append(f.name)
+                broken = True
+                unrunnable.append(f.name)
             print("   " + r)
     print()
-    print("Piezas que fallan: " + (", ".join(piezas_fallan) if piezas_fallan else "ninguna"))
-    if piezas_saltadas:
-        print("Piezas con pruebas saltadas: " + ", ".join(piezas_saltadas))
-    if rotas:
-        print("No se pudieron ejecutar: " + ", ".join(rotas))
-    return _fin(pasan, fallan, saltadas, 2 if mal else 1 if (fallan or saltadas) else 0)
+    print("Piezas que fallan: " + (", ".join(failing_pieces) if failing_pieces else "ninguna"))
+    if skipped_pieces:
+        print("Piezas con pruebas saltadas: " + ", ".join(skipped_pieces))
+    if unrunnable:
+        print("No se pudieron ejecutar: " + ", ".join(unrunnable))
+    return _end(passed, failed, skipped, 2 if broken else 1 if (failed or skipped) else 0)
 
 
 if __name__ == "__main__":
