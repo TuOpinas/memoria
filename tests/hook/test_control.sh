@@ -24,6 +24,7 @@ linked='{"type":"user","isMeta":true,"message":{"role":"user","content":"<system
 edited='{"type":"attachment","attachment":{"type":"edited_text_file","snippet":"MARCA=\x27[memoria-apertura]\x27"}}'
 writes_marker='{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","name":"Write","input":{"content":"[memoria-apertura] … === METODO (primera línea)"}}]}}'
 task='{"type":"user","message":{"role":"user","content":"Pon al día el tablero (completo) de la carpeta de memoria de TuOpinas. Trabaja en español."}}'
+task_en='{"type":"user","message":{"role":"user","content":"Update the board (completo) of the memory folder of TuOpinas. Work in Spanish."}}'
 conv() { local f="$tmp/$1.jsonl"; shift; printf '%s\n' "$@" > "$f"; echo "$f"; }
 run() { # run <HOME> <transcript> [stop_hook_active] [last_assistant_message]: each transcript is a conversation (its name, the session_id)
   printf '{"session_id":"%s","transcript_path":"%s","hook_event_name":"Stop","stop_hook_active":%s,"last_assistant_message":"%s"}' "$(basename "$2" .jsonl)" "$2" "${3:-false}" "${4:-Respuesta.}" \
@@ -54,6 +55,7 @@ run "$tmp/home-memory" "$(conv e5 "$question" "$answer")" false 'Memoria de trab
 f="$(conv f "$question" "$answer")"; run "$tmp/home-memory" "$f"; run "$tmp/home-memory" "$f"; silent; ok $? "it reminds only once per conversation"
 run "$tmp/home-memory" "$(conv g "$question" "$writes_marker" "$code" "$edited" "$answer")"; reminds; ok $? "showing, writing or editing the plugin's code counts neither as an opening nor as a reminder"
 run "$tmp/home-memory" "$(conv t "$linked" "$task" "$answer")"; silent; ok $? "in the board's update it says nothing, even if the linked-computer notice comes first"
+run "$tmp/home-memory" "$(conv t2 "$linked" "$task_en" "$answer")"; silent; ok $? "nor with the task's prompt of 2.0.0, in English"
 reads_task='{"type":"user","message":{"role":"user","content":[{"tool_use_id":"t9","type":"tool_result","content":"Pon al día el tablero ({{MODO}}) de la carpeta de memoria de {{ORGANIZACION}}."}]}}'
 run "$tmp/home-memory" "$(conv t2 "$question" "$reads_task" "$answer")"; reminds; ok $? "reading the board task's prompt (when setting it up) is not mistaken for the task"
 run "$tmp/home-empty" "$(conv d2 "$picked" "$looks" "$answer")"; silent; ok $? "in the cloud, if Claude already looked at the folders and did not open, there is no memory: it says nothing"

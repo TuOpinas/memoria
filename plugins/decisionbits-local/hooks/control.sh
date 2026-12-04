@@ -37,7 +37,7 @@ STAMPS="${STAMPS%/}/memoria-control"
 grep -Eq '"type":"tool_result","content":("|\[\{"type":"text","text":")=== (METHOD \(first l|METODO \(primera l)' "$T" && exit 0
 # 3. the board's update: its prompt, as the person's message (in a session linked to the computer,
 #    the first user line is a system notice, not the prompt; reading task-prompt.md does not count)
-grep '"type":"user"' "$T" | grep -v '"tool_result"' | grep -Eq '"(content|text)":"Pon al día el tablero \(' && exit 0
+grep '"type":"user"' "$T" | grep -v '"tool_result"' | grep -Eq '"(content|text)":"(Update the board|Pon al día el tablero) \(' && exit 0
 
 # 1. there are connected folders
 LOCAL_ROOT=""
