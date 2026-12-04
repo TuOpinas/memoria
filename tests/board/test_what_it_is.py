@@ -76,13 +76,13 @@ print("Personas de fuera, como dato (1.22.4)")
 import ast, re
 _src = GV.read_text(encoding="utf-8"); _ns = {"re": re}
 for n in ast.parse(_src).body:
-    if any(isinstance(t, ast.Name) and t.id in ("_PART", "PERSONA_FUERA", "NO_PERSONA", "NOMBRES_COMO_VERBO", "COSA_SIEMPRE", "COSA_O_APELLIDO") for t in getattr(n, "targets", [])):
+    if any(isinstance(t, ast.Name) and t.id in ("_PART", "OUTSIDE_PERSON", "NOT_A_PERSON", "NAMES_LIKE_VERBS", "ALWAYS_THING", "THING_OR_SURNAME") for t in getattr(n, "targets", [])):
         exec(compile(ast.Module([n], []), str(GV), "exec"), _ns)
-_names = ("_PART", "PERSONA_FUERA", "NO_PERSONA")
+_names = ("_PART", "OUTSIDE_PERSON", "NOT_A_PERSON")
 for n in ast.parse(_src).body:
-    if isinstance(n, ast.FunctionDef) and n.name == "persona_fuera":
+    if isinstance(n, ast.FunctionDef) and n.name == "outside_person":
         exec(compile(ast.Module([n], []), str(GV), "exec"), _ns)
-pf = lambda t: [x["nombre"] for x in (_ns["persona_fuera"](m.group(1), m.group(2)) for m in _ns["PERSONA_FUERA"].finditer(t)) if x]
+pf = lambda t: [x["nombre"] for x in (_ns["outside_person"](m.group(1), m.group(2)) for m in _ns["OUTSIDE_PERSON"].finditer(t)) if x]
 ok(pf("Esperar la firma de Agustín Torres (Escuela Fácil) antes del viernes") == ["Agustín Torres"], "«Nombre Apellido (Organización)» es una persona de fuera")
 ok(pf("Migrar el Sistema Nuevo Contable antes del cierre") == [], "unas palabras con mayúscula no son una persona")
 ok(pf("Hablar con Ana María de la Fuente (Acme)") == ["Ana María de la Fuente"], "con partículas en el apellido")
@@ -96,18 +96,18 @@ ok(pf("Configurar Salesforce Service Cloud (Acme)") == [] and pf("Migrar a Googl
 ok(pf("Contratar Microsoft Dynamics (Acme)") == [] and pf("Instalar Zendesk Sell (Acme)") == [] and pf("Llamar a Jordi Sales (Editorial Club)") == ["Jordi Sales"] and pf("Esperar de Ana Bot (Acme)") == ["Ana Bot"], "un apellido que también es una palabra de producto sigue siendo persona, salvo justo detrás de un verbo (1.22.5)")
 ok(pf("Decidir los envíos a destiempo (Coordinador de Campo (Abril del Castillo y Juanjo, con Marco Herrero))") == [] and pf("Revisar con Ana Centeno (Acme, con Beto Prueba)") == [], "entre paréntesis va una organización, no una lista de personas (1.24)")
 ok(pf("Esperar la carta de Rosa Pérez (Secretaría de Hacienda y Crédito Público)") == ["Rosa Pérez"], "una organización con «y» en el nombre sigue siendo una organización (riesgos de la 1.24)")
-hecho = _ns.get("RE_HECHO")
+hecho = _ns.get("RE_DONE")
 if hecho is None:
     import re as _re
     for _l in GV.read_text(encoding="utf-8").split("\n"):
-        if _l.startswith(("_NO_SUJETO", "RE_HECHO", "RE_SIGUE_TAREA", "_PREFIJO", "NOMBRES_COMO_VERBO")): exec(_l, {"re": _re, **_ns}, _ns)
-    hecho = _ns["RE_HECHO"]
+        if _l.startswith(("_NOT_SUBJECT", "RE_DONE", "RE_TASK_FOLLOWS", "_PREFIX", "NAMES_LIKE_VERBS")): exec(_l, {"re": _re, **_ns}, _ns)
+    hecho = _ns["RE_DONE"]
 ok(bool(hecho.match("Juanjo activó el plan Odoo Estándar")) and bool(hecho.match("Agustín Torres firmó el acuerdo")) and bool(hecho.match("Se mandó la propuesta")), "una línea que cuenta lo que ya pasó se reconoce (1.24)")
 import re as _re2
 def es_hecho(x):   # como naturaleza(), sin la fecha
-    l_ = _ns["_PREFIJO"](x); w0 = (l_.split() or [""])[0].strip(",.;:")
-    inf = bool(_re2.fullmatch(r"[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+(?:ar|er|ir)(?:l[oa]s?|le|les|se)?", w0)) and w0 not in _ns["NOMBRES_COMO_VERBO"]
-    return not inf and bool(hecho.match(l_)) and not _ns["RE_SIGUE_TAREA"].search(l_)
+    l_ = _ns["_PREFIX"](x); w0 = (l_.split() or [""])[0].strip(",.;:")
+    inf = bool(_re2.fullmatch(r"[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+(?:ar|er|ir)(?:l[oa]s?|le|les|se)?", w0)) and w0 not in _ns["NAMES_LIKE_VERBS"]
+    return not inf and bool(hecho.match(l_)) and not _ns["RE_TASK_FOLLOWS"].search(l_)
 ok(es_hecho("Javier envió el acta") and es_hecho("Óscar Pérez firmó el NDA") and es_hecho("Luis Aguilar entregó el plan"), "un nombre que acaba como un infinitivo no impide reconocer un hecho (segunda vuelta de la 1.24)")
 ok(not es_hecho("Luis Mejía envió el contrato: revisarlo antes del 2026-11-03") and not es_hecho("Si Agustín aprobó la propuesta, mandar el contrato") and not es_hecho("Consultar buró de crédito") and not es_hecho("Ya se pidió el acceso; esperar respuesta de Ana Centeno (Acme)"), "lo que sigue con una tarea, va tras «si» o empieza por un infinitivo no es un hecho pasado (revisión de la 1.24)")
 ok(not hecho.match("Llamar a Ana Centeno") and not hecho.match("Ana Prueba pide a Beto el contrato") and not hecho.match("Esperar a que Salvador mande el acta"), "una tarea con infinitivo o en presente sigue siendo tarea")

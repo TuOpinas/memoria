@@ -14,9 +14,9 @@ from context_core import parse  # noqa: E402
 import common  # noqa: E402
 
 GEN = REPO / "plugins" / "decisionbits-local" / "skills" / "board" / "build_view.py"
-NAMES = ["fecha_valida", "fechas_en", "frontmatter", "seccion", "bullets", "clave_nombre", "_titulo", "cuentas",
-         "registro_personas", "persona", "nombres_de", "restringida_celda", "prioridades_area", "parse_decisiones",
-         "ref_decision", "parse_sesiones", "parse_indice_proyectos", "colaboran_en", "cuentas_de_nombres",
+NAMES = ["is_valid_date", "dates_in", "frontmatter", "section", "bullets", "clave_nombre", "_titulo", "cuentas",
+         "registro_personas", "persona", "nombres_de", "restringida_celda", "area_priorities", "parse_decisions",
+         "decision_ref", "parse_sessions", "parse_project_index", "colaboran_en", "cuentas_de_nombres",
          "altas_provisionales"]
 
 
@@ -65,21 +65,21 @@ class Parity(unittest.TestCase):
         for v, root in ROOTS.items():
             for f in files(root, "decisiones*.md"):
                 t = f.read_text(encoding="utf-8")
-                old, new = S["parse_decisiones"](t), parse.decisions(t)
+                old, new = S["parse_decisions"](t), parse.decisions(t)
                 with self.subTest(form=v, file=str(f.relative_to(root))):
                     self.assertEqual([(d["id"], d["fecha"], d["titulo"], d["decidio"], d["porque"], d["descartamos"],
                                        d["afecta"], d.get("tipo", "decision").replace("cuestionamiento", "challenge"),
                                        bool(d.get("por_confirmar"))) for d in old],
                                      [(d.id, d.date, d.title, d.decided_by, d.why, d.discarded, d.affects, d.kind,
                                        d.pending_confirmation) for d in new])
-                    self.assertEqual([S["ref_decision"](d.get("responde", ""))[0] and S["ref_decision"](d["responde"]) for d in old],
+                    self.assertEqual([S["decision_ref"](d.get("responde", ""))[0] and S["decision_ref"](d["responde"]) for d in old],
                                      [ref_tuple(d.responds_to) for d in new])
 
     def test_sessions(self):
         for v, root in ROOTS.items():
             for f in files(root, "sesiones*.md"):
                 t = f.read_text(encoding="utf-8")
-                old, new = S["parse_sesiones"](t), parse.sessions(t)
+                old, new = S["parse_sessions"](t), parse.sessions(t)
                 with self.subTest(form=v, file=str(f.relative_to(root))):
                     self.assertEqual([(e["n"], e["fecha"], e["titulo"], e["trabajamos"], e["avances"], e["pendiente"],
                                        e.get("quien", ""), e.get("escribio", []), e.get("publico", [])) for e in old],
@@ -90,11 +90,11 @@ class Parity(unittest.TestCase):
         for v, root in ROOTS.items():
             for f in files(root, "area.md"):
                 t = f.read_text(encoding="utf-8")
-                old, new = S["parse_indice_proyectos"](t), parse.project_index(t)
+                old, new = S["parse_project_index"](t), parse.project_index(t)
                 with self.subTest(form=v, file=str(f.relative_to(root))):
                     self.assertEqual({k: (x["descripcion"], {s: (e["descripcion"], e["actualizado"]) for s, e in x["entregables"].items()}, x["notas"]) for k, x in old.items()},
                                      {k: (x.description, {s: (e["description"], e["updated"]) for s, e in x.deliverables.items()}, x.notes) for k, x in new.items()})
-                    self.assertEqual(S["prioridades_area"](parse.frontmatter(t)[1]), parse.area_priorities(parse.frontmatter(t)[1]))
+                    self.assertEqual(S["area_priorities"](parse.frontmatter(t)[1]), parse.area_priorities(parse.frontmatter(t)[1]))
 
     def test_frontmatter(self):
         for v, root in ROOTS.items():
