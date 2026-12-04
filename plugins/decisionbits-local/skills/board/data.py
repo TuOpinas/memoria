@@ -155,7 +155,7 @@ def _options(args, names, flag_names):
         a = args[i]
         if a in names:
             if i + 1 >= len(args):
-                sys.exit(f"Falta el valor de {a}.")
+                sys.exit(f"{a} has no value.")
             vals[a] = args[i + 1]; i += 2; continue
         if a in flag_names:
             flags.add(a); i += 1; continue
@@ -163,17 +163,17 @@ def _options(args, names, flag_names):
         kind_ = k.split(":", 1)[0] if k.startswith(("detalle:", "proyectos:")) else None
         area = k.split(":", 1)[1] if kind_ else None
         if (k not in ("estado", "tablero", "propuestas", "detalle") and not (area and ID_VALIDO.match(area))) or not v:
-            sys.exit(f"No entiendo «{a}»: los archivos van como estado=<ruta>, tablero=<ruta>, propuestas=<ruta>, detalle:<área>=<ruta> "
-                     "y proyectos:<área>=<ruta> (uno por área, 1.24.2 y 1.24.4) o detalle=<ruta> (el único de un tablero de la 1.24.1).")
+            sys.exit(f"I do not understand «{a}»: the files go as estado=<path>, tablero=<path>, propuestas=<path>, detalle:<área>=<path> "
+                     "and proyectos:<área>=<path> (one per area, 1.24.2 and 1.24.4) or detalle=<path> (the only one of a 1.24.1 board).")
         name = f"{kind_}/{area}.json" if area else f"{k}.json"
         if area and v == "-":
             files.setdefault(f"{kind_}_areas", {})[area] = None     # read_file said «no file at»: the area has no file
             i += 1; continue
         if not pathlib.Path(v).exists():
-            sys.exit(f"No encuentro {v}: pasa la ruta donde la herramienta guardó datos/{name}.")
+            sys.exit(f"{v} not found: pass the path where the tool saved datos/{name}.")
         d = _json(v)
         if not isinstance(d, dict):
-            sys.exit(f"{v} no es el JSON de datos/{name}: vuelve a traerlo.")
+            sys.exit(f"{v} is not the JSON of datos/{name}: fetch it again.")
         if area:
             files.setdefault(f"{kind_}_areas", {})[area] = d
         else:
@@ -207,20 +207,20 @@ def base(work, args):
         docs, m = _lines(vals.get("--publicado")); bad += m
         _write(work / "publicado.json", [{"id": d["id"], "version": d["version"]} for d in docs])
         if bad:
-            sys.stderr.write(f"{bad} línea(s) de la base no se pudieron leer: vuelve a copiarlas tal cual, sin cambiar nada.\n")
+            sys.stderr.write(f"{bad} line(s) of the base could not be read: copy them again as they are, changing nothing.\n")
             sys.exit(2)
         return
     if not (files or "--sin-archivos" in flags):
-        sys.exit("Nada que armar: pasa estado=… o --primera-vez (paso 1a), o tablero=… detalle=… o --sin-archivos (paso e).")
+        sys.exit("Nothing to build: pass estado=… or --primera-vez (step 1a), or tablero=… detalle=… or --sin-archivos (step e).")
     # step e: what the regeneration published
     if not ((b / "meta" / "estado.json").exists() or (b / ".primera-vez").exists()):
-        sys.exit("Falta el paso 1a: corre antes «data.py base <trabajo> estado=…» (o --primera-vez).")
+        sys.exit("Step 1a is missing: run «data.py base <trabajo> estado=…» first (or --primera-vez).")
     if (b / ".primera-vez").exists() and files:
-        sys.exit("Es la primera vez (el tablero no tenía datos/estado.json): el paso e va con --sin-archivos.")
+        sys.exit("It is the first time (the board had no datos/estado.json): step e goes with --sin-archivos.")
     if not (b / ".primera-vez").exists() and "--sin-archivos" in flags:
-        sys.exit("El tablero tiene datos/estado.json: el paso e trae tablero.json y el detalle.")
+        sys.exit("The board has datos/estado.json: step e brings tablero.json and the detail.")
     if files and "tablero" not in files:
-        sys.exit("El paso e trae tablero=… y el detalle: detalle:<área>=… de cada área que tenga su archivo, o detalle=… si el tablero es de la 1.24.1.")
+        sys.exit("Step e brings tablero=… and the detail: detalle:<área>=… for each area that has its file, or detalle=… if the board is a 1.24.1 one.")
     if files:
         # the detail fetched has to be the one the board has: without one, the publication would take it as empty and the
         # page would lose the detail of that area's projects that did not change (review of 1.24.2)
@@ -230,17 +230,17 @@ def base(work, args):
         if isinstance(expected, list):
             missing = [a_ for a_ in expected if a_ not in brought]
             if missing:
-                sys.exit("Faltan detalles del paso e: " + ", ".join(f"detalle:{a_}=<ruta>" for a_ in missing) + " (los dice «data.py rutas»; "
-                         "si read_file dijo que uno no existe, pásalo como detalle:<área>=-).")
+                sys.exit("Step e lacks details: " + ", ".join(f"detalle:{a_}=<path>" for a_ in missing) + " («data.py rutas» lists them; "
+                         "if read_file said one does not exist, pass it as detalle:<área>=-).")
         elif "detalle" not in files:
-            sys.exit("Este tablero tiene aún el detalle de la 1.24.1: el paso e trae también detalle=<ruta de datos/detalle.json> (lo dice «data.py rutas»).")
+            sys.exit("This board still has the 1.24.1 detail: step e also brings detalle=<path of datos/detalle.json> («data.py rutas» says so).")
         # the projects, likewise since 1.24.4 (datos/proyectos/<área>.json); before, they went inside tablero.json
         expected_p = state_.get("proyectos_areas")
         if isinstance(expected_p, list):
             missing = [a_ for a_ in expected_p if a_ not in (files.get("proyectos_areas") or {})]
             if missing:
-                sys.exit("Faltan proyectos del paso e: " + ", ".join(f"proyectos:{a_}=<ruta>" for a_ in missing) + " (los dice «data.py rutas»; "
-                         "si read_file dijo que uno no existe, pásalo como proyectos:<área>=-).")
+                sys.exit("Step e lacks projects: " + ", ".join(f"proyectos:{a_}=<path>" for a_ in missing) + " («data.py rutas» lists them; "
+                         "if read_file said one does not exist, pass it as proyectos:<área>=-).")
     for x in FILE_COLS + ("detalle", "propuestas", "enfoque"):   # «propuestas»: what a run from before 2.0.0 left
         _clear(b / x)
     tab = dict(files.get("tablero") or {})
@@ -302,12 +302,12 @@ def split_view(txt, title):
     single-piece one (about 390 KB) does not fit in a run; the cover page does. The name carries the version so the browser does not
     serve the old code with a new cover page. Returns ({name: text}, version)."""
     if not txt.startswith("<title>Tablero</title>"):
-        sys.exit("view.html no empieza por <title>Tablero</title>: ¿es la del plugin?")
+        sys.exit("view.html does not start with <title>Tablero</title>: is it the plugin's?")
     m = re.search(r'const VERSION_TABLERO = "([0-9][0-9.]*)"', txt)
     i_st, f_st = txt.find("<style>\n"), txt.find("</style>")
     i_sc, f_sc = txt.find("<script>\n"), txt.rfind("</script>")
     if not m or min(i_st, f_st, i_sc, f_sc) < 0 or not (i_st < f_st < i_sc < f_sc) or txt.count("<script>") != 1:
-        sys.exit("view.html no tiene la forma esperada (un <style>, un <script> y VERSION_TABLERO): no la parto.")
+        sys.exit("view.html does not have the expected shape (one <style>, one <script> and VERSION_TABLERO): I do not split it.")
     ver = m.group(1)
     head = txt[:i_st].replace("<title>Tablero</title>", f"<title>{html.escape(title)}</title>", 1)
     body = txt[f_st + len("</style>"):i_sc]
@@ -331,7 +331,7 @@ def fonts(ver, dest):
     import shutil
     ns = sorted(f.name for f in FONTS.glob("*.woff2")) if FONTS.is_dir() else []
     if not ns or not (FONTS / "OFL.txt").is_file():
-        sys.exit(f"No están las fuentes del tablero en {FONTS}: el plugin está incompleto; no publico una página sin ellas.")
+        sys.exit(f"The board's fonts are not in {FONTS}: the plugin is incomplete; I do not publish a page without them.")
     d = pathlib.Path(dest) / f"fuentes-{ver}"
     d.mkdir(parents=True, exist_ok=True)
     out = []
@@ -345,18 +345,18 @@ def publish(work, args):
     work = pathlib.Path(work)
     vals, flags, opt_files = _options(args, ("--vista", "--portada", "--enfoque"), ())
     if vals.get("--vista") and vals.get("--portada"):
-        sys.exit("--vista ya lleva la portada: pasa solo una de las dos.")
+        sys.exit("--vista already carries the cover page: pass only one of the two.")
     if opt_files:
-        sys.exit("publicar no lleva archivos: se arman con «data.py base».")
+        sys.exit("publicar takes no files: they are built with «data.py base».")
     b, out_dir, pub = work / "base", work / "salida", work / "publicar"
     plan = _json(out_dir / "plan.json")
     if not isinstance(plan, dict):
-        sys.exit("Falta <trabajo>/salida/plan.json: corre antes upload_plan.py.")
+        sys.exit("<trabajo>/salida/plan.json is missing: run upload_plan.py first.")
     first = (b / ".primera-vez").exists()
     if not first and not (b / "meta" / "estado.json").exists():
-        sys.exit("Falta lo publicado: corre antes «data.py base <trabajo> estado=…» (o --primera-vez si el tablero no tiene archivos).")
+        sys.exit("What is published is missing: run «data.py base <trabajo> estado=…» first (or --primera-vez if the board has no files).")
     if first and not vals.get("--vista"):
-        sys.exit("La primera vez la página va con los datos: añade --vista <directorio de la skill>/view.html.")
+        sys.exit("The first time the page goes with the data: add --vista <skill directory>/view.html.")
     with_files = first or (b / ".con-archivos").exists()
     before = {"estado": None if first else _data(_json(b / "meta" / "estado.json")),
               "tablero": {**{c: _load(b, c) for c in FILE_COLS}, "enfoque": _data(_json(b / "enfoque" / "actual.json"))} if with_files else None,
@@ -368,7 +368,7 @@ def publish(work, args):
         col, doc, op = e.get("collection"), e.get("doc_id"), e.get("op")
         data = _data(_json(e["file_path"])) if e.get("file_path") else None
         if op in ("set", "update") and data is None:
-            sys.exit(f"No puedo leer {e.get('file_path')} ({col}/{doc}): vuelve a correr la generación.")
+            sys.exit(f"I cannot read {e.get('file_path')} ({col}/{doc}): run the generation again.")
         if col == "meta" and doc == "estado":
             state = dict(state, **data) if op == "update" else dict(data)
             continue
@@ -391,16 +391,16 @@ def publish(work, args):
         elif col == "enfoque":
             now["tablero"]["enfoque"] = None if op == "delete" else data
         else:
-            sys.exit(f"El plan trae una escritura que no sé hacer: {op} {col}/{doc}.")
+            sys.exit(f"The plan brings a write I do not know how to do: {op} {col}/{doc}.")
     if not_fetched:
-        sys.exit("El plan cambia " + ", ".join(not_fetched[:5]) + " sin que se hayan traído los archivos del tablero: es una regeneración, y lleva el paso e.")
+        sys.exit("The plan changes " + ", ".join(not_fetched[:5]) + " without the board's files having been fetched: it is a regeneration, and it needs step e.")
     focus = vals.get("--enfoque")
     if focus:
         if not with_files:
-            sys.exit("«Por dónde empezar» se renueva al regenerar, con los archivos traídos en el paso e.")
+            sys.exit("«Por dónde empezar» is renewed when regenerating, with the files fetched in step e.")
         e_ = _json(focus)
         if not isinstance(e_, dict) or not isinstance(e_.get("grupos"), list):
-            sys.exit(f"{focus} no tiene la forma de «Por dónde empezar» (falta «grupos»).")
+            sys.exit(f"{focus} does not have the shape of «Por dónde empezar» («grupos» is missing).")
         now["tablero"]["enfoque"] = e_
         h = _json(out_dir / "meta" / "estado-enfoque.json")
         if isinstance(h, dict) and h.get("huella_candidatos"):
@@ -493,7 +493,7 @@ def publish(work, args):
             files.insert(0, {"as": n, "path": str((pub / n).resolve())})
         prev_ver = page_version(before["estado"])
         if cover and prev_ver and prev_ver != ver:
-            sys.exit(f"La página publicada es la {prev_ver} y esta portada carga el código de la {ver}, que no está publicado: va con --vista.")
+            sys.exit(f"The published page is {prev_ver} and this cover page loads the code of {ver}, which is not published: it goes with --vista.")
         if view and prev_ver and prev_ver != ver:
             # the previous version's fonts, by the names of the current ones (removing what does not exist gives no error)
             remove += [f"vista-{prev_ver}.css", f"vista-{prev_ver}.js"] + [x["as"].replace(f"fuentes-{ver}/", f"fuentes-{prev_ver}/", 1)
@@ -524,19 +524,19 @@ def publish(work, args):
     too_big = [f"{k} ({v // 1024} KB)" for k, v in sizes.items() if v > READ_CAP]
     if not too_big and sum(sizes.values()) > READ_CAP:
         # each one fits, but step e fetches them together: it will be split into two or more calls (review of 1.24.2)
-        result["aviso_llamadas"] = f"Lo que trae el paso e suma {sum(sizes.values()) // 1024} KB: la siguiente regeneración lo trae en dos o más llamadas de read_file. No hace falta decirlo."
+        result["aviso_llamadas"] = f"What step e brings adds up to {sum(sizes.values()) // 1024} KB: the next regeneration fetches it in two or more read_file calls. No need to say so."
     no_detail = sorted(pid for pid in ((now["tablero"] or {}).get("proyectos") or {}) if str(pid).split("--", 1)[0] in set(prev_det.get("vacias") or [])
                        and pid not in (now["detalle"] or {})) if with_files and now["tablero"] else []
     no_projects = sorted(a_ for a_ in (prev_pro.get("vacias") or []) if a_ not in pro_a) if with_files else []
     if no_projects:
-        result["aviso_proyectos"] = ("Se quedan sin proyectos " + ", ".join(no_projects) + ": su área se pasó como proyectos:<área>=- y no se "
-                                     "regeneró ninguno. Si read_file no dijo que el archivo no existe, no publiques: repite desde el paso e con él.")
+        result["aviso_proyectos"] = ("Left without projects: " + ", ".join(no_projects) + ": their area was passed as proyectos:<área>=- and none "
+                                     "was regenerated. If read_file did not say the file does not exist, do not publish: repeat from step e with it.")
     if no_detail:
-        result["aviso_detalle"] = ("Se quedan sin detalle " + ", ".join(no_detail[:5]) + (" y más" if len(no_detail) > 5 else "") + ": su área se pasó como "
-                                   "detalle:<área>=- y no se regeneraron. Si read_file no dijo que el archivo no existe, no publiques: repite desde el paso e con él.")
+        result["aviso_detalle"] = ("Left without detail: " + ", ".join(no_detail[:5]) + (" and more" if len(no_detail) > 5 else "") + ": their area was passed as "
+                                   "detalle:<área>=- and they were not regenerated. If read_file did not say the file does not exist, do not publish: repeat from step e with it.")
     if too_big:
-        result["aviso"] = ("Pasa de 3,5 MB y la siguiente puesta al día puede no poder traerlo (read_file admite 4 MiB por "
-                           "llamada): " + ", ".join(too_big) + ". Dilo en el resumen: ese archivo es demasiado grande para traerlo, y hay que partirlo en la versión siguiente del plugin (avísalo a quien lo mantiene).")
+        result["aviso"] = ("Over 3.5 MB, and the next update may not be able to fetch it (read_file takes 4 MiB per "
+                           "call): " + ", ".join(too_big) + ". Say so in the summary: that file is too big to fetch, and it has to be split in the plugin's next version (tell whoever maintains it).")
     print(json.dumps(result, ensure_ascii=False, indent=1))
 
 
@@ -552,7 +552,7 @@ def paths(work):
     area «detalle_areas» lists; without that key (a 1.24.1 board), the single detalle.json."""
     st = _data(_json(pathlib.Path(work) / "base" / "meta" / "estado.json"))
     if not isinstance(st, dict):
-        sys.exit("Falta el paso 1a (o es la primera vez, que no trae nada: --sin-archivos).")
+        sys.exit("Step 1a is missing (or it is the first time, which brings nothing: --sin-archivos).")
     det, pro = st.get("detalle_areas"), st.get("proyectos_areas")
     r = (["datos/tablero.json"]
          + ([f"datos/proyectos/{a}.json" for a in pro if ID_VALIDO.match(str(a))] if isinstance(pro, list) else [])
@@ -594,13 +594,13 @@ def split_page(state_json, view, dest):
     page's new version (so the runs without the connector go on by themselves) and prints «archivos» and «titulo»."""
     e = _data(_json(pathlib.Path(state_json)))
     if not isinstance(e, dict):
-        sys.exit(f"No puedo leer {state_json} como datos/estado.json del tablero.")
+        sys.exit(f"I cannot read {state_json} as the board's datos/estado.json.")
     if not e.get("organizacion") or not e.get("version_tablero"):
-        sys.exit(f"{state_json} no trae organizacion ni version_tablero: no parece el estado.json de un tablero; no lo parto.")
+        sys.exit(f"{state_json} brings neither organizacion nor version_tablero: it does not look like a board's estado.json; I do not split it.")
     d = pathlib.Path(dest)
     if not str(dest).strip() or not d.is_absolute() or d.resolve() in [pathlib.Path.cwd().resolve(), *pathlib.Path.cwd().resolve().parents] \
             or d.resolve() == pathlib.Path.home().resolve() or len(d.resolve().parts) < 3:
-        sys.exit(f"El directorio de salida tiene que ser uno nuevo, con ruta absoluta, como <scratchpad>/partir (no «{dest}»): se vacía antes de escribir.")
+        sys.exit(f"The output directory has to be a new one, with an absolute path, like <scratchpad>/partir (not «{dest}»): it is emptied before writing.")
     if _num(page_version(e)) >= (1, 24, 5):
         print(json.dumps({"partida": True}))
         return
@@ -653,10 +653,10 @@ def prompt(live, template, slots_file):
         p = pathlib.Path(template).read_text(encoding="utf-8")
         h = json.loads(pathlib.Path(slots_file).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        print(f"ERROR: no se pudo leer {getattr(e, 'filename', None) or e}", file=sys.stderr)
+        print(f"ERROR: could not read {getattr(e, 'filename', None) or e}", file=sys.stderr)
         sys.exit(2)
     if not isinstance(h, dict) or not all(isinstance(h.get(k), str) and h.get(k) for k in SLOTS):
-        print(f"ERROR: {slots_file} no trae los cuatro huecos ({', '.join(SLOTS)})", file=sys.stderr)
+        print(f"ERROR: {slots_file} does not bring the four slots ({', '.join(SLOTS)})", file=sys.stderr)
         sys.exit(2)
     for k in SLOTS:
         p = p.replace("{{" + k + "}}", h[k])
@@ -665,7 +665,7 @@ def prompt(live, template, slots_file):
         print("false")
         return
     n = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-    print(f"difiere en la línea {n + 1}: tarea «{a[n] if n < len(a) else ''}» · plugin «{b[n] if n < len(b) else ''}»", file=sys.stderr)
+    print(f"differs at line {n + 1}: task «{a[n] if n < len(a) else ''}» · plugin «{b[n] if n < len(b) else ''}»", file=sys.stderr)
     print("true")
 
 
@@ -686,7 +686,7 @@ def main():
     elif len(a) == 4 and a[0] == "prompt":
         prompt(*a[1:])
     elif a and a[0] == "prompt":
-        print("ERROR: data.py prompt <prompt de la tarea> <task-prompt.md> <huecos.json>", file=sys.stderr)
+        print("ERROR: data.py prompt <the task's prompt> <task-prompt.md> <huecos.json>", file=sys.stderr)
         sys.exit(2)
     elif len(a) == 5 and a[0] == "pagina" and a[3] == "--titulo":
         page(a[1], a[2], a[4])

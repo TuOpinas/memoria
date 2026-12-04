@@ -82,13 +82,13 @@ if not (ROOT / "guia.md").exists() and "--desde-inventario" not in sys.argv:
     if len(_cand) == 1:
         ROOT = _cand[0]; sys.argv[1] = str(ROOT)
 if not (ROOT / "guia.md").exists():
-    print(f"ERROR: {ROOT} no es la raíz: no tiene guia.md en su primer nivel. " + ("Vuelve a traer guia.md a la copia con device_stage_files." if "--desde-inventario" in sys.argv else "Pasa la carpeta de `ls $HOME/mnt/` que lo tiene."), file=sys.stderr)
+    print(f"ERROR: {ROOT} is not the root: it has no guia.md at its first level. " + ("Bring guia.md back to the copy with device_stage_files." if "--desde-inventario" in sys.argv else "Pass the folder of `ls $HOME/mnt/` that has it."), file=sys.stderr)
     sys.exit(2)
 try:
     with open(ROOT / "guia.md", encoding="utf-8-sig") as _g:
         _g.read(1)
 except OSError as _e:
-    print(f"ERROR: guia.md de {ROOT} no se deja leer ({_e.strerror or _e}): si vive en Drive, puede no estar descargado todavía. No se sigue.", file=sys.stderr)
+    print(f"ERROR: guia.md of {ROOT} cannot be read ({_e.strerror or _e}): if it lives in Drive, it may not be downloaded yet. Not going on.", file=sys.stderr)
     sys.exit(2)
 ZONE_WARNING = None
 def time_zone(root, default="America/Mexico_City"):
@@ -149,13 +149,13 @@ if _plugin_line is not None:
     except OSError:
         _root_line = ""
     vr, hr = _vh(_root_line); vp, hp = _vh(_plugin_line)
-    _t = lambda v: ".".join(map(str, v)) if v else "sin versión"
-    if not vp: verdict = "SIN VEREDICTO: la línea del plugin no trae versión"
-    elif not vr or vp > vr or (vp == vr and not hr): verdict = "RAIZ ATRASADA: se copia el metodo.md del plugin"
-    elif vp < vr: verdict = "PLUGIN ATRASADO: no se copia nada"
-    elif hr == hp: verdict = "AL DIA"
-    else: verdict = "MISMA VERSION, HUELLA DISTINTA: no se toca"
-    print(f"{verdict} (raíz {_t(vr)}, plugin {_t(vp)})")
+    _t = lambda v: ".".join(map(str, v)) if v else "no version"
+    if not vp: verdict = "NO VERDICT: the plugin's line carries no version"
+    elif not vr or vp > vr or (vp == vr and not hr): verdict = "ROOT BEHIND: the plugin's metodo.md is copied"
+    elif vp < vr: verdict = "PLUGIN BEHIND: nothing is copied"
+    elif hr == hp: verdict = "UP TO DATE"
+    else: verdict = "SAME VERSION, DIFFERENT FINGERPRINT: not touched"
+    print(f"{verdict} (root {_t(vr)}, plugin {_t(vp)})")
     sys.exit(0)
 # first step: inventory only, with no output folder; second step: the root is a copy and the rest comes from the inventory
 INVENTORY = "--inventario" in sys.argv
@@ -163,7 +163,7 @@ NO_DATES = "--sin-fechas" in sys.argv
 _inv_path = _arg("--desde-inventario")
 INV = json.loads(pathlib.Path(_inv_path).read_text(encoding="utf-8")) if _inv_path else None
 if INV is not None and INV.get("formato") != 1:
-    sys.exit("El inventario no es de este generador (formato distinto de 1): vuelve a sacarlo en la computadora con esta misma versión.")
+    sys.exit("The inventory is not this generator's (a format other than 1): take it again on the computer with this same version.")
 OUT = None if INVENTORY else pathlib.Path(sys.argv[2])
 TASK = _arg("--tarea")
 # a task with no schedule only runs from the button: the board does not expect to be updated every morning
@@ -174,7 +174,7 @@ PLUGIN_VERSION = _arg("--version")
 # every version forced rereading the whole folder). Raise it as soon as what comes out for a project or an area changes.
 FORMATO_DATOS = "13"   # 2.0.0 (reading of F13): each piece's pull request and the design with sections in English; 2.0.0 (P61): a development project brings «Qué es», its prototypes and its phases, without drawings; 2.0.0 (P59): no premises or challenges; 1.32.3: «base» delivered in the drawings; 1.32.0: the state of each box, «Recurso» in the infrastructure and point 4 unreviewed; 1.31.2: the drawing's warnings say «Arquitectura técnica»; 1.30.0: the plan by state, the data by groups and the system of the Desarrollo tab; 1.29.1: «En corto», the role of each box, the base and the hours of the Desarrollo tab; 1.29.0: the walkthrough, the verbs and the counts of the Desarrollo tab; 1.28.0: the mark and the Desarrollo tab of a development project; 1.26.8: the maintenance fixes go apart from the sessions; 1.25.3: «Acceso: Restringidas» is read as restricted
 # --lineas: the inventory comes out in lines (inventory, how many files, their paths) to read it without another call.
-# --si-cambia <fingerprint>: if the root's fingerprint matches, it only prints «AL DIA» and nothing needs to be brought.
+# --si-cambia <fingerprint>: if the root's fingerprint matches, it only prints «UP TO DATE» and nothing needs to be brought.
 # --sin-cambios <h1,h2,…>: the project fingerprints saved by the last update (meta/estado «huellas»). A project
 # whose fingerprint is on the list has not changed: the inventory does not ask for its files and marks it in «reusar», and generation
 # takes its document from the base (--previos) instead of redoing it. The same with the folders outside the memory.
@@ -740,7 +740,7 @@ def workshop_of(folder):
         if rel(folder) in (INV.get("taller_reusar") or []):
             det_ = _from_base("detalle", rel(folder).replace("/", "--")) if PREVIOUS else None
             if not isinstance(det_, dict):
-                sys.stderr.write(f"A la base le falta el detalle de {rel(folder)}, que el inventario pidió reutilizar para su taller: vuelve al inventario sin --taller-igual.\n")
+                sys.stderr.write(f"The base lacks the detail of {rel(folder)}, which the inventory asked to reuse for its workshop: run the inventory again without --taller-igual.\n")
                 sys.exit(5)
             # without what is computed when crossing the piece with the steps and the decisions: it is computed again (review 1.22.5)
             return [{k: v for k, v in pz.items() if k not in ("tipo", "pasos", "decisiones_despues", "ultima_decision_despues", "citada")}
@@ -1254,7 +1254,7 @@ def inventory_instant():
             # never in the future: an instant ahead would erase the marks of the closes that arrive later
             return min(t.astimezone(TZ), now).isoformat(timespec="minutes")
         except (OSError, ValueError, AttributeError, TypeError):
-            print(f"--instante no se pudo leer ({v!r}): se usa la hora de ahora, y un cierre que llegó durante el listado puede quedar por detrás de «sincronizado»", file=sys.stderr)
+            print(f"--instante could not be read ({v!r}): the current time is used, and a close that arrived during the listing may be left behind «sincronizado»", file=sys.stderr)
     return now.isoformat(timespec="minutes")
 
 
@@ -1389,7 +1389,7 @@ if INVENTORY:
     if IF_CHANGED and IF_CHANGED == inv["huella_raiz"]:
         # up to date: the second line is the instant of this check in the organization's zone, which the update
         # leaves as «sincronizado» (upload_plan.py --cierre); so no model writes a time
-        print("AL DIA")
+        print("UP TO DATE")
         print(inv["instante"])      # when the folder started being looked at: a close that arrives during the scan is not left behind
         sys.exit(0)
     if LINES:
@@ -1403,7 +1403,7 @@ if INVENTORY:
 # ---------- second step: the copy has to be exactly that of «leer» ----------
 if INV is not None:
     if INV.get("sello") != seal(INV):
-        sys.stderr.write("El inventario no llegó entero o se copió con algún cambio: vuelve a escribir la primera línea del paso del inventario, tal cual.\n")
+        sys.stderr.write("The inventory did not arrive whole or was copied with some change: write the first line of the inventory step again, as it is.\n")
         sys.exit(4)
     _copied = {}
     for root_, dirs, files in os.walk(ROOT):
@@ -1412,8 +1412,8 @@ if INV is not None:
             if not f.startswith("."):
                 _copied[rel(os.path.join(root_, f))] = os.path.getsize(os.path.join(root_, f))
     if copy_fingerprint(_copied) != INV.get("huella_leer"):
-        sys.stderr.write(f"La copia no coincide con el inventario: trae {len(_copied)} archivos y el inventario pide {INV.get('archivos_leer')}, "
-                         "o alguno llegó con otro tamaño. Espera unos segundos y repite; si sigue, vacía la carpeta de la copia y vuelve a traer los archivos.\n")
+        sys.stderr.write(f"The copy does not match the inventory: it brings {len(_copied)} files and the inventory asks for {INV.get('archivos_leer')}, "
+                         "or one arrived with another size. Wait a few seconds and repeat; if it goes on, empty the copy's folder and bring the files again.\n")
         sys.exit(3)
 
 # ---------- what is reused from the base: projects and loose folders that did not change since the last update ----------
@@ -1466,8 +1466,8 @@ if REUSE or (INV is not None and INV.get("fuera_reusar")):
     if INV.get("fuera_reusar") and not (isinstance(est_, dict) and isinstance(est_.get("fuera"), list)):
         missing.append("meta/estado (fuera)")
     if missing:
-        sys.stderr.write("La base no tiene lo que el inventario pide reutilizar (" + ", ".join(missing[:5]) + "): "
-                         "vuelve a sacar el inventario sin --sin-cambios y trae todo lo que pida.\n")
+        sys.stderr.write("The base does not have what the inventory asks to reuse (" + ", ".join(missing[:5]) + "): "
+                         "take the inventory again without --sin-cambios and bring everything it asks for.\n")
         sys.exit(5)
     PREVIOUS_OUTSIDE = est_.get("fuera") if INV.get("fuera_reusar") else None
 
@@ -2119,4 +2119,4 @@ for col, items in docs.items():
 (OUT / "meta").mkdir(parents=True, exist_ok=True)
 (OUT / "meta" / "enfoque-candidatos.json").write_text(json.dumps(focus_candidates, ensure_ascii=False, indent=1), encoding="utf-8")
 (OUT / "indice.json").write_text(json.dumps(file_index, ensure_ascii=False, indent=1), encoding="utf-8")
-print(f"{len(docs['areas'])} áreas, {len(docs['proyectos'])} proyectos, snapshot {TODAY}")
+print(f"{len(docs['areas'])} areas, {len(docs['proyectos'])} projects, snapshot {TODAY}")

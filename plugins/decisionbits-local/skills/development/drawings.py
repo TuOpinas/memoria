@@ -71,15 +71,15 @@ def pages(root, project):
     """{file: data} of the two pages, or (None, why)."""
     pmd = resolver(root, f"{project}/proyecto.md")   # a closed project is found in `_ARCHIVO` (fix 9 of F13's review)
     if not pmd.is_file():
-        return None, f"no está {project}/proyecto.md en la raíz"
+        return None, f"{project}/proyecto.md is not in the root"
     text = pmd.read_text(encoding="utf-8")
     sec = development_section(text, project)
     if not sec.found:
-        return None, f"{project} no tiene la sección «Desarrollo»: no es un proyecto de desarrollo"
+        return None, f"{project} has no «Desarrollo» section: it is not a development project"
     view = drawings_view(sec, _read(root))
     if view["diseno"] is None:
-        return None, ("ni el diseño ni la arquitectura tienen «Datos», «Componentes» ni «Infraestructura»: no hay qué dibujar; "
-                      "genera antes la arquitectura")
+        return None, ("neither the design nor the architecture has «Datos», «Componentes» or «Infraestructura»: there is nothing to draw; "
+                      "generate the architecture first")
     d, common = view["diseno"], {"proyecto": project.replace("/", "--"), "proyecto_nombre": _name(text, project),
                                  "generado": view["actualizado"] or datetime.date.today().isoformat(), "fuentes": view["fuentes"]}
     out = {}
@@ -109,19 +109,19 @@ def html(data):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Escribe el modelo de datos y la arquitectura de un proyecto de desarrollo "
-                                             "como dos páginas, junto a su arquitectura.")
+    ap = argparse.ArgumentParser(description="Writes the data model and the architecture of a development project "
+                                             "as two pages, beside its architecture.")
     ap.add_argument("raiz")
-    ap.add_argument("proyecto", help="area/proyecto")
-    ap.add_argument("--datos", action="store_true", help="imprime los datos de las dos páginas en JSON y no escribe nada")
+    ap.add_argument("proyecto", help="area/project")
+    ap.add_argument("--datos", action="store_true", help="prints the data of the two pages as JSON and writes nothing")
     a = ap.parse_args(argv)
     root, project = pathlib.Path(a.raiz), a.proyecto.strip("/")
     if not root.is_dir():
-        print(f"No encuentro la raíz {root}.", file=sys.stderr)
+        print(f"Root {root} not found.", file=sys.stderr)
         return 2
     out, why = pages(root, project)
     if out is None:
-        print(f"No escribí las páginas: {why}.", file=sys.stderr)
+        print(f"The pages were not written: {why}.", file=sys.stderr)
         return 2
     if a.datos:
         print(json.dumps({pathlib.PurePosixPath(p).stem: d for p, d in out.items()}, ensure_ascii=False, indent=1))

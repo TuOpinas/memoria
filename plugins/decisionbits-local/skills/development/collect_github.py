@@ -460,14 +460,14 @@ def collect(repo, since, audit, limit):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Lee de GitHub lo que pide la auditoría.")
+    ap = argparse.ArgumentParser(description="Reads from GitHub what the audit asks for.")
     ap.add_argument("repo")
     ap.add_argument("--desde", required=True)
     ap.add_argument("--auditoria", action="store_true")
-    ap.add_argument("--paginas", type=int, default=10, help="límite de páginas de 100 por lista (10)")
+    ap.add_argument("--paginas", type=int, default=10, help="limit of pages of 100 per list (10)")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", a.repo) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", a.desde):
-        sys.stderr.write("uso: collect_github.py <owner/repo> --desde AAAA-MM-DD [--auditoria] [--paginas N]\n")
+        sys.stderr.write("usage: collect_github.py <owner/repo> --desde YYYY-MM-DD [--auditoria] [--paginas N]\n")
         return 2
     d = collect(a.repo, a.desde, a.auditoria, max(1, a.paginas))
     sys.stdout.write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")

@@ -86,7 +86,7 @@ def in_root(root, rel):
     base = root.resolve()
     p = (root / rel).resolve()
     if p != base and base not in p.parents:
-        raise Failure(f"«{rel}» sale de la raíz: no se lee ni se escribe fuera de ella")
+        raise Failure(f"«{rel}» leaves the root: nothing is read or written outside it")
     return root / rel
 
 
@@ -111,7 +111,7 @@ def check_in_copy(root, rel):
     if mir is None or not mir.es_copia(root):
         return
     if mir.existe(root, rel) and not (root / rel).is_file():
-        raise Failure(f"«{rel}» existe en la carpeta pero no está en la copia: tráelo con device_stage_files y repite")
+        raise Failure(f"«{rel}» exists in the folder but is not in the copy: bring it with device_stage_files and repeat")
 
 
 def today(root):
@@ -137,10 +137,10 @@ def section(root, project):
     """The project's «Desarrollo» section, with its fixed paths (context_core.development_section)."""
     source = read(root / project / "proyecto.md")
     if source is None:
-        raise Failure(f"no se puede leer {project}/proyecto.md en {root}")
+        raise Failure(f"cannot read {project}/proyecto.md in {root}")
     sec = development_section(source, project)
     if not sec.found:
-        raise Failure(f"{project}/proyecto.md no tiene la sección «## Desarrollo»: no es un proyecto de desarrollo")
+        raise Failure(f"{project}/proyecto.md has no «## Desarrollo» section: it is not a development project")
     return sec
 
 
@@ -157,7 +157,7 @@ def load_plan(root, sec):
         check_in_copy(root, rel)
     source = read(in_root(root, rel)) if rel else None
     if source is None:
-        raise Failure(f"no se puede leer el plan ({rel or 'la sección no lo nombra'})")
+        raise Failure(f"cannot read the plan ({rel or 'the section does not name it'})")
     plan, _ = read_plan(source)
     notes = phase_notes(source)
     phases = [dict(f, estado=fold((notes.get(f["id"]) or {}).get("estado", ""))) for f in plan["fases"]]
@@ -447,9 +447,9 @@ def main(argv=None):
     else:
         sys.stdout.write(r["texto"])
         if a.save:
-            sys.stdout.write(f"\nGuardado en {r['ruta']}.\n" if r["guardada"] else "\nNo se guardó: falta leer algo.\n")
+            sys.stdout.write(f"\nSaved in {r['ruta']}.\n" if r["guardada"] else "\nNot saved: something is left to read.\n")
             if r.get("archivado"):
-                sys.stdout.write(f"Las entradas anteriores pasaron enteras a {r['archivado']}.\n")
+                sys.stdout.write(f"The earlier entries went whole to {r['archivado']}.\n")
     return 0 if r["completa"] else 3
 
 

@@ -41,7 +41,7 @@ copia="$tmp/repo/plugins/decisionbits-local"
 sed -i.bak 's/^Antes de guardar algo/Antes de guardar nada/' "$copia/skills/conventions/setup.md"
 roto="$(CLAUDE_PLUGIN_ROOT="$copia" bash "$copia/hooks/start.sh")"
 [ -z "$roto" ]; ok $? "con el bloque roto el hook no inyecta nada (y release.sh lo detecta antes de publicar)"
-( cd "$copia" && bash release.sh 9.9.9 >/dev/null 2>"$tmp/err" ); grep -q 'no inyecta el bloque' "$tmp/err"; ok $? "release.sh se niega a publicar con el bloque roto, sin pedir informe de revisión (2.0.0, camino ligero)"
+( cd "$copia" && bash release.sh 9.9.9 >/dev/null 2>"$tmp/err" ); grep -q 'does not inject the instructions block' "$tmp/err"; ok $? "release.sh se niega a publicar con el bloque roto, sin pedir informe de revisión (2.0.0, camino ligero)"
 ( cd "$copia" && bash release.sh 9.9.9 --revisada x.md >/dev/null 2>"$tmp/err2" ); ! grep -q 'Falta la revisión de calidad' "$tmp/err2"; ok $? "y ya no pide la revisión de calidad: va en el pull request"
 rm -rf "$tmp"
 echo; if [ "$fallos" = 0 ]; then echo "Todo bien."; else echo "$fallos fallo(s)."; exit 1; fi

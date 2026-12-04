@@ -89,10 +89,10 @@ def load_data(paths):
         try:
             d = json.loads(pathlib.Path(r).read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
-            raise S.Failure(f"no se pueden leer los datos de {r}: {e}")
+            raise S.Failure(f"cannot read the data of {r}: {e}")
         for x in (d if isinstance(d, list) else [d]):
             if not isinstance(x, dict) or not x.get("repo"):
-                raise S.Failure(f"{r} no es la salida de collect_github.py")
+                raise S.Failure(f"{r} is not the output of collect_github.py")
             out.append(x)
     return out
 
@@ -414,7 +414,7 @@ def proposal_text(rows, where, reason, missing_keys, written, write_, warnings):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Propone el estado de la configuración con lo que GitHub deja ver.")
+    ap = argparse.ArgumentParser(description="Proposes the state of the configuration with what GitHub lets one see.")
     ap.add_argument("raiz")
     ap.add_argument("proyecto")
     ap.add_argument("--datos", action="append", default=[], required=True)
@@ -430,7 +430,7 @@ def main(argv=None):
         warnings = [f"La sección dice «{k}: {sec.paths.get(k) or 'nada'}»: la propuesta no enseña el estado de ahora de esas filas."
                   for k in missing_lines] + [f"{rel}: {why}." for rel, why in bad]
         if a.escribir and (missing_lines or bad):
-            raise S.Failure("con --escribir hace falta la configuración: " + " ".join(warnings))
+            raise S.Failure("--escribir needs the configuration: " + " ".join(warnings))
         where, reason = locate(sec, texts, rows, repos)
         written = write(root, rows, where, S.today(root)) if a.escribir else []
         missing_keys = without_api(texts, PLATFORM_ROWS + REPOSITORY_ROWS)

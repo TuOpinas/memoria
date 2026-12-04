@@ -46,13 +46,13 @@ if not (ROOT / "guia.md").exists() and "--desde-inventario" not in sys.argv:
     if len(_cand) == 1:
         ROOT = _cand[0]; sys.argv[1] = str(ROOT)
 if not (ROOT / "guia.md").exists():
-    print(f"ERROR: {ROOT} no es la raíz: no tiene guia.md en su primer nivel. " + ("Vuelve a traer guia.md a la copia con device_stage_files." if "--desde-inventario" in sys.argv else "Pasa la carpeta de `ls $HOME/mnt/` que lo tiene."), file=sys.stderr)
+    print(f"ERROR: {ROOT} is not the root: it has no guia.md at its first level. " + ("Bring guia.md back to the copy with device_stage_files." if "--desde-inventario" in sys.argv else "Pass the folder of `ls $HOME/mnt/` that has it."), file=sys.stderr)
     sys.exit(2)
 try:
     with open(ROOT / "guia.md", encoding="utf-8-sig") as _g:
         _g.read(1)
 except OSError as _e:
-    print(f"ERROR: guia.md de {ROOT} no se deja leer ({_e.strerror or _e}): si vive en Drive, puede no estar descargado todavía. No se sigue.", file=sys.stderr)
+    print(f"ERROR: guia.md of {ROOT} cannot be read ({_e.strerror or _e}): if it lives in Drive, it may not be downloaded yet. Not going on.", file=sys.stderr)
     sys.exit(2)
 INPUT = pathlib.Path(sys.argv[2])
 DRY = "--dry-run" in sys.argv
@@ -90,7 +90,7 @@ from context_core.minimum import puerta_de_escritura  # noqa: E402
 try:
     _CAN, _MINIMUM, _REASON = puerta_de_escritura(ESTE_PLUGIN, (ROOT / "guia.md").read_text(encoding="utf-8-sig"))
 except OSError as _e:
-    print(f"ERROR: guia.md de {ROOT} no se deja leer ({_e.strerror or _e}). No se sigue.", file=sys.stderr)
+    print(f"ERROR: guia.md of {ROOT} cannot be read ({_e.strerror or _e}). Not going on.", file=sys.stderr)
     sys.exit(2)
 if not _CAN:
     print(f"SOLO LECTURA: {_REASON}", file=sys.stderr)

@@ -84,7 +84,7 @@ ok(r.returncode == 4, "un inventario que se copió con algún cambio se rechaza"
 copia = TRAB / "copia-completo"
 extra = copia / "ventas" / "sobra.md"; extra.write_text("x", encoding="utf-8")
 r = correr(copia, TRAB / "x", "--desde-inventario", TRAB / "inv-completo.json")
-ok(r.returncode == 3 and "no coincide" in r.stderr, "una copia con archivos de más se rechaza y dice qué hacer")
+ok(r.returncode == 3 and "does not match" in r.stderr, "una copia con archivos de más se rechaza y dice qué hacer")
 extra.unlink()
 falta = sorted(copia.rglob("sesiones.md"))[0]; guardado = falta.read_bytes(); falta.unlink()
 r = correr(copia, TRAB / "x", "--desde-inventario", TRAB / "inv-completo.json")
@@ -100,7 +100,7 @@ r_a, _leer = _s_a["inventario"], _s_a["leer"]
 r_b = json.loads(subprocess.run([sys.executable, GEN, RAIZ2, "--inventario"], capture_output=True, text=True).stdout)["inventario"]
 ok(bool(r_a.get("huella_raiz")) and r_a["huella_raiz"] == r_b["huella_raiz"], "huella de la raíz: dos inventarios seguidos dan la misma")
 _al = subprocess.run([sys.executable, GEN, RAIZ2, "--inventario", "--lineas", "--si-cambia", r_a["huella_raiz"]], capture_output=True, text=True).stdout.strip().split("\n")
-ok(_al[0] == "AL DIA" and len(_al) == 2 and re.fullmatch(r"20\d\d-\d\d-\d\dT\d\d:\d\d[+-]\d\d:\d\d", _al[1]), f"con la huella guardada igual, el inventario dice «AL DIA» y el instante en la zona de la organización ({_al})")
+ok(_al[0] == "UP TO DATE" and len(_al) == 2 and re.fullmatch(r"20\d\d-\d\d-\d\dT\d\d:\d\d[+-]\d\d:\d\d", _al[1]), f"con la huella guardada igual, el inventario dice «UP TO DATE» y el instante en la zona de la organización ({_al})")
 _ln = subprocess.run([sys.executable, GEN, RAIZ2, "--inventario", "--lineas", "--si-cambia", "otra"], capture_output=True, text=True).stdout.split("\n")
 ok(json.loads(_ln[0]).get("sello") == r_a["sello"] and int(_ln[1]) == len(_leer) and _ln[2] == _leer[0], "con otra huella, el inventario sale en líneas: inventario, cuántos archivos y sus rutas")
 tocado = RAIZ2 / _leer[1]
@@ -201,7 +201,7 @@ for modo in ("completo", "publico"):
     # si la base no tiene lo que se pide reutilizar, la generación lo dice y pide el inventario entero
     falta_ = TRAB / f"base-inc-{modo}" / "proyectos" / f"{s2['inventario']['reusar'][0]}.json"; falta_.unlink()
     r3 = _gen(TRAB / f"inc3-{modo}", s2, TRAB / f"base-inc-{modo}")
-    ok(r3.returncode == 5 and "sin --sin-cambios" in r3.stderr, f"{modo}: si a la base le falta un proyecto que se reutiliza, se para con código 5 y dice qué hacer")
+    ok(r3.returncode == 5 and "without --sin-cambios" in r3.stderr, f"{modo}: si a la base le falta un proyecto que se reutiliza, se para con código 5 y dice qué hacer")
     r4 = _gen(TRAB / f"inc4-{modo}", s2)
     ok(r4.returncode == 5, f"{modo}: sin --previos, un inventario que reutiliza se rechaza")
 # un proyecto cuyo id la base no admite (acentos) no guarda huella: nunca se pide reutilizarlo
@@ -272,7 +272,7 @@ ok(json.loads(_r.stdout)["inventario"]["instante"].startswith("2026-10-24T08:00-
 _r = subprocess.run([sys.executable, GEN, RAIZ, "--inventario", "--sin-fechas", "--instante", "2099-01-01T10:00:00+00:00"], capture_output=True, text=True)
 ok(json.loads(_r.stdout)["inventario"]["instante"] < "2099", "un instante en el futuro se recorta a ahora")
 _r = subprocess.run([sys.executable, GEN, RAIZ, "--inventario", "--sin-fechas", "--instante", "/no/existe.json"], capture_output=True, text=True)
-ok("--instante no se pudo leer" in _r.stderr and json.loads(_r.stdout)["inventario"]["instante"], "si no se puede leer, lo dice y usa ahora")
+ok("--instante could not be read" in _r.stderr and json.loads(_r.stdout)["inventario"]["instante"], "si no se puede leer, lo dice y usa ahora")
 
 # quién escribe y de quién es el tablero sobreviven al reúso (1.22.3): el nombre de Dani sale de la línea «Colabora:» de
 # soporte, que una corrida sin cambios no vuelve a leer; y la celda Cuenta de guia.md manda aunque el proyecto no cambie

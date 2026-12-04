@@ -17,12 +17,12 @@ METHOD_URL="https://decisionbits.com/docs/method"
 # Full version for metodo.md; major.minor to check the contract declares it
 VERSION="$(sed -n 's/.*"version": *"\([0-9]*\.[0-9]*\.[0-9]*\)".*/\1/p' "$PLUGIN_DIR/.claude-plugin/plugin.json")"
 if [ -z "$VERSION" ]; then
-  echo "No se pudo leer la versión de plugin.json" >&2
+  echo "Could not read the version from plugin.json" >&2
   exit 1
 fi
 CONTRACT_VERSION="${VERSION%.*}"
 if ! grep -q "Versión del método: \*\*$CONTRACT_VERSION\*\*" "$SKILLS/conventions/SKILL.md"; then
-  echo "conventions/SKILL.md no declara la versión $CONTRACT_VERSION. Corrígelo antes de generar." >&2
+  echo "conventions/SKILL.md does not declare version $CONTRACT_VERSION. Fix it before generating." >&2
   exit 1
 fi
 
@@ -97,9 +97,9 @@ Una decisión se cita como `area/proyecto#AAAA-MM-DD`; si hay más de una ese d�
 2. En `proyecto.md`, el `Estatus` se reescribe: una línea `AAAA-MM-DD · **lo último que se completó y lo que sigue**` y debajo `Se completó`, `Siguiente`, `Falta decidir` y `Preocupa`. Se ponen al día los `Siguientes pasos`, diez como mucho y por orden de prioridad (lo hecho sale; un paso nuevo que no cabe se pesa contra los que hay: se propone cuál sale, con su motivo, y se pregunta; lo que se deja para más adelante va, con el sí, a una nota de `taller/`), y la `actualizado` de la cabecera.
 3. Relee cada archivo justo antes de escribirlo: otra persona puede haberlo cambiado.
 PAGE
-[ "$(wc -l < "$BODY")" -gt 20 ] || { echo "La página salió vacía" >&2; exit 1; }
+[ "$(wc -l < "$BODY")" -gt 20 ] || { echo "The page came out empty" >&2; exit 1; }
 FINGERPRINT="$({ shasum -a 256 2>/dev/null || sha256sum; } < "$BODY" | cut -c1-7)"
-[ ${#FINGERPRINT} -eq 7 ] || { echo "No se pudo calcular la huella" >&2; exit 1; }
+[ ${#FINGERPRINT} -eq 7 ] || { echo "Could not compute the fingerprint" >&2; exit 1; }
 {
   # the opening, verify.sh and the start notice read this line exactly as it is: do not reword it here (P62)
   echo "# Método de trabajo · versión $VERSION · huella $FINGERPRINT · generado desde el plugin memoria, no se edita a mano"
@@ -107,4 +107,4 @@ FINGERPRINT="$({ shasum -a 256 2>/dev/null || sha256sum; } < "$BODY" | cut -c1-7
   cat "$BODY"
 } > "$OUT"
 
-echo "Generado $OUT (versión $VERSION, huella $FINGERPRINT, $(wc -l < "$OUT") líneas, $(wc -c < "$OUT") bytes)"
+echo "Generated $OUT (version $VERSION, fingerprint $FINGERPRINT, $(wc -l < "$OUT") lines, $(wc -c < "$OUT") bytes)"
