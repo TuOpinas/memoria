@@ -67,17 +67,14 @@ code{font:13px var(--mono);background:var(--code);padding:1px 4px;border-radius:
 @keyframes gira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.sync-ico.busy svg,.sync-ico.done svg{animation:none}}
 /* el estado de cada proyecto en el lateral (F14B, punto 4): una forma por estado, para que no dependa del color; la palabra,
-   en su tooltip, y la leyenda al pie del lateral */
+   en su tooltip */
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:var(--line);position:relative}
 .dot.curso{background:var(--accent)}
 .dot.riesgo{background:var(--accent);outline:2px solid var(--late);outline-offset:1.5px;width:8px;height:8px;margin:0 1px}
-.dot.espera{background:var(--amber)}
+.dot.pausa{background:var(--amber)}
 .dot.parado{background:transparent;box-shadow:inset 0 0 0 1.5px var(--soft)}
 .dot.terminado{background:transparent;border-radius:0;width:9px;height:9px}
 .dot.terminado::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid var(--soft);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-.ley-est{font-size:12.5px;color:var(--soft);padding:4px 8px} .ley-est summary{cursor:pointer;list-style:none} .ley-est summary::-webkit-details-marker{display:none}
-.ley-est ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px} .ley-est li{display:flex;gap:8px;align-items:baseline} .ley-est li .dot{top:1px}
-.ley-est b{font-weight:600;color:var(--ink)}
 /* F14B (punto 2): la marca cierra el lateral, apagada y sin ocupar sitio; enlaza decisionbits.com */
 .logo-db{display:block;padding:10px 8px 4px;color:var(--soft);opacity:.7} .logo-db:hover,.logo-db:focus-visible{opacity:1}
 .logo-m{--logo:url("data:image/svg+xml,%3Csvg viewBox=%220 -117 901 121%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M43 2Q34 2 26-2Q17-7 12-16Q7-25 7-38L7-41Q7-54 12-63Q17-72 25-77Q34-82 43-82Q50-82 55-80Q60-78 63-76Q66-73 68-70L71-70L71-112L91-112L91 0L71 0L71-10L68-10Q65-5 60-1Q54 2 43 2ZM49-15Q59-15 65-21Q71-27 71-39L71-40Q71-52 65-58Q59-64 49-64Q40-64 34-58Q28-52 28-40L28-39Q28-27 34-21Q40-15 49-15ZM145 2Q133 2 124-3Q115-8 110-17Q105-26 105-39L105-41Q105-53 110-62Q115-72 124-77Q132-82 144-82Q156-82 165-76Q173-71 178-62Q183-53 183-41L183-34L125-34Q125-26 131-20Q137-15 145-15Q154-15 158-19Q162-23 164-27L180-19Q178-14 174-10Q170-5 163-1Q156 2 145 2ZM125-49L162-49Q162-56 157-60Q152-64 144-64Q136-64 131-60Q126-56 125-49ZM233 2Q222 2 212-3Q203-7 198-16Q192-26 192-39L192-41Q192-54 198-63Q203-72 212-77Q222-82 233-82Q245-82 253-78Q261-74 266-67Q271-60 273-51L253-47Q252-52 250-55Q248-59 244-61Q240-64 234-64Q228-64 223-61Q218-58 215-53Q212-48 212-40L212-39Q212-31 215-26Q218-21 223-18Q228-16 234-16Q243-16 248-20Q252-25 254-33L273-28Q271-20 266-13Q261-6 253-2Q245 2 233 2ZM285 0L285-79L305-79L305 0ZM295-89Q290-89 286-92Q282-96 282-101Q282-107 286-111Q290-114 295-114Q301-114 304-111Q308-107 308-101Q308-96 304-92Q301-89 295-89ZM356 2Q340 2 330-4Q320-11 318-24L337-28Q338-23 341-20Q343-16 347-15Q351-14 356-14Q363-14 366-16Q369-19 369-22Q369-26 366-28Q363-30 356-31L352-32Q343-34 336-37Q329-39 325-44Q321-49 321-57Q321-69 330-75Q338-82 352-82Q366-82 375-76Q383-70 386-60L367-54Q366-60 362-63Q358-66 352-66Q347-66 344-64Q341-62 341-58Q341-54 344-52Q347-51 352-50L357-49Q366-47 373-45Q380-42 385-37Q389-32 389-24Q389-11 380-5Q371 2 356 2ZM402 0L402-79L422-79L422 0ZM412-89Q406-89 403-92Q399-96 399-101Q399-107 403-111Q406-114 412-114Q417-114 421-111Q425-107 425-101Q425-96 421-92Q417-89 412-89ZM477 2Q465 2 456-3Q447-7 441-16Q436-26 436-38L436-41Q436-54 441-63Q447-72 456-77Q465-82 477-82Q489-82 499-77Q508-72 513-63Q519-54 519-41L519-38Q519-26 513-16Q508-7 499-3Q489 2 477 2ZM477-16Q487-16 493-22Q499-28 499-39L499-40Q499-52 493-58Q487-64 477-64Q468-64 462-58Q456-52 456-40L456-39Q456-28 462-22Q468-16 477-16ZM533 0L533-79L552-79L552-69L555-69Q557-73 563-77Q568-81 579-81Q588-81 595-76Q602-72 606-65Q609-57 609-47L609 0L589 0L589-46Q589-55 585-59Q580-64 572-64Q563-64 558-58Q553-51 553-40L553 0ZM672 2Q660 2 653-2Q646-7 643-13L641-13L641 0L628 0L628-112L641-112L641-66L643-66Q645-70 649-73Q652-76 658-78Q664-80 672-80Q682-80 690-76Q699-71 704-62Q709-53 709-40L709-38Q709-26 704-16Q699-7 690-3Q682 2 672 2ZM668-9Q681-9 688-17Q696-24 696-38L696-40Q696-54 688-62Q681-69 668-69Q656-69 649-62Q641-54 641-40L641-38Q641-24 649-17Q656-9 668-9ZM733-90Q729-90 726-93Q723-96 723-100Q723-104 726-107Q729-110 733-110Q737-110 740-107Q743-104 743-100Q743-96 740-93Q737-90 733-90ZM727 0L727-78L739-78L739 0ZM790 0Q783 0 780-4Q776-7 776-14L776-67L752-67L752-78L776-78L776-106L789-106L789-78L814-78L814-67L789-67L789-16Q789-11 793-11L811-11L811 0ZM861 2Q847 2 837-4Q827-11 825-26L837-28Q838-21 842-16Q845-12 850-10Q856-8 861-8Q870-8 875-12Q880-15 880-21Q880-27 876-30Q871-32 862-34L856-35Q848-36 842-39Q836-42 832-46Q828-51 828-58Q828-69 836-75Q845-80 858-80Q871-80 880-74Q888-68 890-58L878-55Q877-63 872-66Q866-70 858-70Q850-70 845-67Q841-64 841-58Q841-53 845-50Q850-47 857-46L864-45Q872-44 878-41Q885-39 889-34Q893-29 893-22Q893-10 884-4Q876 2 861 2Z%22/%3E%3C/svg%3E");display:block;width:96px;height:13px;background:currentColor;-webkit-mask:var(--logo) left center/contain no-repeat;mask:var(--logo) left center/contain no-repeat}
@@ -217,7 +214,7 @@ const TX = {
   entra: "Entra", noEntra: "No entra", comoFunciona: "Cómo funciona", reglas: "Reglas", abierto: "Lo que está abierto", prototipos: "Prototipos",
   sinPrototipos: "Sin prototipos todavía.", dibujos: "Dibujos del diseño técnico", plan: "Plan", abrir: "Abrir", abrirPagina: "Abrir en página nueva",
   cerrar: "Cerrar", sinDibujo: "No se pudo traer este dibujo: sincroniza el tablero.", suelta: z => `${z} no tiene fase en el plan: no sale en ninguna`,
-  leyendaPuntos: "Qué dice cada punto", pulsa: "pulsa una fase o una pieza para ver su tarjeta", decisionPendiente: "decisión pendiente",
+  pulsa: "pulsa una fase o una pieza para ver su tarjeta", decisionPendiente: "decisión pendiente",
   decisionesPendientes: "Decisiones pendientes", ninguna: "ninguna", piezasHechas: (h, t) => `${h} de ${t} piezas hechas`,
   haceFalta: "Hace falta sincronizar", alDia: "Al día", sinNada: "nada"
 };
@@ -302,19 +299,16 @@ function filaDecision(d, p){
   return `<div class="doc" data-decision="${esc(d.id || d.fecha || "")}"><b>${inline(d.titulo)}</b><span>${fmtD(d.fecha)}${p ? " · " + esc(p.nombre) : ""}${d.decidio ? " · decidió " + esc(d.decidio) : ""}</span>${uno ? `<p class="pq">${inline(uno)}</p>` : ""}${resto ? `<details class="mas"><summary>Ver más</summary><p>${inline(resto)}</p></details>` : ""}</div>`;
 }
 // el estado de un proyecto en el lateral (F14B, punto 4: los significados de la 1.32.5, con una forma por estado para que
-// no dependa del color, y la palabra en su tooltip): terminado (en _ARCHIVO), espera (su estatus dice «en pausa», o todo lo
-// abierto espera a alguien), parado (más de 30 días sin sesión), en riesgo (dos o más tareas vencidas, o una espera ya
+// no dependa del color; sin leyenda: lo explica su tooltip, respuesta de Juanjo, 2026-12-04): terminado (en _ARCHIVO), en pausa
+// (su estatus lo dice, o todo lo abierto espera a alguien), parado (más de 30 días sin sesión), en riesgo (dos o más tareas vencidas, o una espera ya
 // vencida) o en curso. D, si llega, pone las fechas marcadas en el tablero y quita lo marcado hecho.
-const ESTADOS = [["en curso", "curso", "En curso: tiene sesiones recientes."], ["en riesgo", "riesgo", "En riesgo: dos o más tareas vencidas, o una espera ya vencida."],
-  ["espera a alguien", "espera", "Espera a alguien: su estatus dice «en pausa», o todo lo abierto espera a alguien."], ["parado", "parado", "Parado: 30 días o más sin sesión."],
-  ["terminado", "terminado", "Terminado: el proyecto se cerró."]];
 function estadoProyecto(p, hoy, D){
   if(p.cerrado) return {k: "terminado", cls: "terminado", tip: "Terminado: su estatus dice que terminó."};
   const linea = String(p.en_corto || p.estado_resumen || "").split("\n")[0];
   const abiertas = (p.pasos || []).filter(s => !esEncabezado(s.texto) && !(D && hecho(D, p, s)));
   const fecha = s => D ? fechaDe(D, p, s) : (s.fecha || null);
-  if(/\ben pausa\b/i.test(linea)) return {k: "espera", cls: "espera", tip: "Espera a alguien: su estatus dice «en pausa»."};
-  if(abiertas.length && abiertas.every(s => RE_ESPERA.test(s.texto))) return {k: "espera", cls: "espera", tip: `Espera a alguien: ${abiertas.length === 1 ? "su tarea abierta espera" : "sus " + abiertas.length + " tareas abiertas esperan"} a alguien.`};
+  if(/\ben pausa\b/i.test(linea)) return {k: "en pausa", cls: "pausa", tip: "En pausa: lo dice su estatus."};
+  if(abiertas.length && abiertas.every(s => RE_ESPERA.test(s.texto))) return {k: "en pausa", cls: "pausa", tip: `En pausa: ${abiertas.length === 1 ? "su tarea abierta espera" : "sus " + abiertas.length + " tareas abiertas esperan"} a alguien.`};
   const dias = p.ultima_sesion && hoy ? diasEntre(p.ultima_sesion, hoy) : null;
   if(dias === null || dias >= 30) return {k: "parado", cls: "parado", tip: dias === null ? "Parado: sin sesiones registradas." : `Parado: sin sesión desde hace ${dias} días.`};
   const venc = hoy ? abiertas.filter(s => { const f = fecha(s); return f && diasEntre(f, hoy) > 0; }) : [];
@@ -324,8 +318,6 @@ function estadoProyecto(p, hoy, D){
   return {k: "en curso", cls: "curso", tip: `En curso: ${ult}.`};
 }
 const puntoEstado = (p, hoy, D) => { const e = estadoProyecto(p, hoy, D); return `<i class="dot ${e.cls}" data-estado-proyecto="${e.k}" role="img" aria-label="${esc(e.k)}" data-tip="${esc(e.tip)}"></i>`; };
-// la leyenda de los puntos, plegada al pie del lateral (la ayuda está en decisionbits.com)
-const leyendaEstados = () => `<details class="ley-est" data-leyenda><summary>${TX.leyendaPuntos} ›</summary><ul>${ESTADOS.map(([k, c, d]) => `<li><i class="dot ${c}" aria-hidden="true"></i><span><b>${esc(k[0].toUpperCase() + k.slice(1))}</b> · ${esc(d.replace(/^[^:]+:\s*/, ""))}</span></li>`).join("")}</ul></details>`;
 
 // la sincronización, en palabras (F14B, punto 1): el punto sale si hace falta sincronizar, rojo si la última vez fue hace
 // más de 7 días; el tooltip dice primero la acción. x = {cierres, marcas, desfase, sincronizado, ahora, falta}
@@ -722,8 +714,7 @@ function indice(D, filtro){
   }
   if(boton && !q) h += `<li><button type="button" class="lnk" data-arch>${esc(boton)}</button></li>`;
   h += `<li class="sep"></li>${veCarpeta(D) && !q ? `<li><button type="button" class="nv" data-go="carpeta">Carpeta</button></li>` : ""}<li><a class="nv" href="${AYUDA}" target="_blank" rel="noopener">Cómo funciona ↗</a></li>`;
-  if(!q) h += `<li>${leyendaEstados()}</li>`;
-  h += `<li class="sep"></li><li class="logo-li"><a class="logo-db" data-logo href="https://decisionbits.com" target="_blank" rel="noopener" aria-label="Decisionbits, en decisionbits.com">${MARCA_DB}</a></li>`;
+    h += `<li class="sep"></li><li class="logo-li"><a class="logo-db" data-logo href="https://decisionbits.com" target="_blank" rel="noopener" aria-label="Decisionbits, en decisionbits.com">${MARCA_DB}</a></li>`;
   return `<ul>${h}</ul>`;
 }
 // «Carpeta» (2.0.0, P60, decisionbits-product/plugin#2026-12-01-6): solo la ve quien administra la carpeta, en su propio

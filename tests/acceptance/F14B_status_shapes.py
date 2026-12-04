@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """F14B · Status shapes (Juanjo's board comments, approved by Juanjo Jiménez-Alfaro on 2026-12-04).
 
-- Status shapes. Each of en curso, en riesgo, espera, parado and terminado has its own shape, as in the note's table
-  (En curso filled green dot; En riesgo filled green dot with a red ring; Espera a alguien filled amber dot; Parado (30
-  days or more) hollow grey ring; Terminado small grey check). The legend is in Ayuda.
+- Status shapes. Each of en curso, en riesgo, en pausa, parado and terminado has its own shape, as in the note's table
+  (En curso filled green dot; En riesgo filled green dot with a red ring; En pausa filled amber dot; Parado (30 days or
+  more) hollow grey ring; Terminado small grey check). No legend: the tooltip explains each one.
+  Juanjo's answers of 2026-12-04, after the first build: «no necesita leyenda, basta con que se explique en el mouse-over»,
+  and «en pausa» is clearer than «espera» (the approved «espera» and «The legend is in Ayuda» are replaced by these).
 
 Through estadoProyecto(p, hoy, D) of the «paginas» block of view.html (D, optional, brings the board's own date marks)
 and indice(D, "") over the «D» of P59_home_without_tabs.py, run with node as P59 does, and view.html as text (one
-.dot.<cls> rule per state). The legend is an element data-leyenda of the index; the help itself stays on
-decisionbits.com (P59_help_on_decisionbits.py). Added beyond the scenario: 30 days exactly is already «parado», and two
+.dot.<cls> rule per state). The index carries no legend (no element data-leyenda). Added beyond the scenario: 30 days exactly is already «parado», and two
 overdue steps that the board moved to a new date with its marks no longer make it «en riesgo». How the shapes look is
 left to the eye.
 Usage, from the repository root: python3 -I tests/acceptance/F14B_status_shapes.py (0 passes, 1 fails, 2 could not be
@@ -23,7 +24,7 @@ from F14B_area_status import inner  # noqa: E402
 import flow  # noqa: E402
 import copy, html, json, re  # noqa: E402
 
-STATES = ["en curso", "en riesgo", "espera", "parado", "terminado"]
+STATES = ["en curso", "en riesgo", "en pausa", "parado", "terminado"]
 TODAY = P59.TODAY   # 2026-12-03
 OVERDUE = [{"texto": "Mandar la cotización", "fecha": "2026-11-28"}, {"texto": "Llamar al proveedor", "fecha": "2026-11-30"}]
 
@@ -41,7 +42,7 @@ def project(**over):
 CASES = [   # (what, p, D or None, expected)
     ("a recent session", project(), None, "en curso"),
     ("a recent session and two overdue steps", project(pasos=copy.deepcopy(OVERDUE)), None, "en riesgo"),
-    ("its Estatus says «en pausa»", project(en_corto="2026-12-01 · En pausa hasta que el cliente responda."), None, "espera"),
+    ("its Estatus says «en pausa»", project(en_corto="2026-12-01 · En pausa hasta que el cliente responda."), None, "en pausa"),
     ("last session 40 days ago", project(ultima_sesion="2026-10-24"), None, "parado"),
     ("closed", project(cerrado=True), None, "terminado"),
     ("added: last session 30 days ago", project(ultima_sesion="2026-11-03"), None, "parado"),
@@ -94,23 +95,14 @@ def scenarios(inf):
             tag = re.search(r"<[^>]*\bdata-estado-proyecto=[^>]*>", m.group(2))
             a = dict(re.findall(r'([\w-]+)="([^"]*)"', tag.group(0))) if tag else {}
             seen[m.group(1)] = (a.get("data-estado-proyecto"), html.unescape(a["data-tip"]) if "data-tip" in a else None)
-        for pid, expected in (("ventas--cuentas", "en riesgo"), ("ventas--precios", "espera"), ("operacion--soporte", "en curso"),
+        for pid, expected in (("ventas--cuentas", "en riesgo"), ("ventas--precios", "en pausa"), ("operacion--soporte", "en curso"),
                               ("operacion--archivo", "parado"), ("ventas--viejo", "terminado")):
             k, tp = seen.get(pid, (None, None))
             if k != expected or not tp:
                 problems.append(f"in the index, {pid} carries data-estado-proyecto={k!r} with data-tip={tp!r}, not «{expected}» with its tooltip")
-        # the legend
-        legends = inner(i, "data-leyenda")
-        if len(legends) != 1:
-            problems.append(f"the index has {len(legends)} elements data-leyenda (it must have one, with the five states)")
-        else:
-            lg = legends[0]
-            for k in STATES:
-                if k not in P59.text_of(lg).lower():
-                    problems.append(f"the legend does not name «{k}»: «{P59.text_of(lg)[:160]}»")
-            for k, c in cls_of.items():
-                if not any("dot" in classes(tg) and c in classes(tg) for tg in re.findall(r"<[a-zA-Z][^>]*>", lg)):
-                    problems.append(f"the legend has no dot of class «dot {c}» for «{k}»")
+        # no legend: the tooltip says it (Juanjo, 2026-12-04)
+        if inner(i, "data-leyenda"):
+            problems.append("the index still carries a legend (data-leyenda): the tooltip of each dot explains it")
     inf.escenario("Status shapes", problems)
 
 

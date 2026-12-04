@@ -16,8 +16,8 @@
 - Layout. The space under the breadcrumb is back (20px or more), the body is limited to the design system's container
   (1180px) and the long prose to its measure (36rem).
 
-Superseded by F14B (Juanjo's board comments, 2026-12-04): the sidebar's states are now en curso, en riesgo, espera,
-parado and terminado («en pausa» reads «espera», «cerrado» reads «terminado»; cuentas goes without its overdue steps
+Superseded by F14B (Juanjo's board comments, 2026-12-04): the sidebar's states are now en curso, en riesgo, en pausa,
+parado and terminado («cerrado» reads «terminado»; cuentas goes without its overdue steps
 here, which would make it «en riesgo»), and the layout's measure is one cap of about 75 characters on the whole content
 area (`main` with a max-width in ch, 70ch to 80ch plus its padding), not one on each block: `.lead`, `.pq` and
 `dl.est dd` carry no max-width. The 20px under the breadcrumb stays.
@@ -229,8 +229,8 @@ def sidebar(problems):
                 dots[m.group(1)] = None
                 continue
             dots[m.group(1)] = (a["data-estado-proyecto"], html.unescape(a["data-tip"]))
-        # F14B: «en pausa» → «espera», «cerrado» → «terminado»
-        for pid, expected_state in (("ventas--cuentas", "en curso"), ("ventas--precios", "espera"), ("operacion--soporte", "parado"),
+        # F14B: «cerrado» → «terminado»
+        for pid, expected_state in (("ventas--cuentas", "en curso"), ("ventas--precios", "en pausa"), ("operacion--soporte", "parado"),
                                     ("ventas--viejo", "terminado")):
             x = dots.get(pid)
             if not x:

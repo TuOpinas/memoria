@@ -87,7 +87,7 @@ const path = require('path');
     await pass(pg, pg === 'completo.html' ? 'claro' : `claro-${et}`, { viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
   }
   // F14B: the development section of a project, from top to bottom, and what opens in its window (the design, a drawing,
-  // a phase and a piece), closed with Esc, with ×, and with a click outside; the sidebar's mark and legend
+  // a phase and a piece), closed with Esc, with ×, and with a click outside; the sidebar's mark, and no legend
   async function dev(label, options){
     const ctx = await b.newContext(options);
     const p = await ctx.newPage();
@@ -113,8 +113,8 @@ const path = require('path');
       await p.waitForTimeout(200);
       if(!(await p.evaluate(() => document.querySelector('#modal').hidden))) { errors.push(`${label}: the window of ${name} does not close`); await p.keyboard.press('Escape'); }
     }
-    const idx = await p.evaluate(() => { const li = [...document.querySelectorAll('#idx > ul > li')]; const last = li[li.length - 1]; return {logo: !!(last && last.querySelector('a[data-logo]')), ley: !!document.querySelector('#idx [data-leyenda]')}; });
-    if(!idx.logo || !idx.ley) errors.push(`${label}: the sidebar does not close with the mark (${idx.logo}) or lacks the legend (${idx.ley})`);
+    const idx = await p.evaluate(() => { const li = [...document.querySelectorAll('#idx > ul > li')]; const last = li[li.length - 1]; return {logo: !!(last && last.querySelector('a[data-logo]')), ley: !document.querySelector('#idx [data-leyenda]')}; });
+    if(!idx.logo || !idx.ley) errors.push(`${label}: the sidebar does not close with the mark (${idx.logo}) or still carries a legend (${!idx.ley})`);
     await ctx.close();
   }
   await dev('claro', { viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
