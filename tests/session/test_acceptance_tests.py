@@ -245,7 +245,8 @@ def active(tests, list_, title, runner=False, files=None, folder="tests/aceptaci
             (d / "corredor").write_text(runner, encoding="utf-8")
             (d / "corredor").chmod(0o755)
     env = dict(os.environ, ACEPTACION=folder, ACTIVAS=ENVW["ACTIVAS"], CORREDOR=ENVW["CORREDOR"], CONFIG=ENVW["CONFIG"],
-               SUFIJO=ENVW["SUFIJO"], TITULO=title, RUNNER_TEMP=tempfile.mkdtemp(), PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PYTEST_PLUGINS="")
+               SUFIJO=ENVW["SUFIJO"], TITULO=title, RUNNER_TEMP=tempfile.mkdtemp(), PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PYTEST_PLUGINS="",
+               DRAFT="false")   # not the DRAFT of the control this test may run under (P62's scenario 1 runs it there)
     env.update(own)
     env.update(environ or {})
     r = subprocess.run(["bash", "-c", BODY2], cwd=d, env=env, capture_output=True, text=True)
@@ -359,7 +360,8 @@ def with_pytest(trap, list_, title, test_p01="assert False", conftest_inside=Non
         (d / ".github/piezas-activas.txt").write_text(list_, encoding="utf-8")
     env = dict(os.environ, ACEPTACION=ENVW["ACEPTACION"], ACTIVAS=ENVW["ACTIVAS"], CORREDOR=ENVW["CORREDOR"],
                CONFIG=ENVW["CONFIG"], SUFIJO=ENVW["SUFIJO"], TITULO=title,
-               RUNNER_TEMP=tempfile.mkdtemp(), PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PYTEST_PLUGINS="")
+               RUNNER_TEMP=tempfile.mkdtemp(), PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PYTEST_PLUGINS="",
+               DRAFT="false")   # not the DRAFT of the control this test may run under
     env.update(environ or {})
     r = subprocess.run(["bash", "-c", BODY2], cwd=d, env=env, capture_output=True, text=True)
     return r.returncode, r.stdout + r.stderr
