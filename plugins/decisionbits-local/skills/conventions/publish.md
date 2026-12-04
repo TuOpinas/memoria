@@ -10,7 +10,7 @@ Not for «revisa los permisos», which is the skill `session` (annex `permission
 
 ## Review a deliverable
 
-**What I read**: the whole deliverable with its header; the project's `decisiones.md` with its archives of this year and the last, all of it; each file in `basado_en` with its `actualizado`; the template, if it follows the brief or the comparison (`plantillas/` in `new`).
+**What I read**: the whole deliverable with its header; the project's `decisiones.md` with its archives of this year and the last, all of it; each file in `basado_en` with its `actualizado`; the template, if it follows the brief or the comparison (`templates/` in `new`).
 
 **Five checks.**
 

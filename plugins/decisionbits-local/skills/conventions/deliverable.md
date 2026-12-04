@@ -12,7 +12,7 @@ Writing a deliverable is one of the few jobs that goes down almost every level o
 4. The headers of the project's other deliverables
 5. `base/contexto.md`, because the document leaves the project and cross-cutting criteria apply without anyone saying them
 6. `base/glosario.md` if the document uses acronyms or internal names; `base/sistemas.md` if it touches a system
-7. The template, if the document is a brief or a comparison: `plantillas/` inside the skill `new`
+7. The template, if the document is a brief or a comparison: `templates/` inside the skill `new`
 8. The sources that apply, from `fuentes/`
 9. If the deliverable exists, the whole deliverable
 
