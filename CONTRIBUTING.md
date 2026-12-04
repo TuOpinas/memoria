@@ -1,10 +1,10 @@
 # Contributing
 
-*Summary: issues are welcome. Pull requests are accepted for review only: the maintainer may reject them without explanation, and nobody else can write to `main`. Contributions are licensed under MIT. The TuOpinas name and logo are not licensed. No support, and no commitment to answer or to a timeline.*
+*Summary: issues are welcome. Pull requests are accepted for review only: the maintainer may reject them without explanation, and nobody else can write to `main`. Contributions are licensed under MIT. The TuOpinas name and logo are not licensed. Support: support@decisionbits.com and this repository's issues, with no commitment to a timeline.*
 
 ## Issues
 
-They are welcome. Give the plugin's version (`plugins/decisionbits-local/.claude-plugin/plugin.json`), what you did, what you expected and what happened. Do not paste content of your organization's folder, nor e-mails, nor names of clients: if an example is needed, use an invented one. There is no commitment to answer or to a timeline.
+They are welcome. Give the plugin's version (`plugins/decisionbits-local/.claude-plugin/plugin.json`), what you did, what you expected and what happened. Do not paste content of your organization's folder, nor e-mails, nor names of clients: if an example is needed, use an invented one. They are answered when possible, with no commitment to a timeline; for help, support@decisionbits.com works too.
 
 ## Pull requests
 
