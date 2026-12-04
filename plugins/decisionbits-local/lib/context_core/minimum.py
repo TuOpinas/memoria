@@ -89,7 +89,7 @@ def plugin_may_write(plugin_version: str, guia: str, lang: Pack = ES) -> tuple[s
     return ("ok" if mine >= minimum else "below"), minimum
 
 
-# ── las mismas reglas con los nombres de los scripts ─────────────────────────────────────────────────────────────
+# ── the same rules with the scripts' names ───────────────────────────────────────────────────────────────────────
 
 VERSION_MINIMA_ESTRUCTURA = STRUCTURE_MINIMUM
 RECETA_ACTUALIZAR = ("en la app de Claude, Customize → Plugins, el botón Update del marketplace memoria-marketplace "
@@ -97,28 +97,28 @@ RECETA_ACTUALIZAR = ("en la app de Claude, Customize → Plugins, el botón Upda
 
 
 def seccion_minima(version: str = STRUCTURE_MINIMUM) -> str:
-    """La sección que escribe la migración. Dice qué no hacer, porque un plugin anterior a la 1.26 solo la lee como regla."""
+    """The section the migration writes. It says what not to do, because a plugin older than 1.26 reads it only as a rule."""
     return ("## Versión mínima del plugin\n"
             f"{version}. Con un plugin anterior, esta carpeta se lee y se consulta, pero no se escribe nada: no se cierra sesión, ni se "
             "registran decisiones, ni se crean o cambian documentos, ni se pone al día el tablero; primero se actualiza el plugin. "
             f"Para actualizar: {RECETA_ACTUALIZAR}.\n")
 
 
-def puerta_de_escritura(version_plugin: str, guia: str) -> tuple:
-    """(puede escribir, versión mínima como texto o None, motivo en llano o ""): la sección «Versión mínima del plugin»
-    de guia.md frente a la versión del plugin que corre. El motivo es lo que se le dice a la persona."""
-    estado, minima = plugin_may_write(version_plugin, guia)
-    txt = ".".join(map(str, minima)) if minima else None
-    if estado == "ok":
+def puerta_de_escritura(plugin_version: str, guia: str) -> tuple:
+    """(may write, minimum version as text or None, reason in plain words or ""): the section «Versión mínima del plugin»
+    of guia.md against the version of the plugin that runs. The reason is what the person is told."""
+    state, minimum = plugin_may_write(plugin_version, guia)
+    txt = ".".join(map(str, minimum)) if minimum else None
+    if state == "ok":
         return True, txt, ""
-    if estado == "unreadable":
+    if state == "unreadable":
         return False, None, ("La sección «Versión mínima del plugin» de guia.md no dice qué versión: no se escribe nada en esta "
                              "carpeta hasta que su primer párrafo empiece por la versión (por ejemplo «1.26.8.»). La corrige el "
                              "responsable de contexto, en su sesión o a mano. Leer y consultar siguen funcionando.")
-    if estado == "unknown":
-        return False, txt, (f"No sé qué versión del plugin corre aquí («{version_plugin}») y esta carpeta pide la {txt} o una más "
+    if state == "unknown":
+        return False, txt, (f"No sé qué versión del plugin corre aquí («{plugin_version}») y esta carpeta pide la {txt} o una más "
                             "nueva para escribir: no se escribe nada. Leer y consultar siguen funcionando.")
-    return False, txt, (f"Tu plugin memoria es la {version_plugin} y esta carpeta pide la {txt} o una más nueva para escribir: "
+    return False, txt, (f"Tu plugin memoria es la {plugin_version} y esta carpeta pide la {txt} o una más nueva para escribir: "
                         "puedes leer y consultar, pero no se escribe nada (ni sesiones, ni decisiones, ni documentos, ni el tablero) "
                         f"hasta que lo actualices: {RECETA_ACTUALIZAR}.")
 

@@ -170,7 +170,7 @@ def _flow(body: str) -> list:
     if not m:
         return None
     text = _clean(m.group(1)).strip("* ")
-    if not text or text.startswith("["):   # vacía, o el hueco de la plantilla sin rellenar: como si no estuviera
+    if not text or text.startswith("["):   # empty, or the template's blank left unfilled: as if it were not there
         return None
     return [x.strip() for x in re.split(r"\s*(?:→|->)\s*", text) if x.strip()]
 
@@ -324,7 +324,7 @@ def read_design(text: str, detail_text=None, detail_path: str = "", technical: b
         if by_account:
             items = [{"nombre": _cell(r, c[cols[0]]), "para_que": _cell(r, c["Para qué"]), "proveedor": _cell(r, c["Proveedor"]),
                       "cuenta": _cell(r, c["Cuenta"]), "ambiente": _cell(r, c["Ambiente"]),
-                      # «donde» también, para una página 1.28.0 que aún no se republicó y lee solo ese campo
+                      # «donde» too, for a 1.28.0 page not yet republished that reads only that field
                       "donde": " · ".join(x for x in (_cell(r, c["Proveedor"]), _cell(r, c["Cuenta"]), _cell(r, c["Ambiente"])) if x),
                       "conecta_con": _list(_cell(r, c["Conecta con"]))} for r in rows]
         else:
@@ -582,7 +582,7 @@ def read_plan(text: str) -> tuple:
         a = re.match(r"^\s*\**\s*Aprob[oó]\s*\**\s*:\s*\**\s*(.*)$", l)
         b = re.match(r"^\s*[-*]\s+\*\*(.+?)\*\*\s*(.*)$", l)
         if a and not scen:
-            # aprobado es nombre y fecha; «pending» o el hueco de la plantilla no aprueban nada
+            # approved is a name and a date; «pending» or the template's blank approve nothing
             cur["aprobo"] = _clean(a.group(1)) if re.search(r"\d{4}-\d{2}-\d{2}", a.group(1)) else ""
         elif b:
             t_ = b.group(1).strip()
@@ -682,7 +682,7 @@ def read_follow_up(text: str) -> tuple:
     if not date:
         return "", {}
     states = {}
-    lines = body.split("\n")   # la entrada sin tabla «Pieza | Estado» vuelve sin estados, y la vista lo dice
+    lines = body.split("\n")   # the entry without a «Pieza | Estado» table returns no states, and the view says so
     while lines:
         t, rows = _table(lines)
         if not t:
@@ -833,129 +833,129 @@ def _built(view: dict, states: dict, outside: list, pending: bool = False) -> No
 
 
 # ── the drawings' data (1.30.0, P27 and P28), moved from the board's generator in 2.0.0 (P61) ─────────────────────
-def _tablas(lineas):
-    """Todas las tablas de unas líneas, en orden: [(títulos, filas)]."""
+def _tables(lines):
+    """Every table of some lines, in order: [(headers, rows)]."""
     out = []
-    while lineas:
-        t, filas = _table(lineas)
+    while lines:
+        t, rows = _table(lines)
         if not t:
             break
-        out.append((t, filas))
-        i = next(n for n, l in enumerate(lineas) if l.strip().startswith("|"))
-        lineas = lineas[i + 2 + len(filas):]
+        out.append((t, rows))
+        i = next(n for n, l in enumerate(lines) if l.strip().startswith("|"))
+        lines = lines[i + 2 + len(rows):]
     return out
 
 
-def datos_por_grupos(vista, texto_diseno):
-    """«diseno.grupos»: la tabla «Grupos» de «Datos», en su orden, o [] sin ella, con un aviso que dice qué añadir; un
-    aviso con las entidades cuyo «Grupo» no está en la tabla, y uno por cada relación con un grupo que no está en ella. Los
-    grupos se comparan sin mayúsculas ni acentos, y se quedan con el nombre que tienen en la tabla."""
-    d = vista.get("diseno")
+def data_by_groups(view, design_text):
+    """«diseno.grupos»: the «Grupos» table of «Datos», in its order, or [] without it, with a warning that says what to
+    add; one warning with the entities whose «Grupo» is not in the table, and one for each relation with a group that is
+    not in it. Groups are compared ignoring case and accents, and keep the name they have in the table."""
+    d = view.get("diseno")
     if d is None:
         return
-    sec = _sections(texto_diseno or "").get(key("Datos"))
-    tabla = next(((t, f) for t, f in _tablas(sec[1].split("\n") if sec else [])
+    sec = _sections(design_text or "").get(key("Datos"))
+    table = next(((t, f) for t, f in _tables(sec[1].split("\n") if sec else [])
                   if t and key(t[0]) == key("Grupo") and _optional(t, "Entidad") is None), None)
-    avisar = lambda x: vista["avisos"].append({"parte": "datos", "texto": x})
+    add_warning = lambda x: view["avisos"].append({"parte": "datos", "texto": x})
     d["grupos"] = []
-    if tabla is None:
+    if table is None:
         if d.get("entidades"):
-            avisar("«Datos» no tiene la tabla «Grupos»: añádela debajo de las entidades, una fila por grupo con su nombre, "
-                   "una línea corta, su papel (centro, aparte o vacío) y los grupos con los que se relaciona, y los datos "
-                   "se dibujan apilados por grupo")
+            add_warning("«Datos» no tiene la tabla «Grupos»: añádela debajo de las entidades, una fila por grupo con su nombre, "
+                        "una línea corta, su papel (centro, aparte o vacío) y los grupos con los que se relaciona, y los datos "
+                        "se dibujan apilados por grupo")
         return
-    t, filas = tabla
+    t, rows = table
     c = {k: _optional(t, k) for k in ("Grupo", "En corto", "Papel", "Se relaciona con")}
-    for r in filas:
+    for r in rows:
         rel = []
         for x in (y for y in SEPARATOR.split(_cell(r, c["Se relaciona con"])) if y.strip()):
             m = re.match(r"^\s*([^()]*?)\s*(?:\(([^)]*)\))?\s*$", x)
             rel.append({"con": m.group(1).strip(), "verbo": (m.group(2) or "").strip()} if m else {"con": x.strip(), "verbo": ""})
-        papel = _cell(r, c["Papel"]).lower()
+        role = _cell(r, c["Papel"]).lower()
         d["grupos"].append({"nombre": _cell(r, c["Grupo"]), "en_corto": _cell(r, c["En corto"]),
-                            "papel": papel if papel in ("centro", "aparte") else "", "relaciones": rel})
-    nombres = {key(g["nombre"]): g["nombre"] for g in d["grupos"]}
+                            "papel": role if role in ("centro", "aparte") else "", "relaciones": rel})
+    names = {key(g["nombre"]): g["nombre"] for g in d["grupos"]}
     for g in d["grupos"]:
         for r in g["relaciones"]:
-            if key(r["con"]) in nombres:
-                r["con"] = nombres[key(r["con"])]
+            if key(r["con"]) in names:
+                r["con"] = names[key(r["con"])]
             else:
-                avisar(f"el grupo «{g['nombre']}» se relaciona con «{r['con']}», que no está en la tabla «Grupos»: no se dibuja esa línea")
-    for e in d.get("entidades") or []:   # «ventas» es «Ventas»: la entidad lleva el nombre del grupo como en su tabla
-        e["grupo"] = nombres.get(key(e.get("grupo") or ""), e.get("grupo"))
-    fuera = [e for e in d.get("entidades") or [] if key(e.get("grupo") or "") not in nombres]
-    if fuera:
-        avisar(", ".join(f"«{e['nombre']}» (grupo «{e.get('grupo') or ''}»)" for e in fuera) + (" no tienen" if len(fuera) > 1 else " no tiene")
-               + " un grupo de la tabla «Grupos»: se dibuja" + ("n" if len(fuera) > 1 else "") + " al final, aparte")
+                add_warning(f"el grupo «{g['nombre']}» se relaciona con «{r['con']}», que no está en la tabla «Grupos»: no se dibuja esa línea")
+    for e in d.get("entidades") or []:   # «ventas» is «Ventas»: the entity carries the group's name as in its table
+        e["grupo"] = names.get(key(e.get("grupo") or ""), e.get("grupo"))
+    outside = [e for e in d.get("entidades") or [] if key(e.get("grupo") or "") not in names]
+    if outside:
+        add_warning(", ".join(f"«{e['nombre']}» (grupo «{e.get('grupo') or ''}»)" for e in outside) + (" no tienen" if len(outside) > 1 else " no tiene")
+                    + " un grupo de la tabla «Grupos»: se dibuja" + ("n" if len(outside) > 1 else "") + " al final, aparte")
 
 
-TIPOS_SISTEMA = ("corre", "guarda", "externo")
+SYSTEM_TYPES = ("corre", "guarda", "externo")
 
 
-def el_sistema(vista, texto_diseno):
-    """«diseno.sistema»: si «Infraestructura» tiene la columna «Tipo». Cada pieza lleva su tipo, los componentes que
-    corren en ella y los verbos de sus conexiones («Base de datos (lee)»: «conecta_con» no cambia de forma); cada
-    componente, su «Corre en». Sin «Tipo», un aviso que dice qué añadir."""
-    d = vista.get("diseno")
+def read_system(view, design_text):
+    """«diseno.sistema»: whether «Infraestructura» has the «Tipo» column. Each piece carries its type, the components
+    that run on it and the verbs of its connections («Base de datos (lee)»: «conecta_con» keeps its shape); each
+    component, its «Corre en». Without «Tipo», a warning that says what to add."""
+    d = view.get("diseno")
     if d is None:
         return
-    secs = _sections(texto_diseno or "")
-    def tabla(nombre):
-        sec = secs.get(key(nombre))
+    secs = _sections(design_text or "")
+    def table(name):
+        sec = secs.get(key(name))
         return _table(sec[1].split("\n")) if sec else ([], [])
     infra, comps = d.get("infraestructura") or [], d.get("componentes") or []
-    t, filas = tabla("Componentes")
-    c_nombre, c_corre = _optional(t, "Componente"), _optional(t, "Corre en")
-    corre = {key(_cell(r, c_nombre)): _cell(r, c_corre) for r in filas}
+    t, rows = table("Componentes")
+    c_name, c_runs = _optional(t, "Componente"), _optional(t, "Corre en")
+    runs_on = {key(_cell(r, c_name)): _cell(r, c_runs) for r in rows}
     for x in comps:
-        x["corre_en"] = corre.get(key(x["nombre"]), "")
-    t, filas = tabla("Infraestructura")
-    # 1.32.0 (P34, #2026-11-27-13): con «Recurso», ese es el nombre de la caja y «Pieza» es la pieza del plan
-    c_recurso = _optional(t, "Recurso")
-    c_pieza = c_recurso if c_recurso is not None else _optional(t, "Pieza")
-    c_tipo, c_con = _optional(t, "Tipo"), _optional(t, "Conecta con")
-    d["sistema"] = c_tipo is not None
-    por_nombre = {_cell(r, c_pieza): r for r in reversed(filas)}
-    nombres = {x["nombre"] for x in infra}
+        x["corre_en"] = runs_on.get(key(x["nombre"]), "")
+    t, rows = table("Infraestructura")
+    # 1.32.0 (P34, #2026-11-27-13): with «Recurso», that is the box's name and «Pieza» is the plan's piece
+    c_resource = _optional(t, "Recurso")
+    c_piece = c_resource if c_resource is not None else _optional(t, "Pieza")
+    c_type, c_con = _optional(t, "Tipo"), _optional(t, "Conecta con")
+    d["sistema"] = c_type is not None
+    by_name = {_cell(r, c_piece): r for r in reversed(rows)}
+    names = {x["nombre"] for x in infra}
     for x in infra:
-        r = por_nombre.get(x["nombre"], [])
-        # «Conecta con» otra vez, ahora con el verbo entre paréntesis; lo que context_core no encontró por el verbo, se
-        # quita de sus avisos
-        con, verbos = [], {}
+        r = by_name.get(x["nombre"], [])
+        # «Conecta con» again, now with the verb in parentheses; what context_core did not find because of the verb is
+        # removed from its warnings
+        con, verbs = [], {}
         for y in (z for z in SEPARATOR.split(_cell(r, c_con)) if z.strip()):
             m = re.match(r"^\s*(.*?)\s*\(([^()]*)\)\s*$", y)
-            n, v = (m.group(1), m.group(2).strip()) if m and m.group(1) in nombres else (y.strip(), "")
-            if n in nombres and n not in con:
+            n, v = (m.group(1), m.group(2).strip()) if m and m.group(1) in names else (y.strip(), "")
+            if n in names and n not in con:
                 con.append(n)
-            if v and n in nombres:   # «DB (lee) · DB (escribe)»: una línea con los dos verbos
-                verbos[n] = f"{verbos[n]}, {v}" if n in verbos else v
-            if m and m.group(1) in nombres:   # también con el verbo vacío o repetido
-                falso = f"«{x['nombre']}» conecta con «{y.strip()}», que no está en «Infraestructura»"
-                vista["avisos"] = [a for a in vista["avisos"] if a.get("texto") != falso]
+            if v and n in names:   # «DB (lee) · DB (escribe)»: one line with both verbs
+                verbs[n] = f"{verbs[n]}, {v}" if n in verbs else v
+            if m and m.group(1) in names:   # also with the verb empty or repeated
+                false_warning = f"«{x['nombre']}» conecta con «{y.strip()}», que no está en «Infraestructura»"
+                view["avisos"] = [a for a in view["avisos"] if a.get("texto") != false_warning]
         if c_con is not None:
             x["conecta_con"] = con
-        x["verbos"] = verbos
+        x["verbos"] = verbs
         if d["sistema"]:
-            tipo = _cell(r, c_tipo).lower()
-            x["tipo"] = tipo if tipo in TIPOS_SISTEMA else ""
-            if tipo and not x["tipo"]:
-                vista["avisos"].append({"parte": "infraestructura", "texto": f"«{x['nombre']}» tiene el tipo «{_cell(r, c_tipo)}»: "
-                                        "va «corre», «guarda» o «externo»; sin él, se dibuja sin color"})
+            kind = _cell(r, c_type).lower()
+            x["tipo"] = kind if kind in SYSTEM_TYPES else ""
+            if kind and not x["tipo"]:
+                view["avisos"].append({"parte": "infraestructura", "texto": f"«{x['nombre']}» tiene el tipo «{_cell(r, c_type)}»: "
+                                       "va «corre», «guarda» o «externo»; sin él, se dibuja sin color"})
             x["componentes"] = [k["nombre"] for k in comps if key(k["corre_en"]) == key(x["nombre"])]
     if d["sistema"]:
-        claves = {key(x["nombre"]) for x in infra}
+        keys = {key(x["nombre"]) for x in infra}
         for k in comps:
-            if key(k["corre_en"]) not in claves:
-                vista["avisos"].append({"parte": "componentes", "texto": f"«{k['nombre']}» " + (
+            if key(k["corre_en"]) not in keys:
+                view["avisos"].append({"parte": "componentes", "texto": f"«{k['nombre']}» " + (
                     f"corre en «{k['corre_en']}», que no está en «Infraestructura»" if k["corre_en"] else "no dice en qué pieza corre («Corre en»)")
                     + ": no sale en «Arquitectura técnica»"})
-        # con «Arquitectura técnica» no hay dibujo de componentes: su «Flujo:» no hace falta
-        vista["avisos"] = [a for a in vista["avisos"] if not (a.get("parte") == "componentes" and "«Flujo:»" in (a.get("texto") or ""))]
+        # with «Arquitectura técnica» there is no drawing of components: their «Flujo:» is not needed
+        view["avisos"] = [a for a in view["avisos"] if not (a.get("parte") == "componentes" and "«Flujo:»" in (a.get("texto") or ""))]
     roles = _roles([x["nombre"] for x in infra], [(x["nombre"], o) for x in infra for o in x["conecta_con"]], None)
     for x in infra:
         x["rol"] = roles[x["nombre"]]
     if infra and not d["sistema"]:
-        vista["avisos"].append({"parte": "infraestructura", "texto":
+        view["avisos"].append({"parte": "infraestructura", "texto":
             "«Infraestructura» no tiene la columna «Tipo»: añádela con «corre», «guarda» o «externo» en cada pieza, y "
             "«Corre en» al final de «Componentes», y los dos dibujos pasan a ser uno, «Arquitectura técnica»"})
 
@@ -980,8 +980,8 @@ def drawings_view(section: DevSection, read: Callable[[str], object]) -> dict:
     design, w = read_design(whole, read(dp) if dp else None, dp, technical=True)
     view["diseno"] = design
     view["avisos"] = [{"parte": p, "texto": t} for p, t in w if p != "diseno"]
-    datos_por_grupos(view, whole)
-    el_sistema(view, whole)
+    data_by_groups(view, whole)
+    read_system(view, whole)
     for part in ("entidades", "componentes", "infraestructura"):   # what builds each box is the plan's, not the drawing's
         for box in design.get(part) or []:
             box.pop("pieza", None)
@@ -989,3 +989,5 @@ def drawings_view(section: DevSection, read: Callable[[str], object]) -> dict:
     return view
 
 vista_desarrollo = development_view
+datos_por_grupos = data_by_groups
+el_sistema = read_system

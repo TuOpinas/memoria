@@ -37,20 +37,20 @@ clave_ruta = rules.path_key
 proyecto_terminado = rules.project_finished
 
 
-def _persona(p: Person) -> dict:
+def _person(p: Person) -> dict:
     return {"nombre": p.name, "cuentas": p.accounts, "drive": p.drive_accounts, "sin_cuenta": p.no_account,
             "sin_confirmar": p.unconfirmed, "alias": p.aliases, "de": p.organization, "baja": p.left_on,
             "compartida": p.shared_with, "registra": p.registered_by}
 
 
-class _Registro(dict):
+class _Registry(dict):
     """registro_personas()'s dict, carrying the PeopleRegistry it was made from."""
     registry: PeopleRegistry
 
 
-def _registro(reg: PeopleRegistry) -> _Registro:
-    dicts = {id(p): _persona(p) for p in reg.people}
-    r = _Registro(hay=reg.declared, personas=[dicts[id(p)] for p in reg.people],
+def _registry(reg: PeopleRegistry) -> _Registry:
+    dicts = {id(p): _person(p) for p in reg.people}
+    r = _Registry(hay=reg.declared, personas=[dicts[id(p)] for p in reg.people],
                   nombre={k: dicts[id(p)] for k, p in reg.by_name.items()},
                   cuenta={k: dicts[id(p)] for k, p in reg.by_account.items()}, avisos=reg.warnings)
     r.registry = reg
@@ -62,57 +62,57 @@ def _reg(reg) -> PeopleRegistry:
     return getattr(reg, "registry", None) or PeopleRegistry()
 
 
-def registro_personas(guia: str) -> dict:
-    return _registro(rules.people_registry(guia))
+def registro_personas(guide: str) -> dict:
+    return _registry(rules.people_registry(guide))
 
 
-def persona(nombre: str, reg) -> Optional[dict]:
+def persona(name: str, reg) -> Optional[dict]:
     """The person with that name, alias or account; None if missing or ambiguous."""
-    t = (nombre or "").strip()
+    t = (name or "").strip()
     if CORREO.fullmatch(t.lower()):
         return (reg or {}).get("cuenta", {}).get(t.lower())
     return (reg or {}).get("nombre", {}).get(clave_nombre(t))
 
 
-def nombres_de(texto: str, reg=None) -> list[str]:
-    return rules.names_in(texto, _reg(reg))
+def nombres_de(text: str, reg=None) -> list[str]:
+    return rules.names_in(text, _reg(reg))
 
 
-def cuentas_de_nombres(texto: str, reg) -> tuple[set, list]:
-    return rules.accounts_of_names(texto, _reg(reg))
+def cuentas_de_nombres(text: str, reg) -> tuple[set, list]:
+    return rules.accounts_of_names(text, _reg(reg))
 
 
-def altas_provisionales(quien: str, reg) -> list:
-    return rules.provisional_people(quien, _reg(reg))
+def altas_provisionales(who: str, reg) -> list:
+    return rules.provisional_people(who, _reg(reg))
 
 
-def columnas_personas(cab: list) -> dict:
-    c = rules._people_columns(cab)
+def columnas_personas(header: list) -> dict:
+    c = rules._people_columns(header)
     return {"responsable": c["responsible"], "cuenta": c["account"], "colabora": c["collaborates"]}
 
 
-def fila_cuentas(cab: list, celdas: list, reg) -> tuple:
-    return rules.row_accounts(cab, celdas, _reg(reg))
+def fila_cuentas(header: list, cells: list, reg) -> tuple:
+    return rules.row_accounts(header, cells, _reg(reg))
 
 
-def cuentas_contexto(linea: str, reg) -> set:
-    return rules.context_owner_accounts(linea, _reg(reg))
+def cuentas_contexto(line: str, reg) -> set:
+    return rules.context_owner_accounts(line, _reg(reg))
 
 
-def nombre_de(cuenta: str, reg) -> str:
-    return rules.name_of_account(cuenta, _reg(reg))
+def nombre_de(account: str, reg) -> str:
+    return rules.name_of_account(account, _reg(reg))
 
 
-def colaboran_en(quien: str, reg=None) -> set:
-    return rules.collaborator_accounts(quien, _reg(reg) if reg else None)
+def colaboran_en(who: str, reg=None) -> set:
+    return rules.collaborator_accounts(who, _reg(reg) if reg else None)
 
 
-def escriben_en(quien: str, reg=None) -> set:
+def escriben_en(who: str, reg=None) -> set:
     """Who writes in a project: «Colabora:» and its «Responsable:» line (F12's review)."""
-    return rules.project_writer_accounts(quien, _reg(reg) if reg else None)
+    return rules.project_writer_accounts(who, _reg(reg) if reg else None)
 
 
-# ── el primer párrafo de guia.md, los registros con sus archivados y la regla de lo restringido ──────────────────────
+# ── guia.md's first paragraph, the registers with their archives and the rule of what is restricted ──────────────────
 
 SOBRE_LA_CARPETA = rules.ABOUT_THE_FOLDER
 sin_carpeta = rules.drop_folder_talk
@@ -120,44 +120,44 @@ ARCHIVADO = rules.ARCHIVED
 restringida_celda = rules.is_restricted_cell
 
 
-def area_restringida(celdas: list, cab: list) -> bool:
+def area_restringida(cells: list, header: list) -> bool:
     """Whether a row of the area table is restricted, from the row and the table's header: the one rule (finding 10 of
     the review of 1.25.2), the 1.25.1 open.py's area_restringida()."""
-    return rules.area_is_restricted(celdas, cab)
+    return rules.area_is_restricted(cells, header)
 
 
-def acceso_de(celda: str) -> Optional[bool]:
+def acceso_de(cell: str) -> Optional[bool]:
     """«Acceso»: True «Restringida», False «Abierta», None anything else."""
-    return rules.access_word(celda)
+    return rules.access_word(cell)
 
 
-def _nombres(carpeta) -> list:
+def _names(folder) -> list:
     try:
-        return [x.name for x in pathlib.Path(carpeta).iterdir()]
+        return [x.name for x in pathlib.Path(folder).iterdir()]
     except OSError:
         return []
 
 
-def archivados_de(carpeta, nombre, anio) -> list:
-    return rules.archived_names(_nombres(carpeta), nombre, anio)
+def archivados_de(folder, name, year) -> list:
+    return rules.archived_names(_names(folder), name, year)
 
 
-def con_archivados(carpeta, nombre, vivo, anio, leer_) -> tuple:
-    return rules.with_archives(vivo, [leer_(pathlib.Path(carpeta) / n) for n in archivados_de(carpeta, nombre, anio)])
+def con_archivados(folder, name, live, year, read_) -> tuple:
+    return rules.with_archives(live, [read_(pathlib.Path(folder) / n) for n in archivados_de(folder, name, year)])
 
 
-def respuestas_viejas(carpeta, anio, leer_) -> list:
+def respuestas_viejas(folder, year, read_) -> list:
     """The «Responde a:» lines of decision archives older than last year, which are not read whole."""
-    recientes = set(archivados_de(carpeta, "decisiones", anio))
+    recent = set(archivados_de(folder, "decisiones", year))
     out = []
-    for n in archivados_de(carpeta, "decisiones", 0):
-        if n not in recientes:
-            out += re.findall(r"^Responde a:[ \t]*(.+)$", leer_(pathlib.Path(carpeta) / n) or "", re.M)
+    for n in archivados_de(folder, "decisiones", 0):
+        if n not in recent:
+            out += re.findall(r"^Responde a:[ \t]*(.+)$", read_(pathlib.Path(folder) / n) or "", re.M)
     return out
 
 
 
-def personas_en_area(texto_area: str) -> list:
-    """Las líneas «Responsable:», «Dueño:» o «Colabora:» de «Quién participa» de un area.md, que la 1.26 quita."""
-    m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", texto_area or "", re.M | re.S)
+def personas_en_area(area_text: str) -> list:
+    """The «Responsable:», «Dueño:» or «Colabora:» lines of «Quién participa» of an area.md, which 1.26 removes."""
+    m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", area_text or "", re.M | re.S)
     return rules.people_lines(m.group(1) if m else "")
