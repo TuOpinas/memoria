@@ -107,7 +107,7 @@ def pr(changes, accept=None, no_folder=False, title="P09 · algo", list_=None, m
     env = dict(os.environ, BASE=base, HEAD=git(d, "rev-parse", "HEAD"), ACEPTACION=accept if accept is not None else envw["ACEPTACION"],
                RUNNER_TEMP=tempfile.mkdtemp(), ACTIVAS=envw["ACTIVAS"], TITULO=title, CORREDOR=envw["CORREDOR"],
                CONFIG=envw["CONFIG"], SUFIJO=envw["SUFIJO"], DRAFT="true" if draft else "false")
-    env.pop("GITHUB_WORKFLOW_REF", None)   # in this repository's CI it points to pruebas.yml, not to the workflow under test
+    env.pop("GITHUB_WORKFLOW_REF", None)   # in this repository's CI it points to tests.yml, not to the workflow under test
     env.update(env_wf or {})
     p = subprocess.run(["bash", "-c", body], cwd=d, env=env, capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr

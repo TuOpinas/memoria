@@ -131,7 +131,7 @@ trap - ERR
 echo
 echo "Version $VERSION published in the repo. What this script does not do:"
 echo "  1. Commit and take it to main (pull request). The tag v$VERSION is created by the GitHub action"
-echo "     .github/workflows/etiquetar.yml on reaching main; it is where the sessions download the board's scripts from."
+echo "     .github/workflows/tag.yml on reaching main; it is where the sessions download the board's scripts from."
 echo "     Check it afterwards with:  git ls-remote --tags origin v$VERSION"
 # the usage counter (2.0.0, P78): each version needs its three files in the «uso» release, or it is not counted
 echo "  1b. Upload to the «uso» release the three files of this version's counter (otherwise its openings are not counted):"
