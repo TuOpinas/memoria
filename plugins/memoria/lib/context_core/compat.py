@@ -122,7 +122,7 @@ restringida_celda = rules.is_restricted_cell
 
 def area_restringida(celdas: list, cab: list) -> bool:
     """Whether a row of the area table is restricted, from the row and the table's header: the one rule (finding 10 of
-    the review of 1.25.2), the 1.25.1 abrir.py's area_restringida()."""
+    the review of 1.25.2), the 1.25.1 open.py's area_restringida()."""
     return rules.area_is_restricted(celdas, cab)
 
 

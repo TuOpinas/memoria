@@ -2,9 +2,9 @@
 # piezas de una versión (decisionbits-product/plugin#2026-12-02, method#2026-12-02-13).
 # Los scripts del plugin corren en la computadora de cada persona con el Python que tenga (3.9 en un Mac de serie,
 # 3.10 en la consola de la app), y la 1.23.0 salió con un cierre que no arrancaba con ellos. Por eso las pruebas de
-# sesión y los scripts del tablero que no necesitan navegador corren con 3.9, 3.10 y el actual, y probar_compila.py tiene
+# sesión y los scripts del tablero que no necesitan navegador corren con 3.9, 3.10 y el actual, y test_compile.py tiene
 # siempre python3.9 y python3.10 a mano.
-# El tablero (probar.sh) corre una vez, con el Python actual, Node 22 y Playwright con Chromium.
+# El tablero (test.sh) corre una vez, con el Python actual, Node 22 y Playwright con Chromium.
 # Las acciones van fijadas por commit, con su etiqueta al lado: una etiqueta que se mueve no cambia lo que corre (paso 0).
 name: Pruebas
 # Además corre cada lunes sobre main, sin pull request: un cambio del entorno de GitHub (el 2026-11-03, ubuntu-latest sin
@@ -55,7 +55,7 @@ jobs:
             3.10
             ${{ matrix.python }}
       - name: Los scripts compilan con un Python viejo
-        run: python3 pruebas/probar_compila.py
+        run: python3 tests/test_compile.py
       # context-core (paso 0 de la versión alojada): sus pruebas con cada Python de la matriz, y que la copia metida en los
       # ocho scripts sea la del paquete
       - name: context-core
@@ -68,23 +68,23 @@ jobs:
           python3 -m pip install -q pytest==8.3.5
           python3 --version
           fallos=0
-          for f in pruebas/sesion/probar_*.py pruebas/aceptacion/probar_control.py; do
+          for f in tests/session/probar_*.py tests/acceptance/test_control.py; do
             echo "== $f"
             python3 "$f" || fallos=$((fallos + 1))
           done
           [ "$fallos" -eq 0 ] || { echo "$fallos prueba(s) de sesión fallaron"; exit 1; }
-      # los scripts del tablero que no necesitan navegador, con el mismo Python: aplicar_cambios.py corre en la computadora
-      # de cada persona, y datos.py y plan_subida.py en la tarea
+      # los scripts del tablero que no necesitan navegador, con el mismo Python: apply_changes.py corre en la computadora
+      # de cada persona, y data.py y upload_plan.py en la tarea
       - name: Scripts del tablero
         run: |
           fallos=0
-          for f in pruebas/tablero/probar_datos.py pruebas/tablero/probar_plan.py pruebas/tablero/probar_mantenimiento.py; do
+          for f in tests/board/test_data.py tests/board/test_plan.py tests/board/test_maintenance.py; do
             echo "== $f"
             python3 "$f" || fallos=$((fallos + 1))
           done
-          copia="$RUNNER_TEMP/raiz-aplicar"; rm -rf "$copia"; cp -R pruebas/tablero/raiz "$copia"
-          echo "== pruebas/tablero/aplicar.py"
-          python3 pruebas/tablero/aplicar.py plugins/memoria/skills/board/aplicar_cambios.py "$copia" || fallos=$((fallos + 1))
+          copia="$RUNNER_TEMP/raiz-aplicar"; rm -rf "$copia"; cp -R tests/board/root "$copia"
+          echo "== tests/board/apply.py"
+          python3 tests/board/apply.py plugins/memoria/skills/board/apply_changes.py "$copia" || fallos=$((fallos + 1))
           [ "$fallos" -eq 0 ] || { echo "$fallos prueba(s) del tablero fallaron"; exit 1; }
   tablero:
     runs-on: ubuntu-24.04   # ubuntu-latest pasó a 26.04 el 2026-11-03 y setup-python no tiene ahí el 3.9
@@ -101,7 +101,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version: '22'
-      # Playwright fuera del repositorio; NODE_PATH para que lo encuentren probar.sh y recorrer.js. Con versión fija: el
+      # Playwright fuera del repositorio; NODE_PATH para que lo encuentren test.sh y walk.js. Con versión fija: el
       # 2026-11-05 playwright 1.65.0 salió antes que su playwright-core y la instalación sin versión dejó de funcionar
       - name: Playwright con Chromium
         run: |
@@ -111,8 +111,8 @@ jobs:
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
       - name: Tablero
         run: |
-          node -e "require('playwright')" || { echo "Playwright no se carga: probar.sh se saltaría el recorrido"; exit 1; }
-          bash pruebas/tablero/probar.sh /tmp/salida
+          node -e "require('playwright')" || { echo "Playwright no se carga: test.sh se saltaría el recorrido"; exit 1; }
+          bash tests/board/test.sh /tmp/salida
       - name: Capturas
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

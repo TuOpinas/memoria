@@ -254,7 +254,7 @@ def area_priorities(body: str, lang: Pack = ES) -> list[str]:
 # ── decisiones.md and sesiones.md ──────────────────────────────────────────────────────────────────────────────────
 
 def decision_ref(text: str, here: Optional[str] = None) -> Optional[DecisionRef]:
-    """«area/project#2026-10-15-2 (…)», «premisa P3», or the same project's bare «#2026-10-15-2» (escribir.md, section 4),
+    """«area/project#2026-10-15-2 (…)», «premisa P3», or the same project's bare «#2026-10-15-2» (writing.md, section 4),
     which takes `here` ("area--project") as its project; None for an empty field."""
     t = (text or "").strip()
     if not t:

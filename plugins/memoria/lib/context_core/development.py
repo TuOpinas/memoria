@@ -88,8 +88,8 @@ def _is_to_build(value: str) -> bool:
 
 
 def _sections(body: str) -> dict:
-    """Every «## » section of a text by its key, cut at the next «## » (the same cut abrir.py, cerrar.py and
-    verificar.sh make). The first of two with the same key wins. Fenced code blocks are skipped, so a «## » inside an
+    """Every «## » section of a text by its key, cut at the next «## » (the same cut open.py, close.py and
+    verify.sh make). The first of two with the same key wins. Fenced code blocks are skipped, so a «## » inside an
     example does not open a section."""
     out: dict = {}
     name, lines, fence = None, [], False

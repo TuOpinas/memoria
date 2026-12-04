@@ -1,6 +1,6 @@
 # Where it goes
 
-Annex of the contract (`conventions`): placing anything that arrives in its right place, and tidying «Claude outputs». It is read with «¿dónde guardo esto?», «me llegó este correo, ¿qué hago con él?», when someone pastes a document, a link or notes without saying where they go, when a loose file appears at the root or in a folder it does not belong to, and with «ordena Claude outputs» (or the phrase the board copies). It decides adoption among people who will not read the contract. `escribir.md` is loaded first.
+Annex of the contract (`conventions`): placing anything that arrives in its right place, and tidying «Claude outputs». It is read with «¿dónde guardo esto?», «me llegó este correo, ¿qué hago con él?», when someone pastes a document, a link or notes without saying where they go, when a loose file appears at the root or in a folder it does not belong to, and with «ordena Claude outputs» (or the phrase the board copies). It decides adoption among people who will not read the contract. `writing.md` is loaded first.
 
 ## What I read
 
@@ -33,14 +33,14 @@ The folder where Claude's app leaves what it produces, outside any project (cont
 1. List the files with their date, without opening them. By the name, the date and that day's sessions in the root's `sesiones.md`, propose each one's project and whether it goes to `entregables/` or `taller/`. What has no clear project is asked; what already exists inside a project with the same content is a copy and is proposed for removal.
 2. The person confirms the list. Only what goes to their areas is moved; what belongs to another area is said, with its responsible's name, and stays.
 3. What looks confidential by its name (contracts, proposals with prices, CVs, payroll, customers' data) goes first in the list, proposed for the project's `restringido/`: in a shared folder, «Claude outputs» is read by the whole team. Before moving the rest, the usual question about personal data, contracts or billing.
-4. Each file moves with a lowercase hyphenated name and enters as `borrador`. Without a console it moves with the Google Drive connector, as `sin-consola.md` says, and the person is never asked to move it by hand. Each project that received something gets an entry in `sesiones.md`, «Ordenado desde Claude outputs», with what arrived.
+4. Each file moves with a lowercase hyphenated name and enters as `borrador`. Without a console it moves with the Google Drive connector, as `no-console.md` says, and the person is never asked to move it by hand. Each project that received something gets an entry in `sesiones.md`, «Ordenado desde Claude outputs», with what arrived.
 5. What is left over (copies, tests, unused screenshots) is not deleted without the yes.
 
 Two or three lines back: how many files went to which projects, how many are left and whose they are.
 
 ## What I never do
 
-Besides the prohibitions of `escribir.md`, section 10:
+Besides the prohibitions of `writing.md`, section 10:
 
 - Create a new folder for something that does not fit (it is question 7), or leave something at the root or in an area's folder
 - Place outside a restricted folder material that belongs inside it, even if the person has access

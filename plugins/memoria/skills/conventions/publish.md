@@ -1,12 +1,12 @@
 # Reviewing, sweeping and publishing
 
-Annex of the contract (`conventions`): three jobs on the same material. `escribir.md` is loaded first; its section 5 sets the states, and section 7 of the contract the public surface.
+Annex of the contract (`conventions`): three jobs on the same material. `writing.md` is loaded first; its section 5 sets the states, and section 7 of the contract the public surface.
 
 - **Review** a deliverable: «revisa el mapa de proceso», «¿esto está listo?», or before showing something to someone outside the project.
 - **Sweep** what fell out of date: «¿qué está desactualizado?», «¿qué hay parado en compras?», «¿hay algo aquí que no debería estar?», or at the opening when warnings of drift appear.
 - **Publish**: «esto ya está listo», «pásalo a vigente», «ya lo aprobó Ana».
 
-Not for «revisa los permisos», which is the skill `session` (annex `permisos.md`), nor for a quality review against an objective («revisión de calidad», «revisa a fondo…»), which is the skill `review`.
+Not for «revisa los permisos», which is the skill `session` (annex `permissions.md`), nor for a quality review against an objective («revisión de calidad», «revisa a fondo…»), which is the skill `review`.
 
 ## Review a deliverable
 
@@ -59,9 +59,9 @@ From `borrador` to `vigente`: the only moment a document becomes consumable by o
 **What I write**:
 
 1. `estado: vigente` and today in `actualizado`.
-2. If it replaces another deliverable, the old one goes to `reemplazado` with `reemplazado_por`, and in the same `cerrar.py` call to `entregables/_ARCHIVO/` (2.0.0, P68): `cerrar.py` moves it when the call leaves it `reemplazado`, and over the copy the session moves it on the computer after returning (`session/cerrar.md`, «Out of view, after returning»). Its name does not change, and citations to it resolve there.
-3. Its line in the `Proyectos` block of `area.md`, under its project: its `aportacion` with today's date (with `cerrar.py`, the deliverable as `{"archivo": "x.md"}` in `area.entregables`).
-4. The line «Publicó:» of the session's entry, at closing: the deliverable goes in `publico` of `cambios.json` and `cerrar.py` writes it (`escribir.md`, format of `sesiones.md`), so the board counts it as published for whoever published it and as written for whoever wrote it.
+2. If it replaces another deliverable, the old one goes to `reemplazado` with `reemplazado_por`, and in the same `close.py` call to `entregables/_ARCHIVO/` (2.0.0, P68): `close.py` moves it when the call leaves it `reemplazado`, and over the copy the session moves it on the computer after returning (`session/close.md`, «Out of view, after returning»). Its name does not change, and citations to it resolve there.
+3. Its line in the `Proyectos` block of `area.md`, under its project: its `aportacion` with today's date (with `close.py`, the deliverable as `{"archivo": "x.md"}` in `area.entregables`).
+4. The line «Publicó:» of the session's entry, at closing: the deliverable goes in `publico` of `cambios.json` and `close.py` writes it (`writing.md`, format of `sesiones.md`), so the board counts it as published for whoever published it and as written for whoever wrote it.
 
 Publishing is not a decision and does not go in `decisiones.md`.
 
@@ -69,7 +69,7 @@ Publishing is not a decision and does not go in `decisiones.md`.
 
 ## What I never do
 
-Besides the prohibitions of `escribir.md`, section 10:
+Besides the prohibitions of `writing.md`, section 10:
 
 - Publish without checking that whoever asks is the project's responsible, or with an empty `basado_en` whose gap the responsible did not accept in writing
 - Rewrite a deliverable during a review without approval, or close a gap by picking the source that seems more reliable

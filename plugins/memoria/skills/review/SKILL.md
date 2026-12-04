@@ -5,7 +5,7 @@ description: Quality review of something being built - a project's content, a de
 
 # Quality review
 
-Review something being built against its objective, not against what it already has. It finds what is wrong and what is left over, and it fixes nothing by itself: it hands over checked findings, in order, and the project's session decides what is done. Before anything, load `conventions` with its annex `escribir.md`.
+Review something being built against its objective, not against what it already has. It finds what is wrong and what is left over, and it fixes nothing by itself: it hands over checked findings, in order, and the project's session decides what is done. Before anything, load `conventions` with its annex `writing.md`.
 
 It is not the review before publishing, which checks that a deliverable can be published and publishes it (`conventions`, annex `publish.md`).
 
@@ -25,7 +25,7 @@ Before reading anything, in one question (with `AskUserQuestion` if it is there)
 | A version or a phase; what is delicate or hard to reverse: a schema, a public contract (such as the kit's templates), permissions, access, personal data, a dependency, a migration; or when the person asks for it («a fondo») | errors, risks (security, personal data, new dependencies) and objective, one reviewer each; efficiency only when the person asks for it or the topic is cost |
 | The fixes of an earlier review | none, unless a fix changes the mechanism: then one, with the errors lens |
 
-Say in one line, before launching, the reviewers' model: the latest Opus, which the kit pins (`development/plantillas/seccion-desarrollo.md`); if the person asks for another, that one. If it is not available, the most capable that is, said in that line and in the «Review:» line; never waited for, never switched in silence (decisionbits-product/method#2026-12-02-22).
+Say in one line, before launching, the reviewers' model: the latest Opus, which the kit pins (`development/templates/development-section.md`); if the person asks for another, that one. If it is not available, the most capable that is, said in that line and in the «Review:» line; never waited for, never switched in silence (decisionbits-product/method#2026-12-02-22).
 
 ## Step 2 · Start from the objective
 
@@ -49,7 +49,7 @@ Write in three or four lines what would have to be true if the objective is met,
 
 Each reviewer is launched with the agents tool, all at once, each with the objective of step 2, the material, its lens and the reading rules: of other areas, only their public surface; what is restricted without access is named and skipped. None has seen the work while it was made. If the agents tool is not there, one pass per lens, and say the review was not independent.
 
-In the folder audit, also: what is duplicated, what is misplaced, what the contract does not allow, and what `verificar.sh` already detects, which runs first.
+In the folder audit, also: what is duplicated, what is misplaced, what the contract does not allow, and what `verify.sh` already detects, which runs first.
 
 ## Step 4 · Check each finding, and hand them over
 
@@ -70,7 +70,7 @@ Elsewhere, the result is the answer in the conversation, and what the session de
 
 ## What I never do
 
-Besides the prohibitions of `conventions` (annex `escribir.md`):
+Besides the prohibitions of `conventions` (annex `writing.md`):
 
 - Fix what I find. It is proposed; the project's session changes it.
 - Register decisions. If a finding asks for a decision, say so and the session registers it with its owner's confirmation.

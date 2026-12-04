@@ -13,7 +13,7 @@ VERSION="${1:?Falta la versión, con el formato mayor.menor.parche}"
 # los scripts corren en la computadora de cada persona, con su Python (3.10 en la consola de la app, 3.9 en un Mac): sin
 # comprobarlo con uno viejo, la 1.23.0 salió con un cierre que no arrancaba (1.23.1)
 COMPILA="$(cd "$(dirname "$0")" && pwd)/../../pruebas/probar_compila.py"
-if [ -f "$COMPILA" ]; then   # fuera del repo (una copia del plugin en las pruebas) no hay pruebas/
+if [ -f "$COMPILA" ]; then   # fuera del repo (una copia del plugin en las pruebas) no hay tests/
   if ! command -v python3.9 >/dev/null && ! command -v python3.10 >/dev/null; then
     echo "Falta un Python viejo (3.9 o 3.10) para comprobar que los scripts corren en la computadora de cada persona: uv python install 3.9 3.10" >&2; exit 1
   fi
@@ -33,13 +33,13 @@ REPO_DIR="$(cd "$PLUGIN_DIR/../.." && pwd)"
 PLUGIN_JSON="$PLUGIN_DIR/.claude-plugin/plugin.json"
 MARKETPLACE="$REPO_DIR/.claude-plugin/marketplace.json"
 CONTRATO="$PLUGIN_DIR/skills/conventions/SKILL.md"
-VISTA="$PLUGIN_DIR/skills/board/vista.html"
+VISTA="$PLUGIN_DIR/skills/board/view.html"
 README="$REPO_DIR/README.md"
 REL_CONTRATO="plugins/memoria/skills/conventions"
-MONTAJE="$PLUGIN_DIR/skills/conventions/montaje.md"
-REL_MONTAJE="plugins/memoria/skills/conventions/montaje.md"
+MONTAJE="$PLUGIN_DIR/skills/conventions/setup.md"
+REL_MONTAJE="plugins/memoria/skills/conventions/setup.md"
 # los scripts que comparan su versión con la «Versión mínima del plugin» de guia.md llevan la suya en ESTE_PLUGIN (1.26)
-CON_VERSION=("$PLUGIN_DIR/skills/session/abrir.py" "$PLUGIN_DIR/skills/session/cerrar.py" "$PLUGIN_DIR/skills/session/mantenimiento.py" "$PLUGIN_DIR/skills/board/aplicar_cambios.py" "$PLUGIN_DIR/skills/board/generar_vista.py")
+CON_VERSION=("$PLUGIN_DIR/skills/session/open.py" "$PLUGIN_DIR/skills/session/close.py" "$PLUGIN_DIR/skills/session/maintenance.py" "$PLUGIN_DIR/skills/board/apply_changes.py" "$PLUGIN_DIR/skills/board/build_view.py")
 # la versión que pide la estructura actual (la que escribe la migración): un plugin anterior a ella se dejaría a sí mismo en
 # solo lectura en cada raíz que migre (revisión de la 1.26)
 MINIMA_ESTRUCTURA="$(sed -n 's/^STRUCTURE_MINIMUM = "\([0-9.]*\)".*/\1/p' "$PLUGIN_DIR/lib/context_core/minimum.py" 2>/dev/null || true)"
@@ -57,14 +57,14 @@ mayor() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n
 if ! mayor "$VERSION" "$ACTUAL"; then
   echo "La versión $VERSION no es mayor que la actual, $ACTUAL." >&2; exit 1
 fi
-# el hook tiene que inyectar el bloque entero: si montaje.md perdió la última línea del bloque, el hook calla y nadie lo nota
-HOOK_SALIDA="$(CLAUDE_PLUGIN_ROOT="$PLUGIN_DIR" bash "$PLUGIN_DIR/hooks/arranque.sh" 2>/dev/null || true)"
+# el hook tiene que inyectar el bloque entero: si setup.md perdió la última línea del bloque, el hook calla y nadie lo nota
+HOOK_SALIDA="$(CLAUDE_PLUGIN_ROOT="$PLUGIN_DIR" bash "$PLUGIN_DIR/hooks/start.sh" 2>/dev/null || true)"
 if [ -z "$HOOK_SALIDA" ] || ! printf '%s' "$HOOK_SALIDA" | grep -q 'Antes de guardar algo' || ! printf '%s' "$HOOK_SALIDA" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null; then
-  echo "El hook de arranque no inyecta el bloque de instrucciones (¿cambió la primera o la última línea del bloque en montaje.md?). Corrígelo antes de publicar." >&2; exit 1
+  echo "El hook de arranque no inyecta el bloque de instrucciones (¿cambió la primera o la última línea del bloque en setup.md?). Corrígelo antes de publicar." >&2; exit 1
 fi
 # una sola frase para cuándo se pone al día el tablero: si vuelve «al cerrar sesión» a los sitios que la copiaban, se avisa
 FRASE_VIEJA="se pone al día (cada vez que|al) (su dueño )?cierr|puesta al d[ií]a al cerrar cada sesi|se regenera cada vez que esa persona cierra|(tablero|p[aá]gina) se pone al d[ií]a sola|al d[ií]a sola al abrir|al abrirlo tras un cierre|abre despu[eé]s de cerrar|lanza al abrirse"
-VIEJA="$( { grep -nE "$FRASE_VIEJA" "$PLUGIN_DIR/skills/board/SKILL.md" "$PLUGIN_DIR/skills/conventions/montaje.md" "$PLUGIN_DIR/skills/new/SKILL.md" "$PLUGIN_DIR/skills/board/vista.html" "$PLUGIN_DIR/skills/board-task/SKILL.md" "$PLUGIN_DIR/skills/board/regenerar.md" "$PLUGIN_DIR/skills/session/SKILL.md" "$PLUGIN_DIR/skills/session/cerrar.md"; sed -n '1,/^## Versiones/p' "$README" | grep -nE "$FRASE_VIEJA" | sed 's/^/README.md:/'; } 2>/dev/null || true)"
+VIEJA="$( { grep -nE "$FRASE_VIEJA" "$PLUGIN_DIR/skills/board/SKILL.md" "$PLUGIN_DIR/skills/conventions/setup.md" "$PLUGIN_DIR/skills/new/SKILL.md" "$PLUGIN_DIR/skills/board/view.html" "$PLUGIN_DIR/skills/board-task/SKILL.md" "$PLUGIN_DIR/skills/board/regenerate.md" "$PLUGIN_DIR/skills/session/SKILL.md" "$PLUGIN_DIR/skills/session/close.md"; sed -n '1,/^## Versiones/p' "$README" | grep -nE "$FRASE_VIEJA" | sed 's/^/README.md:/'; } 2>/dev/null || true)"
 if [ -n "$VIEJA" ]; then
   echo "Alguien volvió a escribir que el tablero se pone al día al cerrar sesión; la frase canónica vive en la regla «Se pone al día» de skills/board/SKILL.md:" >&2; printf '%s\n' "$VIEJA" >&2; exit 1
 fi
@@ -76,8 +76,8 @@ VER_RE="${VERSION//./\\.}"; CON_RE="${CONTRATO_VER//./\\.}"
 if ! grep -qE "^\*\*${VER_RE}\*\*" "$README" && ! { [ "${VERSION##*.}" = "0" ] && grep -qE "^\*\*${CON_RE}\*\*" "$README"; }; then
   echo "El README no tiene la entrada de la versión $VERSION en su sección de versiones." >&2; exit 1
 fi
-grep -q 'const VERSION_TABLERO = "' "$VISTA" || { echo "vista.html no tiene la línea VERSION_TABLERO" >&2; exit 1; }
-[ -f "$PLUGIN_DIR/build-metodo.sh" ] || { echo "Falta build-metodo.sh" >&2; exit 1; }
+grep -q 'const VERSION_TABLERO = "' "$VISTA" || { echo "view.html no tiene la línea VERSION_TABLERO" >&2; exit 1; }
+[ -f "$PLUGIN_DIR/build-method.sh" ] || { echo "Falta build-method.sh" >&2; exit 1; }
 
 # qué cambió desde la publicación anterior (el último commit que tocó plugin.json), contando lo no commiteado
 PREV="$(git -C "$REPO_DIR" log -1 --format=%H -- plugins/memoria/.claude-plugin/plugin.json 2>/dev/null || true)"
@@ -87,16 +87,16 @@ if [ -n "$PREV" ]; then
   [ -n "$DIF" ] && TABLERO_CAMBIO=1
   git -C "$REPO_DIR" diff --quiet "$PREV" -- "$REL_CONTRATO" || CONTRATO_CAMBIO=1
   bloque() { sed -n '/^Este proyecto trabaja sobre una memoria/,/^Antes de guardar algo/p'; }
-  # el bloque vivía en el contrato hasta la 1.12.5 y desde la 1.13 en su anexo montaje.md
+  # el bloque vivía en el contrato hasta la 1.12.5 y desde la 1.13 en su anexo setup.md
   ANTES="$(git -C "$REPO_DIR" show "$PREV:$REL_MONTAJE" 2>/dev/null || git -C "$REPO_DIR" show "$PREV:$REL_CONTRATO/SKILL.md" 2>/dev/null || true)"
   if [ "$(bloque < "$MONTAJE")" != "$(printf '%s\n' "$ANTES" | bloque)" ]; then BLOQUE_CAMBIO=1; fi
 fi
-# generar_vista.py cambió y FORMATO_DATOS no (1.24.3): los tableros reutilizarán los proyectos que ya tenían. Se avisa para
+# build_view.py cambió y FORMATO_DATOS no (1.24.3): los tableros reutilizarán los proyectos que ya tenían. Se avisa para
 # que quien publica decida si lo que sale para un proyecto o un área cambió; si cambió, que lo suba antes de publicar
-if [ -n "$PREV" ] && ! git -C "$REPO_DIR" diff --quiet "$PREV" -- plugins/memoria/skills/board/generar_vista.py \
-   && ! git -C "$REPO_DIR" diff "$PREV" -- plugins/memoria/skills/board/generar_vista.py | grep -q '^[+-]FORMATO_DATOS = ' \
+if [ -n "$PREV" ] && ! git -C "$REPO_DIR" diff --quiet "$PREV" -- plugins/memoria/skills/board/build_view.py \
+   && ! git -C "$REPO_DIR" diff "$PREV" -- plugins/memoria/skills/board/build_view.py | grep -q '^[+-]FORMATO_DATOS = ' \
    && [ "${2:-}" != "--formato-igual" ]; then
-  echo "generar_vista.py cambió y FORMATO_DATOS no: los tableros reutilizarán sus proyectos sin releerlos." >&2
+  echo "build_view.py cambió y FORMATO_DATOS no: los tableros reutilizarán sus proyectos sin releerlos." >&2
   echo "Si cambió lo que sale para un proyecto, un área o su taller, sube FORMATO_DATOS. Si no, confírmalo:" >&2
   echo "  ./release.sh $VERSION --formato-igual" >&2
   exit 1
@@ -124,7 +124,7 @@ done
 for f in "$PLUGIN_JSON" "$MARKETPLACE" "$VISTA" "${CON_VERSION[@]}"; do
   grep -q "$VERSION\"" "$f" || { echo "No se pudo poner la versión en $f" >&2; false; }
 done
-bash "$PLUGIN_DIR/build-metodo.sh"
+bash "$PLUGIN_DIR/build-method.sh"
 trap - ERR
 
 echo
@@ -138,6 +138,6 @@ echo "     python3 scripts/assets_uso.py /tmp/uso-$VERSION $VERSION --solo-versi
 echo "  2. Copiar metodo.md a cada raíz: se copia sola en la próxima sesión o sincronización de cualquier cuenta con el plugin nuevo."
 echo "     Compruébalo con:  head -1 plugins/memoria/metodo.md <raiz>/metodo.md"
 [ -n "$TABLERO_CAMBIO" ] && echo "  2b. El tablero cambió: cada tablero republica su página en la siguiente puesta al día (con el botón, con «sincroniza el tablero» o con la tarea diaria); si no, «actualiza el tablero»."
-[ -n "$CONTRATO_CAMBIO" ] && echo "  3. El contrato cambió: pasa verificar.sh por cada raíz antes de darla por al día."
+[ -n "$CONTRATO_CAMBIO" ] && echo "  3. El contrato cambió: pasa verify.sh por cada raíz antes de darla por al día."
 [ -n "$BLOQUE_CAMBIO" ] && echo "  4. El bloque de instrucciones cambió. El hook de arranque lo inyecta solo al actualizar el plugin."
 exit 0

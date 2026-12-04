@@ -5,7 +5,7 @@ description: The method's contract - folder structure, file headers, states, how
 
 # Convenciones
 
-Contrato base del método. Si una skill contradice algo de aquí o de sus anexos, manda el contrato. Siete anexos viven junto a este archivo. `escribir.md` reúne lo que hace falta para escribir (estructura de `area.md` y `proyecto.md`, formatos de los registros, cabecera, rotación y prohibiciones) y se carga antes de cualquier escritura en la carpeta; para cerrar sesión o escribir el `Estatus` de un área basta con él, y para crear, guardar o publicar un documento, mover, migrar o montar se carga además este archivo. Los otros tres se leen solo cuando hacen falta: `raices.md` (varias raíces, traspasos, registro de una migración), `montaje.md` (montaje, publicación, bloque de instrucciones, programadores) y `sin-consola.md` (cómo se lee y se escribe cuando la raíz está conectada pero el shell de la computadora no la ve). Three hold work that people ask for by name, and each is read when its phrase comes (2.0.0, P64): `deliverable.md` (creating or updating a deliverable), `publish.md` (reviewing a deliverable, sweeping what fell out of date, publishing from `borrador` to `vigente`) and `placing.md` (where what arrives goes, and tidying «Claude outputs»).
+Contrato base del método. Si una skill contradice algo de aquí o de sus anexos, manda el contrato. Siete anexos viven junto a este archivo. `writing.md` reúne lo que hace falta para escribir (estructura de `area.md` y `proyecto.md`, formatos de los registros, cabecera, rotación y prohibiciones) y se carga antes de cualquier escritura en la carpeta; para cerrar sesión o escribir el `Estatus` de un área basta con él, y para crear, guardar o publicar un documento, mover, migrar o montar se carga además este archivo. Los otros tres se leen solo cuando hacen falta: `roots.md` (varias raíces, traspasos, registro de una migración), `setup.md` (montaje, publicación, bloque de instrucciones, programadores) y `no-console.md` (cómo se lee y se escribe cuando la raíz está conectada pero el shell de la computadora no la ve). Three hold work that people ask for by name, and each is read when its phrase comes (2.0.0, P64): `deliverable.md` (creating or updating a deliverable), `publish.md` (reviewing a deliverable, sweeping what fell out of date, publishing from `borrador` to `vigente`) and `placing.md` (where what arrives goes, and tidying «Claude outputs»).
 
 Versión del método: **1.32**
 
@@ -29,9 +29,9 @@ De ahí sale el valor de la carpeta: todo lo que hay dentro entró por el métod
 
 Los formatos que la IA no puede teclear, una presentación o una hoja de cálculo, son la excepción a quién escribe y no a por dónde se entra: los arma el equipo del proyecto con su herramienta y son producto suyo; si vinieron de fuera entran por `fuentes/` como cualquier otro material. La sección 3 lo detalla.
 
-**Lo que se produce para un proyecto se guarda en su carpeta en cuanto existe**, no al cerrar la sesión: un documento, un PDF, una propuesta o un análisis van a `entregables/`, o a `taller/` si no salen del proyecto, con `estado: borrador`, aunque falte pulirlos, y aunque los haya hecho otra herramienta y no el anexo `deliverable.md`. Lo que solo vive en la conversación se pierde con ella y nadie más lo ve. Cerrar la sesión es registrar lo que pasó, no guardar lo que se hizo. Por la misma razón, una tarea programada que escribe en la carpeta algo más que fechas de pasos deja su línea en el `sesiones.md` del proyecto, con «(tarea)» en el título: si no, su trabajo parece una sesión que nadie cerró. Lo mismo el mantenimiento de la carpeta cuando mueve, renombra o pone cabecera a algo dentro de un proyecto, con «(mantenimiento)» (1.26.8, `escribir.md`, sección 8).
+**Lo que se produce para un proyecto se guarda en su carpeta en cuanto existe**, no al cerrar la sesión: un documento, un PDF, una propuesta o un análisis van a `entregables/`, o a `taller/` si no salen del proyecto, con `estado: borrador`, aunque falte pulirlos, y aunque los haya hecho otra herramienta y no el anexo `deliverable.md`. Lo que solo vive en la conversación se pierde con ella y nadie más lo ve. Cerrar la sesión es registrar lo que pasó, no guardar lo que se hizo. Por la misma razón, una tarea programada que escribe en la carpeta algo más que fechas de pasos deja su línea en el `sesiones.md` del proyecto, con «(tarea)» en el título: si no, su trabajo parece una sesión que nadie cerró. Lo mismo el mantenimiento de la carpeta cuando mueve, renombra o pone cabecera a algo dentro de un proyecto, con «(mantenimiento)» (1.26.8, `writing.md`, sección 8).
 
-**«Claude outputs» no es parte de la memoria.** Es la carpeta donde la app de Claude guarda por su cuenta lo que produce cuando trabaja sobre una carpeta conectada. Lo que hay ahí no tiene proyecto, nadie lo encuentra y el tablero no lo ve como trabajo de nadie. Lo que se haga para un proyecto se guarda directamente en ese proyecto; si la app lo dejó en «Claude outputs», se mueve a su proyecto en cuanto existe. La sesión que lo produjo lo recoge al cerrar; la apertura de cada conversación del responsable de contexto lista lo que quede y propone colocarlo (a los demás no se les dice al abrir), y se ordena también con la frase «ordena Claude outputs» (anexo `placing.md`). Con el plugin, un hook no deja escribir ahí desde Claude y dice dónde va, y si algo aparece igual (un comando, la propia app) pide moverlo en ese momento; sin consola, cuando la carpeta no está montada en la computadora, quedan el cierre de la sesión que lo produjo y la apertura del responsable de contexto. `verificar.sh` y el tablero cuentan los archivos que siguen ahí.
+**«Claude outputs» no es parte de la memoria.** Es la carpeta donde la app de Claude guarda por su cuenta lo que produce cuando trabaja sobre una carpeta conectada. Lo que hay ahí no tiene proyecto, nadie lo encuentra y el tablero no lo ve como trabajo de nadie. Lo que se haga para un proyecto se guarda directamente en ese proyecto; si la app lo dejó en «Claude outputs», se mueve a su proyecto en cuanto existe. La sesión que lo produjo lo recoge al cerrar; la apertura de cada conversación del responsable de contexto lista lo que quede y propone colocarlo (a los demás no se les dice al abrir), y se ordena también con la frase «ordena Claude outputs» (anexo `placing.md`). Con el plugin, un hook no deja escribir ahí desde Claude y dice dónde va, y si algo aparece igual (un comando, la propia app) pide moverlo en ese momento; sin consola, cuando la carpeta no está montada en la computadora, quedan el cierre de la sesión que lo produjo y la apertura del responsable de contexto. `verify.sh` y el tablero cuentan los archivos que siguen ahí.
 
 Ninguna carpeta de trabajo aloja el almacén de datos de una aplicación. Lo escribe la aplicación sola, crece por su cuenta y nadie responde por lo que hay dentro.
 
@@ -41,7 +41,7 @@ Es norma, no candado. Nada impide abrir un archivo y editarlo a mano, y a veces 
 
 La raíz es la carpeta que contiene `guia.md`, `metodo.md` y `base/`. Ninguna instrucción del método usa rutas absolutas, porque cada usuario tiene la carpeta sincronizada en un sitio distinto.
 
-**La carpeta se lee y se escribe por su copia en la computadora**, con las herramientas de la carpeta conectada, y nunca por un conector de Google Drive u otro servicio en la nube, ni para buscar ni para escribir, aunque esté conectado. Por el conector no se ven la estructura, las cabeceras ni las fechas de los archivos, y lo que se escribe por ahí puede acabar en otro formato o fuera de su sitio. Si la carpeta no aparece entre las conectadas, se pide añadirla. **La única excepción es leer sin carpeta:** una sesión que no tiene ninguna carpeta conectada, como una desde el teléfono o la web, puede leer una raíz que vive en Google Drive por el conector de Drive, por niveles como siempre, y no escribe nada en ella; lo que salga de esa sesión se le da a la persona como texto para pegar en la siguiente sesión con la carpeta conectada, que es la que lo registra (skill `session`, anexo `sin-carpeta.md`). Con la carpeta conectada, el conector no se usa para la memoria, con una excepción: **sin consola** (la carpeta está conectada pero el shell de la computadora no la monta, como pasa con Google Drive en Windows), se lee y se escribe con las herramientas que traen y escriben archivos, y lo único que pasa por el conector es crear carpetas, mover, renombrar y mandar a la papelera (y localizar lo que se mueve), que esas herramientas no hacen; nunca leer ni escribir contenido. Cómo se sabe y cómo se trabaja así lo dice el anexo `sin-consola.md`. El conector sirve además para leer los permisos de la carpeta y compararlos con lo que declara la raíz, en la sesión del responsable de contexto, y para aplicar lo que deja (compartir como «Lector» o «Colaborador», marcar el acceso limitado) en la sesión de quien administra y con su sí (skill `session`, anexo `permisos.md`), y para lo que no es la memoria, como un documento que alguien comparte, y si eso entra a la memoria lo hace por `fuentes/`.
+**La carpeta se lee y se escribe por su copia en la computadora**, con las herramientas de la carpeta conectada, y nunca por un conector de Google Drive u otro servicio en la nube, ni para buscar ni para escribir, aunque esté conectado. Por el conector no se ven la estructura, las cabeceras ni las fechas de los archivos, y lo que se escribe por ahí puede acabar en otro formato o fuera de su sitio. Si la carpeta no aparece entre las conectadas, se pide añadirla. **La única excepción es leer sin carpeta:** una sesión que no tiene ninguna carpeta conectada, como una desde el teléfono o la web, puede leer una raíz que vive en Google Drive por el conector de Drive, por niveles como siempre, y no escribe nada en ella; lo que salga de esa sesión se le da a la persona como texto para pegar en la siguiente sesión con la carpeta conectada, que es la que lo registra (skill `session`, anexo `no-folder.md`). Con la carpeta conectada, el conector no se usa para la memoria, con una excepción: **sin consola** (la carpeta está conectada pero el shell de la computadora no la monta, como pasa con Google Drive en Windows), se lee y se escribe con las herramientas que traen y escriben archivos, y lo único que pasa por el conector es crear carpetas, mover, renombrar y mandar a la papelera (y localizar lo que se mueve), que esas herramientas no hacen; nunca leer ni escribir contenido. Cómo se sabe y cómo se trabaja así lo dice el anexo `no-console.md`. El conector sirve además para leer los permisos de la carpeta y compararlos con lo que declara la raíz, en la sesión del responsable de contexto, y para aplicar lo que deja (compartir como «Lector» o «Colaborador», marcar el acceso limitado) en la sesión de quien administra y con su sí (skill `session`, anexo `permissions.md`), y para lo que no es la memoria, como un documento que alguien comparte, y si eso entra a la memoria lo hace por `fuentes/`.
 
 ### Quién es el responsable
 
@@ -67,7 +67,7 @@ Si quien va a colaborar en un proyecto todavía no está en «Quién es quién»
 
 Una decisión de quien colabora vale como cualquier otra. Si el responsable no está de acuerdo, la reemplaza con una decisión suya, nunca la edita. En Drive, quien colabora en el área tiene escritura en la carpeta del área; quien colabora en un proyecto, solo en la carpeta de ese proyecto.
 
-**Dos personas en el mismo proyecto no cierran sesión a la vez.** La carpeta no bloquea a nadie: si dos cierres escriben a la vez, el segundo puede pisar al primero. Por eso el cierre compara, antes de escribir, la hora de la última escritura de `proyecto.md`, `decisiones.md` y `sesiones.md` con la que vio al abrir, y si cambió, relee y suma lo suyo a lo que encontró (skill `session`, anexo `cerrar.md`). Reduce el riesgo, no lo elimina: lo que otra persona escribió y la carpeta compartida aún no bajó a esta computadora no se ve.
+**Dos personas en el mismo proyecto no cierran sesión a la vez.** La carpeta no bloquea a nadie: si dos cierres escriben a la vez, el segundo puede pisar al primero. Por eso el cierre compara, antes de escribir, la hora de la última escritura de `proyecto.md`, `decisiones.md` y `sesiones.md` con la que vio al abrir, y si cambió, relee y suma lo suyo a lo que encontró (skill `session`, anexo `close.md`). Reduce el riesgo, no lo elimina: lo que otra persona escribió y la carpeta compartida aún no bajó a esta computadora no se ve.
 
 La carpeta tampoco impide que quien colabora edite la línea `Colabora:` de un proyecto, porque escribe en la misma carpeta. Las skills no la tocan desde su sesión; lo que de verdad decide quién escribe son los permisos de la carpeta compartida.
 
@@ -88,13 +88,13 @@ Una línea puede llevar, detrás, separados por «·»:
 | `baja AAAA-MM-DD` | ya no está: no escribe. **La línea no se borra nunca**, porque los registros la siguen nombrando |
 | `compartida con: Nombre` | dos personas usan la misma cuenta; el cierre pregunta quién trabajó |
 
-`? · cuenta@` es una cuenta de la que no se sabe el nombre: escribe donde la tabla pone su correo, en Responsable o en Colabora, y `verificar` lo señala hasta que se complete. Cualquier otro correo suelto en la tabla no da escritura: solo cuenta lo que está en «Quién es quién», y un nombre o una cuenta escrita en dos líneas no es de nadie hasta que se corrija. Una cuenta va en una sola línea. Dos personas con el mismo nombre se distinguen con el segundo apellido o una inicial, y la marca la lleva quien llega después. Las personas de fuera que no trabajan con Claude en la raíz no van aquí: se escriben «Nombre Apellido (Organización)» (`escribir.md`, «Personas de fuera»).
+`? · cuenta@` es una cuenta de la que no se sabe el nombre: escribe donde la tabla pone su correo, en Responsable o en Colabora, y `verificar` lo señala hasta que se complete. Cualquier otro correo suelto en la tabla no da escritura: solo cuenta lo que está en «Quién es quién», y un nombre o una cuenta escrita en dos líneas no es de nadie hasta que se corrija. Una cuenta va en una sola línea. Dos personas con el mismo nombre se distinguen con el segundo apellido o una inicial, y la marca la lleva quien llega después. Las personas de fuera que no trabajan con Claude en la raíz no van aquí: se escriben «Nombre Apellido (Organización)» (`writing.md`, «Personas de fuera»).
 
 En los archivos vivos (la tabla de áreas, «Contexto común», «Quién participa» de los proyectos abiertos y la línea de un proyecto restringido en `area.md`) un nombre que no está en «Quién es quién» es un error que `verificar` señala, y no da acceso a nada. En los registros (`decisiones.md`, `sesiones.md`) no se comprueba: no se editan, y nombran también a quien ya se fue.
 
 ### Independencia entre raíces
 
-Se trabaja en una raíz a la vez: con más de una conectada, antes de leer o escribir se pregunta en cuál, cada escritura dice en qué raíz se hace y cambiar de raíz se anuncia. Nada que se escriba en una raíz usa hechos de otra, ni del repo del plugin, salvo por un traspaso que la persona pide y confirma pieza a pieza; y el repo del plugin no guarda hechos de ninguna organización. Cómo es un traspaso y dónde vive el registro de una migración lo dice `raices.md`, junto a este archivo, que se lee con más de una raíz conectada, cuando se pide un traspaso y al migrar.
+Se trabaja en una raíz a la vez: con más de una conectada, antes de leer o escribir se pregunta en cuál, cada escritura dice en qué raíz se hace y cambiar de raíz se anuncia. Nada que se escriba en una raíz usa hechos de otra, ni del repo del plugin, salvo por un traspaso que la persona pide y confirma pieza a pieza; y el repo del plugin no guarda hechos de ninguna organización. Cómo es un traspaso y dónde vive el registro de una migración lo dice `roots.md`, junto a este archivo, que se lee con más de una raíz conectada, cuando se pide un traspaso y al migrar.
 
 ### Permisos en la carpeta compartida
 
@@ -103,7 +103,7 @@ Valen para cualquier sistema de carpetas (Drive, OneDrive, iCloud…); el ejempl
 - Lectura de toda la raíz para todo el equipo, salvo lo restringido.
 - Escritura en la carpeta de un área solo para su responsable y quienes colaboran en ella, y en la de un proyecto, además, para quienes colaboran en ese proyecto (sección 1, «Quién colabora»).
 - Escritura en `guia.md` y en `base/` solo para el responsable de contexto. La IA escribe los dos, y solo puede hacerlo en la sesión de esa persona; desde la sesión de otra área prepara el texto y se lo pasa.
-- Administrar la carpeta compartida es de quien dirige la organización, o de una persona de su total confianza, y de nadie más. Es una sola persona, el administrador principal: administra la carpeta, responde por el contexto y es su dueña en Drive (propietaria en «Mi unidad», administradora en una unidad compartida). Lo lee todo, también lo restringido. Quien administra puede quitar cualquier restricción, así que todo lo que sigue se apoya en esa lista. `permisos.py` (skill `session`, «revisa los permisos») avisa si `guia.md` nombra a dos personas, si no es la dueña en Drive o si no lee un área restringida.
+- Administrar la carpeta compartida es de quien dirige la organización, o de una persona de su total confianza, y de nadie más. Es una sola persona, el administrador principal: administra la carpeta, responde por el contexto y es su dueña en Drive (propietaria en «Mi unidad», administradora en una unidad compartida). Lo lee todo, también lo restringido. Quien administra puede quitar cualquier restricción, así que todo lo que sigue se apoya en esa lista. `permissions.py` (skill `session`, «revisa los permisos») avisa si `guia.md` nombra a dos personas, si no es la dueña en Drive o si no lee un área restringida.
 
 ### Lo restringido
 
@@ -129,7 +129,7 @@ En el `fuentes/inventario.md` público queda la fila que dice que ese material e
 
 Si una organización necesita que ni el nombre de un área se vea, o que quien administra la carpeta compartida no pueda ver algo, ese caso se resuelve con una carpeta compartida aparte y se escribe en las reglas propias de `guia.md`.
 
-Poner y quitar el acceso limitado solo lo puede hacer quien administra la carpeta compartida. Lo hace desde la web, o lo aplica Claude en su sesión con el conector de Google Drive, con su sí a la lista exacta de cambios (skill `session`, anexo `permisos.md`). Ninguna otra skill lo hace: dicen qué carpeta hay que limitar y para quién, y esperan.
+Poner y quitar el acceso limitado solo lo puede hacer quien administra la carpeta compartida. Lo hace desde la web, o lo aplica Claude en su sesión con el conector de Google Drive, con su sí a la lista exacta de cambios (skill `session`, anexo `permissions.md`). Ninguna otra skill lo hace: dicen qué carpeta hay que limitar y para quién, y esperan.
 
 ### Material sensible dentro de un proyecto que lee todo el equipo
 
@@ -171,7 +171,7 @@ Dentro de un proyecto, `entregables/_ARCHIVO/` guarda los entregables reemplazad
 
 La carpeta tiene que servir a quien la abre sin Claude, para mirar algo o después de dejar el producto, y lo que esa persona ve tiene que estar en vigor (decisionbits-product/method#2026-12-02-7, plugin 2.0.0). Por eso lo que ya no lo está va a una carpeta reservada, `_ARCHIVO`:
 
-- **Un proyecto cerrado** va a `<area>/_ARCHIVO/<proyecto>/` al cerrarse («Proyecto terminado el …» o «Proyecto archivado sin terminar el …», `escribir.md`). Reabrirlo es devolver la carpeta a su sitio.
+- **Un proyecto cerrado** va a `<area>/_ARCHIVO/<proyecto>/` al cerrarse («Proyecto terminado el …» o «Proyecto archivado sin terminar el …», `writing.md`). Reabrirlo es devolver la carpeta a su sitio.
 - **Un área archivada** va a `_ARCHIVO/<area>/` en la raíz cuando todos sus proyectos están cerrados o se movieron. Conserva su fila en la tabla de áreas de `guia.md`, que es lo que dice quién escribe y la única autoridad de que está archivada: su «Qué es» empieza por «Archivada el AAAA-MM-DD.», y el `Estatus` de su `area.md` por «Área archivada el AAAA-MM-DD.» y dice adónde fue lo que seguía vivo.
 - **Un entregable reemplazado** va a `entregables/_ARCHIVO/` de su proyecto en el mismo acto que lo reemplaza, con su carpeta de agrupación si la tenía.
 
@@ -199,7 +199,7 @@ Las dos plantillas del método, brief y comparativo, viven en el plugin, dentro 
 
 ### Estructura de `area.md`
 
-Fija, porque varias skills leen y escriben en ella. Está en `escribir.md`, junto a este archivo, con lo que dice cada sección: el `Estatus`, el bloque `Proyectos`, que es el índice de contexto del área, y `Quién participa`, donde vive el responsable.
+Fija, porque varias skills leen y escriben en ella. Está en `writing.md`, junto a este archivo, con lo que dice cada sección: el `Estatus`, el bloque `Proyectos`, que es el índice de contexto del área, y `Quién participa`, donde vive el responsable.
 
 ## 3. Los archivos de un proyecto
 
@@ -233,7 +233,7 @@ No hay carpeta aparte para binarios. Una presentación hecha directo en PowerPoi
 
 ### Estructura de `proyecto.md`
 
-Fija, porque varias skills escriben en ella. Está en `escribir.md`, junto a este archivo, con el `Estatus`, para quien no va a leer más, y con lo que cambia cuando el proyecto se cierra.
+Fija, porque varias skills escriben en ella. Está en `writing.md`, junto a este archivo, con el `Estatus`, para quien no va a leer más, y con lo que cambia cuando el proyecto se cierra.
 
 ### Los nombres reservados solo existen en su sitio
 
@@ -252,11 +252,11 @@ El caso que más lo pide es un proyecto que se pliega dentro de otro, cuando dos
 
 ## 4. Vivo o registro, nunca las dos cosas
 
-Un archivo vivo se reescribe y refleja el presente; un registro solo crece, con las entradas nuevas arriba, y las anteriores no se editan jamás. Los formatos de `decisiones.md` y `sesiones.md`, el identificador de una entrada, y el aviso entre áreas están en `escribir.md`.
+Un archivo vivo se reescribe y refleja el presente; un registro solo crece, con las entradas nuevas arriba, y las anteriores no se editan jamás. Los formatos de `decisiones.md` y `sesiones.md`, el identificador de una entrada, y el aviso entre áreas están en `writing.md`.
 
 ### Estructura de `guia.md`
 
-Las secciones de `guia.md` van en este orden y con estos nombres, que leen `abrir.py`, `permisos.py`, el tablero y `verificar.sh` (1.23; la plantilla con sus huecos está en la skill `new`):
+Las secciones de `guia.md` van en este orden y con estos nombres, que leen `open.py`, `permissions.py`, el tablero y `verify.sh` (1.23; la plantilla con sus huecos está en la skill `new`):
 
 ```markdown
 # <Organización> · esta carpeta
@@ -290,11 +290,11 @@ https://decisionbits.com/docs/connect
 ## Versión mínima del plugin      (solo si una migración la escribió)
 ```
 
-**El primer párrafo dice qué es la organización y no habla de la carpeta**: es lo que el tablero enseña arriba de Inicio, y mientras siga con el hueco de la plantilla o hable del método, el tablero no lo enseña y Mantenimiento lo pide al responsable de contexto. «Responsable» lleva un solo nombre de «Quién es quién», limpio: un matiz («de forma interina») va en «Qué es». «Colabora» lleva nombres separados por comas, o nada (sección 1, «Quién colabora»). «Acceso» es «Abierta» o «Restringida» (sección 1, «Lo restringido»). Las etiquetas de «Quién responde por qué» empiezan como aquí, que es como las leen los scripts. «Servidor:» lleva la cuenta de servicio con la que el servidor de la memoria escribe en la unidad compartida de la organización, en nombre de quien entra a él: una por organización, y no da permisos a nadie, porque quién escribe dónde lo decide el servidor con esta misma `guia.md`. En Drive tiene «Gestor de contenido» en la unidad entera y nada más, y `permisos.py` lo comprueba (1.26.1). No va en «Quién es quién», que es de personas. Quien entra al servidor con otra cuenta que la de Claude la lleva también en «cuentas:» de su línea, porque con esa cuenta trabaja con la IA (`· cuentas: a@claude, b@drive · en Drive: b@drive`).
+**El primer párrafo dice qué es la organización y no habla de la carpeta**: es lo que el tablero enseña arriba de Inicio, y mientras siga con el hueco de la plantilla o hable del método, el tablero no lo enseña y Mantenimiento lo pide al responsable de contexto. «Responsable» lleva un solo nombre de «Quién es quién», limpio: un matiz («de forma interina») va en «Qué es». «Colabora» lleva nombres separados por comas, o nada (sección 1, «Quién colabora»). «Acceso» es «Abierta» o «Restringida» (sección 1, «Lo restringido»). Las etiquetas de «Quién responde por qué» empiezan como aquí, que es como las leen los scripts. «Servidor:» lleva la cuenta de servicio con la que el servidor de la memoria escribe en la unidad compartida de la organización, en nombre de quien entra a él: una por organización, y no da permisos a nadie, porque quién escribe dónde lo decide el servidor con esta misma `guia.md`. En Drive tiene «Gestor de contenido» en la unidad entera y nada más, y `permissions.py` lo comprueba (1.26.1). No va en «Quién es quién», que es de personas. Quien entra al servidor con otra cuenta que la de Claude la lleva también en «cuentas:» de su línea, porque con esa cuenta trabaja con la IA (`· cuentas: a@claude, b@drive · en Drive: b@drive`).
 
 ## 5. Cabecera
 
-Todo `.md` empieza con una cabecera de `estado` (`borrador`, `vigente` o `reemplazado`) y `actualizado`, y en `entregables/` y `taller/` además `aportacion` (una línea con lo que la pieza aporta) y `basado_en`, salvo `guia.md`, `metodo.md` y el contenido de `fuentes/`. Qué lleva cada archivo y qué significa cada estado está en `escribir.md`.
+Todo `.md` empieza con una cabecera de `estado` (`borrador`, `vigente` o `reemplazado`) y `actualizado`, y en `entregables/` y `taller/` además `aportacion` (una línea con lo que la pieza aporta) y `basado_en`, salvo `guia.md`, `metodo.md` y el contenido de `fuentes/`. Qué lleva cada archivo y qué significa cada estado está en `writing.md`.
 
 ## 6. Nombres
 
@@ -336,11 +336,11 @@ Lo aprendido dentro de un área restringida vuelve a la memoria común **reescri
 
 ## 8. Rotación
 
-Los registros que crecen demasiado (por líneas o por tamaño) o cambian de año se archivan con el año en el nombre, y la apertura y el tablero siguen leyendo los archivados de este año y del anterior junto al vivo: en `escribir.md`.
+Los registros que crecen demasiado (por líneas o por tamaño) o cambian de año se archivan con el año en el nombre, y la apertura y el tablero siguen leyendo los archivados de este año y del anterior junto al vivo: en `writing.md`.
 
 ## 9. Lo que no existe en este sistema
 
-Lo que ya excluyen las prohibiciones (`escribir.md`, sección 10) y el resto del contrato no se repite aquí. Además, no existen:
+Lo que ya excluyen las prohibiciones (`writing.md`, sección 10) y el resto del contrato no se repite aquí. Además, no existen:
 
 - Una carpeta `metodo/` dentro de la raíz. El método vive en el plugin y en `metodo.md`
 - El tablero dentro de la raíz. La página que muestra la carpeta entera, su base de datos, sus scripts y su tarea viven fuera, en la cuenta de la persona que lo montó; es derivado de la raíz y nunca su fuente, y en la raíz no deja ni su enlace
@@ -354,15 +354,15 @@ Lo que ya excluyen las prohibiciones (`escribir.md`, sección 10) y el resto del
 
 ## 10. Prohibiciones
 
-Valen para todas las skills, no se repiten en ninguna y están en `escribir.md`, que se carga antes de cualquier escritura.
+Valen para todas las skills, no se repiten en ninguna y están en `writing.md`, que se carga antes de cualquier escritura.
 
 ## 11. Actualización del método
 
-El método se actualiza publicando una versión nueva del plugin, y cada raíz recibe su `metodo.md` sola, de la primera cuenta con el plugin más nuevo que abre sesión o pone al día un tablero. Nadie edita `metodo.md` dentro de la carpeta de una organización. La regla completa (cuándo se copia, quién, qué pasa sin permiso), cómo se publica una versión y cómo se verifica una raíz están en `montaje.md`, junto a este archivo.
+El método se actualiza publicando una versión nueva del plugin, y cada raíz recibe su `metodo.md` sola, de la primera cuenta con el plugin más nuevo que abre sesión o pone al día un tablero. Nadie edita `metodo.md` dentro de la carpeta de una organización. La regla completa (cuándo se copia, quién, qué pasa sin permiso), cómo se publica una versión y cómo se verifica una raíz están en `setup.md`, junto a este archivo.
 
 **When a version changes the structure**, its notes say how each root is brought up to date. Since 2.0.0 the plugin carries no migration of earlier forms, because every root is on today's: old entries of the records keep their names and are read as they are. Adopting a folder with another structure is the skill `new` (annex `adopt.md`).
 
-**La versión mínima del plugin** (1.26). `guia.md` lleva la sección «Versión mínima del plugin»: su primer párrafo empieza por la versión más antigua del plugin que puede escribir en la raíz y sigue con qué pasa con una anterior y cómo actualizar. Con un plugin anterior la carpeta se lee y se consulta, pero no se escribe nada: ni sesiones, ni decisiones, ni documentos, ni el tablero. Desde la 1.26 lo hacen cumplir los scripts (la apertura abre en solo lectura y dice cómo actualizar; el cierre y la puesta al día del tablero se niegan); hasta la 1.25.8, que no conocen la sección, la leen en `guia.md` en la apertura completa y la siguen como regla de la casa. Ese segundo camino es blando: no llega a la apertura mínima ni a la puesta al día programada del tablero de un plugin anterior, que sigue aplicando su cola hasta que se actualice, y depende de que el modelo la obedezca. Un error en la sección cierra la escritura, nunca la abre: un título mal escrito sigue contando como la sección, y si su primer párrafo no empieza por la versión, nadie escribe hasta que el responsable de contexto lo corrija (su sesión puede hacerlo con un solo cambio). Cada cambio de estructura sube el número; una versión que solo añade comportamiento no la toca. La 1.26.8 la sube a la 1.26.8: las entradas «(mantenimiento)» de la bitácora son una forma nueva, y un plugin anterior las contaría como sesiones. `cerrar.py` no escribe esas entradas en una raíz que pida una versión anterior.
+**La versión mínima del plugin** (1.26). `guia.md` lleva la sección «Versión mínima del plugin»: su primer párrafo empieza por la versión más antigua del plugin que puede escribir en la raíz y sigue con qué pasa con una anterior y cómo actualizar. Con un plugin anterior la carpeta se lee y se consulta, pero no se escribe nada: ni sesiones, ni decisiones, ni documentos, ni el tablero. Desde la 1.26 lo hacen cumplir los scripts (la apertura abre en solo lectura y dice cómo actualizar; el cierre y la puesta al día del tablero se niegan); hasta la 1.25.8, que no conocen la sección, la leen en `guia.md` en la apertura completa y la siguen como regla de la casa. Ese segundo camino es blando: no llega a la apertura mínima ni a la puesta al día programada del tablero de un plugin anterior, que sigue aplicando su cola hasta que se actualice, y depende de que el modelo la obedezca. Un error en la sección cierra la escritura, nunca la abre: un título mal escrito sigue contando como la sección, y si su primer párrafo no empieza por la versión, nadie escribe hasta que el responsable de contexto lo corrija (su sesión puede hacerlo con un solo cambio). Cada cambio de estructura sube el número; una versión que solo añade comportamiento no la toca. La 1.26.8 la sube a la 1.26.8: las entradas «(mantenimiento)» de la bitácora son una forma nueva, y un plugin anterior las contaría como sesiones. `close.py` no escribe esas entradas en una raíz que pida una versión anterior.
 
 ## 12. Cómo se lee
 
@@ -405,4 +405,4 @@ Si el camino lleva a una carpeta restringida sin acceso, la lectura falla. Eso n
 
 ## 13. Montaje
 
-Se conecta la raíz completa, nunca la carpeta de un área: `guia.md`, `metodo.md` y `base/` viven en la raíz y la lectura cruza áreas. Cada persona trabaja desde su cuenta, y dónde escribe sale de su fila en `guia.md`, como responsable o como colaborador, y de la línea `Colabora:` de los proyectos. El plugin trae un aviso de arranque que inyecta las instrucciones en cada sesión, así que nadie pega nada en el proyecto de Claude. El tablero es opcional y personal (skill `board`). El montaje en detalle, el bloque de instrucciones para quien use otro modelo sin el plugin y lo que vale para programadores están en `montaje.md`, junto a este archivo.
+Se conecta la raíz completa, nunca la carpeta de un área: `guia.md`, `metodo.md` y `base/` viven en la raíz y la lectura cruza áreas. Cada persona trabaja desde su cuenta, y dónde escribe sale de su fila en `guia.md`, como responsable o como colaborador, y de la línea `Colabora:` de los proyectos. El plugin trae un aviso de arranque que inyecta las instrucciones en cada sesión, así que nadie pega nada en el proyecto de Claude. El tablero es opcional y personal (skill `board`). El montaje en detalle, el bloque de instrucciones para quien use otro modelo sin el plugin y lo que vale para programadores están en `setup.md`, junto a este archivo.

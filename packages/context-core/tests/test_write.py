@@ -1,4 +1,4 @@
-"""context_core.write: the text changes return exactly what cerrar.py 1.25.4's copies did, on every method file of the
+"""context_core.write: the text changes return exactly what close.py 1.25.4's copies did, on every method file of the
 test root and on edge cases; the entries composed from fields read back the same through context_core.parse; and no
 field can carry a line a reader would take for something else."""
 import pathlib, re, sys, unittest
@@ -15,7 +15,7 @@ REF = pathlib.Path(__file__).resolve().parent / "reference" / "cerrar_1_25_4.py"
 OLD = {"re": re}
 exec(REF.read_text(encoding="utf-8"), OLD)
 
-ROOT = REPO / "pruebas" / "tablero" / "raiz"
+ROOT = REPO / "tests" / "board" / "root"
 FILES = sorted(p for p in ROOT.rglob("*.md") if "restringido" not in p.parts)
 EDGE = ["", "sin título ni cabecera\n", "# Solo título\n", "# Título\nArchivado: sesiones-2025.md\n",
         "---\nestado: vigente\n---\n\n# Sin actualizado\n\n## 2026-01-01\nTema: x\n",
@@ -28,7 +28,7 @@ ENTRY = "## 2026-11-06\nTema: prueba\nAvances: algo.\nSesión de: Ana Prueba · 
 
 
 class SameAs1254(unittest.TestCase):
-    """What cerrar.py did before the move is what it does now, and what the server does."""
+    """What close.py did before the move is what it does now, and what the server does."""
 
     def texts(self):
         for p in FILES:

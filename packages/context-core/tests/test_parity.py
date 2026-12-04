@@ -1,4 +1,4 @@
-"""The package parses like the scripts. Takes the functions out of generar_vista.py (the board's generator, the widest
+"""The package parses like the scripts. Takes the functions out of build_view.py (the board's generator, the widest
 reader of the method), runs them and the package on every file of the test root in its three forms, and compares.
 When a script moves onto the package (step 0, task 3) its copy goes away and this test keeps the other copies honest
 until they go too. What the scripts already take from the package (who writes, the restricted cell and row, the first
@@ -8,12 +8,12 @@ import pathlib, re, sys, unittest, unicodedata, datetime, os
 CORE = pathlib.Path(__file__).resolve().parents[1]
 LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
-sys.path[:0] = [str(LIB), str(REPO / "pruebas")]
+sys.path[:0] = [str(LIB), str(REPO / "tests")]
 
 from context_core import parse  # noqa: E402
-import comun  # noqa: E402
+import common  # noqa: E402
 
-GEN = REPO / "plugins" / "memoria" / "skills" / "board" / "generar_vista.py"
+GEN = REPO / "plugins" / "memoria" / "skills" / "board" / "build_view.py"
 NAMES = ["fecha_valida", "fechas_en", "frontmatter", "seccion", "bullets", "clave_nombre", "_titulo", "cuentas",
          "registro_personas", "persona", "nombres_de", "restringida_celda", "prioridades_area", "parse_decisiones",
          "ref_decision", "parse_sesiones", "parse_indice_proyectos", "colaboran_en", "cuentas_de_nombres",
@@ -27,7 +27,7 @@ RULES = pathlib.Path(__file__).resolve().parent / "reference" / "reglas_1_25_1.p
 
 
 def script_functions():
-    """The parsing functions of generar_vista.py, and «quién escribe» from its 1.25.1 copy (the scripts now take it from
+    """The parsing functions of build_view.py, and «quién escribe» from its 1.25.1 copy (the scripts now take it from
     the package, so comparing against them would compare the package with itself)."""
     src = GEN.read_text(encoding="utf-8")
     from context_core import rules
@@ -47,9 +47,9 @@ ROOTS = {}
 
 
 def setUpModule():
-    ROOTS["1.21"] = comun.RAIZ
-    ROOTS["1.22"] = comun.raiz_migrada()[0]
-    ROOTS["1.25"] = comun.raiz_125()[0]
+    ROOTS["1.21"] = common.RAIZ
+    ROOTS["1.22"] = common.raiz_migrada()[0]
+    ROOTS["1.25"] = common.raiz_125()[0]
 
 
 def files(root, name):

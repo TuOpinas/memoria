@@ -1,6 +1,6 @@
 # Writing a deliverable
 
-Annex of the contract (`conventions`): creating or updating a deliverable. It is read when someone asks for one («prepara el documento de…», «necesito un documento con…», «documenta lo que decidimos sobre…», «actualiza el entregable X», «esto cambia el modelo de datos») or when a registered decision affects a deliverable that exists. `escribir.md` is loaded first, as before any writing. What a deliverable is and what is workshop (`taller/`), where binaries go, the header and who may cite what are the contract's (sections 1, 3 and 7, and `escribir.md`, section 5): they are not repeated here.
+Annex of the contract (`conventions`): creating or updating a deliverable. It is read when someone asks for one («prepara el documento de…», «necesito un documento con…», «documenta lo que decidimos sobre…», «actualiza el entregable X», «esto cambia el modelo de datos») or when a registered decision affects a deliverable that exists. `writing.md` is loaded first, as before any writing. What a deliverable is and what is workshop (`taller/`), where binaries go, the header and who may cite what are the contract's (sections 1, 3 and 7, and `writing.md`, section 5): they are not repeated here.
 
 ## What I read before writing anything
 
@@ -32,7 +32,7 @@ Four checks, settled with the person in two or three lines, not an interrogation
 
 **Where**: `entregables/` of the project, a name in lowercase with hyphens, stable for life (contract, section 6). A half-done deliverable lives there in `borrador`, not in another folder.
 
-**Header**: `estado: borrador` always when created, today in `actualizado`, `aportacion` (what the document contributes, by the rule of `escribir.md`, section 5) and in `basado_en` every path that was really used, not what was skimmed. I write both keys; the person never fills them in. `[]` is only for adopted material (`new`, annex `adopt.md`): a deliverable written here always has a source, even if only a note in `taller/`. If the document has another responsible than the project's, the first line of its body says so.
+**Header**: `estado: borrador` always when created, today in `actualizado`, `aportacion` (what the document contributes, by the rule of `writing.md`, section 5) and in `basado_en` every path that was really used, not what was skimmed. I write both keys; the person never fills them in. `[]` is only for adopted material (`new`, annex `adopt.md`): a deliverable written here always has a source, even if only a note in `taller/`. If the document has another responsible than the project's, the first line of its body says so.
 
 **Body**: the title in `#` right after the header. A brief or a comparison follows its template; otherwise the structure the content asks for, always with the conclusion first.
 
@@ -50,7 +50,7 @@ Where it is, in what state, and what it lacks to go to review, in two or three l
 
 ## What I never do
 
-Besides the prohibitions of `escribir.md`, section 10:
+Besides the prohibitions of `writing.md`, section 10:
 
 - Write a claim that comes from no citable source, or leave `basado_en` empty in a deliverable I wrote
 - Create a deliverable without `aportacion`, or a new one when a vigente one on the same subject exists

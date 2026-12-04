@@ -1,7 +1,7 @@
 """The minimum plugin version a root declares in guia.md (1.26): below it, a plugin reads but does not write.
 
-Its own module, so only the scripts that gate writing carry it (abrir.py, cerrar.py, migrar_estructura.py,
-aplicar_cambios.py, generar_vista.py; review of 1.26, finding on size). The English functions are the rule; the Spanish
+Its own module, so only the scripts that gate writing carry it (open.py, close.py, migrar_estructura.py,
+apply_changes.py, build_view.py; review of 1.26, finding on size). The English functions are the rule; the Spanish
 names at the end are what the scripts use, as `compat` does.
 
 The section is found tolerantly and read strictly, so that an error never opens the gate (review of 1.26): any heading
@@ -126,7 +126,7 @@ def puerta_de_escritura(version_plugin: str, guia: str) -> tuple:
 # ── the invitation to register (2.0.0, P77; decisionbits-product/plugin#2026-12-03-3) ────────────────────────────────
 # Once, to whoever answers for the context: when a root is mounted (skill `new`, which writes the line itself) and in the
 # first opening after updating to 2.0.0. The plugin sends nothing: the invitation is a sentence with a link. The root
-# remembers it with one line under «Versión mínima del plugin», where «Contador de uso:» lives, which `cerrar.py` writes
+# remembers it with one line under «Versión mínima del plugin», where «Contador de uso:» lives, which `close.py` writes
 # when the session that showed it closes; until then every opening of that account shows it again. Whether this
 # conversation showed it is a marker in the system's temp folder, keyed by the root's path, as the usage counter's.
 

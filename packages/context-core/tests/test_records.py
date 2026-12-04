@@ -6,18 +6,18 @@ import pathlib, sys, unittest
 CORE = pathlib.Path(__file__).resolve().parents[1]
 LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
-sys.path[:0] = [str(LIB), str(REPO / "pruebas")]
+sys.path[:0] = [str(LIB), str(REPO / "tests")]
 
 from context_core.load import load_root  # noqa: E402
-import comun  # noqa: E402
+import common  # noqa: E402
 
 FORMS = {}
 
 
 def setUpModule():
-    FORMS["1.21"] = load_root(comun.RAIZ)
-    FORMS["1.22"] = load_root(comun.raiz_migrada()[0])
-    FORMS["1.25"] = load_root(comun.raiz_125()[0])
+    FORMS["1.21"] = load_root(common.RAIZ)
+    FORMS["1.22"] = load_root(common.raiz_migrada()[0])
+    FORMS["1.25"] = load_root(common.raiz_125()[0])
 
 
 class EveryForm(unittest.TestCase):
@@ -113,7 +113,7 @@ class FailsClosed(unittest.TestCase):
     def copy(self):
         import shutil, tempfile
         d = pathlib.Path(tempfile.mkdtemp()) / "raiz"
-        shutil.copytree(comun.RAIZ, d)
+        shutil.copytree(common.RAIZ, d)
         return d
 
     def test_area_without_row(self):

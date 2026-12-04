@@ -1,6 +1,6 @@
 """The storage adapter: the only place that touches where a root lives.
 
-Written from what abrir.py, cerrar.py and generar_vista.py do to files today (step 0, task 2 of
+Written from what open.py, close.py and build_view.py do to files today (step 0, task 2 of
 `shared-memory/product-design/entregables/hosted-path.md`): they read text and note its version, list folders, stat
 files, write a file whole and atomically only if nobody changed it since it was read, create folders, move a file to
 archive it, and hold a lock per project while they close. That is the whole interface. `FolderStorage` is the
@@ -250,7 +250,7 @@ class FolderStorage:
 
     @contextlib.contextmanager
     def lock(self, path: str) -> Iterator[bool]:
-        """A lock between processes of this machine, the same file as cerrar.py's Cerrojo so both exclude each other.
+        """A lock between processes of this machine, the same file as close.py's Cerrojo so both exclude each other.
         Yields whether the lock was taken: False where there is no flock (Windows), and the caller decides."""
         h = hashlib.sha1(str(self._p(path).resolve()).encode()).hexdigest()[:16]
         f = None

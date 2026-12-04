@@ -144,7 +144,7 @@ class Section(unittest.TestCase):
         self.assertEqual(dev.development_section(fenced).paths[dev.DESIGN], "shared-memory/product-design/entregables/diseno.md")
 
     def test_quien_participa_does_not_take_the_section(self):
-        # abrir.py, cerrar.py and verificar.sh cut «Quién participa» at the next «## » (the doubt of the kit's first
+        # open.py, close.py and verify.sh cut «Quién participa» at the next «## » (the doubt of the kit's first
         # review): a «Desarrollo» after it does not leak its people into the project's collaborators
         resp, coll, _, raw = parse.who_takes_part(parse.frontmatter(PROYECTO)[1])
         self.assertEqual(resp, "Ana Pérez")

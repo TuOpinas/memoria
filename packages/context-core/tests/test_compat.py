@@ -1,14 +1,14 @@
 """compat returns exactly what the scripts' own copies of «quién escribe» return, on the test root in its three forms
-and on the cases of pruebas/sesion/probar_cuentas.py. The copy is the frozen 1.25.1 block in tests/reference/, since every script now takes it from the package."""
+and on the cases of tests/session/test_accounts.py. The copy is the frozen 1.25.1 block in tests/reference/, since every script now takes it from the package."""
 import pathlib, re, sys, unicodedata, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
 LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
-sys.path[:0] = [str(LIB), str(REPO / "pruebas")]
+sys.path[:0] = [str(LIB), str(REPO / "tests")]
 
 from context_core import compat, parse  # noqa: E402
-import comun  # noqa: E402
+import common  # noqa: E402
 
 
 
@@ -29,9 +29,9 @@ EXTRA = ("- Ana Prueba · ana@ejemplo.test\n- Ana Prueba · otra@ejemplo.test\n-
 
 
 def setUpModule():
-    GUIAS["1.21"] = (comun.RAIZ / "guia.md").read_text(encoding="utf-8")
-    GUIAS["1.22"] = (comun.raiz_migrada()[0] / "guia.md").read_text(encoding="utf-8")
-    g125 = comun.raiz_125()[0]
+    GUIAS["1.21"] = (common.RAIZ / "guia.md").read_text(encoding="utf-8")
+    GUIAS["1.22"] = (common.raiz_migrada()[0] / "guia.md").read_text(encoding="utf-8")
+    g125 = common.raiz_125()[0]
     GUIAS["1.25"] = (g125 / "guia.md").read_text(encoding="utf-8")
     GUIAS["1.25 raro"] = GUIAS["1.25"] + EXTRA
     GUIAS["vacía"] = ""

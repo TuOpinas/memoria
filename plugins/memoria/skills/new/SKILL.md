@@ -5,7 +5,7 @@ description: Da de alta lo que falte en la memoria de la organizacion: monta la 
 
 # Nuevo
 
-Dar de alta lo que falte, de fuera hacia dentro: la raíz de la organización, el área, el proyecto. La skill detecta en qué nivel está la carpeta conectada y empieza por ahí. Antes de nada se carga `conventions` con su anexo `escribir.md`, y al montar una raíz también su anexo `montaje.md`, que dice cómo se conecta cada persona: sus prohibiciones aplican a todo lo que sigue.
+Dar de alta lo que falte, de fuera hacia dentro: la raíz de la organización, el área, el proyecto. La skill detecta en qué nivel está la carpeta conectada y empieza por ahí. Antes de nada se carga `conventions` con su anexo `writing.md`, y al montar una raíz también su anexo `setup.md`, que dice cómo se conecta cada persona: sus prohibiciones aplican a todo lo que sigue.
 
 ## Cuándo
 
@@ -46,7 +46,7 @@ Quien escribe en un área o en un proyecto sin ser su responsable (`conventions`
 
 - **Cambiar el responsable de un área**: «[nombre] con [correo] es el responsable del área [área]» cambia el Responsable de su fila, en la sesión del responsable de contexto, y deja a quienes colaboraban como estaban; si la persona no está en «Quién es quién», se añade su línea en la misma sesión.
 
-En los tres casos se recuerda en una línea el permiso que falta en la carpeta compartida («Gestor de contenido» en la carpeta del área, o solo en la del proyecto; «Editor» si la carpeta está en «Mi unidad»), que pone quien administra la carpeta; cuando diga que ya lo puso, se ofrece comprobarlo (skill `session`, anexo `permisos.md`); y que en el tablero, «Sumar a un compañero», está el mensaje para mandarle a esa persona.
+En los tres casos se recuerda en una línea el permiso que falta en la carpeta compartida («Gestor de contenido» en la carpeta del área, o solo en la del proyecto; «Editor» si la carpeta está en «Mi unidad»), que pone quien administra la carpeta; cuando diga que ya lo puso, se ofrece comprobarlo (skill `session`, anexo `permissions.md`); y que en el tablero, «Sumar a un compañero», está el mensaje para mandarle a esa persona.
 
 ---
 
@@ -54,7 +54,7 @@ En los tres casos se recuerda en una línea el permiso que falta en la carpeta c
 
 Solo si la carpeta no tiene `guia.md`. Se hace una vez por organización.
 
-Antes de montar, se mira dónde vive la carpeta. Si va a ser compartida y está en Google Drive, se recomienda una unidad compartida de la organización y se explica en dos líneas por qué, y cómo dar los permisos, como dice «La carpeta en Google Drive» en `montaje.md`; si la organización no tiene Google Workspace, una carpeta de «Mi unidad» de quien administra. Se avisa de que en Windows una unidad compartida se transmite y no se copia al disco, para probarlo en una computadora antes de sumar al equipo. Y se dice que todo el que vaya a trabajar en ella necesita el plugin `memoria` 1.25 o posterior: la raíz nace con «Quién es quién», y un plugin anterior no sabría quién escribe en cada área.
+Antes de montar, se mira dónde vive la carpeta. Si va a ser compartida y está en Google Drive, se recomienda una unidad compartida de la organización y se explica en dos líneas por qué, y cómo dar los permisos, como dice «La carpeta en Google Drive» en `setup.md`; si la organización no tiene Google Workspace, una carpeta de «Mi unidad» de quien administra. Se avisa de que en Windows una unidad compartida se transmite y no se copia al disco, para probarlo en una computadora antes de sumar al equipo. Y se dice que todo el que vaya a trabajar en ella necesita el plugin `memoria` 1.25 o posterior: la raíz nace con «Quién es quién», y un plugin anterior no sabría quién escribe en cada área.
 
 ## Las cuatro preguntas
 
@@ -193,7 +193,7 @@ Antes de crearla se dice en una línea: un área es una capa de propiedad nueva,
 
 **1. La carpeta**, con nombre en minúsculas y guiones, en la raíz. Sin número delante. Si ya hay un área con ese nombre en `_ARCHIVO/` de la raíz (un área archivada, 2.0.0, P68), se propone otro.
 
-**2. `area.md`**, con la estructura fija de `escribir.md`, sección 2:
+**2. `area.md`**, con la estructura fija de `writing.md`, sección 2:
 
 ```markdown
 ---
@@ -228,7 +228,7 @@ Nada más: ni proyectos vacíos, ni plantillas, ni un `README`.
 
 ## Si el área es restringida
 
-La carpeta y su `area.md` se crean igual, en su sitio de la raíz, y su fila en `guia.md` lleva «Restringida» en «Acceso» y en «Quién la lee», a quiénes. Lo que cambia es el permiso, y esta skill no lo pone: se dice qué carpeta hay que limitar y con acceso para quién (lo aplica quien administra desde la web, o Claude en su sesión con «aplica los permisos», anexo `permisos.md` de `session`), y se avisa de que hasta que no se haga, lo que hay dentro lo lee todo el equipo. Ponerle el acceso limitado a una carpeta lo hace quien administra la carpeta compartida, desde la web de Drive.
+La carpeta y su `area.md` se crean igual, en su sitio de la raíz, y su fila en `guia.md` lleva «Restringida» en «Acceso» y en «Quién la lee», a quiénes. Lo que cambia es el permiso, y esta skill no lo pone: se dice qué carpeta hay que limitar y con acceso para quién (lo aplica quien administra desde la web, o Claude en su sesión con «aplica los permisos», anexo `permissions.md` de `session`), y se avisa de que hasta que no se haga, lo que hay dentro lo lee todo el equipo. Ponerle el acceso limitado a una carpeta lo hace quien administra la carpeta compartida, desde la web de Drive.
 
 Un área que ya existe no se convierte en restringida por las buenas: se dice qué carpeta habría que limitar y se espera confirmación, porque cambia quién ve qué y eso lo decide su responsable.
 
@@ -256,9 +256,9 @@ Un proyecto a medio encuadrar es mejor que una conversación sin carpeta.
 
 **1. La carpeta**, con nombre en minúsculas y guiones, sin número de fase ni de etapa, dentro del área del responsable. Antes, `device_list_dir` del área: si el nombre ya está en el área o en su `_ARCHIVO/` (un proyecto cerrado, 2.0.0, P68), se propone otro, porque el archivado sigue siendo dueño de sus citas y de los identificadores de sus decisiones. Si el proyecto entero no lo puede leer todo el equipo y su área sí, se dice que hay que limitar el acceso a esta carpeta y quién tiene que hacerlo, y su línea en el bloque `Proyectos` del área empieza por «restringido: responsable Nombre.» y sigue con la descripción. Si solo una parte no lo puede leer, el proyecto se crea normal y esa parte va a `restringido/`.
 
-**2. `proyecto.md`**, con la estructura fija de `escribir.md`, sección 3. Se rellena con las respuestas: `Objetivo` lleva las dos frases (para qué y cuándo termina o cada cuánto se revisa), `Alcance` lo que entra y lo que no, `Quién participa` al responsable, `Estatus` la fecha de hoy, su frase («Arrancamos <proyecto>; lo primero es …») y la línea «Siguiente», sin «Se completó»; y `Siguientes pasos` recoge lo que salga de la conversación de arranque. Las secciones sin respuesta se dejan con el hueco marcado, nunca se borran ni se rellenan con supuestos.
+**2. `proyecto.md`**, con la estructura fija de `writing.md`, sección 3. Se rellena con las respuestas: `Objetivo` lleva las dos frases (para qué y cuándo termina o cada cuánto se revisa), `Alcance` lo que entra y lo que no, `Quién participa` al responsable, `Estatus` la fecha de hoy, su frase («Arrancamos <proyecto>; lo primero es …») y la línea «Siguiente», sin «Se completó»; y `Siguientes pasos` recoge lo que salga de la conversación de arranque. Las secciones sin respuesta se dejan con el hueco marcado, nunca se borran ni se rellenan con supuestos.
 
-**3. `decisiones.md`**, con cabecera y solo el título. Vacío de entradas: cada una se registra en cuanto se confirma (`session`, `cerrar.md`).
+**3. `decisiones.md`**, con cabecera y solo el título. Vacío de entradas: cada una se registra en cuanto se confirma (`session`, `close.md`).
 
 **4. `sesiones.md`**, con la entrada de arranque:
 
@@ -269,13 +269,13 @@ Avances: encuadre definido con Ana Pérez.
 Sesión de: Ana Pérez · plugin <la versión del plugin>
 ```
 
-**5. Las tres carpetas** `entregables/`, `taller/` y `fuentes/`, vacías. Sin consola en la computadora se crean con el conector de Google Drive (anexo `sin-consola.md` de `conventions`); sin el conector, aparecen con su primer archivo.
+**5. Las tres carpetas** `entregables/`, `taller/` y `fuentes/`, vacías. Sin consola en la computadora se crean con el conector de Google Drive (anexo `no-console.md` de `conventions`); sin el conector, aparecen con su primer archivo.
 
 **6. El material existente** se mueve a `fuentes/` con nombres legibles, si el usuario lo tiene a mano. Si no, queda como siguiente paso. Los enlaces van a `fuentes/inventario.md`, una fila por enlace; ese archivo solo se crea si hay filas. Antes de guardar cada archivo se mira si trae indicios de información confidencial (la lista está en `conventions`, sección 1, «Material sensible»); si los trae, se dice y se propone llevarlo a `restringido/` con su fila en el `inventario.md` público. El usuario decide.
 
 **7. La línea del proyecto en el bloque `Proyectos` de `area.md`**: `` `nombre-del-proyecto/` — qué es ``, sin entregables debajo porque todavía no hay ninguno vigente. Es lo único que se toca de `area.md`.
 
-**8. Si construye software**, la sección `## Desarrollo` al final de `proyecto.md`, después de `Quién participa`, con la forma de `escribir.md` (sección 3, «Un proyecto de desarrollo»): sus cinco claves («Repositorios», «Diseño», «Prototipos», «Acepta», «Construye») con lo que ya se sepa (las personas como `Nombre Apellido (correo, @usuario)`) o `por crear`. Después se ofrece, en una línea, crear el diseño desde la plantilla del plugin (`skills/development/plantillas/diseno.md`) en `entregables/diseno.md`, como borrador con su `aportacion`, y poner su ruta en la sección; la arquitectura y el plan se generan del diseño y sus prototipos cuando estén aprobados (skill `development`). El `CLAUDE.md` y la configuración no se crean aquí.
+**8. Si construye software**, la sección `## Desarrollo` al final de `proyecto.md`, después de `Quién participa`, con la forma de `writing.md` (sección 3, «Un proyecto de desarrollo»): sus cinco claves («Repositorios», «Diseño», «Prototipos», «Acepta», «Construye») con lo que ya se sepa (las personas como `Nombre Apellido (correo, @usuario)`) o `por crear`. Después se ofrece, en una línea, crear el diseño desde la plantilla del plugin (`skills/development/templates/design.md`) en `entregables/diseno.md`, como borrador con su `aportacion`, y poner su ruta en la sección; la arquitectura y el plan se generan del diseño y sus prototipos cuando estén aprobados (skill `development`). El `CLAUDE.md` y la configuración no se crean aquí.
 
 ## Qué respondo al terminar
 
@@ -285,7 +285,7 @@ El nombre de la carpeta creada y el primer siguiente paso. Dos líneas; en un pr
 
 ## Lo que nunca hago
 
-Además de las prohibiciones de `conventions` (anexo `escribir.md`):
+Además de las prohibiciones de `conventions` (anexo `writing.md`):
 
 - Crear un área sin decir antes que es una decisión organizativa
 - Montar la raíz encima de una carpeta con documentos sin avisar de que después toca adoptarlos (anexo `adopt.md`)

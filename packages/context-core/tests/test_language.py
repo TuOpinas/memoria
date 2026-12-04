@@ -13,7 +13,7 @@ sys.path[:0] = [str(LIB)]
 from context_core import language  # noqa: E402
 from context_core.load import load_root  # noqa: E402
 
-ROOT = REPO / "pruebas" / "tablero" / "raiz"
+ROOT = REPO / "tests" / "board" / "root"
 NAMES = {"guide": "guide.md", "method": "method.md", "area_file": "overview.md", "project_file": "project.md",
          "decisions_file": "decisions.md", "sessions_file": "log.md", "base": "common", "premises_file": "premises.md",
          "deliverables": "deliverables", "workshop": "workshop", "sources": "sources", "restricted": "restricted"}

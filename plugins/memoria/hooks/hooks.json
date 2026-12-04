@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/arranque.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/start.sh\"",
             "timeout": 10
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/salidas.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/outputs.sh\"",
             "timeout": 10
           }
         ]
@@ -41,7 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/salidas.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/outputs.sh\"",
             "timeout": 10
           }
         ]

@@ -162,7 +162,7 @@ def resolve(root, rel: str, lang: Pack = ES) -> pathlib.Path:
     """The physical path of a logical path: the first candidate that exists; if none does, its place (so a writer that
     creates it creates it there). With a path that already names `_ARCHIVO`, the same. When more than one candidate
     exists (a stray folder beside the archived one), this still gives the first, and `conflicts` says both: the opening,
-    the maintenance and verificar.sh report it (fix 5 of F13's review)."""
+    the maintenance and verify.sh report it (fix 5 of F13's review)."""
     root = pathlib.Path(root)
     cands = physical_candidates(rel, lang)
     for c in cands:

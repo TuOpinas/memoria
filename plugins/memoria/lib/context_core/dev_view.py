@@ -1,6 +1,6 @@
 """The board's «Desarrollo» tab (1.28.0, P05): reads the design, the plan and the newest follow-up entry of a development
 project and says what it cannot read or what does not match, instead of failing. Pure functions: text in, data out.
-The board's generator and the follow-up's `seguimiento.py` (1.32.0) import it; the scripts that open a session do not
+The board's generator and the follow-up's `follow_up.py` (1.32.0) import it; the scripts that open a session do not
 carry it.
 """
 from __future__ import annotations
@@ -194,7 +194,7 @@ _TECHNICAL = {key(x) for x in ("Datos", "Conceptos", "Componentes", "Infraestruc
 
 # ── 2.0.0 (P61): what the board shows of a development project, and its two drawing pages ───────────────────────────
 # The data model and the architecture are pages of their own, written beside the architecture by the development
-# skill's `dibujos.py` (decisionbits-product/plugin#2026-12-01-6); the board links them like a prototype when they exist.
+# skill's `drawings.py` (decisionbits-product/plugin#2026-12-01-6); the board links them like a prototype when they exist.
 DRAWING_PAGES = (("modelo-de-datos.html", "Modelo de datos"), ("arquitectura.html", "Arquitectura"))
 # the sections «Qué es» reads, with the English names a design may carry (fixes of Juanjo's reading of F13)
 _PROPOSAL_PARTS = (("Alcance", "alcance", ("Scope",)),
@@ -639,7 +639,7 @@ def _newest_entry(text: str) -> tuple:
 
 
 # Point 4 of an entry, in the fixed form of #2026-11-27-14: its label, then one line per thing, «- nada», or the
-# «- pendiente de revisar» that `seguimiento.py` leaves until the subagent fills it
+# «- pendiente de revisar» that `follow_up.py` leaves until the subagent fills it
 _POINT4 = re.compile(r"^\s*4\s*[.)]\s*Lo que lo unido añade y el diseño no tiene\s*:?\s*$", re.I)
 _NEXT_POINT = re.compile(r"^\s*\d+\s*[.)]\s+\S")
 _NOTHING = re.compile(r"^(nada|ninguno|ninguna|pendiente de revisar)\.?$", re.I)

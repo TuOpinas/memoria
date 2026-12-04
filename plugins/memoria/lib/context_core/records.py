@@ -1,6 +1,6 @@
 """The record model: what a Memoria root is made of, as types.
 
-Written down from what `generar_vista.py`, `abrir.py` and `cerrar.py` read today (hosted-stack.md, «Two constraints to
+Written down from what `build_view.py`, `open.py` and `close.py` read today (hosted-stack.md, «Two constraints to
 design in step 0»). Every field says which file and which key or section it comes from, so a caller never needs the
 file to know what a record means. A record is what the method knows, not how a file spells it: the legacy spellings
 (1.21 «Dueño», «Estado actual», «Prioridades ahora»; 1.22 «Cuenta» column) land in the same fields as the current ones.

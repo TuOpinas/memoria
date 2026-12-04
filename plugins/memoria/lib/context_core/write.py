@@ -1,22 +1,22 @@
 """Writing the method's files: the text changes every writer applies, and the entries a writer composes from fields.
 
-One copy for the plugin's cerrar.py and the hosted server (decision of 2026-11-05: an operation moves onto the package
+One copy for the plugin's close.py and the hosted server (decision of 2026-11-05: an operation moves onto the package
 when its tool is built, and both call the same function). Pure functions, text in and text out: reading the file, the
 lock and the write that fails if the file changed are the caller's, through its storage adapter.
 
 Three parts:
 Input texts are what the storage adapter's `Document.text` gives: «\n» line endings and no BOM.
 
-- The text changes, moved here from cerrar.py 1.25.4 with the same results (tests/test_write.py checks them against
+- The text changes, moved here from close.py 1.25.4 with the same results (tests/test_write.py checks them against
   the 1.25.4 copies frozen in tests/reference/): the header's `actualizado`, a register entry on top, a whole «## »
-  block rewritten. cerrar.py imports them from here under its Spanish names.
+  block rewritten. close.py imports them from here under its Spanish names.
 - The entries composed from fields (a session entry, a decision, an Estatus), for a writer that receives fields and
   not text, the server. Each field is checked first: a field that is one line has no line break of any kind, and a text
   field cannot carry a heading, a header line, or a line that a reader would take for another field of the same
   register (a «Publicó:» inside «Avances» would read as a publication). The writer, not the caller, puts the date and
   the author. Every field also refuses what changes how the file renders without changing what the readers parse (an
   HTML comment or tag, a code fence, a line of only «=» or «-»), the server's guard moved here in 1.26.
-- The rotation of the registers (escribir.md §8), moved from cerrar.py 1.25.8 with the same results
+- The rotation of the registers (writing.md §8), moved from close.py 1.25.8 with the same results
   (tests/test_rotation.py checks it against the copy frozen in tests/reference/): whether a register has to be archived
   before writing in it, the archive's name and text, and the live register that stays. The caller creates the archive
   without overwriting, then writes the live one only if it did not change.
@@ -37,7 +37,7 @@ __all__ = ["with_header_today", "only_header_changed", "with_entry_on_top", "wit
            "entries_of", "archives_of", "archive_name", "fresh_register", "Rotation", "plan_rotation"]
 
 
-# ── text changes (cerrar.py 1.25.4: cabecera_hoy, solo_cabecera, con_entrada_arriba, sin_bloque, con_bloque) ────────
+# ── text changes (close.py 1.25.4: cabecera_hoy, solo_cabecera, con_entrada_arriba, sin_bloque, con_bloque) ────────
 
 def with_header_today(text: str, today: str) -> str:
     """The header's `actualizado` set to `today`, added if missing. A file without a header is left as it is."""
@@ -80,7 +80,7 @@ def with_entry_on_top(text: str, entry: str) -> tuple:
 
 
 def with_entries_on_top(text: str, entries: Iterable[str]) -> tuple:
-    """Several entries given from the oldest to the newest, so the last one given ends on top (cerrar.py's order, which
+    """Several entries given from the oldest to the newest, so the last one given ends on top (close.py's order, which
     fixes the identifiers `#AAAA-MM-DD-n` of entries of the same day). Returns (text, any added)."""
     added = False
     for e in entries:
@@ -117,7 +117,7 @@ def with_block(text: str, name: str, body: str, before: Optional[str] = None, al
 
 # ── fields ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-# an entry's identifier, as escribir.md §4 writes it: `area/proyecto#AAAA-MM-DD`, with -2, -3… for later entries of the
+# an entry's identifier, as writing.md §4 writes it: `area/proyecto#AAAA-MM-DD`, with -2, -3… for later entries of the
 # same day, and a bare `#AAAA-MM-DD` inside the same project; the slug alphabet is parse.decision_ref's
 DECISION_ID = re.compile(r"^`?(?:[a-z0-9][\w.-]*/[a-z0-9][\w.-]*)?#20\d\d-\d\d-\d\d(?:-\d+)?`?(?:\s*(?:·|\().*)?$")
 # in the title after an identifier: another identifier or a premise, which readers would take as the target instead
@@ -228,7 +228,7 @@ def text_field(value: str, field: str, register: str, pack: Pack = ES, required:
 
 def session_entry(date: str, topic: str, progress: str, by: str, writer: str, version: str,
                   wrote: Iterable[str] = (), published: Iterable[str] = (), pack: Pack = ES) -> str:
-    """A sesiones.md entry (escribir.md §4). `writer` is "plugin" or "server"; the date and the author are the
+    """A sesiones.md entry (writing.md §4). `writer` is "plugin" or "server"; the date and the author are the
     writer's, never the caller's. Each field is checked as `one_line` or `text_field`."""
     w = pack.write_session
     if writer not in pack.writers:
@@ -253,7 +253,7 @@ def session_entry(date: str, topic: str, progress: str, by: str, writer: str, ve
 
 
 def _paths(paths: Iterable[str], field: str, pack: Pack = ES) -> list:
-    """Paths inside the project, as cerrar.py accepts them: relative, no «..», nothing restricted, nothing the reader
+    """Paths inside the project, as close.py accepts them: relative, no «..», nothing restricted, nothing the reader
     would strip or split («`», «,»)."""
     out = []
     for p in paths or ():
@@ -268,7 +268,7 @@ def _paths(paths: Iterable[str], field: str, pack: Pack = ES) -> list:
 
 def decision_entry(date: str, title: str, decided_by: str, why: str, discarded: str = "", replaces: str = "",
                    responds_to: str = "", affects: str = "", project: str = "", pack: Pack = ES) -> str:
-    """A decisiones.md decision (escribir.md §4), its lines in the contract's order and only those that say something.
+    """A decisiones.md decision (writing.md §4), its lines in the contract's order and only those that say something.
     `replaces` and `responds_to` must be entry identifiers; a bare «#AAAA-MM-DD» is qualified with `project`
     («area/project»), since readers resolve only the full form. A challenge is not composed here: a title that reads as
     one is refused."""
@@ -300,7 +300,7 @@ def decision_entry(date: str, title: str, decided_by: str, why: str, discarded: 
 
 def status_block(date: str, headline: str, completed: str = "", next: str = "", to_decide: str = "",
                  concern: str = "", pack: Pack = ES) -> str:
-    """The body of an Estatus block (escribir.md §3): the date and the bold sentence, then the lines that say
+    """The body of an Estatus block (writing.md §3): the date and the bold sentence, then the lines that say
     something. A project's first Estatus may carry only «Siguiente»; a closed project's, only the sentence that starts
     with the pack's finished marker."""
     w = pack.write_status
@@ -326,7 +326,7 @@ def status_block(date: str, headline: str, completed: str = "", next: str = "", 
 
 
 
-# ── rotation (cerrar.py 1.25.8: motivo_rotacion, nombre_archivado, entradas_de, archivados_en, registro_nuevo, rotar) ──
+# ── rotation (close.py 1.25.8: motivo_rotacion, nombre_archivado, entradas_de, archivados_en, registro_nuevo, rotar) ──
 
 ROTATE_LINES, ROTATE_BYTES = 1500, 100_000
 

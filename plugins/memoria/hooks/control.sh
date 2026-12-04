@@ -8,7 +8,7 @@
 #   1. Hay una memoria conectada: una raíz con guia.md y metodo.md bajo $HOME/mnt (la app de escritorio); o, en una
 #      sesión en la nube enlazada a la computadora, el aviso del sistema que lista las carpetas que eligió la persona
 #      y Claude todavía no las miró (get_device_info, device_list_dir): si las miró y no abrió, no hay memoria.
-#   2. No hubo apertura: ningún resultado de herramienta que empiece por lo que imprime abrir.py, ni la línea
+#   2. No hubo apertura: ningún resultado de herramienta que empiece por lo que imprime open.py, ni la línea
 #      «Memoria de trabajo ·» (o «Memoria activa», hasta la 1.22.0) en la respuesta que acaba de terminar.
 #   3. No es la puesta al día del tablero (una tarea programada que no es una sesión de trabajo).
 #   4. Este control no intervino antes en esta conversación: lo apunta en un sello por conversación (session_id),
@@ -32,10 +32,10 @@ SID="$(printf '%s' "$ENTRADA" | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]
 SELLOS="${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}/memoria-control-$(id -u 2>/dev/null || echo x)}"
 SELLOS="${SELLOS%/}/memoria-control"
 [ -e "$SELLOS/$SID" ] && exit 0
-# 2. ya hubo apertura: un resultado de herramienta que empieza por la cabecera de abrir.py (mostrar su código no cuenta)
+# 2. ya hubo apertura: un resultado de herramienta que empieza por la cabecera de open.py (mostrar su código no cuenta)
 grep -Eq '"type":"tool_result","content":("|\[\{"type":"text","text":")=== METODO \(primera l' "$T" && exit 0
 # 3. la puesta al día del tablero: su prompt, como mensaje de la persona (en una sesión enlazada a la computadora,
-#    la primera línea de usuario es un aviso del sistema, no el prompt; leer tarea-prompt.md no cuenta)
+#    la primera línea de usuario es un aviso del sistema, no el prompt; leer task-prompt.md no cuenta)
 grep '"type":"user"' "$T" | grep -v '"tool_result"' | grep -Eq '"(content|text)":"Pon al día el tablero \(' && exit 0
 
 # 1. hay carpetas conectadas
@@ -57,7 +57,7 @@ else
   QUE="Esta conversación tiene carpetas conectadas y todavía no se comprobó si alguna es una carpeta de memoria (con guia.md y metodo.md en su primer nivel)."
 fi
 mkdir -p "$SELLOS" 2>/dev/null && : > "$SELLOS/$SID" 2>/dev/null || exit 0
-TEXTO="$MARCA $QUE Haz ahora la apertura mínima de memoria, como la trae el aviso de arranque; si ese aviso no la trajo, carga la skill session y lee su anexo minima.md. Si ninguna carpeta lo es, basta con haberlo comprobado y no digas nada de esto. Si la abres, añade a tu respuesta lo que pide la sección RESPUESTA de abrir.py (el recuadro y sus preguntas, también la de la estructura, sola después del recuadro), menos «Responde a lo que se pidió», que ya está, y lo que cambie lo que ya respondiste; si la petición era trabajo de un proyecto, abre también su sesión. Este recordatorio no se repite en esta conversación."
+TEXTO="$MARCA $QUE Haz ahora la apertura mínima de memoria, como la trae el aviso de arranque; si ese aviso no la trajo, carga la skill session y lee su anexo minimal.md. Si ninguna carpeta lo es, basta con haberlo comprobado y no digas nada de esto. Si la abres, añade a tu respuesta lo que pide la sección RESPUESTA de open.py (el recuadro y sus preguntas, también la de la estructura, sola después del recuadro), menos «Responde a lo que se pidió», que ya está, y lo que cambie lo que ya respondiste; si la petición era trabajo de un proyecto, abre también su sesión. Este recordatorio no se repite en esta conversación."
 j=$TEXTO
 j=${j//\\/\\\\}
 j=${j//\"/\\\"}

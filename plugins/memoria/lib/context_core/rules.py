@@ -70,10 +70,10 @@ def _area_columns(header: list[str], lang: Pack = ES) -> dict:
 
 def area_is_restricted(cells: list[str], header: list[str], lang: Pack = ES) -> bool:
     """Whether an area row of guia.md is restricted: the one rule that the opening, the board, the permissions check and the
-    migration use (verificar.sh reads only the «Acceso» word, with access_word) (review of 1.25.2, finding 10). With an «Acceso» column (1.22+), its word; otherwise,
+    migration use (verify.sh reads only the «Acceso» word, with access_word) (review of 1.25.2, finding 10). With an «Acceso» column (1.22+), its word; otherwise,
     or when it is empty or unclear, restricted if the table has a «Colabora» column (1.25: «Quién la lee» no longer
     carries «Restringida:», so it fails closed), and else the «Quién la lee» rule. Same as area_restringida() in the
-    1.25.1 abrir.py, frozen in tests/reference/acceso_1_25_1.py."""
+    1.25.1 open.py, frozen in tests/reference/acceso_1_25_1.py."""
     col = _area_columns(header, lang)
     if col["access"] is not None and col["access"] < len(cells):
         word = access_word(cells[col["access"]], lang)
@@ -346,7 +346,7 @@ ARCHIVED = re.compile(r"^(sesiones|decisiones)-(20\d\d)(?:-(\d+))?\.md$")
 
 def archived_names(names: list[str], register: str, year) -> list[str]:
     """Of the names in a project folder, the archives of a register («sesiones» or «decisiones») from `year` - 1 on,
-    newest first. Older ones are not read whole (escribir.md, section 8)."""
+    newest first. Older ones are not read whole (writing.md, section 8)."""
     seen = []
     for n in names:
         m = ARCHIVED.match(n)

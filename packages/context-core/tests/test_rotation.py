@@ -1,4 +1,4 @@
-"""context_core.write's rotation does what cerrar.py 1.25.8's did (frozen in tests/reference/cerrar_1_25_8_rotacion.py):
+"""context_core.write's rotation does what close.py 1.25.8's did (frozen in tests/reference/cerrar_1_25_8_rotacion.py):
 the same reason and archive name, the same archive text and the same live register, on the registers of the test root
 and on the cases the plugin's tests cover (by size, by year, a second archive of the same year, an archive already there,
 one given back halfway, a register without a header, an «Archivado:» line naming archives the copy does not have)."""
@@ -11,7 +11,7 @@ sys.path.insert(0, str(LIB))
 
 from context_core import write  # noqa: E402
 
-ROOT = REPO / "pruebas" / "tablero" / "raiz"
+ROOT = REPO / "tests" / "board" / "root"
 REF = pathlib.Path(__file__).resolve().parent / "reference" / "cerrar_1_25_8_rotacion.py"
 
 

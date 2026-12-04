@@ -1,6 +1,6 @@
 # Las pruebas de aceptación de memoria: la plantilla del kit de desarrollo del plugin, con este repositorio en su
-# «env:» y su entorno, y nada más; probar_control.py, junto al corredor, comprueba que es así. El corredor es propio,
-# pruebas/aceptacion/correr.py, que corre cada script de prueba y responde por el contrato de abajo. Los evals no entran
+# «env:» y su entorno, y nada más; test_control.py, junto al corredor, comprueba que es así. El corredor es propio,
+# tests/acceptance/run.py, que corre cada script de prueba y responde por el contrato de abajo. Los evals no entran
 # en este control: cuestan tokens y no siempre dan lo mismo, y corren con la etiqueta «evals» antes del sí
 # (shared-memory/plugin-memoria#2026-11-22-3). Decisiones tecnologia/metodologia-desarrollo#2026-11-19-7 y
 # shared-memory/plugin-memoria#2026-11-25-5. Plantilla: f318f526e0c4
@@ -80,9 +80,9 @@ concurrency:                                   # si llega otra corrida, cancela 
   group: aceptacion-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 env:
-  ACEPTACION: pruebas/aceptacion               # la carpeta de las pruebas de aceptación
-  ACTIVAS: .github/piezas-activas.txt          # una pieza por línea (P01): sus pruebas ya cuentan
-  CORREDOR: ./pruebas/aceptacion/correr.py     # pytest, vitest o la ruta de un corredor propio (./scripts/corredor)
+  ACEPTACION: tests/acceptance               # la carpeta de las pruebas de aceptación
+  ACTIVAS: .github/active-pieces.txt            # una pieza por línea (P01): sus pruebas ya cuentan
+  CORREDOR: ./tests/acceptance/run.py     # pytest, vitest o la ruta de un corredor propio (./scripts/corredor)
   CONFIG: ""                                   # con vitest: su configuración, dentro de ACEPTACION (tests/aceptacion/vitest.config.ts)
   SUFIJO: ".py"                                # con un corredor propio: cómo terminan sus archivos de prueba (_test.go)
 jobs:

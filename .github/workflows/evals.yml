@@ -1,4 +1,4 @@
-# Corre los evals (pruebas/evals/) en GitHub, para que no dependan de una sesión concreta ni de una computadora.
+# Corre los evals (tests/evals/) en GitHub, para que no dependan de una sesión concreta ni de una computadora.
 # Cuestan tokens del plan de quien es dueño del token, así que no corren solos: corren cuando un pull request recibe la
 # etiqueta «evals» (los escenarios salen de la línea «Evals:» de su descripción; sin ella, 01, 02 y 03) o a mano desde
 # Actions. Al terminar dejan el resumen como comentario del pull request y los resultados como artefacto.
@@ -70,7 +70,7 @@ jobs:
         run: |
           [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -n "$CLAUDE_CODE_USER_EMAIL" ] || { echo "Faltan los secretos CLAUDE_CODE_OAUTH_TOKEN y EVALS_CORREO (ver la cabecera de este archivo)"; exit 1; }
           if [ "${{ steps.cuales.outputs.lista }}" = "ninguno" ]; then echo "La descripción dice «Evals: ninguno»: no corre ningún escenario."; exit 0; fi
-          python3 pruebas/evals/correr.py ${{ steps.cuales.outputs.lista }} --modelo "$MODELO" --salida "$RUNNER_TEMP/evals" 2>&1 | tee "$RUNNER_TEMP/evals.log"
+          python3 tests/evals/run.py ${{ steps.cuales.outputs.lista }} --modelo "$MODELO" --salida "$RUNNER_TEMP/evals" 2>&1 | tee "$RUNNER_TEMP/evals.log"
           exit "${PIPESTATUS[0]}"
       - name: Resultados
         if: always()
@@ -87,5 +87,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -s "$RUNNER_TEMP/evals.log" ] || exit 0
-          { echo "**Evals** (${{ steps.cuales.outputs.lista }}, $MODELO)"; echo; echo '```'; tail -c 20000 "$RUNNER_TEMP/evals.log"; echo '```'; echo; python3 pruebas/evals/resumen_fallos.py "$RUNNER_TEMP/evals"; } > "$RUNNER_TEMP/comentario.md"
+          { echo "**Evals** (${{ steps.cuales.outputs.lista }}, $MODELO)"; echo; echo '```'; tail -c 20000 "$RUNNER_TEMP/evals.log"; echo '```'; echo; python3 tests/evals/failure_summary.py "$RUNNER_TEMP/evals"; } > "$RUNNER_TEMP/comentario.md"
           gh pr comment ${{ github.event.pull_request.number }} --body-file "$RUNNER_TEMP/comentario.md"

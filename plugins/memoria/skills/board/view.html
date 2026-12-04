@@ -1,0 +1,804 @@
+<title>Tablero</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Una página por nivel (2.0.0, P59): índice fijo a la izquierda y una sola columna que se lee de arriba abajo; inicio,
+   área y proyecto, sin pestañas. Las fuentes son las del sistema de diseño (brand/entregables/design-system.md) y viajan
+   con la página, en fuentes/ (la publicación las deja en fuentes-<versión>/): la página no trae nada de fuera. */
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/space-grotesk-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/inter-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/inter-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/inter-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2")}
+:root{
+  --paper:#F4F5F3; --card:#FFFFFF; --ink:#17201C; --soft:#5D6964; --line:#DFE3DF;
+  --accent:#0F6B4F; --accent-soft:#E3F1EA; --warn:#8A5A00; --warn-soft:#FBF0D6; --late:#B3261E; --late-soft:#FBE6E3;
+  --display:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --code:#EEF0F1;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --soft:#9AA8A1; --line:#2C3833;
+  --accent:#5FC49F; --accent-soft:#1D3A2F; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
+  --code:#1F2425}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --soft:#9AA8A1; --line:#2C3833;
+  --accent:#5FC49F; --accent-soft:#1D3A2F; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
+  --code:#1F2425}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+b,strong{font-weight:600}
+a{color:var(--accent)}
+code{font:13px var(--mono);background:var(--code);padding:1px 4px;border-radius:3px}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100%}
+.idx{border-right:1px solid var(--line);background:var(--card);padding:18px 14px;position:sticky;top:0;align-self:start;height:100vh;overflow:auto}
+.idx h1{font:700 21px var(--display);margin:0 0 4px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.idx .sync{font:12px var(--mono);color:var(--soft);margin-bottom:12px}
+.idx input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit}
+.idx ul{list-style:none;margin:10px 0 0;padding:0}
+.idx .nv{display:flex;gap:6px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:4px;text-decoration:none;color:inherit}
+.idx .nv:hover{background:var(--paper)}
+.idx .nv[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.idx .ar{font-weight:600;margin-top:10px}
+.idx .pr{padding-left:20px;font-size:14px}
+.idx .cerr{color:var(--soft)}
+.idx .sep{border-top:1px solid var(--line);margin:12px 0 4px}
+.idx .lnk{border:0;background:none;color:var(--accent);padding:6px 8px;font-size:13px}
+/* sincronizar: el icono de la 1.32.5 con la edad del tablero al lado («hoy», «1 d», «15 d») y el punto si hace falta */
+.sync-g{display:inline-flex;align-items:center;gap:2px;flex:none}
+.sync-cuando{font:500 11.5px/1 var(--mono);color:var(--soft);white-space:nowrap}
+.sync-ico{all:unset;position:relative;cursor:pointer;width:30px;height:30px;display:inline-grid;place-items:center;border-radius:999px;color:var(--soft);flex:none}
+.sync-ico svg{width:18px;height:18px}
+.sync-ico:hover{background:var(--accent-soft);color:var(--accent)}
+.sync-ico:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sync-ico.off{opacity:.45}
+.sync-ico.pend::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.sync-ico.busy,.sync-ico.done{cursor:progress}
+.sync-ico.done{color:var(--accent)}
+.sync-ico.busy svg,.sync-ico.done svg{animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sync-ico.busy svg,.sync-ico.done svg{animation:none}}
+/* el estado de cada proyecto en el lateral: el color no basta, la palabra va en su tooltip */
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:var(--line)}
+.dot.curso{background:var(--accent)} .dot.pausa{background:var(--warn)} .dot.parado{background:var(--soft)}
+.dot.cerrado{background:transparent;box-shadow:inset 0 0 0 1.5px var(--soft)}
+main{padding:28px 32px 24px;max-width:1180px;min-width:0}
+footer{padding:0 32px 48px;max-width:1180px;font-size:12px;color:var(--soft)}
+.crumb{font-size:13px;color:var(--soft);margin-bottom:24px}
+.crumb button{border:0;background:none;padding:0;color:var(--accent)}
+h2{font:700 34px/1.1 var(--display);margin:0 0 6px;text-wrap:balance}
+h3{font:700 21px/1.3 var(--display);margin:0}
+.meta{color:var(--soft);font-size:13px;margin-bottom:18px;max-width:36rem}
+.meta b{color:var(--ink);font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:16px}
+.sh{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
+.sh small{font:12px var(--mono);color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card-a{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card);text-align:left;display:flex;flex-direction:column;gap:6px}
+.card-a:hover{border-color:var(--accent)}
+.card-a b{font:700 17px var(--display)}
+.card-a span{font-size:14px}
+.card-a em{font:12px var(--mono);color:var(--soft);font-style:normal;margin-top:auto}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.row.dos{grid-template-columns:minmax(0,1fr) auto}
+/* «Carpeta» (P60) */
+.tw{overflow-x:auto}
+.tw table{border-collapse:collapse;width:100%;font-size:14px}
+.tw th,.tw td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.tw th{font-weight:600;border-top:0;color:var(--soft);font-size:12px}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}
+.act{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}
+.act .w{font-size:13px;color:var(--soft)}
+.num{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+.num b{font-variant-numeric:tabular-nums}
+.tira{display:flex;gap:2px;flex-wrap:wrap}
+.tira i{width:7px;height:14px;border-radius:2px;background:var(--paper)}
+.tira i.on{background:var(--accent)}
+.barra{display:flex;height:9px;border-radius:5px;background:var(--paper);overflow:hidden;margin:6px 0}
+.barra i{display:block;height:100%}
+.barra .s{background:var(--accent)} .barra .d{background:var(--accent);opacity:.45} .barra .p{background:var(--warn)}
+.ley{font-size:12px;color:var(--soft);margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+.ley i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.row:first-of-type{border-top:0}
+.row .w{font-size:12px;color:var(--soft);margin-top:2px}
+.row .w button{border:0;background:none;padding:0;color:var(--accent);font-size:12px}
+.row.done .t{text-decoration:line-through;color:var(--soft)}
+.sub-h{font-weight:600;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.pill{display:inline-block;font:500 11px var(--mono);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.pill.late{background:var(--late-soft);color:var(--late)} .pill.soon{background:var(--warn-soft);color:var(--warn)}
+.pill.dec{background:var(--accent-soft);color:var(--accent)} .pill.esp{background:var(--paper);color:var(--soft);border:1px solid var(--line)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font-size:13px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.btn{border:0;background:var(--accent);color:var(--card);border-radius:4px;padding:6px 12px;font-weight:600;font-size:13px}
+.more{border:0;background:none;color:var(--accent);padding:8px 0 0;font-size:14px}
+.fecha-f{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fecha-f input{padding:3px 6px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+dl.est{margin:8px 0 0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px}
+dl.est dt{font-weight:600} dl.est dd{margin:0;max-width:36rem}
+.lead{font-size:16px;font-weight:500;margin:0;max-width:36rem}
+.pq{margin:4px 0 0;font-size:14px;max-width:36rem}
+details.mas{font-size:14px;max-width:36rem} details.mas>summary{cursor:pointer;color:var(--accent);list-style:none;margin-top:2px}
+details.mas>summary::-webkit-details-marker{display:none} details.mas[open]>summary{margin-bottom:2px} details.mas p{margin:0}
+ul.plain{margin:6px 0 0;padding-left:18px} ul.plain li{margin:4px 0}
+.doc{padding:8px 0;border-top:1px solid var(--line)} .doc:first-of-type{border-top:0}
+.doc b{font-weight:600} .doc span{display:block;font-size:14px;color:var(--soft)}
+.vacio{color:var(--soft);font-size:14px;margin:0}
+.restr{color:var(--soft)}
+.flash{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:6px;font-size:13px;max-width:min(560px,90vw);z-index:9}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#tip{position:fixed;z-index:20;background:var(--ink);color:var(--paper);font-size:12.5px;line-height:1.4;padding:6px 9px;border-radius:6px;pointer-events:none}
+@media (max-width:760px){.app{grid-template-columns:1fr} .idx{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)} main{padding:18px 16px 24px} footer{padding:0 16px 40px} .row{grid-template-columns:1fr} dl.est{grid-template-columns:1fr} .app>*{min-width:0} main{overflow-wrap:anywhere} .act{grid-template-columns:minmax(0,1fr)!important}}
+
+.side-nombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-i .dev-m{flex-shrink:0;margin-left:0}
+.dev-m{display:inline-flex;align-items:center;justify-content:center;color:var(--accent);border:1px solid currentColor;border-radius:4px;width:18px;height:16px;margin-left:6px;vertical-align:middle}
+h1 .dev-m{width:22px;height:20px;vertical-align:.25em}
+h1 .dev-m svg{width:15px;height:15px}
+/* 2.0.0 (P61): las fases y piezas de un proyecto de desarrollo */
+.fase{padding:8px 0;border-top:1px solid var(--line)} .fase:first-of-type{border-top:0}
+.pz{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pz span,.pz a,.ley span{display:inline-block;font:500 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:var(--card)}
+.pz a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--soft);text-underline-offset:2px} .pz a:hover{border-color:var(--accent)!important;color:var(--accent)}
+.pz-hecha{background:var(--accent-soft)!important;border-color:var(--accent)!important}
+.pz-curso{background:var(--warn-soft)!important;border-color:var(--warn)!important}
+.ley{margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+</style>
+
+<div class="app">
+  <nav id="idx" class="idx" aria-label="Índice de áreas y proyectos"></nav>
+  <div class="pane">
+    <main id="main" tabindex="-1"></main>
+    <footer id="foot"></footer>
+  </div>
+</div>
+<div id="flash" class="flash" role="status" hidden></div>
+
+<script>
+// >>> paginas
+const plural = (n, uno, varios) => n === 1 ? uno : varios;
+// 2.0.0 (P59, decisionbits-product/plugin#2026-12-01-6): inicio, área y proyecto, una página cada uno, sin pestañas; desde
+// el tablero solo se marca «hecho» o una fecha nueva. Corre solo, sin DOM ni nada de fuera de este bloque: recibe
+// D = {meta, areas, proyectos, enfoque, cambios, hoy, owner, permisos} (los objetos que deja build_view.py, la cola de la base,
+// si quien mira es el dueño del tablero y el documento meta/permisos de su base) y
+// devuelve HTML. La página lo pinta; las pruebas de P59 lo corren con node.
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function inline(s){
+  return esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+}
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const fmtD = f => { const m = String(f || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${MESES[+m[2] - 1]}` : ""; };
+const fmtL = f => { const m = String(f || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${MESES[+m[2] - 1]} ${m[1]}` : "—"; };
+const tip = s => `data-tip="${esc(s)}" tabindex="0"`;
+const DIA = 864e5;
+const diasEntre = (a, b) => { const u = x => { const [y, m, d] = String(x).slice(0, 10).split("-").map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((u(b) - u(a)) / DIA); };
+const VENTANA = 14;   // días hacia atrás y hacia delante en los que una tarea con fecha te toca; lo vencido antes es de «Carpeta» (P60)
+const A_LA_VISTA = 7;
+// una tarea que habla de decidir no se marca hecha: se decide en sesión (la misma regla en apply_changes.py)
+const RE_DECIDE = /(^|[^\p{L}])(decidir|decide|decida|decidan|elegir|definir|acordar|aprobar)(?![\p{L}])/iu;
+const hablaDeDecidir = t => RE_DECIDE.test(String(t || ""));
+const RE_ESPERA = /(^|[^\p{L}])(espera|esperar|esperando|pendiente de)(?![\p{L}])|^\s*(?:20\d\d-\d\d-\d\d[^·:]{0,60}[·:]\s*)?(?:[Qq]ue\s+\p{Lu}|[Rr]ecibir\b)/u;
+const esEncabezado = t => /^[A-Za-zÁÉÍÓÚáéíóúñÑ][^.]{0,30}:$/.test(String(t || "").trim());
+const sinFechaDelante = t => String(t || "").replace(/^\s*20\d\d-\d\d-\d\d[^·:]{0,60}[·:]\s*/, "");
+// lo que no es una sesión: lo que deja la puesta al día, una migración o el mantenimiento (la misma lista que context_core)
+const esSesion = t => !/\((tarea|tablero|migracion|mantenimiento)\)/i.test(t||"");
+const legible = x => !!x && x.legible !== false && !x.restringido;
+const activo = p => legible(p) && !p.cerrado;
+const mio = p => p.escribe !== false;
+const areaDe = (D, slug) => (D.areas || []).find(a => a.slug === slug) || null;
+const proyDe = (D, id) => (D.proyectos || []).find(p => p.id === id) || null;
+const proysDeArea = (D, a) => (a.proyectos || []).map(i => proyDe(D, i)).filter(Boolean);
+// lo marcado en la página y aún no escrito en la carpeta: solo «hecho» y «fecha»
+const marca = (D, p, texto, tipo) => (D.cambios || []).find(c => c.tipo === tipo && c.proyecto === p.id && c.paso === texto) || null;
+const hecho = (D, p, s) => !!marca(D, p, s.texto, "hecho");
+const fechaDe = (D, p, s) => { const m = marca(D, p, s.texto, "fecha"); return m ? (m.fecha_nueva || null) : (s.fecha || null); };
+// el Estatus del proyecto (o de un área): la primera línea, con su fecha, y las viñetas «**Clave:** texto»
+function estatus(txt){
+  const ls = String(txt || "").split("\n").map(l => l.replace(/\s+$/, "")).filter(l => l.trim());
+  let fecha = null, tit = ""; const puntos = [];
+  ls.forEach((l, k) => {
+    const t = l.trim(), item = /^([-*]|\d+[.)])\s+/.test(t);
+    if(k === 0 && !item){ const m = t.match(/^(20\d\d-\d\d-\d\d)\s*[·:—-]\s*(.*)$/); if(m){ fecha = m[1]; tit = m[2]; } else tit = t; return; }
+    const x = t.replace(/^([-*]|\d+[.)])\s+/, ""), m = x.match(/^\*\*\s*([^*:]+?)\s*:?\s*\*\*\s*:?\s*(.*)$/);
+    if(m) puntos.push([m[1], m[2]]); else if(puntos.length) puntos[puntos.length - 1][1] += " " + x; else tit = (tit + " " + x).trim();
+  });
+  return {fecha, tit: tit.replace(/^\*\*|\*\*$/g, ""), puntos};
+}
+const primeraFrase = t => { const s = String(t || "").replace(/\*\*/g, "").trim(); return (s.match(/^.+?[.!?](?=\s|$)/) || [s])[0]; };
+function estatusArea(a){
+  const e = estatus(a.en_corto);
+  if(e.tit) return {fecha: e.fecha, tit: primeraFrase(e.tit), texto: a.en_corto};
+  const pn = a.panorama || {};
+  return {fecha: pn.fecha || null, tit: primeraFrase(pn.texto), texto: pn.texto || ""};
+}
+const faltaDecidir = p => { const x = estatus(p.en_corto).puntos.find(([k]) => /^falta decidir$/i.test(k.trim())); return x && x[1].trim() && !/^(nada|ninguna?|—|-)\.?$/i.test(x[1].trim()) ? x[1].trim() : ""; };
+const enlaceP = p => `<button type="button" data-go="p-${esc(p.id)}">${esc(p.nombre)}</button>`;
+// listas cortas (arreglos de la lectura de F13): lo que sigue y los documentos y proyectos de 7 en 7, lo decidido de 5 en 5;
+// el resto tras un botón «Ver …» que pone ver[que] y pinta la lista entera
+const A_LA_VISTA_LISTA = 7, A_LA_VISTA_DEC = 5;
+const botonVer = (que, txt) => `<button type="button" class="more" data-ver="${que}">${txt}</button>`;
+// la primera frase de un texto y lo que sigue, para «Ver más»
+function partirFrase(t){
+  const s = String(t || "").trim(), m = s.match(/^.+?[.!?](?=\s|$)/);
+  return m ? [m[0], s.slice(m[0].length).trim()] : [s, ""];
+}
+function filaDecision(d, p){
+  const [uno, resto] = partirFrase(d.porque);
+  return `<div class="doc" data-decision="${esc(d.id || d.fecha || "")}"><b>${inline(d.titulo)}</b><span>${fmtD(d.fecha)}${p ? " · " + esc(p.nombre) : ""}${d.decidio ? " · decidió " + esc(d.decidio) : ""}</span>${uno ? `<p class="pq">${inline(uno)}</p>` : ""}${resto ? `<details class="mas"><summary>Ver más</summary><p>${inline(resto)}</p></details>` : ""}</div>`;
+}
+// el estado de un proyecto en el lateral (el punto de la 1.32.5, con la palabra en su tooltip): cerrado, en pausa (lo dice su
+// estatus), parado (más de 30 días sin sesión) o en curso
+function estadoProyecto(p, hoy){
+  if(p.cerrado) return {k: "cerrado", cls: "cerrado", tip: "Cerrado: su estatus dice que terminó."};
+  const linea = String(p.en_corto || p.estado_resumen || "").split("\n")[0];
+  if(/\ben pausa\b/i.test(linea)) return {k: "en pausa", cls: "pausa", tip: "En pausa: lo dice su estatus."};
+  const dias = p.ultima_sesion && hoy ? diasEntre(p.ultima_sesion, hoy) : null;
+  if(dias === null || dias > 30) return {k: "parado", cls: "parado", tip: dias === null ? "Parado: sin sesiones registradas." : `Parado: sin sesión desde hace ${dias} días.`};
+  return {k: "en curso", cls: "curso", tip: `En curso: última sesión ${dias <= 0 ? "hoy" : dias === 1 ? "ayer" : "hace " + dias + " días"}.`};
+}
+const puntoEstado = (p, hoy) => { const e = estadoProyecto(p, hoy); return `<i class="dot ${e.cls}" data-estado-proyecto="${e.k}" role="img" aria-label="${esc(e.k)}" data-tip="${esc(e.tip)}"></i>`; };
+// cuánto hace que el tablero se puso al día, al lado del icono de sincronizar: «hoy», «1 d», «15 d»
+function edadTablero(sincronizado, hoy){
+  const f = String(sincronizado || "").slice(0, 10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f) || !hoy) return "";
+  const d = diasEntre(f, hoy);
+  return d <= 0 ? "hoy" : `${d} d`;
+}
+const frasePaso = p => `abre sesión en ${p.area}/${p.slug || String(p.id).split("--")[1]} y veamos lo que falta decidir`;
+
+// adónde lleva una dirección: las de antes (Agenda, Decisiones, Entregables, la Ayuda, una pestaña) caen en su nivel
+function destino(hash, D){
+  const h = String(hash || "").replace(/^#/, "");
+  if(h === "carpeta") return veCarpeta(D) ? {nivel: "carpeta", id: null} : {nivel: "inicio", id: null};
+  let m = h.match(/^p-(.+?)(?:-t-.*)?$/);
+  if(m && proyDe(D, m[1])) return {nivel: "proyecto", id: m[1]};
+  m = h.match(/^a-(.+?)(?:-t-.*)?$/);
+  if(m && areaDe(D, m[1])) return {nivel: "area", id: m[1]};
+  return {nivel: "inicio", id: null};
+}
+
+// lo que te toca: tus tareas con fecha cerca de hoy, lo que te falta decidir y a quién esperas; primero lo vencido
+function teToca(D){
+  const hoy = D.hoy, vence = [], decidir = [], espera = [];
+  for(const p of (D.proyectos || [])){
+    if(!activo(p) || !mio(p)) continue;
+    const fd = faltaDecidir(p);
+    if(fd) decidir.push({tipo: "decidir", proyecto: p.id, texto: fd, fecha: null});
+    (p.pasos || []).forEach((s, i) => {
+      if(esEncabezado(s.texto) || hecho(D, p, s)) return;
+      const f = fechaDe(D, p, s), t = sinFechaDelante(s.texto);
+      if(hablaDeDecidir(s.texto)){ if(!fd || !decidir.some(x => x.proyecto === p.id && x.texto === t)) decidir.push({tipo: "decidir", proyecto: p.id, texto: t, fecha: f, paso: i}); return; }
+      if(RE_ESPERA.test(s.texto)){ espera.push({tipo: "espera", proyecto: p.id, texto: t, fecha: f, paso: i}); return; }
+      if(!f || !hoy) return;
+      const d = diasEntre(hoy, f);
+      if(d >= -VENTANA && d <= VENTANA) vence.push({tipo: "vence", proyecto: p.id, texto: t, fecha: f, paso: i, dias: d});
+    });
+  }
+  const porF = (a, b) => (a.fecha || "9999").localeCompare(b.fecha || "9999");
+  vence.sort(porF); decidir.sort(porF); espera.sort(porF);
+  const vencidas = vence.filter(x => x.dias < 0), proximas = vence.filter(x => x.dias >= 0);
+  const arriba = [...vencidas.slice(0, 3), ...decidir.slice(0, 3), ...proximas.slice(0, 1)];
+  return [...arriba, ...vencidas.slice(3), ...proximas.slice(1), ...decidir.slice(3), ...espera];
+}
+
+// los botones de una tarea: «hecho» y «fecha»; la que habla de decidir, «Decidir con Claude»
+function marcas(D, p, s, i){
+  const k = `${esc(p.id)}|${i}`, f = fechaDe(D, p, s);
+  if(hablaDeDecidir(s.texto)) return `<div class="acts"><button type="button" class="chip" data-copia="${esc(frasePaso(p))}">Decidir con Claude</button><button type="button" class="chip" data-marca="fecha" data-k="${k}">${f ? "Nueva fecha" : "Poner fecha"}</button></div>`;
+  return `<div class="acts"><button type="button" class="chip" data-marca="hecho" data-k="${k}" aria-pressed="${hecho(D, p, s)}">${hecho(D, p, s) ? "Hecha ✓" : "Hecha"}</button><button type="button" class="chip" data-marca="fecha" data-k="${k}">${f ? "Nueva fecha" : "Poner fecha"}</button></div>`;
+}
+function pildora(x){
+  if(x.tipo === "decidir") return `<span class="pill dec">Decidir</span>`;
+  if(x.tipo === "espera") return `<span class="pill esp">Esperas</span>`;
+  return x.dias < 0 ? `<span class="pill late">Hace ${-x.dias} d</span>` : `<span class="pill soon">${x.dias === 0 ? "Hoy" : "En " + x.dias + " d"}</span>`;
+}
+function filaToca(D, x){
+  const p = proyDe(D, x.proyecto), a = areaDe(D, p.area), s = x.paso !== undefined ? p.pasos[x.paso] : null;
+  const acts = s ? marcas(D, p, s, x.paso) : `<div class="acts"><button type="button" class="chip" data-copia="${esc(frasePaso(p))}">Decidir con Claude</button></div>`;
+  return `<div class="row" data-toca>${"<div>" + pildora(x) + "</div>"}<div><div class="t">${inline(x.texto)}</div><div class="w">${enlaceP(p)}${a ? " · " + esc(a.nombre) : ""}${x.fecha ? " · " + fmtD(x.fecha) : ""}</div></div>${acts}</div>`;
+}
+
+function paginaInicio(D, ver){
+  ver = ver || {};
+  const m = D.meta || {}, areas = (D.areas || []).filter(a => legible(a) && !a.archivada);   // las archivadas (su fila de guia.md), no
+  const nProy = (D.proyectos || []).filter(activo).length;
+  let h = `<h2>${esc(m.organizacion || "Tablero")}</h2><div class="meta">${m.administra ? `Administra <b>${esc(m.administra)}</b> · ` : ""}${areas.length} áreas · ${nProy} proyectos activos${m.snapshot ? ` · al día del ${fmtD(m.snapshot)}` : ""}</div>`;
+  h += `<section><div class="sh"><h3>Cómo va cada área</h3><small>el estatus de cada una</small></div><div class="cards">`;
+  for(const a of areas){ const e = estatusArea(a);
+    h += `<button type="button" class="card-a" data-area="${esc(a.slug)}" data-go="a-${esc(a.slug)}"><b>${esc(a.nombre)}</b><span>${e.tit ? inline(e.tit) : "Sin estatus todavía."}</span><em>${(n => n + (n === 1 ? " proyecto" : " proyectos"))(proysDeArea(D, a).filter(p => !p.cerrado).length)}${e.fecha ? " · " + fmtD(e.fecha) : ""}</em></button>`; }
+  h += `</div></section>`;
+  const tt = teToca(D), lim = ver.todo ? tt.length : A_LA_VISTA;
+  h += `<section><div class="sh"><h3>Te toca</h3><small>${tt.length} en total · primero lo vencido, luego lo que espera tu decisión</small></div>`;
+  h += tt.length ? tt.slice(0, lim).map(x => filaToca(D, x)).join("") : `<p class="vacio">Nada te toca ahora.</p>`;
+  if(tt.length > lim) h += `<button type="button" class="more" data-todo="1">Ver las ${tt.length}</button>`;
+  h += `</section><section><div class="sh"><h3>Por dónde empezar</h3><small>lo que más avanza con una sola sesión</small></div>`;
+  const gs = (D.enfoque && D.enfoque.grupos) || [];
+  h += gs.length ? gs.map(g => { const f = g.sesion || g.frase || ""; return `<div class="row dos"><div><b>${esc(g.titulo)}</b><div class="w" style="font-size:14px">${inline(g.razon || "")}</div></div><div class="acts">${f ? `<button type="button" class="btn" data-copia="${esc(f)}">Empezar con Claude</button>` : ""}</div></div>`; }).join("")
+    : `<p class="vacio">Sale con la siguiente puesta al día del tablero.</p>`;
+  return h + `</section>`;
+}
+
+function docsLista(ds, conProy){
+  return ds.map(({d, p}) => `<div class="doc" data-doc="${esc(d.archivo || d.titulo || "")}"><b>${esc(d.titulo || d.nombre || d.archivo)}</b><span>${d.afirma || d.descripcion ? inline(d.afirma || d.descripcion) + " · " : ""}${conProy ? esc(p.nombre) + " · " : ""}${d.actualizado ? fmtD(d.actualizado) : "sin fecha"}</span></div>`).join("");
+}
+// por qué un área o un proyecto no se muestra: el generador lo dice en «motivo»; sin motivo, se supone restringido. Del
+// responsable, solo el nombre: se quitan las notas entre paréntesis de su celda, que empiezan en minúscula
+const soloNombre = d => (d||"").replace(/\s*\((?=[a-záéíóúñ`])[^)]*\)/g,"").trim();
+// a quiénes se lee, de la celda «Quién la lee»: «Restringida: Ana y Beto», «Restringida a dirección», «Restringida (dirección)»
+const restringidaCelda = l => { const c = l||""; return /^[\W_]*restringid[oa]s?\b/i.test(c) || (/\brestringidas?\b/i.test(c) && !/\b(?:nada|no|nunca|sin|antes)\s+(?:[^\s]+\s+)?restringid/i.test(c)); };
+const lectoresDe = l => { let t = l||""; t = /^[\W_]*restringid[oa]s?\b/i.test(t) ? t.replace(/^[\W_]*restringid[oa]s?\b[*_»"”'’\s]*/i, "") : t.replace(/\s*[(\[—–,-]?\s*\brestringidas?\b\s*[)\]]?/gi, ""); t = t.trim().replace(/^[:—–,-]\s*/, "").replace(/^(?:la|lo)\s+leen\s+/i, "").trim(); const m = /^\((.*)\)$/.exec(t); t = (m ? m[1] : t).trim(); return !t ? "" : /^(?:a|al|para|solo|sólo|únicamente|por|entre)\b/i.test(t) ? t : "a " + t; };
+function noLeido(x, fem){
+  const m = x.motivo || "sin-acceso", quien = esc(soloNombre(x.dueno) || "su responsable");
+  // del área de la cuenta que generó el tablero (x.mio): no se le dice que se lo pida o pregunte a sí misma
+  const resp = x.mio ? "" : ` Responde ${quien}.`, pedir = x.mio ? "" : ` Si necesitas acceso, pídeselo a ${quien}.`;
+  const r = fem ? "Restringida" : "Restringido", ella = fem ? "la" : "lo";
+  const lectores = restringidaCelda(x.lectores) ? esc(lectoresDe(x.lectores)) : "";
+  if(m==="restringido") return {pill:r, txt:`${r}${lectores ? ` ${lectores}` : ""}.${pedir}`};
+  if(m==="sin-carpeta" && x.mio) return {pill:"No disponible", txt:`Aún no se creó o no está sincronizad${fem?"a":"o"} en tu computadora.`};
+  if(m==="sin-carpeta") return {pill:"No disponible", txt:`Aún no se creó, no está sincronizad${fem?"a":"o"} o tu cuenta no tiene acceso. Pregunta a ${quien}.`};
+  if(m==="sin-archivo") return {pill:"Sin ficha", txt:`Su carpeta existe pero no tiene su ficha (${fem?"la del área":"la del proyecto"}), o no se deja leer.${resp}`};
+  if(m==="sin-leer") return {pill:"Sin leer", txt:`No se pudo leer en la computadora donde se generó el tablero: sin descargar o sin acceso. Descárga${ella} o pide acceso, y pon el tablero al día.${resp}`};
+  return {pill:r, txt:`${r}.${pedir}`};
+}
+// fin de lo restringido
+const restringida = (x, fem) => `<p class="restr"><span class="pill esp">${esc(noLeido(x, fem).pill)}</span> ${noLeido(x, fem).txt}</p>`;
+
+function paginaArea(D, slug, ver){
+  ver = ver || {};
+  const a = areaDe(D, slug);
+  if(!a) return paginaInicio(D, {});
+  let h = `<div class="crumb"><button type="button" data-go="">${esc((D.meta || {}).organizacion || "Inicio")}</button> / ${esc(a.nombre)}</div><h2>${esc(a.nombre)}</h2><div class="meta">${esc(a.que || "")}${a.dueno ? `<br>Responsable <b>${esc(a.dueno)}</b>` : ""}${a.lectores ? ` · la lee <b>${esc(a.lectores)}</b>` : ""}</div>`;
+  if(!legible(a)) return h + `<section>${restringida(a, true)}</section>`;
+  const e = estatusArea(a), ps = proysDeArea(D, a);
+  h += `<section><div class="sh"><h3>Resumen</h3><small>${fmtD(e.fecha)}</small></div><div class="lead">${e.texto ? inline(String(e.texto).replace(/\n+/g, " ")) : "Sin estatus todavía."}</div>`;
+  if((a.prioridades || []).length) h += `<p class="sub-h">Prioridades</p><ul class="plain">${a.prioridades.map(x => `<li>${inline(typeof x === "string" ? x : (x.texto || ""))}</li>`).join("")}</ul>`;
+  h += `</section><section><div class="sh"><h3>Proyectos</h3><small>${ps.length}</small></div>`;
+  const psVer = ver.proyectos ? ps : ps.slice(0, A_LA_VISTA_LISTA);
+  h += psVer.map(p => `<div class="row dos" data-proyecto="${esc(p.id)}"><div><button type="button" class="more" style="padding:0;font-weight:600;font-size:15px" data-go="p-${esc(p.id)}">${esc(p.nombre)}</button>${p.cerrado ? ` <span class="pill esp">cerrado</span>` : ""}<div class="w" style="font-size:14px;color:var(--ink)">${legible(p) ? inline(estatus(p.en_corto).tit || p.estado_resumen || p.objetivo || "") : "Restringido."}</div></div><div class="w">${legible(p) && p.ultima_sesion ? "última sesión " + fmtD(p.ultima_sesion) : ""}</div></div>`).join("") || `<p class="vacio">Sin proyectos.</p>`;
+  if(ps.length > psVer.length) h += botonVer("proyectos", `Ver los ${ps.length}`);
+  const decs = ps.filter(legible).flatMap(p => (p.decisiones || []).map(d => ({d, p}))).sort((x, y) => String(y.d.fecha || "").localeCompare(String(x.d.fecha || "")));
+  const decVer = ver.decisiones ? decs : decs.slice(0, A_LA_VISTA_DEC);
+  h += `</section><section><div class="sh"><h3>Lo decidido hace poco</h3><small>las más recientes del área</small></div>${decVer.map(({d, p}) => filaDecision(d, p)).join("") || `<p class="vacio">Sin decisiones registradas.</p>`}`;
+  if(decs.length > decVer.length) h += botonVer("decisiones", `Ver todas (${decs.length})`);
+  const docs = ps.filter(legible).flatMap(p => (p.entregables || []).filter(d => d.estado === "vigente").map(d => ({d, p})));
+  const docVer = ver.docs_todos ? docs : docs.slice(0, A_LA_VISTA_LISTA);
+  h += `</section><section><div class="sh"><h3>Documentos</h3><small>${docs.length} vigentes</small></div>${docs.length ? docsLista(docVer, true) : `<p class="vacio">Ningún documento publicado todavía.</p>`}`;
+  if(docs.length > docVer.length) h += botonVer("docs-lista", `Ver los ${docs.length}`);
+  return h + `</section>`;
+}
+
+function paginaProyecto(D, id, ver){
+  ver = ver || {};
+  const p = proyDe(D, id);
+  if(!p) return paginaInicio(D, {});
+  const a = areaDe(D, p.area) || {slug: p.area, nombre: p.area};
+  let h = `<div class="crumb"><button type="button" data-go="">${esc((D.meta || {}).organizacion || "Inicio")}</button> / <button type="button" data-go="a-${esc(a.slug)}">${esc(a.nombre)}</button> / ${esc(p.nombre)}</div><h2>${esc(p.nombre)}</h2>`;
+  if(!legible(p)) return h + `<section>${restringida(p, false)}</section>`;
+  h += `<div class="meta">${inline(p.objetivo || "")}${p.dueno ? `<br>Responsable <b>${esc(p.dueno)}</b>` : ""}${p.ultima_sesion ? ` · última sesión <b>${fmtD(p.ultima_sesion)}</b>` : ""}${p.cerrado ? ` · <b>cerrado</b>` : ""}</div>`;
+  const e = estatus(p.en_corto);
+  if(!e.tit && !e.puntos.length) e.tit = p.estado_resumen || primeraFrase(p.estado_actual) || "";   // sin «En corto», el primer párrafo de su estado
+  h += `<section><div class="sh"><h3>Estatus</h3><small>${fmtD(e.fecha)}</small></div><p class="lead">${e.tit ? inline(e.tit) : "Sin estatus escrito."}</p>${e.puntos.length ? `<dl class="est">${e.puntos.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${inline(v)}</dd>`).join("")}</dl>` : ""}</section>`;
+  const pasos = p.pasos || [];
+  h += `<section><div class="sh"><h3>Lo que sigue</h3><small>${pasos.filter(s => !esEncabezado(s.texto)).length} tareas · desde aquí solo se marca hecha o se cambia la fecha</small></div>`;
+  // por grupos (un encabezado «Ahora:», «Después:»…), el de «Ahora» primero; se ven 7 tareas y el resto tras «Ver las N»
+  const grupos = [];
+  pasos.forEach((s, i) => { if(esEncabezado(s.texto)) grupos.push({h: s.texto.replace(/:$/, ""), is: []}); else { if(!grupos.length) grupos.push({h: null, is: []}); grupos[grupos.length - 1].is.push(i); } });
+  const k = grupos.findIndex(g => g.h && /^ahora\b/i.test(g.h.trim()));
+  if(k > 0) grupos.unshift(grupos.splice(k, 1)[0]);
+  const nTareas = grupos.reduce((n, g) => n + g.is.length, 0), lim = ver.pasos ? nTareas : A_LA_VISTA_LISTA;
+  let vistas = 0;
+  for(const g of grupos){
+    const is = g.is.slice(0, Math.max(0, lim - vistas)); vistas += is.length;
+    if(!is.length) continue;
+    if(g.h) h += `<p class="sub-h">${esc(g.h)}</p>`;
+    h += is.map(i => { const s = pasos[i], f = fechaDe(D, p, s);
+      return `<div class="row dos${hecho(D, p, s) ? " done" : ""}" data-paso="${i}"><div><div class="t">${inline(s.texto)}</div>${f ? `<div class="w">${fmtD(f)}${f !== (s.fecha || null) ? " · fecha nueva, se escribe al sincronizar" : ""}</div>` : ""}</div>${p.cerrado ? "" : marcas(D, p, s, i)}</div>`; }).join("");
+  }
+  if(!nTareas) h += `<p class="vacio">Sin siguientes pasos.</p>`;
+  if(nTareas > vistas) h += botonVer("pasos", `Ver las ${nTareas}`);
+  const decs = (p.decisiones || []).slice().sort((x, y) => String(y.fecha || "").localeCompare(String(x.fecha || "")));
+  const decVer = ver.decisiones ? decs : decs.slice(0, A_LA_VISTA_DEC);
+  h += `</section><section><div class="sh"><h3>Lo decidido</h3><small>${p.decisiones_total || decs.length} en el registro</small></div>${decVer.map(d => filaDecision(d, null)).join("") || `<p class="vacio">Sin decisiones registradas.</p>`}`;
+  if(decs.length > decVer.length) h += botonVer("decisiones", `Ver todas (${decs.length})`);
+  h += `</section>`;
+  const ents = p.entregables || [], vig = ents.filter(d => d.estado === "vigente"), bor = ents.filter(d => d.estado === "borrador");
+  const cual = ver.docs === "borradores" ? "borradores" : "vigentes", lista = cual === "borradores" ? bor : vig;
+  const t = (p.que_hay && p.que_hay.taller) || {}, nTaller = ["borrador", "vigente", "reemplazado", "otros"].reduce((n, k) => n + (+t[k] || 0), 0);
+  h += `<section><div class="sh"><h3>Documentos</h3><div class="acts"><button type="button" class="chip" data-docs="vigentes" aria-pressed="${cual === "vigentes"}">Vigentes ${vig.length}</button><button type="button" class="chip" data-docs="borradores" aria-pressed="${cual === "borradores"}">Borradores ${bor.length}</button></div></div>`;
+  const listaVer = ver.docs_todos ? lista : lista.slice(0, A_LA_VISTA_LISTA);
+  h += lista.length ? docsLista(listaVer.map(d => ({d, p})), false) : `<p class="vacio">${cual === "borradores" ? "Ningún borrador." : "Ningún documento publicado todavía."}</p>`;
+  if(lista.length > listaVer.length) h += botonVer("docs-lista", `Ver los ${lista.length}`);
+  h += `${nTaller ? `<p class="vacio" style="margin-top:10px">En el taller: ${nTaller} notas de trabajo.</p>` : ""}</section>`;
+  const ses = (p.sesiones || []).filter(s => esSesion(s.titulo)).slice().sort((x, y) => String(y.fecha || "").localeCompare(String(x.fecha || ""))).slice(0, 3);
+  h += `<section><div class="sh"><h3>Últimas sesiones</h3></div>${ses.map(s => `<div class="doc"><b>${fmtD(s.fecha)}${s.quien ? " · " + esc(s.quien) : ""}</b><span>${[s.titulo && !/^\d{4}-\d{2}-\d{2}$/.test(s.titulo) ? esc(s.titulo) : "", inline(s.avances || s.trabajamos || "")].filter(Boolean).join(" · ")}</span></div>`).join("") || `<p class="vacio">Sin sesiones.</p>`}</section>`;
+  // 2.0.0 (P61): un proyecto de desarrollo sigue con lo que es, sus prototipos y sus fases, sin pestaña ni dibujos
+  if(p.desarrollo) h += seccionDesarrollo(p, (D.desarrollo || {})[p.id]);
+  return h;
+}
+
+// 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): lo que muestra un proyecto de desarrollo, de su diseño, su plan y
+// su último seguimiento («dv», que deja build_view.py en el detalle): «Qué es», los prototipos (el modelo de datos y la
+// arquitectura entre ellos, si sus páginas existen) y las fases con el estado de cada pieza. Sin dv, «Cargando…».
+// una pieza con el pull request que apuntó el seguimiento es un enlace a él, con el mismo tooltip
+function chipPieza(z){
+  const a = `class="pz-${EST_PIEZA(z.estado)}" data-pieza="${esc(z.id)}" data-estado="${esc(z.estado || "")}" ${tip(`${z.id}${z.nombre ? " · " + z.nombre : ""} · ${z.estado || "sin estado"}${z.fecha_estado ? " (" + fmtD(z.fecha_estado) + ")" : ""}`)}`;
+  return /^https:\/\/github\.com\//.test(String(z.pr || "")) ? `<a ${a} href="${esc(z.pr)}" target="_blank" rel="noopener">${esc(z.id)}</a>` : `<span ${a}>${esc(z.id)}</span>`;
+}
+const EST_PIEZA = e => { e = String(e || "").trim().toLowerCase(); return /^(unida|entregada)/.test(e) ? "hecha" : /^(en curso|revertida)/.test(e) ? "curso" : "pendiente"; };
+function seccionDesarrollo(p, dv){
+  if(!dv) return `<section><div class="sh"><h3>Qué es</h3></div><p class="vacio">Cargando…</p></section>`;
+  if(dv.falta) return `<section><div class="sh"><h3>Qué es</h3></div><p class="vacio">No se pudo traer el detalle de este proyecto: sincroniza el tablero.</p></section>`;
+  const d = dv.diseno || {}, f = dv.fuentes || {}, seg = (f.seguimiento || {}).fecha || "";
+  const lista = xs => `<ul class="plain">${xs.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`, sub = t => `<p class="sub-h">${t}</p>`;
+  let h = `<section><div class="sh"><h3>Qué es</h3><small>del diseño${(f.diseno || {}).actualizado ? " del " + fmtD(f.diseno.actualizado) : ""}</small></div>`;
+  h += dv.diseno ? `<p class="lead">${inline(d.objetivo || p.objetivo || "")}</p>` : `<p class="vacio">Sin diseño que leer todavía.</p>`;
+  // el diseño y el plan, como los demás documentos locales del tablero: su ruta en la carpeta
+  h += [["diseno", "Diseño"], ["plan", "Plan"]].map(([k, n]) => (f[k] || {}).ruta ? `<div class="doc" data-doc-dev="${k}"><b>${n}</b><span>en la carpeta: <code>${esc(f[k].ruta)}</code>${f[k].actualizado ? " · " + fmtD(f[k].actualizado) : ""}</span></div>` : "").join("");
+  if((d.alcance || []).length) h += sub("Alcance") + lista(d.alcance) + (d.no_entra ? `<p class="w">No entra: ${inline(d.no_entra)}</p>` : "");
+  if((d.como_funciona || []).length) h += sub("Cómo funciona") + `<ol class="plain">${d.como_funciona.map(x => `<li>${inline(x)}</li>`).join("")}</ol>`;
+  if((d.reglas || []).length) h += sub("Reglas") + `<ul class="plain">${d.reglas.map(r => `<li>${inline(r.regla)}${r.excepcion && !/^(ninguna|none|—|-)\.?$/i.test(r.excepcion) ? ` <span class="w">· salvo: ${inline(r.excepcion)}</span>` : ""}</li>`).join("")}</ul>`;
+  if((d.abierto || []).length) h += sub("Lo que está abierto") + lista(d.abierto);
+  if((d.faltan || []).length) h += `<p class="vacio">El diseño no tiene ${d.faltan.map(x => `«${esc(x)}»`).join(" ni ")}.</p>`;
+  h += `</section>`;
+  const pr = dv.prototipos || [];
+  h += `<section><div class="sh"><h3>Prototipos</h3><small>${pr.length}</small></div>`;
+  h += pr.length ? pr.map(x => x.url ? `<div class="doc"><a data-proto="${esc(x.nombre)}" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.nombre)}</b> ↗</a></div>`
+    : `<div class="doc" data-proto="${esc(x.nombre)}"><b>${esc(x.nombre)}</b><span>en la carpeta: <code>${esc(x.ruta || "")}</code></span></div>`).join("") : `<p class="vacio">Sin prototipos.</p>`;
+  h += `</section>`;
+  const pl = dv.plan || {}, porId = {}; (pl.piezas || []).forEach(z => { porId[z.id] = z; });
+  const fases = pl.fases || [], vivas = fases.filter(x => x.estado !== "cerrada"), cerradas = fases.filter(x => x.estado === "cerrada");
+  h += `<section><div class="sh"><h3>Fases y piezas</h3><small>${seg ? `estado del último seguimiento, del <time datetime="${esc(seg)}">${fmtL(seg)}</time>` : "sin seguimiento todavía"}</small></div>`;
+  h += vivas.map(x => { const zs = (x.piezas || []).map(i => porId[i]).filter(Boolean), n = zs.filter(z => EST_PIEZA(z.estado) === "hecha").length;
+    return `<div class="fase" data-fase="${esc(x.id)}"><b>${esc(x.id)}${x.nombre ? " · " + esc(x.nombre) : ""}</b> <span class="w">${n} de ${zs.length} entregadas</span><div class="pz">${zs.map(chipPieza).join("")}</div></div>`; }).join("");
+  if(cerradas.length) h += `<div class="fase" data-fases-cerradas="${cerradas.length}"><b>${cerradas.length} fase${cerradas.length === 1 ? " cerrada" : "s cerradas"}</b> <span class="w">${cerradas.reduce((n, x) => n + (x.piezas || []).length, 0)} piezas</span></div>`;
+  if(!fases.length) h += `<p class="vacio">${dv.plan ? "El plan no tiene fases." : "Sin plan todavía."}</p>`;
+  else h += `<p class="w ley"><span class="pz-hecha">P</span> unida o entregada <span class="pz-curso">P</span> en curso <span class="pz-pendiente">P</span> pendiente</p>`;
+  return h + `</section>`;
+}
+
+const AYUDA = "https://decisionbits.com/docs/method";
+const ICONO_CODIGO = `<span class="dev-m" role="img" aria-label="Proyecto de desarrollo" data-tip="Proyecto de desarrollo" tabindex="0"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5 1.5 8 5 11.5M11 4.5 14.5 8 11 11.5M9.2 3 6.8 13"/></svg></span>`;
+// >>> archivado
+// 1.31.3 (P41): qué sale en el lateral y qué dice el botón de lo archivado. Corre solo, sin nada de la página: recibe las áreas
+// en el orden de la guía ({slug, nombre, proyectos: [ids]}) y los proyectos ({id, area, nombre, cerrado}); lo que no se lee y lo
+// restringido lo decide la página antes de llamarla. Un área está archivada si lo dice su fila de guia.md («archivada», que da
+// el generador); con todos sus proyectos cerrados y sin esa fila sigue vigente (arreglo 9 de la revisión de F13).
+function menuArchivado(areas, proyectos, ver){
+  const porId = {}; (proyectos||[]).forEach(p=>{ porId[p.id] = p; });
+  const vigentes = [], archivadas = []; let n = 0;
+  for(const a of (areas||[])){
+    const ps = (a.proyectos||[]).map(i=>porId[i]).filter(Boolean);
+    if(a.archivada){ n++; archivadas.push({slug:a.slug, archivada:true, proyectos:ps.map(p=>({id:p.id, cerrado:true}))}); continue; }
+    const cerrados = ps.filter(p=>p.cerrado); n += cerrados.length;
+    vigentes.push({slug:a.slug, archivada:false, proyectos:ps.filter(p=>!p.cerrado).map(p=>({id:p.id, cerrado:false})).concat(ver ? cerrados.map(p=>({id:p.id, cerrado:true})) : [])});
+  }
+  return {boton: n ? (ver ? "Ocultar lo archivado" : `Mostrar lo archivado (${n})`) : null, grupos: ver ? vigentes.concat(archivadas) : vigentes};
+}
+// <<< archivado
+// el índice: inicio, cada área con sus proyectos, lo archivado tras su botón y, al pie, la ayuda en decisionbits.com.
+// «Carpeta», solo para quien administra (P60), va entre el separador y la ayuda.
+function indice(D, filtro){
+  const q = String(filtro || "").trim().toLowerCase(), m = D.meta || {};
+  const ps = (D.proyectos || []).map(p => ({...p, cerrado: !!p.cerrado && legible(p)}));
+  const {boton, grupos} = menuArchivado(D.areas || [], ps, !!D.verArchivado || !!q);
+  let h = `<li><button type="button" class="nv" data-go="">Inicio</button></li>`;
+  let rotulo = false;
+  for(const g of grupos){
+    const a = areaDe(D, g.slug); if(!a) continue;
+    if(g.archivada && !rotulo && !q){ h += `<li class="sep"></li><li class="w" style="padding:4px 8px">Archivado</li>`; rotulo = true; }
+    const lista = g.proyectos.map(x => proyDe(D, x.id)).filter(p => p && (!q || String(p.nombre).toLowerCase().includes(q) || String(a.nombre).toLowerCase().includes(q)));
+    if(q && !lista.length) continue;
+    h += `<li><button type="button" class="nv ar${g.archivada ? " cerr" : ""}" data-go="a-${esc(a.slug)}"${g.archivada ? " data-archivado" : ""}><span class="side-nombre">${esc(a.nombre)}</span>${g.archivada ? ` <span class="pill esp">archivada</span>` : ""}</button></li>`;
+    for(const p of lista) h += `<li><button type="button" class="nv pr${p.cerrado ? " cerr" : ""}" data-go="p-${esc(p.id)}"${p.cerrado ? " data-archivado" : ""}>${legible(p) ? puntoEstado(p, D.hoy) : ""}<span class="side-nombre">${esc(p.nombre)}</span>${p.desarrollo ? ICONO_CODIGO : ""}</button></li>`;
+  }
+  if(boton && !q) h += `<li><button type="button" class="lnk" data-arch>${esc(boton)}</button></li>`;
+  h += `<li class="sep"></li>${veCarpeta(D) && !q ? `<li><button type="button" class="nv" data-go="carpeta">Carpeta</button></li>` : ""}<li><a class="nv" href="${AYUDA}" target="_blank" rel="noopener">Cómo funciona ↗</a></li>`;
+  return `<ul>${h}</ul>`;
+}
+// «Carpeta» (2.0.0, P60, decisionbits-product/plugin#2026-12-01-6): solo la ve quien administra la carpeta, en su propio
+// tablero. La puesta al día deja meta.carpeta solo si la cuenta del tablero es la de «Administra» en guia.md; la página la
+// enseña solo a su dueño. Lee lo que ya trae: nunca Drive.
+const veCarpeta = D => !!(D && D.owner && D.meta && D.meta.carpeta);
+const VENCIDA = 14;        // lo vencido hace más de dos semanas, que «Te toca» ya no enseña
+const A_LA_VISTA_C = 5;
+const DIAS_ACT = 28;
+const masDias = (f, n) => { const [y, m, d] = String(f).slice(0, 10).split("-").map(Number); return new Date(Date.UTC(y, m - 1, d) + n * DIA).toISOString().slice(0, 10); };
+// el área de un cambio de permisos, por de quién es: «del área clientes/ (responde …)» → clientes; lo de la raíz, ninguna
+const areaDeCambio = q => { const m = String(q || "").match(/^del área ([^/\s]+)\//); return m ? m[1] : ""; };
+const frasePermisos = q => areaDeCambio(q) ? `revisa los permisos de ${areaDeCambio(q)}` : "revisa los permisos";
+function vencidas(D){
+  const out = [];
+  for(const p of (D.proyectos || [])){
+    if(!activo(p)) continue;
+    (p.pasos || []).forEach((s, i) => {
+      if(esEncabezado(s.texto) || hecho(D, p, s)) return;
+      const f = fechaDe(D, p, s);
+      if(f && D.hoy && diasEntre(f, D.hoy) > VENCIDA) out.push({tipo: "vence", proyecto: p.id, texto: sinFechaDelante(s.texto), fecha: f, paso: i, dias: diasEntre(D.hoy, f)});
+    });
+  }
+  return out.sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+// la actividad de los últimos 28 días, contando hoy: por persona y por área
+function actividad(D){
+  const hasta = String(D.hoy || "").slice(0, 10), desde = hasta ? masDias(hasta, -(DIAS_ACT - 1)) : "";
+  const nom = x => String(x || "");   // ya llega con su nombre de «Quién es quién»: la puesta al día lo resuelve
+  const dentro = f => !!hasta && String(f || "").slice(0, 10) >= desde && String(f || "").slice(0, 10) <= hasta;
+  const per = {}, ars = {};
+  const persona = n => per[n] || (per[n] = {nombre: n, ses: 0, dec: 0, esc: 0, pub: 0, dias: new Set()});
+  for(const a of (D.areas || [])) if(legible(a)) ars[a.slug] = {slug: a.slug, nombre: a.nombre, ses: 0, dec: 0, pub: 0, mov: new Set()};
+  for(const p of (D.proyectos || [])){
+    if(!legible(p)) continue;
+    const ar = ars[p.area];
+    // las cinco últimas viajan en «sesiones» y las demás de los 28 días en «sesiones_recientes», sin repetirse
+    for(const s of [...(p.sesiones || []), ...(p.sesiones_recientes || [])]){
+      if(!esSesion(s.titulo) || !dentro(s.fecha)) continue;
+      const e = (s.escribio || []).length, u = (s.publico || []).length;
+      if(s.quien){ const q = persona(nom(s.quien)); q.ses++; q.esc += e; q.pub += u; q.dias.add(String(s.fecha).slice(0, 10)); }
+      if(ar){ ar.ses++; ar.pub += u; ar.mov.add(p.id); }
+    }
+    for(const d of (p.decisiones || [])){
+      if(!dentro(d.fecha)) continue;
+      if(d.decidio) persona(nom(d.decidio)).dec++;
+      if(ar){ ar.dec++; ar.mov.add(p.id); }
+    }
+  }
+  const personas = Object.values(per).sort((a, b) => (b.ses + b.dec) - (a.ses + a.dec) || a.nombre.localeCompare(b.nombre));
+  return {desde, hasta, personas, areas: Object.values(ars)};
+}
+function paginaCarpeta(D){
+  const m = D.meta || {}, c = m.carpeta || {}, fuera = m.fuera || [];
+  let h = `<div class="crumb"><button type="button" data-go="">${esc(m.organizacion || "Inicio")}</button> / Carpeta</div><h2>Carpeta</h2><div class="meta">Solo la ve quien administra la carpeta${m.administra ? `: <b>${esc(m.administra)}</b>` : ""}.</div>`;
+  // 1. personas y acceso, como lo declara guia.md
+  h += `<section><div class="sh"><h3>Personas y acceso</h3><small>lo declarado en la guía</small></div><div class="tw"><table><thead><tr><th>Área</th><th>Responde</th><th>Colabora</th><th>La lee</th><th>Acceso</th></tr></thead><tbody>`;
+  for(const a of (c.areas || [])){
+    const r = a.acceso === "Restringida";
+    h += a.detalle === false ? `<tr data-acceso-area="${esc(a.slug)}"><td><b>${esc(a.nombre || a.slug)}</b></td><td colspan="3" class="w">Tu cuenta no la lee.</td><td><span class="pill late">Restringida</span></td></tr>`
+      : `<tr data-acceso-area="${esc(a.slug)}"><td><b>${esc(a.nombre || a.slug)}</b></td><td>${esc(a.responde || "—")}</td><td>${esc((a.colabora || []).join(", ") || "—")}</td><td>${esc(a.lee || "Todo el equipo")}</td><td>${r ? `<span class="pill late">Restringida</span>` : `<span class="pill ok">Abierta</span>`}</td></tr>`;
+  }
+  h += `</tbody></table></div>`;
+  const avP = fuera.filter(f => f && f.personas);
+  if(avP.length) h += `<p class="sub-h">En «Quién es quién»</p>` + avP.map(f => `<div class="row dos" data-aviso-persona><div><div class="t">${inline(f.guia || "")}</div></div><div></div></div>`).join("");
+  h += `</section>`;
+  // 2. permisos en Drive: la última comprobación que guardó la sesión, tal cual
+  const pm = D.permisos;
+  if(pm){
+    const cs = pm.cambios || [], dq = pm.de_quien || [], cp = pm.comprobar || [];
+    h += `<section data-revisado="${esc(pm.revisado || "")}"><div class="sh"><h3>Permisos en Drive</h3><small>revisados el ${esc(fmtD(pm.revisado) || "—")}</small></div>`;
+    h += cs.length ? cs.map((x, i) => `<div class="row" data-permiso><div><span class="pill late">Cambiar</span></div><div><div class="t">${esc(x)}</div>${dq[i] ? `<div class="w">${esc(dq[i])}</div>` : ""}</div><div class="acts"><button type="button" class="chip" data-copia="${esc(frasePermisos(dq[i]))}">Arreglar con Claude</button></div></div>`).join("")
+      : `<p class="vacio">Drive coincide con lo declarado.</p>`;
+    if(cp.length) h += `<p class="sub-h">Para comprobar</p>` + cp.map(x => `<div class="row dos" data-comprobar><div><div class="t">${esc(x)}</div></div><div></div></div>`).join("");
+    h += `</section>`;
+  } else {
+    h += `<section><div class="sh"><h3>Permisos en Drive</h3></div><div class="row dos"><div><div class="t">Aún no hay una revisión de los permisos de Drive contra lo declarado.</div></div><div class="acts"><button type="button" class="chip" data-copia="revisa los permisos">Revisar con Claude</button></div></div></section>`;
+  }
+  // 3. por poner al día: lo vencido hace más de dos semanas, y los avisos del mantenimiento
+  const v = vencidas(D);
+  h += `<section><div class="sh"><h3>Por poner al día</h3><small>${v.length} ${v.length === 1 ? "tarea vencida" : "tareas vencidas"} hace más de dos semanas</small></div>`;
+  h += v.slice(0, A_LA_VISTA_C).map(x => filaToca(D, x).replace("data-toca", "data-vencida")).join("");
+  if(v.length > A_LA_VISTA_C) h += `<p class="meta" data-mas="${v.length - A_LA_VISTA_C}">y ${v.length - A_LA_VISTA_C} más.</p>`;
+  const avM = fuera.filter(f => f && !f.personas);
+  if(avM.length) h += `<p class="sub-h">Mantenimiento</p>` + avM.map(f => `<div class="row dos" data-aviso-mant><div><div class="t">${inline(f.guia || f.que_es || (f.carpeta ? `${f.carpeta}${f.archivos ? ` · ${f.archivos} archivos` : ""}` : ""))}</div></div><div></div></div>`).join("");
+  if(!v.length && !avM.length) h += `<p class="vacio">Nada vencido ni por arreglar.</p>`;
+  h += `</section>`;
+  // 4 y 5. la actividad, siempre los últimos 28 días
+  const A = actividad(D);
+  h += `<section><div class="sh"><h3>Por persona</h3><small>últimos 28 días · del ${fmtD(A.desde)} al ${fmtD(A.hasta)}</small></div>`;
+  for(const q of A.personas){
+    const tira = Array.from({length: DIAS_ACT}, (_, i) => `<i data-dia="${masDias(A.desde, i)}" class="${q.dias.has(masDias(A.desde, i)) ? "on" : ""}"></i>`).join("");
+    h += `<div class="act" data-persona="${esc(q.nombre)}" data-ses="${q.ses}" data-dec="${q.dec}" data-esc="${q.esc}" data-pub="${q.pub}" data-dias="${q.dias.size}" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(q.nombre)}</b><div class="num"><span><b>${q.ses}</b> ${plural(q.ses, "sesión", "sesiones")}</span><span><b>${q.dec}</b> ${plural(q.dec, "decisión", "decisiones")}</span><span><b>${q.esc}</b> ${plural(q.esc, "escrito", "escritos")} · <b>${q.pub}</b> ${plural(q.pub, "publicado", "publicados")}</span></div></div><div class="tira" aria-label="Días con sesión en los últimos 28">${tira}</div></div>`;
+  }
+  if(!A.personas.length) h += `<p class="vacio">Nadie trabajó en estos 28 días.</p>`;
+  h += `</section><section><div class="sh"><h3>Por área</h3><small>en los mismos 28 días</small></div>`;
+  const mx = Math.max(1, ...A.areas.map(a => a.ses + a.dec + a.pub)), pc = n => (100 * n / mx).toFixed(1) + "%";
+  for(const a of A.areas){ const t = a.ses + a.dec + a.pub, n = a.mov.size;
+    h += `<div class="act" data-act-area="${esc(a.slug)}" data-ses="${a.ses}" data-dec="${a.dec}" data-pub="${a.pub}" data-mov="${n}"><div><b>${esc(a.nombre)}</b><div class="w">${n} ${n === 1 ? "proyecto" : "proyectos"} con movimiento</div></div><div><div class="barra"><i class="s" style="width:${pc(a.ses)}"></i><i class="d" style="width:${pc(a.dec)}"></i><i class="p" style="width:${pc(a.pub)}"></i></div><div class="w">${t ? `${a.ses} ${plural(a.ses, "sesión", "sesiones")} · ${a.dec} ${plural(a.dec, "decisión", "decisiones")}${a.pub ? " · " + a.pub + " " + plural(a.pub, "publicado", "publicados") : ""}` : "sin movimiento"}</div></div></div>`; }
+  return h + `<p class="ley"><span><i style="background:var(--accent)"></i>sesiones</span><span><i style="background:var(--accent);opacity:.45"></i>decisiones</span><span><i style="background:var(--warn)"></i>publicados</span></p></section>`;
+}
+// <<< paginas
+
+
+// el detalle de un proyecto (datos/detalle/<área>.json): lo que el tablero muestra de un proyecto de desarrollo llega en
+// él («desarrollo»), y se trae al entrar en su página (2.0.0, P61)
+const TEXTOS = {}, TEXTOS_PIDIENDO = new Set();
+function traerTextos(pid){
+  if(TEXTOS[pid] || TEXTOS_PIDIENDO.has(pid) || !DB) return;
+  TEXTOS_PIDIENDO.add(pid);
+  // desde la 1.24.2 el detalle va en un archivo por área (datos/detalle/<área>.json), que se trae una vez; un tablero
+  // publicado con la 1.24.1 lo tiene todo en datos/detalle.json, y se lee ese si el del área no está
+  const area = String(pid).split("--")[0];
+  DETALLE_PROM[area] = DETALLE_PROM[area] || leerArchivo("detalle/" + area + ".json").catch(e => e && e.status === 404 ? (DETALLE_PROM[""] = DETALLE_PROM[""] || leerArchivo("detalle.json").catch(() => null)) : null);
+  DETALLE_PROM[area].then(todo => { const d = todo && todo[pid]; TEXTOS[pid] = d && typeof d === "object" ? d : {falta:true}; TEXTOS_PIDIENDO.delete(pid); DATA_SEQ++; render(); });
+}
+
+// El tablero (2.0.0, P59): lo que la puesta al día genera de la carpeta llega como archivos del propio artifact
+// (datos/estado.json, datos/tablero.json, datos/proyectos/<área>.json y datos/detalle/<área>.json); la base guarda solo
+// lo que se marca aquí («cambios»: «hecho» y «fecha»), las marcas de los cierres («cierres») y la de cada publicación
+// («publicado»). La carpeta manda: lo marcado se escribe en ella en la siguiente sincronización.
+const VERSION_TABLERO = "1.32.5"; // la misma que el plugin; la sube release.sh
+let META = null, AREAS = [], PROJ = [], ENFOQUE = null, CAMBIOS = [], CIERRES = [], MCP = null, DB = null, CAN = false, OWNER = false, PERMISOS = null;
+let byId = {}, areaBy = {}, VER = {todo: false, docs: "vigentes"}, FILTRO = "", VER_ARCH = false, FECHA_ABIERTA = "", SIN_DATOS = false, HAY_NUEVO = false, DATA_SEQ = 0;
+try{ VER_ARCH = localStorage.getItem("ver-archivadas") === "1"; }catch(e){}
+const today = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const nowISO = () => new Date().toISOString();
+const $ = s => document.querySelector(s);
+const devDeTextos = () => Object.fromEntries(Object.entries(TEXTOS).map(([k, v]) => [k, v && v.falta ? v : (v || {}).desarrollo]).filter(([, v]) => v));
+const D = () => ({meta: META, areas: AREAS, proyectos: PROJ, enfoque: ENFOQUE, cambios: CAMBIOS, desarrollo: devDeTextos(), owner: OWNER, permisos: PERMISOS, hoy: (META && META.snapshot && META.snapshot > today()) ? META.snapshot : today(), verArchivado: VER_ARCH});
+function flash(msg){ const f = $("#flash"); f.textContent = msg; f.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { f.hidden = true; }, 4200); }
+
+// ---- marcar: solo «hecho» y una fecha nueva ----
+const porQuien = () => !OWNER ? {por: null} : (META && META.cuenta ? {por: META.cuenta} : {});
+const pasoDe = k => { const [pid, i] = String(k || "").split("|"), p = byId[pid], s = p && (p.pasos || [])[+i]; return p && s ? {p, s} : null; };
+const marcaDe = (p, s, tipo) => CAMBIOS.find(c => c.tipo === tipo && c.proyecto === p.id && c.paso === s.texto) || null;
+function avisoAjeno(p){ if(p && p.escribe === false) flash(`Apuntado aquí, pero este proyecto no lo escribe tu puesta al día: es de ${p.dueno || "otra persona"}. Díselo.`); }
+async function nuevo(data){
+  try{ await DB.collection("cambios").add({...data, ...porQuien(), creado: nowISO(), estado: "pendiente"}); avisoAjeno(byId[data.proyecto]); }
+  catch(e){ flash(e && e.code === "not_granted" ? "Solo quien puede editar este tablero puede marcar aquí." : "No se pudo guardar."); }
+}
+async function marcarHecho(k){
+  const x = pasoDe(k); if(!x || !DB) return;
+  const prev = marcaDe(x.p, x.s, "hecho");
+  try{ if(prev) await DB.doc("cambios/" + prev.id).delete(); else await nuevo({tipo: "hecho", proyecto: x.p.id, paso: x.s.texto, nota: null}); }
+  catch(e){ flash("No se pudo marcar la tarea."); }
+  if(!prev) flash("Marcada. Se escribe en la carpeta en la siguiente sincronización.");
+}
+async function ponerFecha(k, v){
+  const x = pasoDe(k); FECHA_ABIERTA = ""; if(!x || !DB){ render(); return; }
+  const prev = marcaDe(x.p, x.s, "fecha");
+  try{
+    if((v || null) === (x.s.fecha || null)){ if(prev) await DB.doc("cambios/" + prev.id).delete(); }
+    else if(prev){ await DB.doc("cambios/" + prev.id).update({fecha_nueva: v || null, creado: nowISO()}); avisoAjeno(x.p); }
+    else await nuevo({tipo: "fecha", proyecto: x.p.id, paso: x.s.texto, fecha_anterior: x.s.fecha || null, fecha_nueva: v || null});
+  }catch(e){ flash("No se pudo cambiar la fecha."); }
+  render();
+}
+function formFecha(k){
+  const x = pasoDe(k); if(!x) return "";
+  const f = (marcaDe(x.p, x.s, "fecha") || {}).fecha_nueva || x.s.fecha || "";
+  return `<div class="fecha-f"><label class="w" for="fecha-in">Fecha nueva</label><input id="fecha-in" type="date" value="${esc(f)}"><button type="button" class="chip" data-fecha-ok="${esc(k)}">Guardar</button><button type="button" class="chip" data-fecha-no>Cancelar</button></div>`;
+}
+
+// ---- copiar una frase para Claude ----
+async function copiar(txt, btn){
+  try{ await navigator.clipboard.writeText(txt); flash((btn && btn.dataset.copyMsg) || "Copiado. Pégalo en una conversación con la carpeta conectada."); }
+  catch(e){ flash("Dile a Claude: «" + String(txt).slice(0, 140) + "»"); }
+}
+
+// ---- sincronizar ahora: lanza la tarea del tablero, que es de la cuenta de quien lo montó ----
+let SYNC_STATE = null, SYNC_DESDE = null, SYNC_LANZADA_EN = 0;
+const cierresPend = () => !META || !META.sincronizado ? [] : CIERRES.filter(c => { const h = c.hora ? new Date(c.hora).getTime() : NaN; return h > new Date(META.sincronizado).getTime() && h <= Date.now() + 5 * 60000; });
+const syncFalta = () => !MCP ? "falta el conector de tareas programadas (Claude Code Remote) en tu cuenta de Claude; mientras tanto, dile a Claude con la carpeta conectada «sincroniza el tablero»" : !(META && META.tarea) ? "este tablero todavía no tiene la tarea del botón; dile a Claude con la carpeta conectada «actualiza el tablero» y queda creada" : "";
+async function sincronizar(){
+  if(!META) return;
+  const falta = syncFalta(); if(falta){ flash("Para sincronizar desde aquí " + falta + "."); return; }
+  SYNC_STATE = "corriendo"; SYNC_DESDE = META.sincronizado || null; render();
+  try{
+    await MCP.callTool("Claude Code Remote", "fire_trigger", {trigger_id: META.tarea});
+    SYNC_STATE = "lanzada"; SYNC_LANZADA_EN = Date.now(); flash("Sincronización lanzada. Tarda unos minutos; al terminar, si trae algo nuevo, la página te pide volver a cargarla.");
+  }catch(e){
+    const code = e && e.code; SYNC_STATE = null;
+    flash(code === "server_not_connected" ? "Falta el conector de tareas programadas en tu cuenta de Claude." : code === "not_in_manifest" ? "No diste permiso a esta página para lanzar la sincronización." : code === "needs_reauth" ? "Reconecta el conector de tareas en Claude → Conectores." : "No se pudo lanzar la sincronización: " + ((e && e.message) || ""));
+  }
+  render();
+}
+function syncBtn(){
+  if(!OWNER || !META) return "";
+  if(SYNC_STATE === "lanzada" && META.sincronizado && META.sincronizado !== SYNC_DESDE) SYNC_STATE = null;
+  if(SYNC_STATE === "lanzada" && Date.now() - SYNC_LANZADA_EN > 20 * 60000) SYNC_STATE = null;
+  const falta = syncFalta(), retenida = new Set(META.cola_retenida || []);
+  const marcadas = CAMBIOS.filter(c => (c.tipo === "fecha" || c.tipo === "hecho") && !retenida.has(c.id)).length;
+  const desfase = !!(META.version_tablero && META.version_tablero !== VERSION_TABLERO), nCierres = cierresPend().length;
+  const pend = !falta && !HAY_NUEVO && (marcadas > 0 || desfase || nCierres > 0);
+  const t = falta ? `Sincronizar: ${falta}.` : SYNC_STATE === "corriendo" ? "Lanzando la sincronización…" : SYNC_STATE === "lanzada" ? "Sincronizando: tarda unos minutos."
+    : HAY_NUEVO ? "Hay una versión más nueva del tablero: vuelve a cargar la página." : pend ? (marcadas ? `${marcadas} marca${marcadas === 1 ? "" : "s"} de aquí se escribe${marcadas === 1 ? "" : "n"} en la carpeta al sincronizar.` : nCierres ? `${nCierres} sesi${nCierres === 1 ? "ón cerrada" : "ones cerradas"} después de la última vez.` : "La página y los datos son de versiones distintas.")
+    : "Trae lo que se escribió en la carpeta y le pasa lo que marcaste aquí.";
+  // el icono de la 1.32.5: las flechas giran mientras se lanza y corre; al lado, la edad del tablero; el punto, si hace falta
+  const ico = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M16.5 8.5A6.5 6.5 0 0 0 5 6.2M3.5 11.5A6.5 6.5 0 0 0 15 13.8"/><path d="M16.5 3.5v5h-5M3.5 16.5v-5h5"/></svg>`;
+  const cls = (falta ? " off" : "") + (SYNC_STATE === "corriendo" ? " busy" : "") + (SYNC_STATE === "lanzada" ? " done" : "") + (!SYNC_STATE && pend ? " pend" : "");
+  const edad = edadTablero(META.sincronizado || META.snapshot, today());
+  return `<span class="sync-g"><button type="button" class="sync-ico${cls}" data-sync data-pend="${pend ? 1 : 0}" aria-label="Sincronizar ahora${pend ? ": hace falta" : ""}" ${falta || SYNC_STATE ? "disabled" : ""} ${tip(t)}>${ico}</button>${edad && !SYNC_STATE ? `<span class="sync-cuando" aria-hidden="true">${esc(edad)}</span>` : ""}</span>`;
+}
+
+// ---- pintar ----
+const sinDatosTxt = () => SIN_DATOS === "falta" ? `<p class="vacio">Este tablero todavía no tiene sus datos con la versión nueva del plugin. Dile a Claude, con la carpeta conectada, «sincroniza el tablero», o espera a su puesta al día.</p>` : `<p class="vacio">No se pudieron traer los datos del tablero. Vuelve a cargar la página; si sigue, dile a Claude «sincroniza el tablero».</p>`;
+function render(){
+  try{ _render(); }
+  catch(err){ console.error(err); $("#main").innerHTML = `<p class="vacio">No se pudo mostrar esta página (${esc((err && err.message) || err)}). Vuelve a cargar la página; si sigue, dile a Claude «sincroniza el tablero».</p>`; }
+}
+function _render(){
+  const d = D(), v = destino(location.hash.slice(1), d);
+  const org = (META && META.organizacion) || "Tablero";
+  const sb = syncBtn();
+  $("#idx").innerHTML = `<h1><span>${esc(org)}</span>${sb}</h1>${sb ? "" : `<div class="sync">${META && META.snapshot ? "al día del " + fmtD(META.snapshot) : ""}</div>`}<label for="q" style="position:absolute;left:-9999px">Buscar</label><input id="q" type="search" placeholder="Buscar área o proyecto" value="${esc(FILTRO)}">${META ? indice(d, FILTRO) : ""}`;
+  const cur = v.nivel === "area" ? "a-" + v.id : v.nivel === "proyecto" ? "p-" + v.id : v.nivel === "carpeta" ? "carpeta" : "";
+  document.querySelectorAll("#idx [data-go]").forEach(b => b.setAttribute("aria-current", b.dataset.go === cur ? "page" : "false"));
+  const q = $("#q"); if(q && document.activeElement !== q && FILTRO){ /* conserva lo escrito */ }
+  if(!META){ $("#main").innerHTML = SIN_DATOS ? sinDatosTxt() : `<p class="vacio">Cargando…</p>`; $("#foot").innerHTML = ""; return; }
+  $("#main").innerHTML = v.nivel === "carpeta" ? paginaCarpeta(d) : v.nivel === "proyecto" ? paginaProyecto(d, v.id, VER) : v.nivel === "area" ? paginaArea(d, v.id, VER) : paginaInicio(d, VER);
+  if(FECHA_ABIERTA){ const [pid, i] = FECHA_ABIERTA.split("|"); const r = document.querySelector(`[data-marca="fecha"][data-k="${CSS.escape(FECHA_ABIERTA)}"]`); if(r){ r.closest(".acts").insertAdjacentHTML("afterend", formFecha(FECHA_ABIERTA)); const inp = $("#fecha-in"); if(inp) inp.focus(); } else FECHA_ABIERTA = ""; void pid; void i; }
+  if(v.nivel === "proyecto" && byId[v.id] && byId[v.id].desarrollo) traerTextos(v.id);
+  $("#foot").innerHTML = esc(`Al día del ${fmtL(META.snapshot)}${META.sincronizado ? ` · puesto al día desde la carpeta el ${new Date(META.sincronizado).toLocaleString("es-MX", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}).replace(/\.$/, "")}` : ""}. La carpeta manda: lo que marcas aquí, una tarea hecha o una fecha nueva, se escribe en ella en la siguiente sincronización.`);
+  document.title = "Tablero " + org;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button,[data-go]"); if(!b) return;
+  if(b.dataset.go !== undefined){ VER = {todo: false, docs: "vigentes"}; FECHA_ABIERTA = ""; if(location.hash.slice(1) === b.dataset.go) render(); else location.hash = b.dataset.go; if(b.closest("#idx") || b.closest(".crumb") || b.classList.contains("card-a")) window.scrollTo(0, 0); return; }
+  if(b.dataset.todo){ VER = {...VER, todo: true}; render(); return; }
+  if(b.dataset.ver){ VER = {...VER, [b.dataset.ver === "docs-lista" ? "docs_todos" : b.dataset.ver]: true}; render(); return; }
+  if(b.dataset.docs){ VER = {...VER, docs: b.dataset.docs, docs_todos: false}; render(); return; }
+  if(b.dataset.marca === "hecho"){ marcarHecho(b.dataset.k); return; }
+  if(b.dataset.marca === "fecha"){ FECHA_ABIERTA = FECHA_ABIERTA === b.dataset.k ? "" : b.dataset.k; render(); return; }
+  if(b.dataset.fechaOk){ const inp = $("#fecha-in"); ponerFecha(b.dataset.fechaOk, inp ? inp.value : ""); return; }
+  if(b.dataset.fechaNo !== undefined){ FECHA_ABIERTA = ""; render(); return; }
+  if(b.dataset.copia || b.dataset.copy){ e.preventDefault(); copiar(b.dataset.copia || b.dataset.copy, b); return; }
+  if(b.dataset.sync !== undefined){ sincronizar(); return; }
+  if(b.dataset.arch !== undefined){ VER_ARCH = !VER_ARCH; try{ localStorage.setItem("ver-archivadas", VER_ARCH ? "1" : "0"); }catch(err){} render(); return; }
+});
+document.addEventListener("input", e => { if(e.target.id !== "q") return; FILTRO = e.target.value; const pos = e.target.selectionStart; clearTimeout(render.t); render.t = setTimeout(() => { render(); const q = $("#q"); if(q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(x){} } }, 150); });
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "fecha-in"){ const b = document.querySelector("[data-fecha-ok]"); if(b) b.click(); } if(e.key === "Escape" && FECHA_ABIERTA){ FECHA_ABIERTA = ""; render(); } });
+window.addEventListener("hashchange", () => { VER = {todo: false, docs: "vigentes"}; FECHA_ABIERTA = ""; render(); });
+
+// ---- de dónde vienen los datos ----
+const leerArchivo = async n => { const r = await fetch("datos/" + n, {cache: "no-store"}); if(!r.ok){ const e = new Error(n + " " + r.status); e.status = r.status; throw e; } return r.json(); };
+const conId = (o, k) => Object.entries(o || {}).map(([id, v]) => ({[k]: id, ...v}));
+let DETALLE_PROM = {};
+async function cargarArchivos(){
+  let est, tab;
+  try{ [est, tab] = await Promise.all([leerArchivo("estado.json"), leerArchivo("tablero.json")]); }catch(e){ SIN_DATOS = e && e.status === 404 ? "falta" : "error"; return false; }
+  const pa = est && Array.isArray(est.proyectos_areas) ? est.proyectos_areas : null;
+  const porArea = await Promise.all((pa || []).map(a => leerArchivo("proyectos/" + a + ".json").catch(() => ({}))));
+  if(pa && !Object.keys(tab.proyectos || {}).length){ const todos = Object.assign({}, ...porArea); tab = {...tab, proyectos: Object.fromEntries(Object.keys(todos).sort().map(k => [k, todos[k]]))}; }
+  META = est && typeof est === "object" ? est : null;
+  AREAS = conId(tab.areas, "slug").sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99)); areaBy = Object.fromEntries(AREAS.map(a => [a.slug, a]));
+  PROJ = conId(tab.proyectos, "id").sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99)); byId = Object.fromEntries(PROJ.map(p => [p.id, p]));
+  ENFOQUE = tab.enfoque || null;
+  return true;
+}
+(async () => {
+  render();
+  const db = window.claude && window.claude.use ? await window.claude.use("db") : null;
+  if(!db){ DB = false; SIN_DATOS = "error"; render(); return; }
+  DB = db;
+  try{ const user = await window.claude.use("user"), me = user ? await user.me() : null; CAN = !!(me && (me.id || me.canEdit)); OWNER = !!(me && (typeof me.isOwner === "function" ? await me.isOwner() : me.isOwner)); }catch(e){ CAN = false; OWNER = false; }
+  try{ MCP = await window.claude.use("mcp"); }catch(e){ MCP = null; }
+  if(!(await cargarArchivos())){ render(); return; }
+  render();
+  // de la cola solo cuentan aquí «hecho» y «fecha»: lo de antes de otros tipos lo dice y lo quita la siguiente sincronización
+  db.collection("cambios").onSnapshot(snap => { CAMBIOS = snap.docs.map(s => ({id: s.id, ...s.data()})).filter(c => c.tipo === "hecho" || c.tipo === "fecha"); DATA_SEQ++; render(); }, () => {});
+  // la última comprobación de permisos que guardó la sesión (session/permissions.md, paso 4): solo para «Carpeta»
+  if(OWNER && META && META.carpeta) db.collection("meta").onSnapshot(snap => { const d = snap.docs.find(s => s.id === "permisos"); PERMISOS = d ? d.data() : null; render(); }, () => {});
+  db.collection("cierres").onSnapshot(snap => { CIERRES = snap.docs.map(s => ({id: s.id, ...s.data()})); render(); }, () => {});
+  // la puesta al día apunta cuándo publicó: con la página abierta, los archivos nuevos no llegan hasta recargar
+  db.collection("publicado").onSnapshot(snap => { const t = x => { const v = new Date(x).getTime(); return isNaN(v) ? 0 : v; };
+    const mio = META && META.sincronizado ? t(META.sincronizado) : 0;
+    const nuevas = snap.docs.map(s => s.data() || {}).filter(d => t(d.sincronizado) > mio).sort((a, b) => t(a.sincronizado) - t(b.sincronizado));
+    let nuevo = false;
+    for(const d of nuevas){ if(d.solo_estado && d.publicado_id && META.publicado_id && d.publicado_id !== META.publicado_id) nuevo = true;
+      if(d.solo_estado){ for(const k of ["sincronizado", "duracion_min", "llamadas", "cola_retenida", "cola_ajena"]) if(k in d) META[k] = d[k]; } else nuevo = true; }
+    if(nuevo && !HAY_NUEVO){ HAY_NUEVO = true; SYNC_STATE = null; flash("El tablero se puso al día: vuelve a cargar la página para verlo."); }
+    render(); }, () => {});
+})();
+
+// ---- tooltip propio: el del navegador no sale dentro del artifact ni al tocar ----
+(function(){
+  const el = document.createElement("div"); el.id = "tip"; el.hidden = true; el.setAttribute("role", "tooltip"); document.body.appendChild(el);
+  let cur = null;
+  function show(t){ cur = t; el.textContent = t.dataset.tip; el.hidden = false;
+    const r = t.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, m = 8; el.style.maxWidth = Math.min(300, vw - 2 * m) + "px";
+    const w = el.offsetWidth, h = el.offsetHeight; let x = Math.min(Math.max(m, r.left), vw - w - m), y = r.bottom + 7; if(y + h > vh - m) y = r.top - h - 7; if(y < m) y = m;
+    el.style.left = x + "px"; el.style.top = y + "px"; }
+  function hide(){ cur = null; el.hidden = true; }
+  document.addEventListener("mouseover", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if(t && t !== cur) show(t); else if(!t && cur) hide(); });
+  document.addEventListener("focusin", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if(t) show(t); });
+  document.addEventListener("focusout", hide);
+  window.addEventListener("scroll", hide, true);
+  document.addEventListener("click", e => { const t = e.target.closest && e.target.closest(".dev-m[data-tip]"); if(t && t.closest("button")){ e.stopPropagation(); e.preventDefault(); show(t); } }, true);
+})();
+</script>

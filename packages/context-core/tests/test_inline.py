@@ -1,5 +1,5 @@
 """The lines inline.py puts in the scripts (P58): each script finds the one copy of context_core, in the plugin's lib/ or
-beside it when preparar.py downloaded it, and never an installed context_core first. Each case runs in its own Python."""
+beside it when prepare.py downloaded it, and never an installed context_core first. Each case runs in its own Python."""
 import os, pathlib, shutil, subprocess, sys, tempfile, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
@@ -48,10 +48,10 @@ class Lines(unittest.TestCase):
         self.assertIn(str(plugin / "lib" / "context_core"), out)
 
     def test_downloaded_alone(self):
-        # preparar.py puts context_core/ beside the script
+        # prepare.py puts context_core/ beside the script
         dest = self.tmp / "memoria"
         shutil.copytree(inline.PACKAGE, dest / "context_core")
-        rc, out = run(script(dest / "abrir.py"))
+        rc, out = run(script(dest / "open.py"))
         self.assertEqual(rc, 0, out)
         self.assertIn(str(dest / "context_core"), out)
 
@@ -64,9 +64,9 @@ class Lines(unittest.TestCase):
         self.assertIn(str(root / "lib" / "context_core"), out)
 
     def test_missing_says_how_to_get_it(self):
-        rc, out = run(script(self.tmp / "solo" / "abrir.py"))
+        rc, out = run(script(self.tmp / "solo" / "open.py"))
         self.assertNotEqual(rc, 0)
-        self.assertIn("download it with preparar.py", out)
+        self.assertIn("download it with prepare.py", out)
 
     def test_an_installed_context_core_never_wins(self):
         other = self.tmp / "site"
@@ -74,7 +74,7 @@ class Lines(unittest.TestCase):
         (other / "context_core" / "__init__.py").write_text("raise SystemExit('the installed one loaded')\n")
         dest = self.tmp / "memoria"
         shutil.copytree(inline.PACKAGE, dest / "context_core")
-        rc, out = run(script(dest / "abrir.py"), pythonpath=str(other))
+        rc, out = run(script(dest / "open.py"), pythonpath=str(other))
         self.assertEqual(rc, 0, out)
         self.assertNotIn("installed one", out)
 
@@ -102,7 +102,7 @@ class Lines(unittest.TestCase):
         session = inline.PL / "skills" / "session"
         self.assertFalse((session / "context_core").exists())
         root = self.tmp / "raiz"
-        shutil.copytree(inline.REPO / "pruebas" / "tablero" / "raiz", root)
+        shutil.copytree(inline.REPO / "tests" / "board" / "root", root)
         (self.tmp / "cambios.json").write_text(
             '{"sesion": "## 2026-12-01\\nTema: prueba.\\nAvances: el cierre toma lib/.\\nSesión de: Ana Prueba"}',
             encoding="utf-8")
@@ -110,8 +110,8 @@ class Lines(unittest.TestCase):
         shadow.mkdir(parents=True)
         (shadow / "__init__.py").write_text("raise SystemExit('the installed one loaded')\n")
         runs = {
-            "abrir.py": [str(root), "ventas/cuentas", "--cuenta", "ana@ejemplo.test", "--plugin", "x"],
-            "cerrar.py": [str(root), "ventas/cuentas", str(self.tmp / "cambios.json"), "--cuenta", "ana@ejemplo.test",
+            "open.py": [str(root), "ventas/cuentas", "--cuenta", "ana@ejemplo.test", "--plugin", "x"],
+            "close.py": [str(root), "ventas/cuentas", str(self.tmp / "cambios.json"), "--cuenta", "ana@ejemplo.test",
                           "--comprobar", "--cualquier-fecha"],
         }
         for name, args in runs.items():
