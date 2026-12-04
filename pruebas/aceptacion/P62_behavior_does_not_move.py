@@ -5,12 +5,13 @@ Approved by Juanjo Jiménez-Alfaro on 2026-12-03: given version-2-0-0 before P62
 piece's tests, the whole suite of «Cómo se prueba» and the evals' checks pass; no test changes beyond names, paths and
 expected texts that the pass translated; the pull request lists each changed expected text.
 
-What this test runs, from the repository root (it is heavy: about 100 seconds for the pieces and 210 for the suite on
-2026-12-04, over the runner's limit of 5 minutes per file; see the summary):
+What this test runs, from the repository root (it is heavy: about 100 seconds for the pieces and 90 for the job «sesion»
+on 2026-12-04, under the runner's limit of 5 minutes per file):
 1. every piece of `.github/active-pieces.txt` except P62, with the runner at its new path:
    `python3 -I tests/acceptance/run.py <pieces>`, which must exit with 0;
-2. the suite of `.github/workflows/pruebas.yml`, read from the file itself: the `run:` steps of its jobs «sesion» and
-   «tablero», in order, each with bash -e from the repository root and `RUNNER_TEMP` set to a temporary folder, with the
+2. the suite of `.github/workflows/pruebas.yml`, read from the file itself: the `run:` steps of its job «sesion», in
+   order (its job «tablero», the browser walk of the board, runs in pruebas.yml on the same pull request and is left to it,
+   so this file stays under the runner's limit of 5 minutes), each with bash -e from the repository root and `RUNNER_TEMP` set to a temporary folder, with the
    Python of the PATH only (CI runs them with 3.9, 3.10 and the current one). Left out: the job «secretos» (it installs
    detect-secrets from the network; CI runs it), the job «aviso», and the lines that install (`pip install`,
    `npm install`, `playwright install`: what they install is used if it is already there). Without Node and Playwright on
@@ -30,7 +31,7 @@ REPO = HERE.parents[1]
 ACTIVE = REPO / ".github" / "active-pieces.txt"
 RUNNER = REPO / "tests" / "acceptance" / "run.py"
 WORKFLOW = REPO / ".github" / "workflows" / "pruebas.yml"
-JOBS = ("sesion", "tablero")
+JOBS = ("sesion",)   # «tablero» (the browser walk, about 2 minutes) is left to pruebas.yml, which runs it on this pull request: with it this file passes the runner's 5 minutes
 SKIP_LINE = re.compile(r"\b(pip install|npm install|playwright\"? install|/playwright\" install)")
 
 
