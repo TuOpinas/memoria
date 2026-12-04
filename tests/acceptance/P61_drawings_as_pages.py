@@ -1,32 +1,33 @@
 #!/usr/bin/env python3
-"""P61 · Data model and architecture as pages (esencial) (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-12-02).
+"""P61 · Data model and architecture as pages (esencial) (scenarios approved: Juanjo Jiménez-Alfaro, 2026-12-02).
 
 - (esencial) Data model and architecture as pages. When the `development` skill generates the architecture, it writes
   the data model and the architecture as one HTML page each, beside `arquitectura.md`, and the board links them like a
   prototype. A sync that does not regenerate the architecture does not touch them.
 
-Por drawings.py de la skill development (python3 -I plugins/decisionbits-local/skills/development/drawings.py <raíz> <área/proyecto>,
-y con --datos) sobre la raíz de muestra de P05_readers.py en una carpeta, y por el generador del tablero corrido después
-sobre esa misma raíz: lo que escribe en desarrollo/ventas--portal.json y si toca las dos páginas. Que los dibujos se vean
-bien queda para la verificación: lo dice RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P61_drawings_as_pages.py (0 pasa, 1 falla, 2 no se montó).
+Through drawings.py of the skill development (python3 -I plugins/decisionbits-local/skills/development/drawings.py
+<root> <area/project>, and with --datos) over the sample root of P05_readers.py in a folder, and through the board's
+generator run afterwards over that same root: what it writes in desarrollo/ventas--portal.json and whether it touches
+the two pages. That the drawings look right is left to the verification: RESUMEN.md says so.
+Usage, from the repository root: python3 -I tests/acceptance/P61_drawings_as_pages.py (0 passes, 1 fails, 2 could not
+be set up).
 """
 import pathlib, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from P61_page_top_to_bottom import *  # noqa: E402,F401,F403  (lo común de P61)
+from P61_page_top_to_bottom import *  # noqa: E402,F401,F403  (what P61 shares)
 import json, re  # noqa: E402
 
-ENTIDADES = list(P05.ENTIDADES)
-DE_ARQUITECTURA = list(P05.COMPONENTES) + list(P05.INFRAESTRUCTURA)
-PROTOS_DIBUJO = [{"nombre": "Modelo de datos", "ruta": PAGINA_DATOS}, {"nombre": "Arquitectura", "ruta": PAGINA_ARQ}]
+ENTITIES = list(P05.ENTIDADES)
+FROM_ARCHITECTURE = list(P05.COMPONENTES) + list(P05.INFRAESTRUCTURA)
+DRAWING_PROTOS = [{"nombre": "Modelo de datos", "ruta": DATA_PAGE}, {"nombre": "Arquitectura", "ruta": ARCH_PAGE}]
 
 
-def datos_embebidos(html_texto):
-    """El JSON de <script type="application/json" id="datos">…</script>, o None."""
+def embedded_data(html_text):
+    """The JSON of <script type="application/json" id="datos">…</script>, or None."""
     m = re.search(r"""<script\b(?=[^>]*\btype\s*=\s*["']application/json["'])(?=[^>]*\bid\s*=\s*["']datos["'])[^>]*>"""
-                  r"(.*?)</script\s*>", html_texto, re.S | re.I)
+                  r"(.*?)</script\s*>", html_text, re.S | re.I)
     if not m:
         return None
     try:
@@ -35,128 +36,128 @@ def datos_embebidos(html_texto):
         return None
 
 
-def nombra(datos, nombres):
-    """Los nombres que no aparecen como valor de texto en los datos."""
-    textos = set()
+def missing_names(data, names):
+    """The names that do not appear as a text value in the data."""
+    texts = set()
 
-    def anda(x):
+    def walk(x):
         if isinstance(x, dict):
             for v in x.values():
-                anda(v)
+                walk(v)
         elif isinstance(x, list):
             for v in x:
-                anda(v)
+                walk(v)
         elif isinstance(x, str):
-            textos.add(x)
-    anda(datos)
-    return [n for n in nombres if n not in textos]
+            texts.add(x)
+    walk(data)
+    return [n for n in names if n not in texts]
 
 
-def revisa_paginas(r, problemas, donde):
-    """Las dos páginas que dejó drawings.py en la raíz r: existen y llevan sus datos con lo de la muestra."""
-    for ruta, nombres, que in ((PAGINA_DATOS, ENTIDADES, "las entidades"), (PAGINA_ARQ, DE_ARQUITECTURA,
-                                                                           "los componentes y la infraestructura")):
-        p = r / ruta
+def check_pages(r, problems, where):
+    """The two pages drawings.py left in the root r: they exist and carry their data with what is in the sample."""
+    for path, names, what in ((DATA_PAGE, ENTITIES, "the entities"), (ARCH_PAGE, FROM_ARCHITECTURE,
+                                                                      "the components and the infrastructure")):
+        p = r / path
         if not p.is_file():
-            problemas.append(f"{donde}: drawings.py no escribió {ruta}")
+            problems.append(f"{where}: drawings.py did not write {path}")
             continue
-        d = datos_embebidos(p.read_text(encoding="utf-8", errors="replace"))
+        d = embedded_data(p.read_text(encoding="utf-8", errors="replace"))
         if d is None:
-            problemas.append(f"{donde}: {ruta} no lleva sus datos en un <script type=\"application/json\" id=\"datos\"> que se pueda leer")
+            problems.append(f"{where}: {path} does not carry its data in a <script type=\"application/json\" id=\"datos\"> that can be read")
             continue
-        faltan = nombra(d, nombres)
-        if faltan:
-            problemas.append(f"{donde}: los datos de {ruta} no nombran {que} {faltan}")
+        missing = missing_names(d, names)
+        if missing:
+            problems.append(f"{where}: the data of {path} do not name {what} {missing}")
 
 
-def escenarios(inf):
-    problemas = []
-    if hay_dibujos(problemas):
-        # 1 · con las tablas en el diseño (como en la muestra): las dos páginas junto a arquitectura.md
-        r = raiz()
-        rc, out, err = dibujos(r)
+def scenarios(inf):
+    problems = []
+    if has_drawings(problems):
+        # 1 · with the tables in the design (as in the sample): the two pages beside arquitectura.md
+        r = root()
+        rc, out, err = drawings(r)
         if rc != 0:
-            problemas.append(f"drawings.py sobre ventas/portal salió con {rc}, no con 0: {ultimas(out + err)}")
+            problems.append(f"drawings.py over ventas/portal exited with {rc}, not with 0: {last_lines(out + err)}")
         else:
-            for nombre in ("modelo-de-datos.html", "arquitectura.html"):
-                if nombre not in out:
-                    problemas.append(f"drawings.py no dice la ruta de {nombre}: «{ultimas(out)}»")
-            revisa_paginas(r, problemas, "con las tablas en el diseño")
-            # el tablero las enlaza como un prototipo, y la sincronización no las toca
-            antes = {k: v for k, v in foto(r).items() if k in (PAGINA_DATOS, PAGINA_ARQ)}
-            d = datos_de_desarrollo(*generar_en(r), problemas)
+            for name in ("modelo-de-datos.html", "arquitectura.html"):
+                if name not in out:
+                    problems.append(f"drawings.py does not say the path of {name}: «{last_lines(out)}»")
+            check_pages(r, problems, "with the tables in the design")
+            # the board links them like a prototype, and the sync does not touch them
+            before = {k: v for k, v in snapshot(r).items() if k in (DATA_PAGE, ARCH_PAGE)}
+            d = development_data(*generate_in(r), problems)
             if d is not None:
                 protos = P05.saca(d, "prototipos")
-                for esperado in PROTOS_DIBUJO:
-                    if not isinstance(protos, list) or esperado not in protos:
-                        problemas.append(f"tras drawings.py, prototipos es {json.dumps(protos, ensure_ascii=False)[:200]}, "
-                                         f"sin {json.dumps(esperado, ensure_ascii=False)}")
-            despues = {k: v for k, v in foto(r).items() if k in (PAGINA_DATOS, PAGINA_ARQ)}
-            for ruta in antes:
-                if ruta not in despues:
-                    problemas.append(f"la sincronización borró {ruta}")
-                elif despues[ruta][0] != antes[ruta][0]:
-                    problemas.append(f"la sincronización cambió el contenido de {ruta}")
-                elif despues[ruta][1] != antes[ruta][1]:
-                    problemas.append(f"la sincronización volvió a escribir {ruta} (cambió su fecha de modificación)")
-        # 2 · añadido: con las tablas en arquitectura.md y no en el diseño, lo mismo
-        r = raiz(sin_tablas_tecnicas(), {ARQUITECTURA: arquitectura_md()})
-        rc, out, err = dibujos(r)
+                for expected in DRAWING_PROTOS:
+                    if not isinstance(protos, list) or expected not in protos:
+                        problems.append(f"after drawings.py, prototipos is {json.dumps(protos, ensure_ascii=False)[:200]}, "
+                                        f"without {json.dumps(expected, ensure_ascii=False)}")
+            after = {k: v for k, v in snapshot(r).items() if k in (DATA_PAGE, ARCH_PAGE)}
+            for path in before:
+                if path not in after:
+                    problems.append(f"the sync deleted {path}")
+                elif after[path][0] != before[path][0]:
+                    problems.append(f"the sync changed the content of {path}")
+                elif after[path][1] != before[path][1]:
+                    problems.append(f"the sync wrote {path} again (its modification time changed)")
+        # 2 · added: with the tables in arquitectura.md and not in the design, the same
+        r = root(without_technical_tables(), {ARCHITECTURE: architecture_md()})
+        rc, out, err = drawings(r)
         if rc != 0:
-            problemas.append(f"con las tablas en arquitectura.md, drawings.py salió con {rc}, no con 0: {ultimas(out + err)}")
+            problems.append(f"with the tables in arquitectura.md, drawings.py exited with {rc}, not with 0: {last_lines(out + err)}")
         else:
-            revisa_paginas(r, problemas, "con las tablas en arquitectura.md")
-        # 3 · --datos: imprime el JSON de las dos páginas y no escribe nada
-        r = raiz()
-        antes = foto(r)
-        rc, out, err = dibujos(r, PORTAL, "--datos")
+            check_pages(r, problems, "with the tables in arquitectura.md")
+        # 3 · --datos: prints the JSON of the two pages and writes nothing
+        r = root()
+        before = snapshot(r)
+        rc, out, err = drawings(r, PORTAL, "--datos")
         if rc != 0:
-            problemas.append(f"drawings.py --datos salió con {rc}, no con 0: {ultimas(out + err)}")
+            problems.append(f"drawings.py --datos exited with {rc}, not with 0: {last_lines(out + err)}")
         else:
             try:
                 j = json.loads(out)
             except ValueError:
                 j = None
-                problemas.append(f"drawings.py --datos no imprime un JSON: «{out.strip()[:120]}»")
+                problems.append(f"drawings.py --datos does not print a JSON: «{out.strip()[:120]}»")
             if j is not None:
                 if not isinstance(j, dict) or sorted(j) != ["arquitectura", "modelo-de-datos"]:
-                    problemas.append(f"drawings.py --datos imprime las claves {sorted(j) if isinstance(j, dict) else type(j).__name__}, "
-                                     "no [arquitectura, modelo-de-datos]")
+                    problems.append(f"drawings.py --datos prints the keys {sorted(j) if isinstance(j, dict) else type(j).__name__}, "
+                                    "not [arquitectura, modelo-de-datos]")
                 else:
-                    if nombra(j["modelo-de-datos"], ENTIDADES):
-                        problemas.append(f"--datos: «modelo-de-datos» no nombra {nombra(j['modelo-de-datos'], ENTIDADES)}")
-                    if nombra(j["arquitectura"], DE_ARQUITECTURA):
-                        problemas.append(f"--datos: «arquitectura» no nombra {nombra(j['arquitectura'], DE_ARQUITECTURA)}")
-        if foto(r) != antes:
-            problemas.append("drawings.py --datos escribió o cambió archivos de la raíz")
-        # 4 · los casos de error: sin «Desarrollo» o sin tablas técnicas, sale con 2 y no escribe nada
-        for r, proyecto, que in ((raiz(), "ventas/campana", "un proyecto sin la sección «Desarrollo»"),
-                                 (raiz(sin_tablas_tecnicas()), PORTAL, "un diseño sin tablas técnicas")):
-            antes = foto(r)
-            rc, out, err = dibujos(r, proyecto)
+                    if missing_names(j["modelo-de-datos"], ENTITIES):
+                        problems.append(f"--datos: «modelo-de-datos» does not name {missing_names(j['modelo-de-datos'], ENTITIES)}")
+                    if missing_names(j["arquitectura"], FROM_ARCHITECTURE):
+                        problems.append(f"--datos: «arquitectura» does not name {missing_names(j['arquitectura'], FROM_ARCHITECTURE)}")
+        if snapshot(r) != before:
+            problems.append("drawings.py --datos wrote or changed files of the root")
+        # 4 · the error cases: without «Desarrollo» or without technical tables, it exits with 2 and writes nothing
+        for r, project, what in ((root(), "ventas/campana", "a project without the section «Desarrollo»"),
+                                 (root(without_technical_tables()), PORTAL, "a design without technical tables")):
+            before = snapshot(r)
+            rc, out, err = drawings(r, project)
             if rc != 2:
-                problemas.append(f"con {que}, drawings.py salió con {rc}, no con 2: {ultimas(out + err)}")
-            if foto(r) != antes:
-                problemas.append(f"con {que}, drawings.py escribió o cambió archivos de la raíz")
-    inf.escenario("Data model and architecture as pages (esencial)", problemas)
-    problemas = []
-    if hay_dibujos(problemas):
-        # verificación de la candidata de F13: con el proyecto ya en ventas/_ARCHIVO/portal, las páginas van junto a su
-        # arquitectura.md de ahí, y no empiezan una carpeta suelta ventas/portal/ (que lo dejaría en dos sitios)
-        r = raiz()
+                problems.append(f"with {what}, drawings.py exited with {rc}, not with 2: {last_lines(out + err)}")
+            if snapshot(r) != before:
+                problems.append(f"with {what}, drawings.py wrote or changed files of the root")
+    inf.escenario("Data model and architecture as pages (esencial)", problems)
+    problems = []
+    if has_drawings(problems):
+        # verification of F13's candidate: with the project already in ventas/_ARCHIVO/portal, the pages go beside its
+        # arquitectura.md there, and do not start a loose folder ventas/portal/ (which would leave it in two places)
+        r = root()
         (r / "ventas" / "_ARCHIVO").mkdir(exist_ok=True)
         (r / PORTAL).rename(r / "ventas" / "_ARCHIVO" / "portal")
-        rc, out, err = dibujos(r)
+        rc, out, err = drawings(r)
         if rc != 0:
-            problemas.append(f"con ventas/portal en _ARCHIVO, drawings.py salió con {rc}, no con 0: {ultimas(out + err)}")
+            problems.append(f"with ventas/portal in _ARCHIVO, drawings.py exited with {rc}, not with 0: {last_lines(out + err)}")
         if (r / PORTAL).exists():
-            problemas.append("con ventas/portal en _ARCHIVO, drawings.py creó la carpeta suelta ventas/portal/")
-        for ruta in (PAGINA_DATOS, PAGINA_ARQ):
-            archivada = ruta.replace("ventas/portal/", "ventas/_ARCHIVO/portal/", 1)
-            if rc == 0 and not (r / archivada).is_file():
-                problemas.append(f"con ventas/portal en _ARCHIVO, drawings.py no escribió {archivada}")
-    inf.escenario("Verification of F13's candidate: an archived project's pages go beside its architecture", problemas)
+            problems.append("with ventas/portal in _ARCHIVO, drawings.py created the loose folder ventas/portal/")
+        for path in (DATA_PAGE, ARCH_PAGE):
+            archived = path.replace("ventas/portal/", "ventas/_ARCHIVO/portal/", 1)
+            if rc == 0 and not (r / archived).is_file():
+                problems.append(f"with ventas/portal in _ARCHIVO, drawings.py did not write {archived}")
+    inf.escenario("Verification of F13's candidate: an archived project's pages go beside its architecture", problems)
 
 
 if __name__ == "__main__":
-    flow.principal("P61", escenarios)
+    flow.principal("P61", scenarios)

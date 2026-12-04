@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""P60 · Por poner al día (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-12-02, en la conversación: «Si», con su sí a
-tomar la ruta de cada línea de permisos de su «de quién»: un cambio de un área copia «revisa los permisos de <área>», uno
-de la raíz copia «revisa los permisos»).
+"""P60 · Por poner al día (scenarios approved: Juanjo Jiménez-Alfaro, 2026-12-02, in the conversation: «Si», with his yes
+to take the path of each permissions line from its «de quién»: a change of an area copies «revisa los permisos de
+<área>», one of the root copies «revisa los permisos»).
 
 - Por poner al día. It shows steps with a date overdue by more than 14 days and not done: five in view and «y N más».
   Under them, the maintenance's notices.
 
-Por paginaCarpeta(D) del bloque «paginas» de view.html, corrida con node sobre el «D» de P60_only_the_administrator.py
-(hoy 2026-12-03): en ventas--margenes, donde la cuenta no escribe, seis pasos vencidos hace más de 14 días (uno por una
-marca «fecha» del tablero) y, sin salir, uno vencido hace justo 14, uno reciente, uno marcado hecho, uno que una marca
-«fecha» lleva al futuro, un encabezado con fecha y uno sin fecha; un paso viejo en un proyecto cerrado y otro en uno
-restringido; y los de ventas--cuentas, vencidos hace 14 días o menos. Los avisos del mantenimiento son las entradas de
-D.meta.fuera sin «personas».
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P60_to_bring_up_to_date.py (0 pasa, 1 falla, 2 no se montó).
+Through paginaCarpeta(D) of the «paginas» block of view.html, run with node over the «D» of P60_only_the_administrator.py
+(today 2026-12-03): in ventas--margenes, where the account does not write, six steps overdue by more than 14 days (one
+through a board mark «fecha») and, not showing, one overdue by exactly 14, a recent one, one marked done, one a mark
+«fecha» takes into the future, a heading with a date and one without a date; an old step in a closed project and
+another in a restricted one; and those of ventas--cuentas, overdue by 14 days or less. The maintenance's notices are
+the entries of D.meta.fuera without «personas».
+Usage, from the repository root: python3 -I tests/acceptance/P60_to_bring_up_to_date.py (0 passes, 1 fails, 2 could
+not be set up).
 """
 import pathlib, sys
 
@@ -21,62 +22,62 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P60_only_the_administrator import *  # noqa: E402,F401,F403
 
 
-def escenarios(inf):
-    problemas = []
-    D = muestra_p60()
-    h = carpeta(D, problemas)
+def scenarios(inf):
+    problems = []
+    D = sample_p60()
+    h = folder(D, problems)
     if h is not None:
-        sec = seccion(h, "Por poner al día")
+        sec = section(h, "Por poner al día")
         if not sec:
-            problemas.append("la página Carpeta no trae la sección «Por poner al día»")
-        filas = elementos(sec, "data-vencida")
-        if len(filas) != 5:
-            problemas.append(f"«Por poner al día» enseña {len(filas)} elementos data-vencida, no cinco (hay {len(EN_ORDEN)} vencidos)")
-        for i, ((_, t), esperado) in enumerate(zip(filas, EN_ORDEN[:5])):
-            if esperado not in t:
-                problemas.append(f"el vencido {i + 1} no es «{esperado}» (del más viejo al más nuevo): «{t[:100]}»")
+            problems.append("the Carpeta page does not bring the section «Por poner al día»")
+        rows = elements(sec, "data-vencida")
+        if len(rows) != 5:
+            problems.append(f"«Por poner al día» shows {len(rows)} elements data-vencida, not five (there are {len(IN_ORDER)} overdue)")
+        for i, ((_, t), expected) in enumerate(zip(rows, IN_ORDER[:5])):
+            if expected not in t:
+                problems.append(f"overdue step {i + 1} is not «{expected}» (from the oldest to the newest): «{t[:100]}»")
                 break
-        mas = elementos(sec, "data-mas")
-        resto = len(EN_ORDEN) - 5
-        if len(mas) != 1:
-            problemas.append(f"«Por poner al día» trae {len(mas)} elementos data-mas (tiene que traer uno)")
+        more = elements(sec, "data-mas")
+        rest = len(IN_ORDER) - 5
+        if len(more) != 1:
+            problems.append(f"«Por poner al día» brings {len(more)} elements data-mas (it must bring one)")
         else:
-            if mas[0][0].get("data-mas") != str(resto):
-                problemas.append(f"data-mas vale «{mas[0][0].get('data-mas')}», no «{resto}»")
-            if f"y {resto} más" not in mas[0][1]:
-                problemas.append(f"el elemento data-mas no dice «y {resto} más»: «{mas[0][1]}»")
-        t = texto(sec)
-        for paso_ in NO_SALEN:
-            if paso_ in t:
-                problemas.append(f"«Por poner al día» trae «{paso_}», que no vence hace más de 14 días o no cuenta")
-        # los avisos del mantenimiento, debajo
-        avisos = elementos(h, "data-aviso-mant")
-        mant = [f for f in FUERA if not f.get("personas")]
-        if len(avisos) != len(mant):
-            problemas.append(f"la página trae {len(avisos)} elementos data-aviso-mant, no uno por aviso del mantenimiento ({len(mant)})")
-        for f in mant:
-            que = f.get("guia") or f["carpeta"]
-            if not any(que in x for _, x in avisos):
-                problemas.append(f"ningún data-aviso-mant trae «{que}»")
-        for f in FUERA:
-            if f.get("personas") and any(f["guia"] in x for _, x in avisos):
-                problemas.append(f"un data-aviso-mant trae «{f['guia']}», que es de «Quién es quién»")
-        if avisos and filas and sec.find("data-aviso-mant") < sec.find("data-vencida"):
-            problemas.append("los avisos del mantenimiento no están debajo de los pasos vencidos en «Por poner al día»")
-    # con cuatro vencidos: los cuatro y sin «y N más»
-    D = muestra_p60()
+            if more[0][0].get("data-mas") != str(rest):
+                problems.append(f"data-mas is «{more[0][0].get('data-mas')}», not «{rest}»")
+            if f"y {rest} más" not in more[0][1]:
+                problems.append(f"the element data-mas does not say «y {rest} más»: «{more[0][1]}»")
+        t = text_of(sec)
+        for step_ in NOT_SHOWN:
+            if step_ in t:
+                problems.append(f"«Por poner al día» brings «{step_}», which is not overdue by more than 14 days or does not count")
+        # the maintenance's notices, below
+        notices = elements(h, "data-aviso-mant")
+        maint = [f for f in OUT_ENTRIES if not f.get("personas")]
+        if len(notices) != len(maint):
+            problems.append(f"the page brings {len(notices)} elements data-aviso-mant, not one per maintenance notice ({len(maint)})")
+        for f in maint:
+            what = f.get("guia") or f["carpeta"]
+            if not any(what in x for _, x in notices):
+                problems.append(f"no data-aviso-mant brings «{what}»")
+        for f in OUT_ENTRIES:
+            if f.get("personas") and any(f["guia"] in x for _, x in notices):
+                problems.append(f"a data-aviso-mant brings «{f['guia']}», which belongs to «Quién es quién»")
+        if notices and rows and sec.find("data-aviso-mant") < sec.find("data-vencida"):
+            problems.append("the maintenance's notices are not below the overdue steps in «Por poner al día»")
+    # with four overdue: the four and no «y N más»
+    D = sample_p60()
     m = next(p for p in D["proyectos"] if p["id"] == "ventas--margenes")
-    m["pasos"] = [s for s in m["pasos"] if s["texto"] not in (VENCIDO_D, VENCIDO_E)]
-    h = carpeta(D, problemas)
+    m["pasos"] = [s for s in m["pasos"] if s["texto"] not in (OVERDUE_D, OVERDUE_E)]
+    h = folder(D, problems)
     if h is not None:
-        sec = seccion(h, "Por poner al día")
-        n = len(elementos(sec, "data-vencida"))
+        sec = section(h, "Por poner al día")
+        n = len(elements(sec, "data-vencida"))
         if n != 4:
-            problemas.append(f"con cuatro vencidos, «Por poner al día» enseña {n} elementos data-vencida, no cuatro")
-        if elementos(sec, "data-mas"):
-            problemas.append("con cuatro vencidos, «Por poner al día» aún trae data-mas")
-    inf.escenario("Por poner al día", problemas)
+            problems.append(f"with four overdue, «Por poner al día» shows {n} elements data-vencida, not four")
+        if elements(sec, "data-mas"):
+            problems.append("with four overdue, «Por poner al día» still brings data-mas")
+    inf.escenario("Por poner al día", problems)
 
 
 if __name__ == "__main__":
-    flow.principal("P60", escenarios)
+    flow.principal("P60", scenarios)

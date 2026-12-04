@@ -1,113 +1,114 @@
 #!/usr/bin/env python3
-"""P59 · Home without tabs (esencial) (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-12-02, en la conversación:
+"""P59 · Home without tabs (esencial) (scenarios approved: Juanjo Jiménez-Alfaro, 2026-12-02, in the conversation:
 «Sí, los ocho»).
 
 - (esencial) Home without tabs. Home reads top to bottom with three blocks: «Cómo va cada área»: one line per area, from
   its status; «Te toca»: one list of what waits for the person, seven in view and the rest behind one link; «Por dónde
   empezar». There are no tabs and no Consulta group.
 
-Por las funciones puras de la página del tablero: el bloque entre «// >>> paginas» y «// <<< paginas» de view.html,
-que se saca como texto y se corre con node (sin DOM), sobre un «D» escrito aquí a mano. Este archivo guarda lo común de
-las pruebas de P59 (el «D» de muestra, cómo se corre el bloque y cómo se lee el HTML que devuelve): los otros archivos
-P59_* lo importan. Que la página se lea bien de arriba abajo y que el enlace «Ver las N» funcione al pulsarlo quedan
-para la verificación: lo dice RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P59_home_without_tabs.py (0 pasa, 1 falla, 2 no se montó).
+Through the pure functions of the board's page: the block between «// >>> paginas» and «// <<< paginas» of view.html,
+taken out as text and run with node (no DOM), over a «D» written here by hand. This file keeps what P59's tests share
+(the sample «D», how the block is run and how the HTML it returns is read): the other P59_* files import it. That the
+page reads well top to bottom and that the link «Ver las N» works when clicked are left to the verification: RESUMEN.md
+says so.
+Usage, from the repository root: python3 -I tests/acceptance/P59_home_without_tabs.py (0 passes, 1 fails, 2 could not
+be set up).
 """
 import pathlib, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import flow  # noqa: E402  (Informe, principal y Montaje: la línea «RESULTADO:» y la salida 2 si no se monta)
+import flow  # noqa: E402  (Informe, principal and Montaje: the «RESULTADO:» line and exit 2 when it cannot be set up)
 import atexit, html, json, re, shutil, subprocess, tempfile  # noqa: E402
 from html.parser import HTMLParser  # noqa: E402
 
-AQUI = pathlib.Path(__file__).resolve().parent
-REPO = AQUI.parents[1]
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[1]
 PLUGIN = REPO / "plugins" / "decisionbits-local"
 BOARD = PLUGIN / "skills" / "board"
-SESION = PLUGIN / "skills" / "session"
-VISTA = BOARD / "view.html"
-GENERADOR = BOARD / "build_view.py"
-APLICAR = BOARD / "apply_changes.py"
-ABRIR = SESION / "open.py"
-MUESTRA = REPO / "tests" / "board" / "root"
-INICIO, FIN = "// >>> paginas", "// <<< paginas"
+SESSION = PLUGIN / "skills" / "session"
+VIEW = BOARD / "view.html"
+GENERATOR = BOARD / "build_view.py"
+APPLY = BOARD / "apply_changes.py"
+OPEN = SESSION / "open.py"
+SAMPLE_ROOT = REPO / "tests" / "board" / "root"
+BLOCK_START, BLOCK_END = "// >>> paginas", "// <<< paginas"
 
-H_INICIO = ["Cómo va cada área", "Te toca", "Por dónde empezar"]
+H_HOME = ["Cómo va cada área", "Te toca", "Por dónde empezar"]
 H_AREA = ["Resumen", "Proyectos", "Lo decidido hace poco", "Documentos"]
-H_PROYECTO = ["Estatus", "Lo que sigue", "Lo decidido", "Documentos", "Últimas sesiones"]
-TIPOS_TOCA = ("vence", "decidir", "espera")
+H_PROJECT = ["Estatus", "Lo que sigue", "Lo decidido", "Documentos", "Últimas sesiones"]
+TURN_KINDS = ("vence", "decidir", "espera")
 DOCS = "https://decisionbits.com/docs/method"
-HOY = "2026-12-03"
+TODAY = "2026-12-03"
 
-# ---------- el «D» de muestra ----------
-# ventas--cuentas: ocho pasos vencidos, uno que vence pronto y uno sin fecha; dos de ellos hablan de decidir
-# («Decidir…», «Aprobar…») y uno nombra lo decidido sin ser una decisión («Revisar lo decidido…», añadido)
-VENCIDOS = ["Llamar a Cliente Uno para cerrar la propuesta", "Enviar el anexo firmado a Cliente Uno",
-            "Mandar la factura de noviembre", "Revisar lo decidido con Soporte", "Programar la visita a la planta",
-            "Decidir el precio de la fase 2", "Actualizar el kit de cuentas", "Aprobar el presupuesto de viajes"]
-PASOS_CUENTAS = ([{"texto": t, "fecha": f} for t, f in zip(VENCIDOS, ["2026-11-24", "2026-11-26", "2026-11-27",
+# ---------- the sample «D» ----------
+# ventas--cuentas: eight overdue steps, one due soon and one without a date; two of them speak of deciding
+# («Decidir…», «Aprobar…») and one names what was decided without being a decision («Revisar lo decidido…», added)
+OVERDUE = ["Llamar a Cliente Uno para cerrar la propuesta", "Enviar el anexo firmado a Cliente Uno",
+           "Mandar la factura de noviembre", "Revisar lo decidido con Soporte", "Programar la visita a la planta",
+           "Decidir el precio de la fase 2", "Actualizar el kit de cuentas", "Aprobar el presupuesto de viajes"]
+ACCOUNT_STEPS = ([{"texto": t, "fecha": f} for t, f in zip(OVERDUE, ["2026-11-24", "2026-11-26", "2026-11-27",
                                                                      "2026-11-28", "2026-11-29", "2026-11-30",
                                                                      "2026-12-01", "2026-12-02"])]
                  + [{"texto": "Preparar el contrato de Cliente Uno", "fecha": "2026-12-05"},
                     {"texto": "Sostener la llamada semanal", "fecha": None}])
-DE_DECIDIR = {"Decidir el precio de la fase 2", "Aprobar el presupuesto de viajes"}
-FALTA_DECIDIR = "si la fase 2 lleva descuento"
-VIGENTE, BORRADOR, REEMPLAZADO = "Kit para preparar una cuenta", "Oferta preliminar sin revisar", "Propuesta de la temporada pasada"
-TALLER = {"borrador": 2, "vigente": 1, "reemplazado": 1, "otros": 1}   # 5 notas de trabajo
-TALLER_TITULO, TALLER_ARCHIVO = "Cálculo reservado del margen", "nota-reservada"
-DECISION, SESION_TITULO = "La fase 2 se cotiza aparte", "Revisión de la propuesta"
-ESTATUS = "Propuesta enviada, falta la respuesta"
-PANORAMAS = {"ventas": "Una sola cuenta grande abierta, con la llamada vencida.",
+TO_DECIDE = {"Decidir el precio de la fase 2", "Aprobar el presupuesto de viajes"}
+STILL_TO_DECIDE = "si la fase 2 lleva descuento"
+IN_FORCE, DRAFT, REPLACED = "Kit para preparar una cuenta", "Oferta preliminar sin revisar", "Propuesta de la temporada pasada"
+WORKSHOP = {"borrador": 2, "vigente": 1, "reemplazado": 1, "otros": 1}   # 5 workshop notes
+WORKSHOP_TITLE, WORKSHOP_FILE = "Cálculo reservado del margen", "nota-reservada"
+DECISION, SESSION_TITLE = "La fase 2 se cotiza aparte", "Revisión de la propuesta"
+STATUS = "Propuesta enviada, falta la respuesta"
+OVERVIEWS = {"ventas": "Una sola cuenta grande abierta, con la llamada vencida.",
              "operacion": "Soporte al día, sin pendientes graves.",
              "personas": "Nómina cerrada del mes."}
-# ventas--precios: no escribe quien mira; su paso vencido y su «Falta decidir» no son suyos
-PRECIOS_PASO, PRECIOS_DECIDIR = "Fijar la tarifa de mayoreo", "la tarifa de mayoreo nueva"
-ENFOQUE = "Cerrar Cliente Uno esta semana"
+# ventas--precios: the viewer does not write there; its overdue step and its «Falta decidir» are not theirs
+PRICES_STEP, PRICES_TO_DECIDE = "Fijar la tarifa de mayoreo", "la tarifa de mayoreo nueva"
+FOCUS = "Cerrar Cliente Uno esta semana"
 
 
-def muestra():
-    """Un D nuevo (cada prueba puede cambiar el suyo)."""
+def sample():
+    """A new D (each test can change its own)."""
     areas = [
         {"slug": "ventas", "nombre": "Ventas", "que": "Clientes, propuestas y precios", "dueno": "Ana Prueba",
-         "proyectos": ["ventas--cuentas", "ventas--precios"], "panorama": {"fecha": "2026-12-01", "texto": PANORAMAS["ventas"]},
+         "proyectos": ["ventas--cuentas", "ventas--precios"], "panorama": {"fecha": "2026-12-01", "texto": OVERVIEWS["ventas"]},
          "prioridades": ["Cerrar la propuesta de Cliente Uno."], "legible": True},
         {"slug": "operacion", "nombre": "Operación", "que": "Soporte y entregas", "dueno": "Ana Prueba",
-         "proyectos": ["operacion--soporte"], "panorama": {"fecha": "2026-12-02", "texto": PANORAMAS["operacion"]},
+         "proyectos": ["operacion--soporte"], "panorama": {"fecha": "2026-12-02", "texto": OVERVIEWS["operacion"]},
          "prioridades": [], "legible": True},
         {"slug": "personas", "nombre": "Personas", "que": "Nómina del equipo", "dueno": "Beto Prueba",
-         "proyectos": [], "panorama": {"fecha": "2026-11-30", "texto": PANORAMAS["personas"]},
+         "proyectos": [], "panorama": {"fecha": "2026-11-30", "texto": OVERVIEWS["personas"]},
          "prioridades": [], "legible": True},
     ]
-    cuentas = {
+    accounts = {
         "id": "ventas--cuentas", "area": "ventas", "slug": "cuentas", "nombre": "Cuentas",
         "objetivo": "Llevar las cuentas grandes de la propuesta a la firma.", "dueno": "Ana Prueba",
-        "pasos": [dict(p) for p in PASOS_CUENTAS],
-        "en_corto": f"2026-12-01 · {ESTATUS}.\n- **Falta decidir:** {FALTA_DECIDIR}.\n- **Riesgo:** la llamada venció.",
+        "pasos": [dict(p) for p in ACCOUNT_STEPS],
+        "en_corto": f"2026-12-01 · {STATUS}.\n- **Falta decidir:** {STILL_TO_DECIDE}.\n- **Riesgo:** la llamada venció.",
         "decisiones": [{"fecha": "2026-11-30", "titulo": DECISION, "decidio": "Ana Prueba"},
                        {"fecha": "2026-11-20", "titulo": "Cliente Uno entra por la propuesta base", "decidio": "Ana Prueba"}],
-        "sesiones": [{"fecha": "2026-12-01", "titulo": SESION_TITULO, "avances": "Se mandó la propuesta.", "quien": "Ana Prueba"}],
+        "sesiones": [{"fecha": "2026-12-01", "titulo": SESSION_TITLE, "avances": "Se mandó la propuesta.", "quien": "Ana Prueba"}],
         "entregables": [
-            {"archivo": "kit-cuentas.md", "titulo": VIGENTE, "estado": "vigente", "actualizado": "2026-09-10",
+            {"archivo": "kit-cuentas.md", "titulo": IN_FORCE, "estado": "vigente", "actualizado": "2026-09-10",
              "descripcion": "guía para preparar una cuenta"},
-            {"archivo": "oferta-preliminar.md", "titulo": BORRADOR, "estado": "borrador", "actualizado": "2026-11-28",
+            {"archivo": "oferta-preliminar.md", "titulo": DRAFT, "estado": "borrador", "actualizado": "2026-11-28",
              "descripcion": "la oferta antes de revisarla"},
-            {"archivo": "propuesta-vieja.md", "titulo": REEMPLAZADO, "estado": "reemplazado", "actualizado": "2026-05-01",
+            {"archivo": "propuesta-vieja.md", "titulo": REPLACED, "estado": "reemplazado", "actualizado": "2026-05-01",
              "descripcion": "la de antes"}],
-        # «taller» son cuentas; «piezas» trae además una nota de taller con su título, como la deja el generador
-        "que_hay": {"taller": dict(TALLER),
-                    "piezas": [{"archivo": TALLER_ARCHIVO + ".md", "nombre": TALLER_ARCHIVO, "titulo": TALLER_TITULO,
+        # «taller» holds counts; «piezas» also brings a workshop note with its title, as the generator leaves it
+        "que_hay": {"taller": dict(WORKSHOP),
+                    "piezas": [{"archivo": WORKSHOP_FILE + ".md", "nombre": WORKSHOP_FILE, "titulo": WORKSHOP_TITLE,
                                 "estado": "borrador", "actualizado": "2026-11-29", "tipo": "taller"}]},
         "escribe": True, "cerrado": False, "desarrollo": None, "ultima_sesion": "2026-12-01"}
-    precios = {
+    prices = {
         "id": "ventas--precios", "area": "ventas", "slug": "precios", "nombre": "Precios",
         "objetivo": "Ordenar los precios.", "dueno": "Beto Prueba",
-        "pasos": [{"texto": PRECIOS_PASO, "fecha": "2026-11-20"}],
-        "en_corto": f"2026-11-25 · En pausa.\n- **Falta decidir:** {PRECIOS_DECIDIR}.",
+        "pasos": [{"texto": PRICES_STEP, "fecha": "2026-11-20"}],
+        "en_corto": f"2026-11-25 · En pausa.\n- **Falta decidir:** {PRICES_TO_DECIDE}.",
         "decisiones": [], "sesiones": [], "entregables": [],
         "que_hay": {"taller": {"borrador": 0, "vigente": 0, "reemplazado": 0, "otros": 0}},
         "escribe": False, "cerrado": False, "desarrollo": None, "ultima_sesion": "2026-11-25"}
-    soporte = {
+    support = {
         "id": "operacion--soporte", "area": "operacion", "slug": "soporte", "nombre": "Soporte",
         "objetivo": "Responder a los clientes.", "dueno": "Ana Prueba",
         "pasos": [{"texto": "Responder los tickets abiertos", "fecha": "2026-12-04"}],
@@ -116,53 +117,53 @@ def muestra():
                          "actualizado": "2026-10-01", "descripcion": "cómo se atiende"}],
         "que_hay": {"taller": {"borrador": 0, "vigente": 0, "reemplazado": 0, "otros": 0}},
         "escribe": True, "cerrado": False, "desarrollo": None, "ultima_sesion": "2026-12-02"}
-    return {"meta": {"organizacion": "Organización de prueba", "snapshot": HOY, "tablero_de": "ana@ejemplo.test"},
-            "areas": areas, "proyectos": [cuentas, precios, soporte],
-            "enfoque": {"grupos": [{"titulo": ENFOQUE, "razon": "La llamada venció.",
+    return {"meta": {"organizacion": "Organización de prueba", "snapshot": TODAY, "tablero_de": "ana@ejemplo.test"},
+            "areas": areas, "proyectos": [accounts, prices, support],
+            "enfoque": {"grupos": [{"titulo": FOCUS, "razon": "La llamada venció.",
                                     "sesion": "abre sesión de ventas/cuentas"}]},
-            "cambios": [], "hoy": HOY}
+            "cambios": [], "hoy": TODAY}
 
 
-# ---------- sacar el bloque de la página y correrlo con node ----------
+# ---------- take the block out of the page and run it with node ----------
 _JS = r'''
 const fs = require("fs");
-const [bloqueF, nombre, argsF] = process.argv.slice(2);
-const salir = (o) => { process.stdout.write(JSON.stringify(o)); };
+const [blockF, name, argsF] = process.argv.slice(2);
+const done = (o) => { process.stdout.write(JSON.stringify(o)); };
 let f;
 try {
-  f = new Function(fs.readFileSync(bloqueF, "utf8") + "\n; return " + nombre + ";")();
-} catch (e) { salir({ _error: "el bloque no se pudo cargar o no define " + nombre + ": " + e }); process.exit(0); }
-if (typeof f !== "function") { salir({ _error: "el bloque no define la función " + nombre }); process.exit(0); }
+  f = new Function(fs.readFileSync(blockF, "utf8") + "\n; return " + name + ";")();
+} catch (e) { done({ _error: "the block could not be loaded or does not define " + name + ": " + e }); process.exit(0); }
+if (typeof f !== "function") { done({ _error: "the block does not define the function " + name }); process.exit(0); }
 let r;
 try { r = f(...JSON.parse(fs.readFileSync(argsF, "utf8"))); }
-catch (e) { salir({ _error: nombre + "(...) lanzó: " + e }); process.exit(0); }
-salir({ _r: r === undefined ? null : r });
+catch (e) { done({ _error: name + "(...) threw: " + e }); process.exit(0); }
+done({ _r: r === undefined ? null : r });
 '''
 
 
-def pagina_texto():
-    if not VISTA.is_file():
-        raise flow.Montaje(f"no está la página del tablero en {VISTA}")
-    return VISTA.read_text(encoding="utf-8", errors="replace")
+def page_text():
+    if not VIEW.is_file():
+        raise flow.Montaje(f"the board's page is not at {VIEW}")
+    return VIEW.read_text(encoding="utf-8", errors="replace")
 
 
-def bloque(problemas, funcion):
-    lineas = pagina_texto().split("\n")
-    ini = [i for i, l in enumerate(lineas) if l.lstrip().startswith(INICIO)]
-    fi = [i for i, l in enumerate(lineas) if l.lstrip().startswith(FIN)]
-    if len(ini) != 1 or len(fi) != 1 or fi[0] <= ini[0]:
-        problemas.append(f"la página del tablero no trae un bloque entre una línea «{INICIO}» y otra «{FIN}» "
-                         f"(hay {len(ini)} de inicio y {len(fi)} de fin): no hay {funcion} que correr")
+def block(problems, function):
+    lines = page_text().split("\n")
+    begin = [i for i, l in enumerate(lines) if l.lstrip().startswith(BLOCK_START)]
+    ends = [i for i, l in enumerate(lines) if l.lstrip().startswith(BLOCK_END)]
+    if len(begin) != 1 or len(ends) != 1 or ends[0] <= begin[0]:
+        problems.append(f"the board's page has no block between a line «{BLOCK_START}» and another «{BLOCK_END}» "
+                        f"(there are {len(begin)} starts and {len(ends)} ends): there is no {function} to run")
         return None
-    return "\n".join(lineas[ini[0] + 1:fi[0]])
+    return "\n".join(lines[begin[0] + 1:ends[0]])
 
 
-def correr(funcion, args, problemas):
-    """Lo que da funcion(*args) del bloque «paginas», corrido con node, o None con el porqué en problemas."""
+def run_js(function, args, problems):
+    """What function(*args) of the «paginas» block gives, run with node, or None with the reason in problems."""
     node = shutil.which("node")
     if not node:
-        raise flow.Montaje(f"no hay node en el PATH: {funcion} de la página se corre con él")
-    b = bloque(problemas, funcion)
+        raise flow.Montaje(f"there is no node in the PATH: the page's {function} runs with it")
+    b = block(problems, function)
     if b is None:
         return None
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="aceptacion-p59-"))
@@ -171,213 +172,213 @@ def correr(funcion, args, problemas):
     (tmp / "args.json").write_text(json.dumps(list(args), ensure_ascii=False), encoding="utf-8")
     (tmp / "correr.js").write_text(_JS, encoding="utf-8")
     try:
-        r = subprocess.run([node, str(tmp / "correr.js"), str(tmp / "bloque.js"), funcion, str(tmp / "args.json")],
+        r = subprocess.run([node, str(tmp / "correr.js"), str(tmp / "bloque.js"), function, str(tmp / "args.json")],
                            cwd=str(tmp), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                            text=True, errors="replace", timeout=60)
     except subprocess.TimeoutExpired:
-        problemas.append(f"{funcion}(...) pasó de 60 segundos")
+        problems.append(f"{function}(...) took more than 60 seconds")
         return None
     try:
         o = json.loads(([l for l in r.stdout.splitlines() if l.strip()] or [""])[-1])
         if not isinstance(o, dict):
             raise ValueError
     except ValueError:
-        problemas.append(f"node no devolvió lo que da {funcion} (salió con {r.returncode}): {r.stderr.strip()[-200:]}")
+        problems.append(f"node did not return what {function} gives (it exited with {r.returncode}): {r.stderr.strip()[-200:]}")
         return None
     if "_error" in o:
-        problemas.append(o["_error"])
+        problems.append(o["_error"])
         return None
     return o.get("_r")
 
 
-def html_de(funcion, args, problemas):
-    """El HTML (cadena) que devuelve una de las funciones de páginas, o None con el porqué."""
-    antes = len(problemas)
-    r = correr(funcion, args, problemas)
-    if len(problemas) > antes:
+def html_of(function, args, problems):
+    """The HTML (a string) one of the page functions returns, or None with the reason."""
+    before = len(problems)
+    r = run_js(function, args, problems)
+    if len(problems) > before:
         return None
     if not isinstance(r, str):
-        problemas.append(f"{funcion}(...) devolvió {json.dumps(r, ensure_ascii=False)[:120]}, no una cadena de HTML")
+        problems.append(f"{function}(...) returned {json.dumps(r, ensure_ascii=False)[:120]}, not a string of HTML")
         return None
     return r
 
 
-def te_toca(D, problemas):
-    antes = len(problemas)
-    r = correr("teToca", [D], problemas)
-    if len(problemas) > antes:
+def your_turn(D, problems):
+    before = len(problems)
+    r = run_js("teToca", [D], problems)
+    if len(problems) > before:
         return None
     if not isinstance(r, list) or any(not isinstance(x, dict) for x in r):
-        problemas.append(f"teToca(D) devolvió {json.dumps(r, ensure_ascii=False)[:120]}, no una lista de objetos")
+        problems.append(f"teToca(D) returned {json.dumps(r, ensure_ascii=False)[:120]}, not a list of objects")
         return None
     return r
 
 
-# ---------- leer el HTML ----------
-VACIOS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+# ---------- read the HTML ----------
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
-class _Elementos(HTMLParser):
-    """Los elementos que llevan un atributo, con sus atributos y su texto."""
+class _Elements(HTMLParser):
+    """The elements that carry an attribute, with their attributes and their text."""
 
-    def __init__(self, atributo):
+    def __init__(self, attribute):
         super().__init__(convert_charrefs=True)
-        self.atributo, self.abiertos, self.hallados = atributo, [], []
+        self.attribute, self.open_ones, self.found = attribute, [], []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        for e in self.abiertos:
-            if tag not in VACIOS:
+        for e in self.open_ones:
+            if tag not in VOID_TAGS:
                 e["prof"] += 1
-        if self.atributo in a:
-            e = {"tag": tag, "attrs": a, "texto": [], "prof": 0 if tag not in VACIOS else -1}
-            self.hallados.append(e)
-            if tag not in VACIOS:
-                self.abiertos.append(e)
+        if self.attribute in a:
+            e = {"tag": tag, "attrs": a, "texto": [], "prof": 0 if tag not in VOID_TAGS else -1}
+            self.found.append(e)
+            if tag not in VOID_TAGS:
+                self.open_ones.append(e)
 
     def handle_startendtag(self, tag, attrs):
         a = dict(attrs)
-        if self.atributo in a:
-            self.hallados.append({"tag": tag, "attrs": a, "texto": [], "prof": -1})
+        if self.attribute in a:
+            self.found.append({"tag": tag, "attrs": a, "texto": [], "prof": -1})
 
     def handle_endtag(self, tag):
-        if tag in VACIOS:
+        if tag in VOID_TAGS:
             return
-        quedan = []
-        for e in self.abiertos:
+        remaining = []
+        for e in self.open_ones:
             if e["prof"] == 0:
-                continue   # se cierra
+                continue   # it closes
             e["prof"] -= 1
-            quedan.append(e)
-        self.abiertos = quedan
+            remaining.append(e)
+        self.open_ones = remaining
 
     def handle_data(self, data):
-        for e in self.abiertos:
+        for e in self.open_ones:
             e["texto"].append(data)
 
 
-def elementos(h, atributo):
-    """[(atributos, texto)] de los elementos de h que llevan ese atributo, en orden."""
-    p = _Elementos(atributo)
+def elements(h, attribute):
+    """[(attributes, text)] of the elements of h that carry that attribute, in order."""
+    p = _Elements(attribute)
     p.feed(h)
     p.close()
-    return [(e["attrs"], limpio("".join(e["texto"]))) for e in p.hallados]
+    return [(e["attrs"], clean("".join(e["texto"]))) for e in p.found]
 
 
-def limpio(t):
+def clean(t):
     return re.sub(r"\s+", " ", html.unescape(t)).strip()
 
 
-def texto(h):
-    """El texto de un trozo de HTML, sin etiquetas."""
-    return limpio(re.sub(r"<[^>]*>", " ", h or ""))
+def text_of(h):
+    """The text of a piece of HTML, without tags."""
+    return clean(re.sub(r"<[^>]*>", " ", h or ""))
 
 
-def titulos(h):
-    """[(texto, inicio, fin)] de los <h3> de h."""
-    return [(texto(m.group(1)), m.start(), m.end()) for m in re.finditer(r"<h3\b[^>]*>(.*?)</h3\s*>", h, re.S | re.I)]
+def headings(h):
+    """[(text, start, end)] of the <h3> of h."""
+    return [(text_of(m.group(1)), m.start(), m.end()) for m in re.finditer(r"<h3\b[^>]*>(.*?)</h3\s*>", h, re.S | re.I)]
 
 
-def orden(problemas, que, h, esperados):
-    """Que cada encabezado esperado esté una vez como <h3>, en ese orden."""
-    ts = [t for t, _, _ in titulos(h)]
-    for e in esperados:
+def check_order(problems, what, h, expected_all):
+    """That each expected heading is there once as an <h3>, in that order."""
+    ts = [t for t, _, _ in headings(h)]
+    for e in expected_all:
         n = ts.count(e)
         if n != 1:
-            problemas.append(f"{que} tiene {n} <h3> «{e}» (tiene que tener uno); sus <h3>: {ts}")
-    vistos = [t for t in ts if t in esperados]
-    if vistos != esperados and all(ts.count(e) == 1 for e in esperados):
-        problemas.append(f"{que} trae sus secciones en el orden {vistos}, no {esperados}")
+            problems.append(f"{what} has {n} <h3> «{e}» (it must have one); its <h3>: {ts}")
+    seen = [t for t in ts if t in expected_all]
+    if seen != expected_all and all(ts.count(e) == 1 for e in expected_all):
+        problems.append(f"{what} has its sections in the order {seen}, not {expected_all}")
 
 
-def seccion(h, titulo):
-    """El HTML entre el <h3> «titulo» y el <h3> siguiente (o el final); '' si no está."""
-    ts = titulos(h)
-    for i, (t, _, fin) in enumerate(ts):
-        if t == titulo:
-            return h[fin:ts[i + 1][1]] if i + 1 < len(ts) else h[fin:]
+def section(h, title):
+    """The HTML between the <h3> «title» and the next <h3> (or the end); '' if it is not there."""
+    ts = headings(h)
+    for i, (t, _, end) in enumerate(ts):
+        if t == title:
+            return h[end:ts[i + 1][1]] if i + 1 < len(ts) else h[end:]
     return ""
 
 
-def sin_pestanas(problemas, que, h):
+def no_tabs(problems, what, h):
     if re.search(r"""role\s*=\s*["']?tab(list)?\b""", h):
-        problemas.append(f"{que} trae role=\"tab\" o role=\"tablist\": quedan pestañas")
-    for palabra in ("Consulta", "Agenda"):
-        if re.search(r"\b" + palabra + r"\b", h):
-            problemas.append(f"{que} dice «{palabra}»")
+        problems.append(f"{what} has role=\"tab\" or role=\"tablist\": tabs remain")
+    for word in ("Consulta", "Agenda"):
+        if re.search(r"\b" + word + r"\b", h):
+            problems.append(f"{what} says «{word}»")
 
 
-def escenarios(inf):
+def scenarios(inf):
     # (esencial) Home without tabs
-    problemas = []
-    D = muestra()
-    h = html_de("paginaInicio", [D], problemas)               # sin «ver»: lo de por defecto
-    toca = te_toca(D, problemas)
-    if toca is not None:
-        malos = [x for x in toca if x.get("tipo") not in TIPOS_TOCA]
-        if malos:
-            problemas.append(f"teToca(D) trae tipos fuera de {TIPOS_TOCA}: {json.dumps(malos[:2], ensure_ascii=False)}")
-        textos = [str(x.get("texto", "")) for x in toca]
-        for paso in VENCIDOS:
-            if not any(paso in t for t in textos):
-                problemas.append(f"«Te toca» no trae el paso vencido «{paso}»")
-        if not any(FALTA_DECIDIR in t for t, x in zip(textos, toca) if x.get("tipo") == "decidir"):
-            problemas.append(f"«Te toca» no trae, como «decidir», el «Falta decidir» del estatus («{FALTA_DECIDIR}»)")
-        if any(x.get("proyecto") in ("ventas--precios", "Precios") or PRECIOS_PASO in t or PRECIOS_DECIDIR in t
-               for t, x in zip(textos, toca)):
-            problemas.append("«Te toca» trae algo de ventas--precios, un proyecto donde quien mira no escribe")
+    problems = []
+    D = sample()
+    h = html_of("paginaInicio", [D], problems)               # without «ver»: the default
+    turn = your_turn(D, problems)
+    if turn is not None:
+        bad = [x for x in turn if x.get("tipo") not in TURN_KINDS]
+        if bad:
+            problems.append(f"teToca(D) brings kinds outside {TURN_KINDS}: {json.dumps(bad[:2], ensure_ascii=False)}")
+        texts = [str(x.get("texto", "")) for x in turn]
+        for step in OVERDUE:
+            if not any(step in t for t in texts):
+                problems.append(f"«Te toca» does not bring the overdue step «{step}»")
+        if not any(STILL_TO_DECIDE in t for t, x in zip(texts, turn) if x.get("tipo") == "decidir"):
+            problems.append(f"«Te toca» does not bring, as «decidir», the status's «Falta decidir» («{STILL_TO_DECIDE}»)")
+        if any(x.get("proyecto") in ("ventas--precios", "Precios") or PRICES_STEP in t or PRICES_TO_DECIDE in t
+               for t, x in zip(texts, turn)):
+            problems.append("«Te toca» brings something from ventas--precios, a project where the viewer does not write")
     if h is not None:
-        orden(problemas, "el inicio", h, H_INICIO)
-        sin_pestanas(problemas, "el inicio", h)
-        # «Cómo va cada área»: una línea por área, desde su estatus
-        lineas = elementos(seccion(h, "Cómo va cada área"), "data-area")
+        check_order(problems, "home", h, H_HOME)
+        no_tabs(problems, "home", h)
+        # «Cómo va cada área»: one line per area, from its status
+        lines = elements(section(h, "Cómo va cada área"), "data-area")
         for a in D["areas"]:
-            suyas = [t for at, t in lineas if at.get("data-area") == a["slug"]]
-            if len(suyas) != 1:
-                problemas.append(f"«Cómo va cada área» tiene {len(suyas)} elementos data-area=\"{a['slug']}\" (tiene que tener uno)")
-            elif PANORAMAS[a["slug"]] not in suyas[0]:
-                problemas.append(f"la línea de «{a['slug']}» no trae su estatus («{PANORAMAS[a['slug']]}»): «{suyas[0][:160]}»")
-        # «Te toca»: siete a la vista y un enlace con el total
-        filas = elementos(h, "data-toca")
-        todo = elementos(h, "data-todo")
-        if toca is not None:
-            if len(toca) <= 7:
-                problemas.append(f"teToca(D) trae {len(toca)} cosas, y la muestra deja más de siete")
+            its_own = [t for at, t in lines if at.get("data-area") == a["slug"]]
+            if len(its_own) != 1:
+                problems.append(f"«Cómo va cada área» has {len(its_own)} elements data-area=\"{a['slug']}\" (it must have one)")
+            elif OVERVIEWS[a["slug"]] not in its_own[0]:
+                problems.append(f"the line of «{a['slug']}» does not bring its status («{OVERVIEWS[a['slug']]}»): «{its_own[0][:160]}»")
+        # «Te toca»: seven in view and a link with the total
+        rows = elements(h, "data-toca")
+        all_link = elements(h, "data-todo")
+        if turn is not None:
+            if len(turn) <= 7:
+                problems.append(f"teToca(D) brings {len(turn)} items, and the sample leaves more than seven")
             else:
-                if len(filas) != 7:
-                    problemas.append(f"el inicio enseña {len(filas)} filas data-toca, no siete (hay {len(toca)})")
+                if len(rows) != 7:
+                    problems.append(f"home shows {len(rows)} rows data-toca, not seven (there are {len(turn)})")
                 else:
-                    for i, ((_, t), x) in enumerate(zip(filas, toca)):
+                    for i, ((_, t), x) in enumerate(zip(rows, turn)):
                         if str(x.get("texto", ""))[:25] not in t:
-                            problemas.append(f"la fila {i + 1} de «Te toca» no es la {i + 1}.ª de teToca(D) "
-                                             f"(«{str(x.get('texto'))[:40]}»): «{t[:80]}»")
+                            problems.append(f"row {i + 1} of «Te toca» is not item {i + 1} of teToca(D) "
+                                            f"(«{str(x.get('texto'))[:40]}»): «{t[:80]}»")
                             break
-                if len(todo) != 1:
-                    problemas.append(f"el inicio trae {len(todo)} elementos data-todo (tiene que traer uno)")
-                elif not re.search(r"(?<!\d)" + str(len(toca)) + r"(?!\d)", todo[0][1]):
-                    problemas.append(f"el enlace data-todo no dice el total, {len(toca)}: «{todo[0][1]}»")
-        for _, t in filas:
-            if PRECIOS_PASO in t or PRECIOS_DECIDIR in t:
-                problemas.append("una fila de «Te toca» es de ventas--precios, donde quien mira no escribe")
+                if len(all_link) != 1:
+                    problems.append(f"home has {len(all_link)} elements data-todo (it must have one)")
+                elif not re.search(r"(?<!\d)" + str(len(turn)) + r"(?!\d)", all_link[0][1]):
+                    problems.append(f"the data-todo link does not say the total, {len(turn)}: «{all_link[0][1]}»")
+        for _, t in rows:
+            if PRICES_STEP in t or PRICES_TO_DECIDE in t:
+                problems.append("a row of «Te toca» is from ventas--precios, where the viewer does not write")
         # «Por dónde empezar»
-        if ENFOQUE not in texto(seccion(h, "Por dónde empezar")):
-            problemas.append(f"«Por dónde empezar» no trae el grupo del enfoque («{ENFOQUE}»)")
-    # con ver.todo, todas las filas y sin enlace
-    h2 = html_de("paginaInicio", [D, {"todo": True, "docs": "vigentes"}], problemas)
-    if h2 is not None and toca is not None:
-        n = len(elementos(h2, "data-toca"))
-        if n != len(toca):
-            problemas.append(f"con ver.todo el inicio enseña {n} filas data-toca, no las {len(toca)}")
-        if elementos(h2, "data-todo"):
-            problemas.append("con ver.todo el inicio aún trae el enlace data-todo")
-        if PRECIOS_PASO in h2 or PRECIOS_DECIDIR in h2:
-            problemas.append("con ver.todo el inicio trae lo de ventas--precios, donde quien mira no escribe")
-    # el índice tampoco tiene pestañas ni el grupo Consulta
-    i = html_de("indice", [D, ""], problemas)
+        if FOCUS not in text_of(section(h, "Por dónde empezar")):
+            problems.append(f"«Por dónde empezar» does not bring the focus group («{FOCUS}»)")
+    # with ver.todo, every row and no link
+    h2 = html_of("paginaInicio", [D, {"todo": True, "docs": "vigentes"}], problems)
+    if h2 is not None and turn is not None:
+        n = len(elements(h2, "data-toca"))
+        if n != len(turn):
+            problems.append(f"with ver.todo home shows {n} rows data-toca, not the {len(turn)}")
+        if elements(h2, "data-todo"):
+            problems.append("with ver.todo home still has the data-todo link")
+        if PRICES_STEP in h2 or PRICES_TO_DECIDE in h2:
+            problems.append("with ver.todo home brings what is from ventas--precios, where the viewer does not write")
+    # the index has no tabs or Consulta group either
+    i = html_of("indice", [D, ""], problems)
     if i is not None:
-        sin_pestanas(problemas, "el índice", i)
-    inf.escenario("Home without tabs (esencial)", problemas)
+        no_tabs(problems, "the index", i)
+    inf.escenario("Home without tabs (esencial)", problems)
 
 
-if __name__ == "__main__":   # los otros P59_* importan de aquí lo común
-    flow.principal("P59", escenarios)
+if __name__ == "__main__":   # the other P59_* import what they share from here
+    flow.principal("P59", scenarios)

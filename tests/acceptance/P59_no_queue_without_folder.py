@@ -1,58 +1,60 @@
 #!/usr/bin/env python3
-"""P59 · Without the folder, nothing goes to the board's queue (arreglo de la revisión de F13, aprobado por Juanjo
-Jiménez-Alfaro el 3 de diciembre de 2026).
+"""P59 · Without the folder, nothing goes to the board's queue (fix from the review of F13, approved by Juanjo
+Jiménez-Alfaro on 3 December 2026).
 
 - Since P59 no opening reads the board's queue, and the sync sends every mark other than «hecho» and «fecha» to «fuera»
   and erases it. A session with no folder connected that saved a note in `cambios` would lose a decision in silence,
   against P59's scenario «No queue at opening». Without the folder, the session gives the person the text to paste in
   the next session that has the folder connected; nothing is written in the board's base.
 
-Por el texto de session/no-folder.md y conventions/SKILL.md: ninguno manda nada a `cambios` ni a la cola del tablero,
-ni cita session/queue.md, y no-folder.md dice que el texto se pega en la próxima sesión con la carpeta conectada.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P59_no_queue_without_folder.py (0 pasa, 1 falla, 2 no se montó).
+Through the text of session/no-folder.md and conventions/SKILL.md: neither sends anything to `cambios` or to the board's
+queue, nor cites session/queue.md, and no-folder.md says that the text is pasted in the next session with the folder
+connected.
+Usage, from the repository root: python3 -I tests/acceptance/P59_no_queue_without_folder.py (0 passes, 1 fails, 2 could
+not be set up).
 """
 import pathlib, re, sys
 
 sys.dont_write_bytecode = True
-AQUI = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI))
-import flow  # noqa: E402  (solo Informe, Montaje y principal)
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import flow  # noqa: E402  (only Informe, Montaje and principal)
 
-REPO = AQUI.parents[1]
+REPO = HERE.parents[1]
 SKILLS = REPO / "plugins" / "decisionbits-local" / "skills"
-SIN_CARPETA = SKILLS / "session" / "no-folder.md"
-CONVENCIONES = SKILLS / "conventions" / "SKILL.md"
-# lo que manda algo a la cola del tablero: la colección, la forma de una nota y el anexo que P59 quitó
-A_LA_COLA = [
-    (re.compile(r"`cambios`"), "la colección `cambios`"),
-    (re.compile(r"tipo:\s*\"nota\""), "una nota con tipo «nota»"),
-    (re.compile(r"\b(en|a) la cola\b|\bcola (de|del) (su |ese |este )?(tablero|proyecto)", re.I), "la cola del tablero como destino"),
-    (re.compile(r"session`?,?\s*anexo `?cola\.md|session/cola\.md"), "el anexo session/queue.md"),
+NO_FOLDER = SKILLS / "session" / "no-folder.md"
+CONVENTIONS = SKILLS / "conventions" / "SKILL.md"
+# what sends something to the board's queue: the collection, the shape of a note and the annex P59 removed
+TO_THE_QUEUE = [
+    (re.compile(r"`cambios`"), "the collection `cambios`"),
+    (re.compile(r"tipo:\s*\"nota\""), "a note with tipo «nota»"),
+    (re.compile(r"\b(en|a) la cola\b|\bcola (de|del) (su |ese |este )?(tablero|proyecto)", re.I), "the board's queue as a destination"),
+    (re.compile(r"session`?,?\s*anexo `?cola\.md|session/cola\.md"), "the annex session/queue.md"),
 ]
 
 
-def texto(p):
+def text_of(p):
     if not p.is_file():
-        raise flow.Montaje(f"no está {p.relative_to(REPO)}")
+        raise flow.Montaje(f"{p.relative_to(REPO)} is missing")
     return p.read_text(encoding="utf-8")
 
 
-def escenarios(inf):
-    problemas = []
-    for p in (SIN_CARPETA, CONVENCIONES):
-        t = texto(p)
-        for rx, que in A_LA_COLA:
+def scenarios(inf):
+    problems = []
+    for p in (NO_FOLDER, CONVENTIONS):
+        t = text_of(p)
+        for rx, what in TO_THE_QUEUE:
             for n, l in enumerate(t.splitlines(), 1):
                 m = rx.search(l)
                 if m:
-                    problemas.append(f"{p.relative_to(REPO)}, línea {n}, nombra {que}: «…{l[max(0, m.start() - 80):m.end() + 60]}…»")
+                    problems.append(f"{p.relative_to(REPO)}, line {n}, names {what}: «…{l[max(0, m.start() - 80):m.end() + 60]}…»")
                     break
-    t = texto(SIN_CARPETA)
+    t = text_of(NO_FOLDER)
     if not re.search(r"\bpeg(a|ue|ar)\b", t, re.I) or not re.search(r"carpeta conectada", t, re.I):
-        problemas.append("session/no-folder.md no dice que el texto se da para pegarlo en la próxima sesión con la "
-                         "carpeta conectada")
-    inf.escenario("Fixes of F13's review: without the folder, nothing goes to the board's queue", problemas)
+        problems.append("session/no-folder.md does not say that the text is given to paste it in the next session with the "
+                        "folder connected")
+    inf.escenario("Fixes of F13's review: without the folder, nothing goes to the board's queue", problems)
 
 
 if __name__ == "__main__":
-    flow.principal("P59", escenarios)
+    flow.principal("P59", scenarios)

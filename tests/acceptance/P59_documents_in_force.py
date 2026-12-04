@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""P59 · Documents in force first (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-12-02).
+"""P59 · Documents in force first (scenarios approved: Juanjo Jiménez-Alfaro, 2026-12-02).
 
 - Documents in force first. «Documentos» shows the documents in force first. A selector shows the drafts. Workshop
   notes appear as a number, never as a list.
 
-Por paginaProyecto(D, id, ver) y paginaArea(D, slug) del bloque «paginas» de view.html, corridos con node sobre el «D»
-de P59_home_without_tabs.py: un entregable vigente y un borrador con títulos distintos, cinco notas de taller contadas
-en que_hay.taller y una nota de taller con su título en que_hay.piezas, que no puede salir. Que el selector funcione al
-pulsarlo queda para la verificación.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P59_documents_in_force.py (0 pasa, 1 falla, 2 no se montó).
+Through paginaProyecto(D, id, ver) and paginaArea(D, slug) of the «paginas» block of view.html, run with node over the
+«D» of P59_home_without_tabs.py: one deliverable in force and one draft with different titles, five workshop notes
+counted in que_hay.taller and one workshop note with its title in que_hay.piezas, which must not show. That the selector
+works when clicked is left to the verification.
+Usage, from the repository root: python3 -I tests/acceptance/P59_documents_in_force.py (0 passes, 1 fails, 2 could not
+be set up).
 """
 import pathlib, sys
 
@@ -16,45 +17,45 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P59_home_without_tabs import *  # noqa: E402,F401,F403
 
-N_TALLER = sum(TALLER.values())
+N_WORKSHOP = sum(WORKSHOP.values())
 
 
-def escenarios(inf):
-    problemas = []
-    D = muestra()
-    for nombre, ver in (("sin ver", []), ("vigentes", [{"todo": False, "docs": "vigentes"}]),
-                        ("borradores", [{"todo": False, "docs": "borradores"}])):
-        p = html_de("paginaProyecto", [D, "ventas--cuentas"] + ver, problemas)
+def scenarios(inf):
+    problems = []
+    D = sample()
+    for name, view in (("sin ver", []), ("vigentes", [{"todo": False, "docs": "vigentes"}]),
+                       ("borradores", [{"todo": False, "docs": "borradores"}])):
+        p = html_of("paginaProyecto", [D, "ventas--cuentas"] + view, problems)
         if p is None:
             break
-        que = f"la página del proyecto ({nombre})"
-        for valor in ("vigentes", "borradores"):
-            n = sum(1 for at, _ in elementos(p, "data-docs") if at.get("data-docs") == valor)
+        what = f"the project's page ({name})"
+        for value in ("vigentes", "borradores"):
+            n = sum(1 for at, _ in elements(p, "data-docs") if at.get("data-docs") == value)
             if n != 1:
-                problemas.append(f"{que} trae {n} controles data-docs=\"{valor}\" (tiene que traer uno)")
-        docs = texto(seccion(p, "Documentos"))
-        if nombre == "borradores":
-            if BORRADOR not in docs:
-                problemas.append(f"{que}: «Documentos» no trae el borrador «{BORRADOR}»")
+                problems.append(f"{what} has {n} controls data-docs=\"{value}\" (it must have one)")
+        docs = text_of(section(p, "Documentos"))
+        if name == "borradores":
+            if DRAFT not in docs:
+                problems.append(f"{what}: «Documentos» does not bring the draft «{DRAFT}»")
         else:
-            if VIGENTE not in docs:
-                problemas.append(f"{que}: «Documentos» no trae el vigente «{VIGENTE}»")
-            if BORRADOR in texto(p):
-                problemas.append(f"{que} trae el borrador «{BORRADOR}» sin pedirlo con el selector")
-        if f"{N_TALLER} notas de trabajo" not in texto(p):
-            problemas.append(f"{que} no dice «{N_TALLER} notas de trabajo»")
-        for prohibido in (TALLER_TITULO, TALLER_ARCHIVO):
-            if prohibido in p:
-                problemas.append(f"{que} nombra una nota de taller («{prohibido}»): el taller va como número")
-    a = html_de("paginaArea", [D, "ventas"], problemas)
+            if IN_FORCE not in docs:
+                problems.append(f"{what}: «Documentos» does not bring the one in force «{IN_FORCE}»")
+            if DRAFT in text_of(p):
+                problems.append(f"{what} brings the draft «{DRAFT}» without asking for it with the selector")
+        if f"{N_WORKSHOP} notas de trabajo" not in text_of(p):
+            problems.append(f"{what} does not say «{N_WORKSHOP} notas de trabajo»")
+        for forbidden in (WORKSHOP_TITLE, WORKSHOP_FILE):
+            if forbidden in p:
+                problems.append(f"{what} names a workshop note («{forbidden}»): the workshop goes as a number")
+    a = html_of("paginaArea", [D, "ventas"], problems)
     if a is not None:
-        docs = texto(seccion(a, "Documentos"))
-        if VIGENTE not in docs:
-            problemas.append(f"la página del área ventas: «Documentos» no trae el vigente de su proyecto, «{VIGENTE}»")
-        if BORRADOR in texto(a):
-            problemas.append(f"la página del área ventas trae el borrador «{BORRADOR}»")
-    inf.escenario("Documents in force first", problemas)
+        docs = text_of(section(a, "Documentos"))
+        if IN_FORCE not in docs:
+            problems.append(f"the page of the area ventas: «Documentos» does not bring its project's document in force, «{IN_FORCE}»")
+        if DRAFT in text_of(a):
+            problems.append(f"the page of the area ventas brings the draft «{DRAFT}»")
+    inf.escenario("Documents in force first", problems)
 
 
 if __name__ == "__main__":
-    flow.principal("P59", escenarios)
+    flow.principal("P59", scenarios)

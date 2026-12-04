@@ -1,90 +1,91 @@
 #!/usr/bin/env python3
-"""P59 · No queue at opening (esencial) (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-12-02, con sus dos
-respuestas del mismo día).
+"""P59 · No queue at opening (esencial) (scenarios approved: Juanjo Jiménez-Alfaro, 2026-12-02, with his two answers
+of the same day).
 
 - (esencial) No queue at opening. The opening of a project reads no queue: `session/queue.md` leaves, along with step 4
-  of «Open the session» and step 1 of `open.py`'s RESPUESTA. Marks of the kinds that leave, already in a board's queue,
+  of «Open the session» and step 1 of `open.py`'s RESPONSE. Marks of the kinds that leave, already in a board's queue,
   are said once in the sync's final message and removed. They are never applied, and never silently lost.
-- Respuestas de Juanjo (2026-12-02): a «hecho» on a step that speaks of deciding is said once and removed, like the
+- Juanjo's answers (2026-12-02): a «hecho» on a step that speaks of deciding is said once and removed, like the
   kinds that leave; `barrido.py` is removed in P59, so no sync puts suggestions back in the queue.
 
-Por los archivos de la skill session y de la skill board, por open.py sobre una copia de tests/board/root
-(sección «=== RESPUESTA») y por apply_changes.py sobre otra copia con una cola de marcas de las clases que salen
-(lista «fuera», y los bytes de la raíz iguales antes y después). Que el mensaje final de la sincronización las nombre
-una vez lo escribe el modelo siguiendo board/queue.md y queda para la verificación.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P59_no_queue_at_opening.py (0 pasa, 1 falla, 2 no se montó).
+Through the files of the skill session and of the skill board, through open.py over a copy of tests/board/root
+(section «=== RESPONSE») and through apply_changes.py over another copy with a queue of marks of the kinds that leave
+(list «fuera», and the root's bytes the same before and after). That the sync's final message names them once is
+written by the model following board/queue.md and is left to the verification.
+Usage, from the repository root: python3 -I tests/acceptance/P59_no_queue_at_opening.py (0 passes, 1 fails, 2 could not
+be set up).
 """
 import pathlib, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from P59_only_done_and_date import *  # noqa: E402,F401,F403  (la copia de la raíz y cómo se sincroniza)
+from P59_only_done_and_date import *  # noqa: E402,F401,F403  (the copy of the root and how it is synced)
 
-QUE_SALEN = ("nota", "corregir", "prioridad", "respuesta", "propuesta", "inventada")
+KINDS_THAT_LEAVE = ("nota", "corregir", "prioridad", "respuesta", "propuesta", "inventada")
 
 
-def respuesta_de_abrir(problemas):
-    if not ABRIR.is_file():
-        raise flow.Montaje(f"no está {ABRIR}")
-    metodo = PLUGIN / "metodo.md"
-    if not metodo.is_file():
-        raise flow.Montaje(f"no está {metodo}")
-    primera = metodo.read_text(encoding="utf-8").split("\n", 1)[0]
-    raiz = raiz_copia()
-    r = subprocess.run([sys.executable, "-I", str(ABRIR), str(raiz), "ventas/cuentas", "--cuenta", CUENTA,
-                        "--plugin", primera, "--sin-fechas"], cwd=str(REPO), stdin=subprocess.DEVNULL,
+def opening_response(problems):
+    if not OPEN.is_file():
+        raise flow.Montaje(f"{OPEN} is missing")
+    method = PLUGIN / "metodo.md"
+    if not method.is_file():
+        raise flow.Montaje(f"{method} is missing")
+    first = method.read_text(encoding="utf-8").split("\n", 1)[0]
+    root = root_copy()
+    r = subprocess.run([sys.executable, "-I", str(OPEN), str(root), "ventas/cuentas", "--cuenta", ACCOUNT,
+                        "--plugin", first, "--sin-fechas"], cwd=str(REPO), stdin=subprocess.DEVNULL,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", timeout=120)
     m = re.search(r"^=== RESPONSE.*?(?=^=== |\Z)", r.stdout, re.M | re.S)
     if r.returncode != 0 or not m:
-        problemas.append(f"open.py salió con {r.returncode} o sin «=== RESPUESTA»: {(r.stdout + r.stderr).strip()[-300:]}")
+        problems.append(f"open.py exited with {r.returncode} or without «=== RESPONSE»: {(r.stdout + r.stderr).strip()[-300:]}")
         return None
     return m.group(0)
 
 
-def escenarios(inf):
-    problemas = []
-    # la sesión ya no lee la cola
-    if (SESION / "queue.md").exists():
-        problemas.append("plugins/decisionbits-local/skills/session/queue.md sigue existiendo")
-    skill = SESION / "SKILL.md"
+def scenarios(inf):
+    problems = []
+    # the session no longer reads the queue
+    if (SESSION / "queue.md").exists():
+        problems.append("plugins/decisionbits-local/skills/session/queue.md still exists")
+    skill = SESSION / "SKILL.md"
     if not skill.is_file():
-        raise flow.Montaje(f"no está {skill}")
+        raise flow.Montaje(f"{skill} is missing")
     st = skill.read_text(encoding="utf-8")
-    for frase in ("queue.md", "board's queue"):
-        if frase in st:
-            problemas.append(f"session/SKILL.md aún dice «{frase}»")
-    resp = respuesta_de_abrir(problemas)
+    for phrase in ("queue.md", "board's queue"):
+        if phrase in st:
+            problems.append(f"session/SKILL.md still says «{phrase}»")
+    resp = opening_response(problems)
     if resp is not None:
-        for palabra in ("queue", "cola", "list_artifacts", "db_query"):
-            if palabra in resp:
-                linea = next((l for l in resp.splitlines() if palabra in l), "")
-                problemas.append(f"la RESPUESTA de open.py dice «{palabra}»: «{linea.strip()[:160]}»")
+        for word in ("queue", "cola", "list_artifacts", "db_query"):
+            if word in resp:
+                line = next((l for l in resp.splitlines() if word in l), "")
+                problems.append(f"open.py's RESPONSE says «{word}»: «{line.strip()[:160]}»")
     if (BOARD / "barrido.py").exists():
-        problemas.append("plugins/decisionbits-local/skills/board/barrido.py sigue existiendo")
-    # la sincronización: las clases que salen y un «hecho» de un paso de decidir van a «fuera», sin tocar la raíz
-    raiz = raiz_copia()
-    antes = bytes_de(raiz)
-    cola = [doc(f"c-{t}", t, PASO_HECHO, nota=f"marca de la clase {t}") for t in QUE_SALEN]
-    cola.append(doc("c-hecho-decidir", "hecho", PASO_DECIDIR))
-    j = sincronizar(raiz, cola, problemas)
+        problems.append("plugins/decisionbits-local/skills/board/barrido.py still exists")
+    # the sync: the kinds that leave and a «hecho» on a step about deciding go to «fuera», without touching the root
+    root = root_copy()
+    before = bytes_of(root)
+    queue = [doc(f"c-{t}", t, STEP_DONE, note=f"marca de la clase {t}") for t in KINDS_THAT_LEAVE]
+    queue.append(doc("c-hecho-decidir", "hecho", STEP_DECIDE))
+    j = sync(root, queue, problems)
     if j is not None:
-        fuera = lista(problemas, j, "fuera")
-        for d in cola:
-            if d["id"] not in fuera:
-                problemas.append(f"la marca {d['id']} (tipo «{d['tipo']}») no está en «fuera»")
-            elif fuera.count(d["id"]) != 1:
-                problemas.append(f"la marca {d['id']} está {fuera.count(d['id'])} veces en «fuera» (va una)")
-        for clave in ("aplicados", "hechos"):
-            v = ids(j, clave) or []
-            if set(v) & {d["id"] for d in cola}:
-                problemas.append(f"«{clave}» trae marcas que salen: {v}")
-        claves_que_salen(problemas, j)
-    despues = bytes_de(raiz)
-    cambiados = sorted(k for k in set(antes) | set(despues) if antes.get(k) != despues.get(k))
-    if cambiados:
-        problemas.append(f"la sincronización de marcas que salen cambió la raíz: {cambiados[:5]}")
-    inf.escenario("No queue at opening (esencial)", problemas)
+        left_out = id_list(problems, j, "fuera")
+        for d in queue:
+            if d["id"] not in left_out:
+                problems.append(f"the mark {d['id']} (kind «{d['tipo']}») is not in «fuera»")
+            elif left_out.count(d["id"]) != 1:
+                problems.append(f"the mark {d['id']} is {left_out.count(d['id'])} times in «fuera» (once is right)")
+        for key in ("aplicados", "hechos"):
+            v = ids(j, key) or []
+            if set(v) & {d["id"] for d in queue}:
+                problems.append(f"«{key}» brings marks that leave: {v}")
+        keys_that_left(problems, j)
+    after = bytes_of(root)
+    changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+    if changed:
+        problems.append(f"the sync of marks that leave changed the root: {changed[:5]}")
+    inf.escenario("No queue at opening (esencial)", problems)
 
 
 if __name__ == "__main__":
-    flow.principal("P59", escenarios)
+    flow.principal("P59", scenarios)

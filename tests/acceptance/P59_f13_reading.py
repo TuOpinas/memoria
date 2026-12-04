@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""P59 · Fixes of Juanjo's reading of F13's candidate, the board's pages (aprobados por Juanjo Jiménez-Alfaro el
-2026-12-03, «Sí y opción A»; encargo decisionbits-product/plugin/taller/encargo-arreglos-lectura-F13.md).
+"""P59 · Fixes of Juanjo's reading of F13's candidate, the board's pages (approved by Juanjo Jiménez-Alfaro on
+2026-12-03, «Sí y opción A»; brief decisionbits-product/plugin/taller/encargo-arreglos-lectura-F13.md).
 
 - Short lists. «Lo que sigue» shows 7 tasks, «Ahora» first, the rest behind «Ver las N»; the count stays in the header.
   «Lo decidido» (area and project) shows the 5 most recent, the rest behind «Ver todas (N)»; a decision with a long
@@ -16,9 +16,10 @@
 - Layout. The space under the breadcrumb is back (20px or more), the body is limited to the design system's container
   (1180px) and the long prose to its measure (36rem).
 
-Por las funciones puras del bloque «paginas» de view.html, corridas con node sobre el «D» de P59_home_without_tabs.py
-cambiado aquí, por view.html como texto y corriendo data.py pagina en una carpeta temporal.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P59_f13_reading.py (0 pasa, 1 falla, 2 no se montó).
+Through the pure functions of the «paginas» block of view.html, run with node over the «D» of P59_home_without_tabs.py
+changed here, through view.html as text and by running data.py pagina in a temporary folder.
+Usage, from the repository root: python3 -I tests/acceptance/P59_f13_reading.py (0 passes, 1 fails, 2 could not be set
+up).
 """
 import pathlib, sys
 
@@ -26,9 +27,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P59_home_without_tabs import *  # noqa: E402,F401,F403
 
-DATOS = BOARD / "data.py"
-FUENTES = BOARD / "fonts"
-ARCHIVOS_FUENTE = {   # archivo: (familia, peso)
+DATA_PY = BOARD / "data.py"
+FONTS = BOARD / "fonts"
+FONT_FILES = {   # file: (family, weight)
     "space-grotesk-latin-700-normal.woff2": ("Space Grotesk", "700"),
     "inter-latin-400-normal.woff2": ("Inter", "400"),
     "inter-latin-500-normal.woff2": ("Inter", "500"),
@@ -36,18 +37,18 @@ ARCHIVOS_FUENTE = {   # archivo: (familia, peso)
     "jetbrains-mono-latin-400-normal.woff2": ("JetBrains Mono", "400"),
     "jetbrains-mono-latin-500-normal.woff2": ("JetBrains Mono", "500"),
 }
-AHORA = [f"Tarea de ahora {i}" for i in range(1, 7)]
-DESPUES = [f"Tarea de después {i}" for i in range(1, 7)]
+NOW = [f"Tarea de ahora {i}" for i in range(1, 7)]
+LATER = [f"Tarea de después {i}" for i in range(1, 7)]
 
 
-# ---------- el «D» de estas pruebas ----------
-def d_listas():
-    """El «D» de P59 con listas largas: cuentas con 12 tareas («Después:» arriba, «Ahora:» debajo), 8 decisiones y 9
-    documentos vigentes; ventas con 9 proyectos."""
-    D = muestra()
+# ---------- the «D» of these tests ----------
+def d_lists():
+    """P59's «D» with long lists: cuentas with 12 tasks («Después:» above, «Ahora:» below), 8 decisions and 9
+    documents in force; ventas with 9 projects."""
+    D = sample()
     p = D["proyectos"][0]
-    p["pasos"] = ([{"texto": "Después:"}] + [{"texto": t} for t in DESPUES]
-                  + [{"texto": "Ahora:"}] + [{"texto": t} for t in AHORA])
+    p["pasos"] = ([{"texto": "Después:"}] + [{"texto": t} for t in LATER]
+                  + [{"texto": "Ahora:"}] + [{"texto": t} for t in NOW])
     p["decisiones"] = [{"fecha": f"2026-11-{10 + i:02d}", "titulo": f"Decisión número {i}", "decidio": "Ana Prueba"}
                        for i in range(1, 9)]
     p["decisiones"][-1]["porque"] = ("La primera frase dice el porqué. La segunda lo explica más. La tercera cierra.")
@@ -65,210 +66,210 @@ def d_listas():
     return D
 
 
-def ver_boton(h, que):
-    """[(atributos, texto)] de los botones data-ver de h."""
-    return [(a, t) for a, t in elementos(h, "data-ver") if a.get("data-ver") == que]
+def view_buttons(h, what):
+    """[(attributes, text)] of the data-ver buttons of h."""
+    return [(a, t) for a, t in elements(h, "data-ver") if a.get("data-ver") == what]
 
 
-def lista_corta(problemas, que, h, atributo, n_vistos, total, ver, texto_boton):
-    vistos = elementos(h, atributo)
-    if len(vistos) != n_vistos:
-        problemas.append(f"{que}: {len(vistos)} elementos {atributo}, no {n_vistos}")
-    b = ver_boton(h, ver)
-    if total > n_vistos:
-        if len(b) != 1 or b[0][1] != texto_boton:
-            problemas.append(f"{que}: el botón data-ver=\"{ver}\" es {[t for _, t in b]}, no «{texto_boton}»")
+def short_list(problems, what, h, attribute, n_seen, total, view, button_text):
+    seen = elements(h, attribute)
+    if len(seen) != n_seen:
+        problems.append(f"{what}: {len(seen)} elements {attribute}, not {n_seen}")
+    b = view_buttons(h, view)
+    if total > n_seen:
+        if len(b) != 1 or b[0][1] != button_text:
+            problems.append(f"{what}: the button data-ver=\"{view}\" is {[t for _, t in b]}, not «{button_text}»")
     elif b:
-        problemas.append(f"{que}: con todo a la vista, aún trae el botón data-ver=\"{ver}\"")
-    return vistos
+        problems.append(f"{what}: with everything in view, it still has the button data-ver=\"{view}\"")
+    return seen
 
 
-def listas(problemas):
-    D = d_listas()
-    # «Lo que sigue»: 7 tareas, las de «Ahora» primero
-    h = html_de("paginaProyecto", [D, "ventas--cuentas"], problemas)
+def lists(problems):
+    D = d_lists()
+    # «Lo que sigue»: 7 tasks, those of «Ahora» first
+    h = html_of("paginaProyecto", [D, "ventas--cuentas"], problems)
     if h is not None:
-        s = seccion(h, "Lo que sigue")
-        filas = lista_corta(problemas, "«Lo que sigue» de cuentas", s, "data-paso", 7, 12, "pasos", "Ver las 12")
-        txt = [t for _, t in filas]
-        esperado = AHORA + DESPUES[:1]
-        if [any(e in t for t in txt[i:i + 1]) for i, e in enumerate(esperado)] != [True] * len(esperado):
-            problemas.append(f"«Lo que sigue» no trae primero las seis de «Ahora» y luego la primera de «Después»: {txt}")
-        st = texto(s)
+        s = section(h, "Lo que sigue")
+        rows = short_list(problems, "«Lo que sigue» of cuentas", s, "data-paso", 7, 12, "pasos", "Ver las 12")
+        txt = [t for _, t in rows]
+        expected = NOW + LATER[:1]
+        if [any(e in t for t in txt[i:i + 1]) for i, e in enumerate(expected)] != [True] * len(expected):
+            problems.append(f"«Lo que sigue» does not bring first the six of «Ahora» and then the first of «Después»: {txt}")
+        st = text_of(s)
         if "Ahora" not in st or "Después" not in st or st.find("Ahora") > st.find("Después"):
-            problemas.append("«Lo que sigue» no pone el encabezado «Ahora» antes que «Después»")
+            problems.append("«Lo que sigue» does not put the heading «Ahora» before «Después»")
         sh = re.search(r"<h3\b[^>]*>\s*Lo que sigue\s*</h3>\s*<small>(.*?)</small>", h, re.S)
-        if not sh or "12 tareas" not in texto(sh.group(1)):
-            problemas.append(f"la cabecera de «Lo que sigue» no dice «12 tareas»: {texto(sh.group(1)) if sh else 'sin <small>'}")
-        # «Lo decidido»: 5, la más reciente primero, y la de «Por qué» largo con «Ver más»
-        dec = seccion(h, "Lo decidido")
-        ds = lista_corta(problemas, "«Lo decidido» de cuentas", dec, "data-decision", 5, 8, "decisiones", "Ver todas (8)")
+        if not sh or "12 tareas" not in text_of(sh.group(1)):
+            problems.append(f"the header of «Lo que sigue» does not say «12 tareas»: {text_of(sh.group(1)) if sh else 'no <small>'}")
+        # «Lo decidido»: 5, the most recent first, and the one with a long «Por qué» with «Ver más»
+        dec = section(h, "Lo decidido")
+        ds = short_list(problems, "«Lo decidido» of cuentas", dec, "data-decision", 5, 8, "decisiones", "Ver todas (8)")
         if ds and "Decisión número 8" not in ds[0][1]:
-            problemas.append(f"«Lo decidido» no empieza por la más reciente: {ds[0][1]}")
-        if "La primera frase dice el porqué." not in texto(dec):
-            problemas.append("«Lo decidido» no trae la primera frase del porqué de la decisión larga")
+            problems.append(f"«Lo decidido» does not start with the most recent: {ds[0][1]}")
+        if "La primera frase dice el porqué." not in text_of(dec):
+            problems.append("«Lo decidido» does not bring the first sentence of the long decision's reason")
         m = re.search(r"<details\b[^>]*>\s*<summary\b[^>]*>(.*?)</summary>(.*?)</details>", dec, re.S)
-        if not m or texto(m.group(1)) != "Ver más" or "La segunda lo explica más." not in texto(m.group(2)):
-            problemas.append("la decisión de porqué largo no guarda el resto tras un «Ver más» (<details>)")
-        elif "La primera frase dice el porqué." in texto(m.group(2)):
-            problemas.append("«Ver más» repite la primera frase, que ya está a la vista")
-        # documentos
-        docs = seccion(h, "Documentos")
-        lista_corta(problemas, "«Documentos» de cuentas", docs, "data-doc", 7, 9, "docs-lista", "Ver los 9")
-    h = html_de("paginaProyecto", [D, "ventas--cuentas", {"pasos": True, "decisiones": True, "docs_todos": True}], problemas)
+        if not m or text_of(m.group(1)) != "Ver más" or "La segunda lo explica más." not in text_of(m.group(2)):
+            problems.append("the decision with a long reason does not keep the rest behind a «Ver más» (<details>)")
+        elif "La primera frase dice el porqué." in text_of(m.group(2)):
+            problems.append("«Ver más» repeats the first sentence, which is already in view")
+        # documents
+        docs = section(h, "Documentos")
+        short_list(problems, "«Documentos» of cuentas", docs, "data-doc", 7, 9, "docs-lista", "Ver los 9")
+    h = html_of("paginaProyecto", [D, "ventas--cuentas", {"pasos": True, "decisiones": True, "docs_todos": True}], problems)
     if h is not None:
-        lista_corta(problemas, "«Lo que sigue» con todo a la vista", seccion(h, "Lo que sigue"), "data-paso", 12, 12, "pasos", "")
-        lista_corta(problemas, "«Lo decidido» con todo a la vista", seccion(h, "Lo decidido"), "data-decision", 8, 8, "decisiones", "")
-        lista_corta(problemas, "«Documentos» con todo a la vista", seccion(h, "Documentos"), "data-doc", 9, 9, "docs-lista", "")
-    # el área: proyectos, lo decidido y documentos
-    h = html_de("paginaArea", [D, "ventas"], problemas)
+        short_list(problems, "«Lo que sigue» with everything in view", section(h, "Lo que sigue"), "data-paso", 12, 12, "pasos", "")
+        short_list(problems, "«Lo decidido» with everything in view", section(h, "Lo decidido"), "data-decision", 8, 8, "decisiones", "")
+        short_list(problems, "«Documentos» with everything in view", section(h, "Documentos"), "data-doc", 9, 9, "docs-lista", "")
+    # the area: projects, what was decided and documents
+    h = html_of("paginaArea", [D, "ventas"], problems)
     if h is not None:
-        lista_corta(problemas, "«Proyectos» de ventas", seccion(h, "Proyectos"), "data-proyecto", 7, 9, "proyectos", "Ver los 9")
-        lista_corta(problemas, "«Lo decidido hace poco» de ventas", seccion(h, "Lo decidido hace poco"), "data-decision", 5, 8,
-                    "decisiones", "Ver todas (8)")
-        lista_corta(problemas, "«Documentos» de ventas", seccion(h, "Documentos"), "data-doc", 7, 9, "docs-lista", "Ver los 9")
-    h = html_de("paginaArea", [D, "ventas", {"proyectos": True, "decisiones": True, "docs_todos": True}], problemas)
+        short_list(problems, "«Proyectos» of ventas", section(h, "Proyectos"), "data-proyecto", 7, 9, "proyectos", "Ver los 9")
+        short_list(problems, "«Lo decidido hace poco» of ventas", section(h, "Lo decidido hace poco"), "data-decision", 5, 8,
+                   "decisiones", "Ver todas (8)")
+        short_list(problems, "«Documentos» of ventas", section(h, "Documentos"), "data-doc", 7, 9, "docs-lista", "Ver los 9")
+    h = html_of("paginaArea", [D, "ventas", {"proyectos": True, "decisiones": True, "docs_todos": True}], problems)
     if h is not None:
-        lista_corta(problemas, "«Proyectos» de ventas con todo", seccion(h, "Proyectos"), "data-proyecto", 9, 9, "proyectos", "")
-        lista_corta(problemas, "«Lo decidido hace poco» con todo", seccion(h, "Lo decidido hace poco"), "data-decision", 8, 8, "decisiones", "")
-    # sin encabezados y con pocas: nada se corta
-    D2 = muestra()
-    h = html_de("paginaProyecto", [D2, "ventas--cuentas"], problemas)
+        short_list(problems, "«Proyectos» of ventas with everything", section(h, "Proyectos"), "data-proyecto", 9, 9, "proyectos", "")
+        short_list(problems, "«Lo decidido hace poco» with everything", section(h, "Lo decidido hace poco"), "data-decision", 8, 8, "decisiones", "")
+    # without headings and with few: nothing is cut
+    D2 = sample()
+    h = html_of("paginaProyecto", [D2, "ventas--cuentas"], problems)
     if h is not None:
         n = len([s for s in D2["proyectos"][0]["pasos"] if not str(s["texto"]).endswith(":")])
-        lista_corta(problemas, "«Lo que sigue» de la muestra", seccion(h, "Lo que sigue"), "data-paso", min(7, n), n, "pasos",
-                    f"Ver las {n}")
-    return problemas
+        short_list(problems, "«Lo que sigue» of the sample", section(h, "Lo que sigue"), "data-paso", min(7, n), n, "pasos",
+                   f"Ver las {n}")
+    return problems
 
 
-def fuentes(problemas):
-    t = pagina_texto()
-    for f, (fam, peso) in ARCHIVOS_FUENTE.items():
-        if not (FUENTES / f).is_file():
-            problemas.append(f"no está la fuente {FUENTES.relative_to(REPO)}/{f}")
-        caras = [m.group(0) for m in re.finditer(r"@font-face\s*\{[^}]*\}", t) if f in m.group(0)]
-        if len(caras) != 1:
-            problemas.append(f"view.html trae {len(caras)} @font-face con {f} (tiene que traer uno)")
+def fonts(problems):
+    t = page_text()
+    for f, (fam, weight) in FONT_FILES.items():
+        if not (FONTS / f).is_file():
+            problems.append(f"the font {FONTS.relative_to(REPO)}/{f} is missing")
+        faces = [m.group(0) for m in re.finditer(r"@font-face\s*\{[^}]*\}", t) if f in m.group(0)]
+        if len(faces) != 1:
+            problems.append(f"view.html has {len(faces)} @font-face with {f} (it must have one)")
             continue
-        c = caras[0]
+        c = faces[0]
         if not re.search(r"url\(\s*[\"']?fonts/" + re.escape(f), c):
-            problemas.append(f"el @font-face de {f} no apunta a fonts/{f} por ruta relativa")
-        if not re.search(r"font-family\s*:\s*[\"']?" + re.escape(fam), c) or not re.search(r"font-weight\s*:\s*" + peso, c):
-            problemas.append(f"el @font-face de {f} no es {fam} {peso}")
+            problems.append(f"the @font-face of {f} does not point to fonts/{f} by relative path")
+        if not re.search(r"font-family\s*:\s*[\"']?" + re.escape(fam), c) or not re.search(r"font-weight\s*:\s*" + weight, c):
+            problems.append(f"the @font-face of {f} is not {fam} {weight}")
         if not re.search(r"font-display\s*:\s*swap", c):
-            problemas.append(f"el @font-face de {f} no lleva font-display: swap")
-    lic = FUENTES / "OFL.txt"
+            problems.append(f"the @font-face of {f} does not carry font-display: swap")
+    lic = FONTS / "OFL.txt"
     if not lic.is_file() or "Open Font License" not in lic.read_text(encoding="utf-8", errors="replace"):
-        problemas.append(f"no está el aviso de la OFL junto a las fuentes ({lic.relative_to(REPO)})")
+        problems.append(f"the OFL notice is not beside the fonts ({lic.relative_to(REPO)})")
     for var, fam in (("--display", "Space Grotesk"), ("--body", "Inter"), ("--mono", "JetBrains Mono")):
         m = re.search(re.escape(var) + r"\s*:\s*([^;]+);", t)
         if not m or not m.group(1).strip().strip("\"'").startswith(fam):
-            problemas.append(f"{var} no empieza por {fam}: {m.group(1).strip() if m else 'no está'}")
+            problems.append(f"{var} does not start with {fam}: {m.group(1).strip() if m else 'it is missing'}")
     if re.search(r"url\(\s*[\"']?\s*(https?:)?//", t):
-        problemas.append("view.html carga una fuente de fuera")
-    # data.py pagina las publica junto a la página, con la versión en el nombre de su carpeta
-    if not DATOS.is_file():
-        raise flow.Montaje(f"no está {DATOS}")
+        problems.append("view.html loads a font from outside")
+    # data.py pagina publishes them beside the page, with the version in their folder's name
+    if not DATA_PY.is_file():
+        raise flow.Montaje(f"{DATA_PY} is missing")
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="aceptacion-p59-fuentes-"))
     atexit.register(shutil.rmtree, tmp, True)
-    r = subprocess.run([sys.executable, "-I", str(DATOS), "pagina", str(VISTA), str(tmp / "pagina"), "--titulo", "Tablero Prueba"],
+    r = subprocess.run([sys.executable, "-I", str(DATA_PY), "pagina", str(VIEW), str(tmp / "pagina"), "--titulo", "Tablero Prueba"],
                        cwd=str(REPO), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                        errors="replace", timeout=60)
     if r.returncode != 0:
-        problemas.append(f"data.py pagina salió con {r.returncode}: {r.stderr.strip()[-200:]}")
-        return problemas
+        problems.append(f"data.py pagina exited with {r.returncode}: {r.stderr.strip()[-200:]}")
+        return problems
     try:
-        arch = {a["as"]: a["path"] for a in json.loads(r.stdout)["archivos"]}
+        published = {a["as"]: a["path"] for a in json.loads(r.stdout)["archivos"]}
     except (ValueError, KeyError, TypeError):
-        problemas.append(f"data.py pagina no imprimió sus «archivos»: {r.stdout[:200]}")
-        return problemas
-    ver = re.search(r'const VERSION_TABLERO = "([0-9.]+)"', t).group(1)
-    css = arch.get(f"vista-{ver}.css")
-    for f in ARCHIVOS_FUENTE:
-        nombre = f"fuentes-{ver}/{f}"
-        if nombre not in arch:
-            problemas.append(f"data.py pagina no publica {nombre}: publica {sorted(arch)}")
-        elif not pathlib.Path(arch[nombre]).is_file() or pathlib.Path(arch[nombre]).read_bytes() != (FUENTES / f).read_bytes():
-            problemas.append(f"{nombre} no es la fuente del plugin")
+        problems.append(f"data.py pagina did not print its «archivos»: {r.stdout[:200]}")
+        return problems
+    view = re.search(r'const VERSION_TABLERO = "([0-9.]+)"', t).group(1)
+    css = published.get(f"vista-{view}.css")
+    for f in FONT_FILES:
+        name = f"fuentes-{view}/{f}"
+        if name not in published:
+            problems.append(f"data.py pagina does not publish {name}: it publishes {sorted(published)}")
+        elif not pathlib.Path(published[name]).is_file() or pathlib.Path(published[name]).read_bytes() != (FONTS / f).read_bytes():
+            problems.append(f"{name} is not the plugin's font")
     if css:
         c = pathlib.Path(css).read_text(encoding="utf-8")
-        if re.search(r"url\(\s*[\"']?fonts/", c) or f"fuentes-{ver}/" not in c:
-            problemas.append(f"vista-{ver}.css no apunta a las fuentes publicadas en fuentes-{ver}/")
+        if re.search(r"url\(\s*[\"']?fonts/", c) or f"fuentes-{view}/" not in c:
+            problems.append(f"vista-{view}.css does not point to the fonts published in fuentes-{view}/")
     else:
-        problemas.append(f"data.py pagina no publica vista-{ver}.css")
-    return problemas
+        problems.append(f"data.py pagina does not publish vista-{view}.css")
+    return problems
 
 
-def lateral(problemas):
-    D = muestra()
+def sidebar(problems):
+    D = sample()
     D["proyectos"][0]["ultima_sesion"] = "2026-12-01"                 # cuentas: en curso
-    D["proyectos"][2]["ultima_sesion"] = "2026-10-01"                 # soporte: parado (más de 30 días)
+    D["proyectos"][2]["ultima_sesion"] = "2026-10-01"                 # soporte: parado (more than 30 days)
     D["proyectos"].append({"id": "ventas--viejo", "area": "ventas", "slug": "viejo", "nombre": "Viejo", "cerrado": True,
                            "pasos": [], "en_corto": "2026-09-01 · Proyecto terminado.", "decisiones": [], "sesiones": [],
                            "entregables": [], "escribe": True, "desarrollo": None, "ultima_sesion": "2026-09-01"})
     D["areas"][0]["proyectos"].append("ventas--viejo")
     D["verArchivado"] = True
-    i = html_de("indice", [D, ""], problemas)
+    i = html_of("indice", [D, ""], problems)
     if i is not None:
-        puntos = {}
-        for a, t in elementos(i, "data-go"):
+        dots = {}
+        for a, t in elements(i, "data-go"):
             if a.get("data-go", "").startswith("a-") and re.search(r"\d", t):
-                problemas.append(f"el área «{t}» lleva un número en el lateral: sin cuentas por área")
+                problems.append(f"the area «{t}» carries a number in the sidebar: no counts per area")
         for m in re.finditer(r"""data-go="p-([^"]+)"(.*?)</button>""", i, re.S):
             tag = re.search(r"<[^>]*\bdata-estado-proyecto=[^>]*>", m.group(2))
             a = dict(re.findall(r'([\w-]+)="([^"]*)"', tag.group(0))) if tag else {}
             if "data-tip" not in a:
-                puntos[m.group(1)] = None
+                dots[m.group(1)] = None
                 continue
-            puntos[m.group(1)] = (a["data-estado-proyecto"], html.unescape(a["data-tip"]))
-        for pid, est in (("ventas--cuentas", "en curso"), ("ventas--precios", "en pausa"), ("operacion--soporte", "parado"),
-                         ("ventas--viejo", "cerrado")):
-            x = puntos.get(pid)
+            dots[m.group(1)] = (a["data-estado-proyecto"], html.unescape(a["data-tip"]))
+        for pid, expected_state in (("ventas--cuentas", "en curso"), ("ventas--precios", "en pausa"), ("operacion--soporte", "parado"),
+                                    ("ventas--viejo", "cerrado")):
+            x = dots.get(pid)
             if not x:
-                problemas.append(f"{pid} no lleva su punto de estado (data-estado-proyecto con data-tip) en el lateral")
-            elif x[0] != est or not x[1].lower().startswith(est):
-                problemas.append(f"el punto de {pid} dice {x}, no «{est}» con la palabra en su tooltip")
-    for sinc, esperado in (("2026-12-03T09:00:00-06:00", "hoy"), ("2026-12-02T18:00:00-06:00", "1 d"),
-                           ("2026-11-18T08:00:00-06:00", "15 d")):
-        r = correr("edadTablero", [sinc, HOY], problemas)
-        if r != esperado:
-            problemas.append(f"edadTablero({sinc!r}, {HOY!r}) da {r!r}, no {esperado!r}")
-    t = pagina_texto()
+                problems.append(f"{pid} does not carry its status dot (data-estado-proyecto with data-tip) in the sidebar")
+            elif x[0] != expected_state or not x[1].lower().startswith(expected_state):
+                problems.append(f"the dot of {pid} says {x}, not «{expected_state}» with the word in its tooltip")
+    for synced, expected in (("2026-12-03T09:00:00-06:00", "hoy"), ("2026-12-02T18:00:00-06:00", "1 d"),
+                             ("2026-11-18T08:00:00-06:00", "15 d")):
+        r = run_js("edadTablero", [synced, TODAY], problems)
+        if r != expected:
+            problems.append(f"edadTablero({synced!r}, {TODAY!r}) gives {r!r}, not {expected!r}")
+    t = page_text()
     m = re.search(r"function syncBtn\(\)\{(.*?)\n\}", t, re.S)
     if not m:
-        problemas.append("view.html no tiene syncBtn")
+        problems.append("view.html has no syncBtn")
     else:
         if "sync-ico" not in m.group(1) or "edadTablero(" not in m.group(1):
-            problemas.append("syncBtn no pinta el icono de sincronizar con la edad del tablero")
+            problems.append("syncBtn does not draw the sync icon with the board's age")
         if re.search(r"""[>?:]\s*["'`]Sincronizar["'`]""", m.group(1)):
-            problemas.append("syncBtn aún pinta el botón con la palabra «Sincronizar»")
+            problems.append("syncBtn still draws the button with the word «Sincronizar»")
     if not re.search(r"\.app\{[^}]*grid-template-columns:\s*272px", t):
-        problemas.append("el lateral no tiene el ancho de la 1.32.5 (272px)")
-    return problemas
+        problems.append("the sidebar does not have the 1.32.5 width (272px)")
+    return problems
 
 
-def maqueta(problemas):
-    t = pagina_texto()
+def layout(problems):
+    t = page_text()
     m = re.search(r"\.crumb\{[^}]*margin-bottom:\s*(\d+)px", t)
     if not m or int(m.group(1)) < 20:
-        problemas.append(f"bajo las migas quedan {m.group(1) if m else '?'}px: el espacio de la 1.32.5 es de 20px o más")
+        problems.append(f"under the breadcrumb there are {m.group(1) if m else '?'}px: the 1.32.5 space is 20px or more")
     for sel in ("main", "footer"):
         m = re.search(r"(?m)^" + sel + r"\{[^}]*max-width:\s*([0-9a-z.]+)", t)
         if not m or m.group(1) != "1180px":
-            problemas.append(f"{sel} no se limita al «container» del sistema de diseño (1180px): {m.group(1) if m else 'sin max-width'}")
+            problems.append(f"{sel} is not limited to the design system's «container» (1180px): {m.group(1) if m else 'no max-width'}")
     for sel in (".lead", ".meta"):
         m = re.search(r"(?m)^" + re.escape(sel) + r"\{[^}]*max-width:\s*([0-9a-z.]+)", t)
         if not m or m.group(1) != "36rem":
-            problemas.append(f"{sel} no se limita al «measure» del sistema de diseño (36rem)")
-    return problemas
+            problems.append(f"{sel} is not limited to the design system's «measure» (36rem)")
+    return problems
 
 
-def escenarios(inf):
-    inf.escenario("Short lists", listas([]))
-    inf.escenario("Fonts of the design system, served by the board", fuentes([]))
-    inf.escenario("Sidebar: status dots, the board's age, no counts", lateral([]))
-    inf.escenario("Breadcrumb spacing and the body's width", maqueta([]))
+def scenarios(inf):
+    inf.escenario("Short lists", lists([]))
+    inf.escenario("Fonts of the design system, served by the board", fonts([]))
+    inf.escenario("Sidebar: status dots, the board's age, no counts", sidebar([]))
+    inf.escenario("Breadcrumb spacing and the body's width", layout([]))
 
 
 if __name__ == "__main__":
-    flow.principal("P59", escenarios)
+    flow.principal("P59", scenarios)

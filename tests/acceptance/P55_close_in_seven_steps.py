@@ -1,366 +1,367 @@
 #!/usr/bin/env python3
-"""P55 · The close in seven steps, run in the container (escenarios de la pieza, fila S7 de la revisión de
-simplificación, decisiones shared-memory/plugin-memoria#2026-12-01-4 y #2026-12-01-14, del encargo de P54 y P55).
+"""P55 · The close in seven steps, run in the container (the piece's scenarios, row S7 of the simplification
+review, decisions shared-memory/plugin-memoria#2026-12-01-4 and #2026-12-01-14, from the brief of P54 and P55).
 
-- The close has seven steps. Dado `session/close.md`, Entonces «Close the session» numbers seven steps: what exists
+- The close has seven steps. Given `session/close.md`, Then «Close the session» numbers seven steps: what exists
   only in the conversation, the log entry, the decisions, the project's status and next steps, the project's line in
   area.md, the headers, and rotation; none of them is the board's queue, the loose notes, transfers between roots or the
   area's status, which is rewritten only when its responsible asks.
-- No question about loose notes. Dado a close whose «escribio» names a taller note nothing cites, Cuando it is checked
-  with --comprobar, Entonces the output has no «sin_citar».
-- One rule for complex questions. Dado `session/SKILL.md`, Entonces it says that on a complex question the session
+- No question about loose notes. Given a close whose «escribio» names a taller note nothing cites, When it is checked
+  with --comprobar, Then the output has no «sin_citar».
+- One rule for complex questions. Given `session/SKILL.md`, Then it says that on a complex question the session
   considers other areas and projects and says what it did not read.
-- One path, in the container. Dado the plugin, Entonces `session/sin-consola-sesion.md` is gone and nothing names it;
+- One path, in the container. Given the plugin, Then `session/sin-consola-sesion.md` is gone and nothing names it;
   `session/SKILL.md` and `session/close.md` open and close with device_stage_files and device_commit_files and tell
   nothing to download or run on the computer.
-- open.py does not send work to the computer. Dado a root the console does not see, Entonces open.py does not name the
-  annex that is gone; Dado a full opening over a copy with the root behind the plugin, Entonces its RESPUESTA brings the
+- open.py does not send work to the computer. Given a root the console does not see, Then open.py does not name the
+  annex that is gone; Given a full opening over a copy with the root behind the plugin, Then its RESPONSE brings the
   method up to date from the container, never by running anything on the computer.
-- The opening offers no review of permissions. Dado the administrator of a root in Google Drive, Cuando the opening
-  runs, Entonces it prints no «PERMISOS» line and asks nothing about permissions.
-- The close goes back with device_commit_files. Dado a copy with proyecto.md registered with mirror.py, Cuando close.py
-  writes over it, Entonces its «respuesta» puts the return first and `mirror.py devolver` lists the files with their
+- The opening offers no review of permissions. Given the administrator of a root in Google Drive, When the opening
+  runs, Then it prints no «PERMISOS» line and asks nothing about permissions.
+- The close goes back with device_commit_files. Given a copy with proyecto.md registered with mirror.py, When close.py
+  writes over it, Then its «respuesta» puts the return first and `mirror.py devolver` lists the files with their
   expectedMtimeMs.
 - On a copy, whether a path exists is answered by the folder's listing, never by what was copied (Juanjo,
-  2026-12-02). Dado a development project whose «Prototipos» was not copied, Cuando its folder's listing (noted with
-  `mirror.py listado`) has it, Entonces the opening does not say it is missing; Cuando the listing lacks it, Entonces it
-  says so; Cuando no listing covers it, Entonces it says it could not be checked, never that it is missing. Dado a
-  document in the copy that the listing lacks and the session did not create, Cuando the close names it in «escribio»,
-  Entonces it is refused, and one declared new with `mirror.py nuevo` is accepted. Dado the follow-up file in the
-  listing and not in the copy, Cuando `follow_up.py` runs, Entonces it stops and asks to stage it.
-- The board's mark is internal. Dado a close, Cuando close.py writes, Entonces its «respuesta» still asks to write the
+  2026-12-02). Given a development project whose «Prototipos» was not copied, When its folder's listing (noted with
+  `mirror.py listado`) has it, Then the opening does not say it is missing; When the listing lacks it, Then it
+  says so; When no listing covers it, Then it says it could not be checked, never that it is missing. Given a
+  document in the copy that the listing lacks and the session did not create, When the close names it in «escribio»,
+  Then it is refused, and one declared new with `mirror.py nuevo` is accepted. Given the follow-up file in the
+  listing and not in the copy, When `follow_up.py` runs, Then it stops and asks to stage it.
+- The board's mark is internal. Given a close, When close.py writes, Then its «respuesta» still asks to write the
   mark in the board's «cierres», and the closing box has no row about the board (Juanjo, 2026-12-02).
 
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P55_close_in_seven_steps.py (0 pasa, 1 falla, 2 no se montó).
+Usage, from the repository root: python3 -I tests/acceptance/P55_close_in_seven_steps.py (0 passes, 1 fails, 2 could not
+be set up).
 """
 import atexit, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 
 sys.dont_write_bytecode = True
-AQUI = pathlib.Path(__file__).resolve().parent
-REPO = AQUI.parents[1]
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[1]
 PLUGIN = REPO / "plugins" / "decisionbits-local"
 SKILLS = PLUGIN / "skills"
-SESION = SKILLS / "session"
-CERRAR, ABRIR, ESPEJO = SESION / "close.py", SESION / "open.py", PLUGIN / "mirror.py"
-PROYECTO = "ventas/campana"
+SESSION = SKILLS / "session"
+CLOSE, OPEN, MIRROR = SESSION / "close.py", SESSION / "open.py", PLUGIN / "mirror.py"
+PROJECT = "ventas/campana"
 ANA = "ana@muestra.mx"
-CABECERA = "---\nestado: vigente\nactualizado: 2026-11-20\n---\n"
+HEADER = "---\nestado: vigente\nactualizado: 2026-11-20\n---\n"
 DRIVE = "/Users/ana/Library/CloudStorage/GoogleDrive-ana@muestra.mx/Shared drives/Muestra"
 
 
-class Montaje(Exception):
+class SetupError(Exception):
     pass
 
 
-def raiz_nueva(metodo="# Método de trabajo · versión 1.0.0\n"):
-    for f in (CERRAR, ABRIR, ESPEJO):
+def new_root(method="# Método de trabajo · versión 1.0.0\n"):
+    for f in (CLOSE, OPEN, MIRROR):
         if not f.is_file():
-            raise Montaje(f"no está {f}")
+            raise SetupError(f"{f} is missing")
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="aceptacion-p55-"))
     atexit.register(shutil.rmtree, tmp, True)
-    raiz = tmp / "Muestra"
-    archivos = {
-        "guia.md": CABECERA + "# Muestra\n\n## Qué es\nUna organización de muestra.\n\n## Áreas\n"
+    root = tmp / "Muestra"
+    files = {
+        "guia.md": HEADER + "# Muestra\n\n## Qué es\nUna organización de muestra.\n\n## Áreas\n"
                    "| Área | Qué lleva | Responsable | Colabora | Quién lee |\n|---|---|---|---|---|\n"
                    "| ventas | Las ventas | Ana Pérez | — | todos |\n\n"
                    "## Quién responde por qué\n- Contexto común: Ana Pérez (ana@muestra.mx).\n\n"
                    "## Quién es quién\n- Ana Pérez · ana@muestra.mx\n",
-        "metodo.md": metodo,
-        "ventas/area.md": CABECERA + "# Ventas\n\n## Proyectos\n- `campana/` — la campaña de fin de año\n",
-        f"{PROYECTO}/proyecto.md": CABECERA + "# Campaña\n\n## Estatus\n2026-11-20 · **Empezada.**\n\n"
-                                   "## Objetivo\nLanzar la campaña de fin de año.\n\n## Siguientes pasos\n- Escribir el plan.\n\n"
-                                   "## Quién participa\nResponsable: Ana Pérez\n",
-        f"{PROYECTO}/sesiones.md": CABECERA + "# Sesiones\n",
-        f"{PROYECTO}/decisiones.md": CABECERA + "# Decisiones\n",
-        f"{PROYECTO}/taller/notas-sueltas.md": CABECERA + "# Notas sueltas\n\nAlgo que nadie cita.\n",
+        "metodo.md": method,
+        "ventas/area.md": HEADER + "# Ventas\n\n## Proyectos\n- `campana/` — la campaña de fin de año\n",
+        f"{PROJECT}/proyecto.md": HEADER + "# Campaña\n\n## Estatus\n2026-11-20 · **Empezada.**\n\n"
+                                  "## Objetivo\nLanzar la campaña de fin de año.\n\n## Siguientes pasos\n- Escribir el plan.\n\n"
+                                  "## Quién participa\nResponsable: Ana Pérez\n",
+        f"{PROJECT}/sesiones.md": HEADER + "# Sesiones\n",
+        f"{PROJECT}/decisiones.md": HEADER + "# Decisiones\n",
+        f"{PROJECT}/taller/notas-sueltas.md": HEADER + "# Notas sueltas\n\nAlgo que nadie cita.\n",
     }
-    for ruta, texto in archivos.items():
-        (raiz / ruta).parent.mkdir(parents=True, exist_ok=True)
-        (raiz / ruta).write_text(texto, encoding="utf-8")
-    return raiz
+    for path, text in files.items():
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(text, encoding="utf-8")
+    return root
 
 
-def corre(*args, env=None):
+def run(*args, env=None):
     r = subprocess.run([sys.executable, "-I", *map(str, args)], cwd=str(REPO), stdin=subprocess.DEVNULL,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env)
     return r.returncode, r.stdout
 
 
-def ultimo_json(out):
+def last_json(out):
     try:
         return json.loads(out.strip().splitlines()[-1])
     except (ValueError, IndexError):
         return {}
 
 
-def texto(ruta):
+def text(path):
     try:
-        return (SKILLS / ruta).read_text(encoding="utf-8")
+        return (SKILLS / path).read_text(encoding="utf-8")
     except OSError as ex:
-        raise Montaje(f"no se lee {ruta}: {ex}")
+        raise SetupError(f"{path} cannot be read: {ex}")
 
 
-def cierre(t):
-    """La parte «Close the session» de close.md (o «Cerrar sesión», la de antes), hasta la siguiente de su nivel."""
+def close_part(t):
+    """The part «Close the session» of close.md (or «Cerrar sesión», the old one), up to the next one of its level."""
     m = re.search(r"^## (Close the session|Cerrar sesi[oó]n)\b.*?(?=^## |\Z)", t, re.M | re.S)
     return m.group(0) if m else ""
 
 
-SIETE = [r"conversation|conversación", r"log|sesiones\.md", r"decision", r"status|Estatus", r"area\.md", r"header|cabecera", r"rotat"]
-FUERA = [r"queue|cola", r"loose|sueltas|sin_citar", r"transfer|traspaso", r"area's status|Estatus.{0,5}del área"]
+SEVEN = [r"conversation|conversación", r"log|sesiones\.md", r"decision", r"status|Estatus", r"area\.md", r"header|cabecera", r"rotat"]
+OUT_OF_IT = [r"queue|cola", r"loose|sueltas|sin_citar", r"transfer|traspaso", r"area's status|Estatus.{0,5}del área"]
 
 
-def siete_pasos(p):
-    c = cierre(texto("session/close.md"))
+def seven_steps(p):
+    c = close_part(text("session/close.md"))
     if not c:
-        raise Montaje("close.md no tiene la parte «Close the session»")
-    pasos = re.findall(r"^\*\*(\d+)\. ([^*]+)\*\*", c, re.M)
-    numeros = [int(n) for n, _ in pasos]
-    if numeros != list(range(1, 8)):
-        p.append(f"los pasos del cierre son {numeros}, no del 1 al 7")
+        raise SetupError("close.md has no part «Close the session»")
+    steps = re.findall(r"^\*\*(\d+)\. ([^*]+)\*\*", c, re.M)
+    numbers = [int(n) for n, _ in steps]
+    if numbers != list(range(1, 8)):
+        p.append(f"the close's steps are {numbers}, not 1 to 7")
         return
-    for i, (patron, (_, titulo)) in enumerate(zip(SIETE, pasos), 1):
-        if not re.search(patron, titulo, re.I):
-            p.append(f"el paso {i} es «{titulo}», no el que toca ({patron})")
-    for _, titulo in pasos:
-        for patron in FUERA:
-            if re.search(patron, titulo, re.I):
-                p.append(f"un paso del cierre todavía es «{titulo}»")
-    if not re.search(r"only when its responsible asks", texto("session/close.md") + texto("session/SKILL.md"), re.I):
-        p.append("ni close.md ni SKILL.md dicen que el Estatus del área se reescribe solo cuando su responsable lo pide")
+    for i, (pattern, (_, title)) in enumerate(zip(SEVEN, steps), 1):
+        if not re.search(pattern, title, re.I):
+            p.append(f"step {i} is «{title}», not the expected one ({pattern})")
+    for _, title in steps:
+        for pattern in OUT_OF_IT:
+            if re.search(pattern, title, re.I):
+                p.append(f"a step of the close is still «{title}»")
+    if not re.search(r"only when its responsible asks", text("session/close.md") + text("session/SKILL.md"), re.I):
+        p.append("neither close.md nor SKILL.md says that the area's Estatus is rewritten only when its responsible asks")
 
 
-def sin_notas_sueltas(p):
-    raiz = raiz_nueva()
-    f = raiz.parent / "cambios.json"
+def no_loose_notes(p):
+    root = new_root()
+    f = root.parent / "cambios.json"
     f.write_text(json.dumps({"sesion": "## 2026-12-01\nTema: notas.\nAvances: una nota.\nSesión de: Ana Pérez · plugin 2.0.0",
                              "escribio": ["taller/notas-sueltas.md"]}, ensure_ascii=False), encoding="utf-8")
-    rc, out = corre(CERRAR, raiz, PROYECTO, f, "--cuenta", ANA, "--cualquier-fecha", "--comprobar")
-    j = ultimo_json(out)
+    rc, out = run(CLOSE, root, PROJECT, f, "--cuenta", ANA, "--cualquier-fecha", "--comprobar")
+    j = last_json(out)
     if rc != 0 or not j.get("comprobado"):
-        p.append(f"--comprobar salió con {rc}: {out.strip()[-300:]}")
+        p.append(f"--comprobar exited with {rc}: {out.strip()[-300:]}")
     if "sin_citar" in j:
-        p.append("--comprobar todavía devuelve «sin_citar»: la pregunta por las notas sueltas sigue")
+        p.append("--comprobar still returns «sin_citar»: the question about loose notes remains")
 
 
-def regla_compleja(p):
-    if not re.search(r"complex question.{0,200}other areas and projects.{0,200}did not read", texto("session/SKILL.md"), re.I | re.S):
-        p.append("session/SKILL.md no tiene la regla: en una pregunta compleja, mirar otras áreas y proyectos y decir qué no se leyó")
+def complex_rule(p):
+    if not re.search(r"complex question.{0,200}other areas and projects.{0,200}did not read", text("session/SKILL.md"), re.I | re.S):
+        p.append("session/SKILL.md lacks the rule: on a complex question, look at other areas and projects and say what was not read")
 
 
-def un_camino(p):
-    if (SESION / "sin-consola-sesion.md").exists():
-        p.append("session/sin-consola-sesion.md sigue existiendo")
+def one_path(p):
+    if (SESSION / "sin-consola-sesion.md").exists():
+        p.append("session/sin-consola-sesion.md still exists")
     for f in PLUGIN.rglob("*"):
         if f.is_file() and f.suffix in (".md", ".py", ".sh", ".json", ".html") and "sin-consola-sesion" in f.read_text(encoding="utf-8", errors="replace"):
-            p.append(f"{f.relative_to(PLUGIN)} todavía nombra sin-consola-sesion.md")
-    skill, cerrar_md = texto("session/SKILL.md"), texto("session/close.md")
-    for nombre, t in (("SKILL.md", skill), ("close.md", cerrar_md)):
+            p.append(f"{f.relative_to(PLUGIN)} still names sin-consola-sesion.md")
+    skill, close_md = text("session/SKILL.md"), text("session/close.md")
+    for name, t in (("SKILL.md", skill), ("close.md", close_md)):
         if "device_bash" in t or "DESCARGA" in t or "DOWNLOAD" in t or "$HOME/memoria" in t:
-            p.append(f"session/{nombre} todavía manda descargar o correr algo en la computadora (device_bash, DESCARGA o $HOME/memoria)")
+            p.append(f"session/{name} still tells to download or run something on the computer (device_bash, DESCARGA or $HOME/memoria)")
     if "device_stage_files" not in skill:
-        p.append("session/SKILL.md no abre trayendo la copia con device_stage_files")
-    if "device_commit_files" not in cerrar_md or "mirror.py devolver" not in cerrar_md:
-        p.append("session/close.md no devuelve lo escrito con mirror.py devolver y device_commit_files")
+        p.append("session/SKILL.md does not open by bringing the copy with device_stage_files")
+    if "device_commit_files" not in close_md or "mirror.py devolver" not in close_md:
+        p.append("session/close.md does not return what was written with mirror.py devolver and device_commit_files")
 
 
-def abrir_sin_computadora(p):
-    raiz = raiz_nueva()
-    rc, out = corre(ABRIR, "/no/existe/Muestra", PROYECTO, "--cuenta", ANA)
+def open_without_computer(p):
+    root = new_root()
+    rc, out = run(OPEN, "/no/existe/Muestra", PROJECT, "--cuenta", ANA)
     if "sin-consola-sesion" in out:
-        p.append("con una raíz que la consola no ve, open.py todavía nombra sin-consola-sesion.md")
-    salidas = raiz.parent / "salidas"
-    salidas.mkdir()
-    env = dict(os.environ, MEMORIA_SALIDAS=str(salidas))
-    linea = (PLUGIN / "metodo.md").read_text(encoding="utf-8").split("\n", 1)[0]
-    rc, out = corre(ABRIR, raiz, PROYECTO, "--cuenta", ANA, "--plugin", linea, "--sin-fechas", "--origen", DRIVE, env=env)
+        p.append("with a root the console does not see, open.py still names sin-consola-sesion.md")
+    outputs = root.parent / "salidas"
+    outputs.mkdir()
+    env = dict(os.environ, MEMORIA_SALIDAS=str(outputs))
+    line = (PLUGIN / "metodo.md").read_text(encoding="utf-8").split("\n", 1)[0]
+    rc, out = run(OPEN, root, PROJECT, "--cuenta", ANA, "--plugin", line, "--sin-fechas", "--origen", DRIVE, env=env)
     resp = out.split("RESPONSE", 1)[-1]
     if rc != 0:
-        p.append(f"la apertura completa sobre una copia salió con {rc}: {out.strip()[-300:]}")
+        p.append(f"the full opening over a copy exited with {rc}: {out.strip()[-300:]}")
     if "device_commit_files" not in resp:
-        p.append("con la raíz atrasada, la RESPUESTA de la apertura completa no pone al día el método con device_commit_files")
+        p.append("with the root behind, the RESPONSE of the full opening does not bring the method up to date with device_commit_files")
     if re.search(r"device_bash|\$HOME/memoria|DESCARGA|DOWNLOAD", resp):
-        p.append("la RESPUESTA de la apertura completa manda algo a la computadora")
+        p.append("the RESPONSE of the full opening sends something to the computer")
 
 
-def sin_permisos(p):
-    raiz = raiz_nueva()
-    rc, out = corre(ABRIR, raiz, PROYECTO, "--cuenta", ANA, "--origen", DRIVE)
+def no_permissions(p):
+    root = new_root()
+    rc, out = run(OPEN, root, PROJECT, "--cuenta", ANA, "--origen", DRIVE)
     if rc != 0:
-        p.append(f"open.py salió con {rc}: {out.strip()[-300:]}")
-    if "PERMISOS:" in out:
-        p.append("la apertura todavía imprime la línea PERMISOS al administrador de una raíz en Drive")
+        p.append(f"open.py exited with {rc}: {out.strip()[-300:]}")
+    if "PERMISOS:" in out or "PERMISSIONS:" in out:
+        p.append("the opening still prints the PERMISSIONS (PERMISOS) line to the administrator of a root in Drive")
     if re.search(r"Reviso ahora los permisos|Permisos de Drive", out):
-        p.append("la apertura todavía ofrece revisar los permisos")
+        p.append("the opening still offers to review the permissions")
 
 
-def devuelve(p):
-    raiz = raiz_nueva()
-    copia = raiz.parent / "copia" / "Muestra"
-    shutil.copytree(raiz, copia)
-    salidas = raiz.parent / "salidas"
-    salidas.mkdir()
-    rels = [f"{PROYECTO}/{n}" for n in ("proyecto.md", "sesiones.md")]
+def goes_back(p):
+    root = new_root()
+    copy = root.parent / "copia" / "Muestra"
+    shutil.copytree(root, copy)
+    outputs = root.parent / "salidas"
+    outputs.mkdir()
+    rels = [f"{PROJECT}/{n}" for n in ("proyecto.md", "sesiones.md")]
     args = []
     for r_ in rels:
-        args += [r_, "1764000000000", str((copia / r_).stat().st_size)]
-    rc, out = corre(ESPEJO, "registrar", copia, *args)
+        args += [r_, "1764000000000", str((copy / r_).stat().st_size)]
+    rc, out = run(MIRROR, "registrar", copy, *args)
     if rc != 0:
-        raise Montaje(f"mirror.py registrar salió con {rc}: {out.strip()[-200:]}")
-    f = raiz.parent / "cambios.json"
+        raise SetupError(f"mirror.py registrar exited with {rc}: {out.strip()[-200:]}")
+    f = root.parent / "cambios.json"
     f.write_text(json.dumps({"sesion": "## 2026-12-01\nTema: el plan.\nAvances: escrito.\nSesión de: Ana Pérez · plugin 2.0.0",
                              "proyecto": {"estatus": "2026-12-01 · **El plan está escrito.**"}}, ensure_ascii=False), encoding="utf-8")
-    rc, out = corre(CERRAR, copia, PROYECTO, f, "--cuenta", ANA, "--cualquier-fecha", "--sin-fechas", "--abierto", "2026-12-01T09:00:00-06:00")
-    j = ultimo_json(out)
+    rc, out = run(CLOSE, copy, PROJECT, f, "--cuenta", ANA, "--cualquier-fecha", "--sin-fechas", "--abierto", "2026-12-01T09:00:00-06:00")
+    j = last_json(out)
     if rc != 0:
-        p.append(f"close.py sobre la copia salió con {rc}: {out.strip()[-300:]}")
+        p.append(f"close.py over the copy exited with {rc}: {out.strip()[-300:]}")
         return
     resp = j.get("respuesta") or []
-    primero = resp[0] if isinstance(resp, list) and resp else str(resp)
-    if "devolver" not in str(primero) or "device_commit_files" not in str(primero):
-        p.append(f"la «respuesta» de close.py no pone primero la devolución con device_commit_files: «{str(primero)[:200]}»")
-    # revisión de F12: un reintento por mtime-drift nunca repite el Estatus de antes sobre un archivo vivo
-    if "never with the old status" not in str(primero):
-        p.append(f"la devolución no dice que un reintento por mtime-drift nunca repite el Estatus de antes: «{str(primero)[:300]}»")
-    rc, out = corre(ESPEJO, "devolver", copia, DRIVE, "--salidas", salidas)
+    first = resp[0] if isinstance(resp, list) and resp else str(resp)
+    if "devolver" not in str(first) or "device_commit_files" not in str(first):
+        p.append(f"close.py's «respuesta» does not put the return with device_commit_files first: «{str(first)[:200]}»")
+    # review of F12: a retry after mtime-drift never repeats the old Estatus over a live file
+    if "never with the old status" not in str(first):
+        p.append(f"the return does not say that a retry after mtime-drift never repeats the old Estatus: «{str(first)[:300]}»")
+    rc, out = run(MIRROR, "devolver", copy, DRIVE, "--salidas", outputs)
     try:
         d = json.loads(out)
     except ValueError:
-        p.append(f"mirror.py devolver no dio JSON: {out.strip()[-200:]}")
+        p.append(f"mirror.py devolver did not give JSON: {out.strip()[-200:]}")
         return
-    entradas = [e for lote in d.get("lotes") or [] for e in lote]
-    devueltos = {e.get("devicePath", "").replace(DRIVE + "/", ""): e for e in entradas}
+    entries = [e for batch in d.get("lotes") or [] for e in batch]
+    returned = {e.get("devicePath", "").replace(DRIVE + "/", ""): e for e in entries}
     for r_ in rels:
-        e = devueltos.get(r_)
+        e = returned.get(r_)
         if not e:
-            p.append(f"mirror.py devolver no devuelve {r_}")
+            p.append(f"mirror.py devolver does not return {r_}")
         elif "expectedMtimeMs" not in e:
-            p.append(f"{r_} se devuelve sin expectedMtimeMs: pisaría lo que otro escribió")
+            p.append(f"{r_} is returned without expectedMtimeMs: it would overwrite what someone else wrote")
 
 
-SEGUIMIENTO = PLUGIN / "skills" / "development" / "follow_up.py"
-DESARROLLO = ("\n## Desarrollo\nRepositorios: muestra/campana\n\nDiseño: ventas/campana/entregables/diseno.md\n\n"
-              "Prototipos: ventas/campana/entregables/proto.html\n\nPlan: ventas/campana/entregables/plan.md\n\n"
-              "Seguimiento: ventas/campana/entregables/seguimiento.md\n\n"
-              "Acepta: Ana Pérez (ana@muestra.mx)\n\nConstruye: Ana Pérez (ana@muestra.mx)\n")
+FOLLOW_UP = PLUGIN / "skills" / "development" / "follow_up.py"
+DEVELOPMENT = ("\n## Desarrollo\nRepositorios: muestra/campana\n\nDiseño: ventas/campana/entregables/diseno.md\n\n"
+               "Prototipos: ventas/campana/entregables/proto.html\n\nPlan: ventas/campana/entregables/plan.md\n\n"
+               "Seguimiento: ventas/campana/entregables/seguimiento.md\n\n"
+               "Acepta: Ana Pérez (ana@muestra.mx)\n\nConstruye: Ana Pérez (ana@muestra.mx)\n")
 
 
-def copia_de_desarrollo():
-    """Una raíz con un proyecto de desarrollo y su copia, sin proto.html ni seguimiento.md, como la deja una apertura."""
-    raiz = raiz_nueva()
-    pm = raiz / PROYECTO / "proyecto.md"
-    pm.write_text(pm.read_text(encoding="utf-8") + DESARROLLO, encoding="utf-8")
+def development_copy():
+    """A root with a development project and its copy, without proto.html or seguimiento.md, as an opening leaves it."""
+    root = new_root()
+    pm = root / PROJECT / "proyecto.md"
+    pm.write_text(pm.read_text(encoding="utf-8") + DEVELOPMENT, encoding="utf-8")
     for n, txt in (("diseno.md", "# Diseño\n"), ("proto.html", "<html></html>\n"), ("seguimiento.md", "# Seguimiento\n"),
                    ("plan.md", "# Plan\n\n## Piezas\n\n| Pieza | Qué entrega |\n|---|---|\n| P1 · Algo | algo |\n")):
-        (raiz / PROYECTO / "entregables" / n).parent.mkdir(parents=True, exist_ok=True)
-        (raiz / PROYECTO / "entregables" / n).write_text(CABECERA + txt, encoding="utf-8")
-    copia = raiz.parent / "copia" / "Muestra"
-    shutil.copytree(raiz, copia)
+        (root / PROJECT / "entregables" / n).parent.mkdir(parents=True, exist_ok=True)
+        (root / PROJECT / "entregables" / n).write_text(HEADER + txt, encoding="utf-8")
+    copy = root.parent / "copia" / "Muestra"
+    shutil.copytree(root, copy)
     for n in ("proto.html", "seguimiento.md"):
-        (copia / PROYECTO / "entregables" / n).unlink()
-    return raiz, copia
+        (copy / PROJECT / "entregables" / n).unlink()
+    return root, copy
 
 
-def listar(raiz, copia, carpeta, quitar=()):
-    """El device_list_dir recursivo de una carpeta de la raíz, sin las rutas de «quitar», apuntado en la copia."""
-    entradas = [{"name": f.relative_to(raiz / carpeta).as_posix(), "type": "file", "mtimeMs": 1764000000000}
-                for f in sorted((raiz / carpeta).rglob("*")) if f.is_file()
-                and f.relative_to(raiz).as_posix() not in quitar]
-    archivo = copia.parent / f"listado-{carpeta.replace('/', '-')}.json"
-    archivo.write_text(json.dumps({"entries": entradas}), encoding="utf-8")
-    rc, out = corre(ESPEJO, "listado", copia, carpeta, archivo)
+def list_folder(root, copy, folder, remove=()):
+    """The recursive device_list_dir of a folder of the root, without the paths in «remove», noted in the copy."""
+    entries = [{"name": f.relative_to(root / folder).as_posix(), "type": "file", "mtimeMs": 1764000000000}
+               for f in sorted((root / folder).rglob("*")) if f.is_file()
+               and f.relative_to(root).as_posix() not in remove]
+    listing = copy.parent / f"listado-{folder.replace('/', '-')}.json"
+    listing.write_text(json.dumps({"entries": entries}), encoding="utf-8")
+    rc, out = run(MIRROR, "listado", copy, folder, listing)
     if rc != 0:
-        raise Montaje(f"mirror.py listado salió con {rc}: {out.strip()[-200:]}")
+        raise SetupError(f"mirror.py listado exited with {rc}: {out.strip()[-200:]}")
 
 
-def abrir_copia(copia):
-    rc, out = corre(ABRIR, copia, PROYECTO, "--cuenta", ANA, "--sin-fechas")
-    avisos = [l for l in out.split("\n") if "Desarrollo:" in l]
-    return rc, out, " ".join(avisos)
+def open_copy(copy):
+    rc, out = run(OPEN, copy, PROJECT, "--cuenta", ANA, "--sin-fechas")
+    warnings = [l for l in out.split("\n") if "Desarrollo:" in l]
+    return rc, out, " ".join(warnings)
 
 
-def existe_por_el_listado(p):
-    raiz, copia = copia_de_desarrollo()
-    rc, out, av = abrir_copia(copia)
-    if "proto.html" in av and "no existe" in av:
-        p.append(f"sin listado, la apertura da por que no existe lo que no se copió: «{av[:200]}»")
-    elif "proto.html" not in av:
-        p.append(f"sin listado, la apertura no dice que no pudo comprobar el prototipo: «{av[:200]}»")
-    listar(raiz, copia, PROYECTO)
-    rc, out, av = abrir_copia(copia)
+def exists_by_the_listing(p):
+    root, copy = development_copy()
+    rc, out, w = open_copy(copy)
+    if "proto.html" in w and "no existe" in w:
+        p.append(f"without a listing, the opening takes what was not copied as missing: «{w[:200]}»")
+    elif "proto.html" not in w:
+        p.append(f"without a listing, the opening does not say it could not check the prototype: «{w[:200]}»")
+    list_folder(root, copy, PROJECT)
+    rc, out, w = open_copy(copy)
     if rc != 0:
-        p.append(f"open.py salió con {rc}: {out.strip()[-200:]}")
-    if "proto.html" in av:
-        p.append(f"con el listado que lo trae, la apertura todavía avisa del prototipo: «{av[:200]}»")
-    listar(raiz, copia, PROYECTO, quitar={f"{PROYECTO}/entregables/proto.html"})
-    rc, out, av = abrir_copia(copia)
-    if not ("proto.html" in av and "no existe" in av):
-        p.append(f"con un listado sin el prototipo, la apertura no dice que no existe: «{av[:200]}»")
-    # el cierre: un documento que está en la copia y no en la carpeta no se da por escrito; uno nuevo, sí
-    (copia / PROYECTO / "taller").mkdir(parents=True, exist_ok=True)
-    (copia / PROYECTO / "taller" / "solo-en-la-copia.md").write_text(CABECERA + "# x\n", encoding="utf-8")
-    f = copia.parent / "cambios.json"
+        p.append(f"open.py exited with {rc}: {out.strip()[-200:]}")
+    if "proto.html" in w:
+        p.append(f"with the listing that has it, the opening still warns about the prototype: «{w[:200]}»")
+    list_folder(root, copy, PROJECT, remove={f"{PROJECT}/entregables/proto.html"})
+    rc, out, w = open_copy(copy)
+    if not ("proto.html" in w and "no existe" in w):
+        p.append(f"with a listing without the prototype, the opening does not say it is missing: «{w[:200]}»")
+    # the close: a document that is in the copy and not in the folder is not taken as written; a new one is
+    (copy / PROJECT / "taller").mkdir(parents=True, exist_ok=True)
+    (copy / PROJECT / "taller" / "solo-en-la-copia.md").write_text(HEADER + "# x\n", encoding="utf-8")
+    f = copy.parent / "cambios.json"
     f.write_text(json.dumps({"sesion": "## 2026-12-01\nTema: x.\nAvances: y.\nSesión de: Ana Pérez · plugin 2.0.0",
                              "escribio": ["taller/solo-en-la-copia.md"]}, ensure_ascii=False), encoding="utf-8")
-    rc, out = corre(CERRAR, copia, PROYECTO, f, "--cuenta", ANA, "--cualquier-fecha", "--sin-fechas", "--comprobar")
-    if rc != 1 or "solo-en-la-copia.md" not in (ultimo_json(out).get("error") or ""):
-        p.append(f"el cierre da por existente un documento que solo está en la copia: código {rc}, {out.strip()[-200:]}")
-    corre(ESPEJO, "nuevo", copia, f"{PROYECTO}/taller/solo-en-la-copia.md")
-    rc, out = corre(CERRAR, copia, PROYECTO, f, "--cuenta", ANA, "--cualquier-fecha", "--sin-fechas", "--comprobar")
+    rc, out = run(CLOSE, copy, PROJECT, f, "--cuenta", ANA, "--cualquier-fecha", "--sin-fechas", "--comprobar")
+    if rc != 1 or "solo-en-la-copia.md" not in (last_json(out).get("error") or ""):
+        p.append(f"the close takes as existing a document that is only in the copy: code {rc}, {out.strip()[-200:]}")
+    run(MIRROR, "nuevo", copy, f"{PROJECT}/taller/solo-en-la-copia.md")
+    rc, out = run(CLOSE, copy, PROJECT, f, "--cuenta", ANA, "--cualquier-fecha", "--sin-fechas", "--comprobar")
     if rc != 0:
-        p.append(f"el cierre rechaza un documento declarado nuevo: código {rc}, {out.strip()[-200:]}")
-    # el seguimiento: el archivo existe en la carpeta y no en la copia
-    rc, out = corre(SEGUIMIENTO, copia, PROYECTO, "--json")
+        p.append(f"the close refuses a document declared new: code {rc}, {out.strip()[-200:]}")
+    # the follow-up: the file exists in the folder and not in the copy
+    rc, out = run(FOLLOW_UP, copy, PROJECT, "--json")
     if rc != 2 or "seguimiento.md" not in out or "device_stage_files" not in out:
-        p.append(f"el seguimiento no pide traer el archivo que existe en la carpeta y no en la copia: código {rc}, {out.strip()[-200:]}")
+        p.append(f"the follow-up does not ask to bring the file that exists in the folder and not in the copy: code {rc}, {out.strip()[-200:]}")
 
 
-def marca_interna(p):
-    raiz = raiz_nueva()
-    f = raiz.parent / "cambios.json"
+def internal_mark(p):
+    root = new_root()
+    f = root.parent / "cambios.json"
     f.write_text(json.dumps({"sesion": "## 2026-12-01\nTema: el plan.\nAvances: escrito.\nSesión de: Ana Pérez · plugin 2.0.0"},
                             ensure_ascii=False), encoding="utf-8")
-    rc, out = corre(CERRAR, raiz, PROYECTO, f, "--cuenta", ANA, "--cualquier-fecha")
-    resp = " ".join(ultimo_json(out).get("respuesta") or [])
+    rc, out = run(CLOSE, root, PROJECT, f, "--cuenta", ANA, "--cualquier-fecha")
+    resp = " ".join(last_json(out).get("respuesta") or [])
     if rc != 0:
-        p.append(f"close.py salió con {rc}: {out.strip()[-300:]}")
+        p.append(f"close.py exited with {rc}: {out.strip()[-300:]}")
     if "cierres/" not in resp or "db_write" not in resp:
-        p.append("la «respuesta» ya no pide escribir la marca en «cierres» del tablero")
+        p.append("the «respuesta» no longer asks to write the mark in the board's «cierres»")
     if "Tablero:" in resp:
-        p.append("el recuadro del cierre todavía lleva una fila «Tablero: …»")
-    if not re.search(r"Tablero: avisado", texto("session/close.md")) is None:
-        p.append("close.md todavía enseña la fila «Tablero: avisado»")
+        p.append("the closing box still has a row «Tablero: …»")
+    if not re.search(r"Tablero: avisado", text("session/close.md")) is None:
+        p.append("close.md still shows the row «Tablero: avisado»")
 
 
-CASOS = [
-    ("El cierre tiene siete pasos", siete_pasos),
-    ("Sin pregunta por las notas sueltas", sin_notas_sueltas),
-    ("Una regla para las preguntas complejas", regla_compleja),
-    ("Un solo camino, en el contenedor", un_camino),
-    ("open.py no manda trabajo a la computadora", abrir_sin_computadora),
-    ("La apertura no ofrece revisar los permisos", sin_permisos),
-    ("El cierre vuelve con device_commit_files", devuelve),
-    ("La marca del tablero es interna", marca_interna),
-    ("Sobre una copia, existe lo que dice el listado", existe_por_el_listado),
+CASES = [
+    ("The close has seven steps", seven_steps),
+    ("No question about loose notes", no_loose_notes),
+    ("One rule for complex questions", complex_rule),
+    ("One path, in the container", one_path),
+    ("open.py does not send work to the computer", open_without_computer),
+    ("The opening offers no review of permissions", no_permissions),
+    ("The close goes back with device_commit_files", goes_back),
+    ("The board's mark is internal", internal_mark),
+    ("On a copy, what exists is what the listing says", exists_by_the_listing),
 ]
 
 
 def main():
-    fallos = 0
+    failures = 0
     try:
-        for titulo, caso in CASOS:
-            problemas = []
-            caso(problemas)
-            print(("PASA  " if not problemas else "FALLA ") + titulo)
-            for x in problemas:
+        for title, case in CASES:
+            problems = []
+            case(problems)
+            print(("PASA  " if not problems else "FALLA ") + title)
+            for x in problems:
                 print("      " + x)
-            fallos += bool(problemas)
-    except Montaje as ex:
+            failures += bool(problems)
+    except SetupError as ex:
         print(f"No se montó: {ex}")
         print("RESULTADO: no corrió")
         return 2
-    print("RESULTADO: " + ("pasa" if not fallos else "falla"))
-    return 1 if fallos else 0
+    print("RESULTADO: " + ("pasa" if not failures else "falla"))
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

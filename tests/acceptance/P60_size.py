@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""P60 · Size (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-12-02, en la conversación: «Si», con su sí a tomar la
-ruta de cada línea de permisos de su «de quién»: un cambio de un área copia «revisa los permisos de <área>», uno de la raíz
-copia «revisa los permisos»).
+"""P60 · Size (scenarios approved: Juanjo Jiménez-Alfaro, 2026-12-02, in the conversation: «Si», with his yes to take
+the path of each permissions line from its «de quién»: a change of an area copies «revisa los permisos de <área>», one
+of the root copies «revisa los permisos»).
 
 - Size. view.html and build_view.py stay under 256 KiB each.
 
-Por el tamaño en bytes de los dos archivos: cada uno por debajo de 262144. Hoy ya pasa (lo dice RESUMEN.md): guarda que
-lo que añade P60 no los lleve por encima.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P60_size.py (0 pasa, 1 falla, 2 no se montó).
+Through the size in bytes of the two files: each under 262144. It already passes today (RESUMEN.md says so): it guards
+that what P60 adds does not take them above it.
+Usage, from the repository root: python3 -I tests/acceptance/P60_size.py (0 passes, 1 fails, 2 could not be set up).
 """
 import pathlib, sys
 
@@ -15,19 +15,19 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P59_home_without_tabs import *  # noqa: E402,F401,F403
 
-LIMITE = 256 * 1024
+LIMIT = 256 * 1024
 
 
-def escenarios(inf):
-    problemas = []
-    for f in (VISTA, GENERADOR):
+def scenarios(inf):
+    problems = []
+    for f in (VIEW, GENERATOR):
         if not f.is_file():
-            raise flow.Montaje(f"no está {f}")
+            raise flow.Montaje(f"{f} is missing")
         n = f.stat().st_size
-        if n >= LIMITE:
-            problemas.append(f"{f.relative_to(REPO)} pesa {n} bytes, {n - LIMITE} más que 256 KiB ({LIMITE}): tiene que quedar por debajo")
-    inf.escenario("Size", problemas)
+        if n >= LIMIT:
+            problems.append(f"{f.relative_to(REPO)} weighs {n} bytes, {n - LIMIT} more than 256 KiB ({LIMIT}): it must stay under it")
+    inf.escenario("Size", problems)
 
 
 if __name__ == "__main__":
-    flow.principal("P60", escenarios)
+    flow.principal("P60", scenarios)

@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
-"""P61 · No state on the drawings (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-12-02).
+"""P61 · No state on the drawings (scenarios approved: Juanjo Jiménez-Alfaro, 2026-12-02).
 
 - No state on the drawings. The boxes of those pages carry no state mark, and the pages load nothing from third parties.
 
-Por las dos páginas que escribe drawings.py sobre la raíz de muestra de P05_readers.py, con las tablas técnicas en
-arquitectura.md y su columna «Pieza» apuntando a piezas que el seguimiento de la muestra da como «unida» y «en curso»:
-sus datos (el JSON de <script type="application/json" id="datos">) y el archivo como texto. Que el dibujo se vea sin
-marcas queda para la verificación: lo dice RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P61_drawings_without_state.py (0 pasa, 1 falla, 2 no se montó).
+Through the two pages drawings.py writes over the sample root of P05_readers.py, with the technical tables in
+arquitectura.md and their column «Pieza» pointing to pieces that the sample's follow-up gives as «unida» and «en curso»:
+their data (the JSON of <script type="application/json" id="datos">) and the file as text. That the drawing looks
+without marks is left to the verification: RESUMEN.md says so.
+Usage, from the repository root: python3 -I tests/acceptance/P61_drawings_without_state.py (0 passes, 1 fails, 2 could
+not be set up).
 """
 import pathlib, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from P61_page_top_to_bottom import *  # noqa: E402,F401,F403  (lo común de P61)
-from P61_drawings_as_pages import datos_embebidos  # noqa: E402
+from P61_page_top_to_bottom import *  # noqa: E402,F401,F403  (what P61 shares)
+from P61_drawings_as_pages import embedded_data  # noqa: E402
 import re  # noqa: E402
 
-# Las tablas técnicas de la muestra con la columna «Pieza» de la plantilla de arquitectura.md: P01 está «unida» y P02
-# «en curso» en el último seguimiento de la muestra
-TABLAS_CON_PIEZA = '''## Componentes
+# The sample's technical tables with the column «Pieza» of the arquitectura.md template: P01 is «unida» and P02
+# «en curso» in the sample's last follow-up
+TABLES_WITH_PIECE = '''## Componentes
 | Componente | Qué hace | Dónde vive | Conecta con | Pieza |
 |---|---|---|---|---|
 | Tienda web | La página donde el cliente pide | muestra/portal:web | API | P01 |
@@ -48,62 +49,62 @@ TABLAS_CON_PIEZA = '''## Componentes
 | Base de datos | guarda | Guarda clientes, pedidos y productos | Nube | muestra | Prod | | P02 |
 | Dominio | externo | La dirección de la tienda | Registrador | muestra | Prod | Servidor web | base |
 '''
-CLASES_ESTADO = ("s-hecha", "s-en_curso", "s-pendiente")
-PALABRAS_ESTADO = ("unida", "en curso")   # añadido: los estados del seguimiento de la muestra
-DE_FUERA = [("src=\"http", r"""\bsrc\s*=\s*["']?\s*https?:"""), ("src=\"//", r"""\bsrc\s*=\s*["']?\s*//"""),
-            ("<link href=\"http", r"""<link\b[^>]*\bhref\s*=\s*["']?\s*(https?:|//)"""), ("@import", r"@import\b"),
-            ("url(http", r"""url\(\s*["']?\s*(https?:|//)"""), ("fetch(", r"\bfetch\s*\("),
-            ("XMLHttpRequest", r"XMLHttpRequest"), ("import(", r"(?<![\w.$])import\s*\(")]
+STATE_CLASSES = ("s-hecha", "s-en_curso", "s-pendiente")
+STATE_WORDS = ("unida", "en curso")   # added: the states of the sample's follow-up
+FROM_OUTSIDE = [("src=\"http", r"""\bsrc\s*=\s*["']?\s*https?:"""), ("src=\"//", r"""\bsrc\s*=\s*["']?\s*//"""),
+                ("<link href=\"http", r"""<link\b[^>]*\bhref\s*=\s*["']?\s*(https?:|//)"""), ("@import", r"@import\b"),
+                ("url(http", r"""url\(\s*["']?\s*(https?:|//)"""), ("fetch(", r"\bfetch\s*\("),
+                ("XMLHttpRequest", r"XMLHttpRequest"), ("import(", r"(?<![\w.$])import\s*\(")]
 
 
-def claves_estado(x, camino="datos"):
-    """Los caminos de las claves «estado» que haya en x."""
+def state_keys(x, trail="datos"):
+    """The paths of the keys «estado» there are in x."""
     out = []
     if isinstance(x, dict):
         for k, v in x.items():
             if k == "estado":
-                out.append(f"{camino}.{k}")
-            out += claves_estado(v, f"{camino}.{k}")
+                out.append(f"{trail}.{k}")
+            out += state_keys(v, f"{trail}.{k}")
     elif isinstance(x, list):
         for i, v in enumerate(x):
-            out += claves_estado(v, f"{camino}[{i}]")
+            out += state_keys(v, f"{trail}[{i}]")
     return out
 
 
-def escenarios(inf):
-    problemas = []
-    if hay_dibujos(problemas):
-        r = raiz(sin_tablas_tecnicas(), {ARQUITECTURA: arquitectura_md(TABLAS_CON_PIEZA)})
-        rc, out, err = dibujos(r)
+def scenarios(inf):
+    problems = []
+    if has_drawings(problems):
+        r = root(without_technical_tables(), {ARCHITECTURE: architecture_md(TABLES_WITH_PIECE)})
+        rc, out, err = drawings(r)
         if rc != 0:
-            problemas.append(f"drawings.py sobre ventas/portal salió con {rc}, no con 0: {ultimas(out + err)}")
-        for ruta in (PAGINA_DATOS, PAGINA_ARQ):
-            p = r / ruta
+            problems.append(f"drawings.py over ventas/portal exited with {rc}, not with 0: {last_lines(out + err)}")
+        for path in (DATA_PAGE, ARCH_PAGE):
+            p = r / path
             if rc != 0:
                 break
             if not p.is_file():
-                problemas.append(f"drawings.py no escribió {ruta}")
+                problems.append(f"drawings.py did not write {path}")
                 continue
             t = p.read_text(encoding="utf-8", errors="replace")
-            d = datos_embebidos(t)
+            d = embedded_data(t)
             if d is None:
-                problemas.append(f"{ruta} no lleva sus datos en un <script type=\"application/json\" id=\"datos\"> que se pueda leer")
+                problems.append(f"{path} does not carry its data in a <script type=\"application/json\" id=\"datos\"> that can be read")
             else:
-                ce = claves_estado(d)
+                ce = state_keys(d)
                 if ce:
-                    problemas.append(f"los datos de {ruta} llevan claves «estado»: {ce[:4]}")
+                    problems.append(f"the data of {path} carry keys «estado»: {ce[:4]}")
                 dump = json.dumps(d, ensure_ascii=False)
-                for w in PALABRAS_ESTADO:
+                for w in STATE_WORDS:
                     if re.search(r"\b" + re.escape(w) + r"\b", dump, re.I):
-                        problemas.append(f"los datos de {ruta} dicen «{w}», un estado del seguimiento")
-            for c in CLASES_ESTADO:
+                        problems.append(f"the data of {path} say «{w}», a state of the follow-up")
+            for c in STATE_CLASSES:
                 if re.search(r"(?<![\w-])" + re.escape(c) + r"(?![\w-])", t):
-                    problemas.append(f"{ruta} trae la clase de estado «{c}»")
-            for que, patron in DE_FUERA:
-                if re.search(patron, t, re.I):
-                    problemas.append(f"{ruta} carga algo de fuera: trae «{que}»")
-    inf.escenario("No state on the drawings", problemas)
+                    problems.append(f"{path} has the state class «{c}»")
+            for what, pattern in FROM_OUTSIDE:
+                if re.search(pattern, t, re.I):
+                    problems.append(f"{path} loads something from outside: it has «{what}»")
+    inf.escenario("No state on the drawings", problems)
 
 
 if __name__ == "__main__":
-    flow.principal("P61", escenarios)
+    flow.principal("P61", scenarios)

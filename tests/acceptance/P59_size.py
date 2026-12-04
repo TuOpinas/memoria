@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""P59 · Size (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-12-02).
+"""P59 · Size (scenarios approved: Juanjo Jiménez-Alfaro, 2026-12-02).
 
 - Size. `view.html` and `build_view.py` are each under 256 KiB. If the drawings of the development tab, which leave
   in P61, keep `view.html` above it, the pull request says by how much and P61 closes it.
 
-Por el tamaño en bytes de los dos archivos: cada uno por debajo de 262144. Si los dibujos de desarrollo dejan view.html
-por encima, esta prueba falla hasta P61 y el pull request dice por cuánto: lo dice RESUMEN.md.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P59_size.py (0 pasa, 1 falla, 2 no se montó).
+Through the size in bytes of the two files: each under 262144. If the development drawings leave view.html above it,
+this test fails until P61 and the pull request says by how much: RESUMEN.md says so.
+Usage, from the repository root: python3 -I tests/acceptance/P59_size.py (0 passes, 1 fails, 2 could not be set up).
 """
 import pathlib, sys
 
@@ -14,19 +14,19 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P59_home_without_tabs import *  # noqa: E402,F401,F403
 
-LIMITE = 256 * 1024
+LIMIT = 256 * 1024
 
 
-def escenarios(inf):
-    problemas = []
-    for f in (VISTA, GENERADOR):
+def scenarios(inf):
+    problems = []
+    for f in (VIEW, GENERATOR):
         if not f.is_file():
-            raise flow.Montaje(f"no está {f}")
+            raise flow.Montaje(f"{f} is missing")
         n = f.stat().st_size
-        if n >= LIMITE:
-            problemas.append(f"{f.relative_to(REPO)} pesa {n} bytes, {n - LIMITE} más que 256 KiB ({LIMITE}): tiene que quedar por debajo")
-    inf.escenario("Size", problemas)
+        if n >= LIMIT:
+            problems.append(f"{f.relative_to(REPO)} weighs {n} bytes, {n - LIMIT} more than 256 KiB ({LIMIT}): it must stay under it")
+    inf.escenario("Size", problems)
 
 
 if __name__ == "__main__":
-    flow.principal("P59", escenarios)
+    flow.principal("P59", scenarios)

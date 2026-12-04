@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""P60 · Activity covers 28 days (esencial) (escenarios aprobados: Juanjo Jiménez-Alfaro, 2026-12-02, en la conversación:
-«Si», con su sí a tomar la ruta de cada línea de permisos de su «de quién»: un cambio de un área copia «revisa los
-permisos de <área>», uno de la raíz copia «revisa los permisos»).
+"""P60 · Activity covers 28 days (esencial) (scenarios approved: Juanjo Jiménez-Alfaro, 2026-12-02, in the conversation:
+«Si», with his yes to take the path of each permissions line from its «de quién»: a change of an area copies «revisa los
+permisos de <área>», one of the root copies «revisa los permisos»).
 
 - (esencial) Activity covers 28 days. Por persona: sessions, decisions, documents written and published, and the strip
   of days with a session. Por área: the same, with the projects that had movement. Always the last 28 days, with no
   selector; an older session does not count, and the name comes from «Quién es quién».
 
-Por paginaCarpeta(D) del bloque «paginas» de view.html, corrida con node sobre el «D» de P60_only_the_administrator.py
-(hoy 2026-12-03, ventana del 2026-11-06 al 2026-12-03): sesiones en sesiones_recientes de tres proyectos, una el primer
-día de la ventana y otra el día antes (fuera), tres que no son sesiones («(tablero)», «(mantenimiento)», «(tarea)», y una
-«(migracion)»), dos el mismo día; decisiones en la ventana y una fuera; y una sesión y una decisión apuntadas a una cuenta
-de «Quién es quién», que salen con su nombre. Que la tira y las barras se vean bien queda para la verificación.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P60_activity_28_days.py (0 pasa, 1 falla, 2 no se montó).
+Through paginaCarpeta(D) of the «paginas» block of view.html, run with node over the «D» of P60_only_the_administrator.py
+(today 2026-12-03, window from 2026-11-06 to 2026-12-03): sessions in sesiones_recientes of three projects, one on the
+window's first day and another the day before (outside), three that are not sessions («(tablero)», «(mantenimiento)»,
+«(tarea)», and one «(migracion)»), two on the same day; decisions in the window and one outside; and a session and a
+decision noted under an account of «Quién es quién», which show with its name. That the strip and the bars look right
+is left to the verification.
+Usage, from the repository root: python3 -I tests/acceptance/P60_activity_28_days.py (0 passes, 1 fails, 2 could not
+be set up).
 """
 import pathlib, sys, datetime, json
 
@@ -21,92 +23,92 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P60_only_the_administrator import *  # noqa: E402,F401,F403
 
 
-def ventana():
-    hoy = datetime.date.fromisoformat(HOY)
-    return [(hoy - datetime.timedelta(days=VENTANA_DIAS - 1 - i)).isoformat() for i in range(VENTANA_DIAS)]
+def window():
+    today = datetime.date.fromisoformat(TODAY)
+    return [(today - datetime.timedelta(days=WINDOW_DAYS - 1 - i)).isoformat() for i in range(WINDOW_DAYS)]
 
 
-def cuentas(problemas, que, at, esperado):
-    for k, v in esperado.items():
+def check_counts(problems, what, at, expected):
+    for k, v in expected.items():
         if at.get("data-" + k) != str(v):
-            problemas.append(f"{que} tiene data-{k}=«{at.get('data-' + k)}», no «{v}»")
+            problems.append(f"{what} has data-{k}=«{at.get('data-' + k)}», not «{v}»")
 
 
-def escenarios(inf):
-    problemas = []
-    D = muestra_p60()
-    h = carpeta(D, problemas)
+def scenarios(inf):
+    problems = []
+    D = sample_p60()
+    h = folder(D, problems)
     if h is not None:
-        if re.search(r"<select\b", h, re.I) or elementos(h, "data-periodo"):
-            problemas.append("la página Carpeta trae un selector de periodo (<select> o data-periodo)")
+        if re.search(r"<select\b", h, re.I) or elements(h, "data-periodo"):
+            problems.append("the Carpeta page has a period selector (<select> or data-periodo)")
         # Por persona
-        sec = seccion(h, "Por persona")
+        sec = section(h, "Por persona")
         if not sec:
-            problemas.append("la página Carpeta no trae la sección «Por persona»")
-        personas = dentro(sec, "data-persona")
-        nombres = [at.get("data-persona") for at, _ in personas]
-        if sorted(nombres) != sorted(POR_PERSONA):
-            problemas.append(f"«Por persona» trae data-persona {nombres}, no {sorted(POR_PERSONA)} (una por persona con "
-                             "actividad, con su nombre de «Quién es quién»)")
-        for cta in NOMBRES:
-            if cta in nombres:
-                problemas.append(f"«Por persona» trae a «{cta}» por su cuenta, no por su nombre")
-        dias = ventana()
-        for at, dent in personas:
+            problems.append("the Carpeta page does not bring the section «Por persona»")
+        people = inside(sec, "data-persona")
+        names = [at.get("data-persona") for at, _ in people]
+        if sorted(names) != sorted(BY_PERSON):
+            problems.append(f"«Por persona» brings data-persona {names}, not {sorted(BY_PERSON)} (one per person with "
+                            "activity, with their name from «Quién es quién»)")
+        for cta in NAMES:
+            if cta in names:
+                problems.append(f"«Por persona» brings «{cta}» by their account, not by their name")
+        days = window()
+        for at, dent in people:
             n = at.get("data-persona")
-            if n in POR_PERSONA:
-                cuentas(problemas, f"la persona «{n}»", at, POR_PERSONA[n])
-            celdas = [a.get("data-dia") for a, _ in elementos(dent, "data-dia")]
-            if len(celdas) != VENTANA_DIAS:
-                problemas.append(f"la tira de «{n}» tiene {len(celdas)} días data-dia, no {VENTANA_DIAS}")
-            elif celdas != dias:
-                problemas.append(f"la tira de «{n}» no va del {dias[0]} al {dias[-1]}: {celdas[0]} … {celdas[-1]}")
+            if n in BY_PERSON:
+                check_counts(problems, f"the person «{n}»", at, BY_PERSON[n])
+            cells = [a.get("data-dia") for a, _ in elements(dent, "data-dia")]
+            if len(cells) != WINDOW_DAYS:
+                problems.append(f"the strip of «{n}» has {len(cells)} days data-dia, not {WINDOW_DAYS}")
+            elif cells != days:
+                problems.append(f"the strip of «{n}» does not go from {days[0]} to {days[-1]}: {cells[0]} … {cells[-1]}")
         # Por área
-        sec = seccion(h, "Por área")
+        sec = section(h, "Por área")
         if not sec:
-            problemas.append("la página Carpeta no trae la sección «Por área»")
-        areas = elementos(sec, "data-act-area")
+            problems.append("the Carpeta page does not bring the section «Por área»")
+        areas = elements(sec, "data-act-area")
         slugs = [at.get("data-act-area") for at, _ in areas]
-        if sorted(slugs) != sorted(POR_AREA):
-            problemas.append(f"«Por área» trae data-act-area {slugs}, no {sorted(POR_AREA)} (una por área que se lee)")
+        if sorted(slugs) != sorted(BY_AREA):
+            problems.append(f"«Por área» brings data-act-area {slugs}, not {sorted(BY_AREA)} (one per area that is read)")
         for at, _ in areas:
             s = at.get("data-act-area")
-            if s in POR_AREA:
-                cuentas(problemas, f"el área «{s}»", at, POR_AREA[s])
-    # una sesión de hace 28 días sola no da actividad
-    D = muestra_p60()
+            if s in BY_AREA:
+                check_counts(problems, f"the area «{s}»", at, BY_AREA[s])
+    # a session from 28 days ago alone gives no activity
+    D = sample_p60()
     for p in D["proyectos"]:
         p["sesiones"], p["sesiones_recientes"], p["decisiones"] = [], [], []
     D["proyectos"][0]["sesiones_recientes"] = [{"fecha": "2026-11-05", "titulo": "Sesión vieja", "quien": "Zoe Antigua",
                                                 "escribio": ["a.md"], "publico": []}]
-    h = carpeta(D, problemas)
+    h = folder(D, problems)
     if h is not None:
-        if any(at.get("data-persona") == "Zoe Antigua" for at, _ in elementos(h, "data-persona")):
-            problemas.append("una persona cuya única sesión es de hace 28 días sale en «Por persona»")
-        for at, _ in elementos(h, "data-act-area"):
+        if any(at.get("data-persona") == "Zoe Antigua" for at, _ in elements(h, "data-persona")):
+            problems.append("a person whose only session is from 28 days ago shows in «Por persona»")
+        for at, _ in elements(h, "data-act-area"):
             if at.get("data-ses") not in (None, "0"):
-                problemas.append(f"con solo una sesión de hace 28 días, el área «{at.get('data-act-area')}» cuenta data-ses={at.get('data-ses')}")
-    # el nombre sale de «Quién es quién» (decidido por Juanjo, opción A): el generador lo resuelve y la página no recibe la
-    # cuenta. Tres firmas de la misma persona («Ana», su cuenta y su nombre) salen las tres como «Ana Prueba».
-    hace = (datetime.date.today() - datetime.timedelta(days=3)).isoformat()
+                problems.append(f"with only a session from 28 days ago, the area «{at.get('data-act-area')}» counts data-ses={at.get('data-ses')}")
+    # the name comes from «Quién es quién» (decided by Juanjo, option A): the generator resolves it and the page does not
+    # get the account. Three signatures of the same person («Ana», her account and her name) all show as «Ana Prueba».
+    ago = (datetime.date.today() - datetime.timedelta(days=3)).isoformat()
 
-    def firmas(raiz):
-        f = raiz / "ventas" / "cuentas" / "sesiones.md"
+    def signatures(root):
+        f = root / "ventas" / "cuentas" / "sesiones.md"
         t = f.read_text(encoding="utf-8")
-        nuevas = "".join(f"## {hace} (firma {i})\nTrabajamos en: firmas.\nAvances: nada.\nSesión de: {q} · plugin 2.0.0\n\n"
-                         for i, q in enumerate(("Ana", "ana@ejemplo.test", "Ana Prueba"), 1))
-        f.write_text(t.replace("# Sesiones\n\n", "# Sesiones\n\n" + nuevas, 1), encoding="utf-8")
-    _, salida = generar(ADMIN, problemas, firmas)
-    if salida is not None:
-        pj = salida / "proyectos" / "ventas--cuentas.json"
+        new_entries = "".join(f"## {ago} (firma {i})\nTrabajamos en: firmas.\nAvances: nada.\nSesión de: {q} · plugin 2.0.0\n\n"
+                              for i, q in enumerate(("Ana", "ana@ejemplo.test", "Ana Prueba"), 1))
+        f.write_text(t.replace("# Sesiones\n\n", "# Sesiones\n\n" + new_entries, 1), encoding="utf-8")
+    _, output = generate(ADMIN, problems, signatures)
+    if output is not None:
+        pj = output / "proyectos" / "ventas--cuentas.json"
         d = json.loads(pj.read_text(encoding="utf-8")) if pj.is_file() else {}
         d = d.get("data", d)
         q = {s.get("titulo"): s.get("quien") for s in (d.get("sesiones") or []) + (d.get("sesiones_recientes") or [])
-             if str(s.get("titulo", "")).startswith(hace + " (firma")}
+             if str(s.get("titulo", "")).startswith(ago + " (firma")}
         if len(q) != 3 or set(q.values()) != {"Ana Prueba"}:
-            problemas.append(f"las tres firmas de Ana («Ana», ana@ejemplo.test, «Ana Prueba») salen como {q}, no las tres «Ana Prueba»")
-    inf.escenario("Activity covers 28 days (esencial)", problemas)
+            problems.append(f"Ana's three signatures («Ana», ana@ejemplo.test, «Ana Prueba») show as {q}, not all three «Ana Prueba»")
+    inf.escenario("Activity covers 28 days (esencial)", problems)
 
 
 if __name__ == "__main__":
-    flow.principal("P60", escenarios)
+    flow.principal("P60", scenarios)
