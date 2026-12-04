@@ -41,7 +41,7 @@ def scenarios(inf):
     if a is not None:
         check_order(problems, "the page of the area ventas", a, H_AREA)
         no_tabs(problems, "the page of the area ventas", a)
-        contains(problems, "the page of the area ventas", a, "Resumen", OVERVIEWS["ventas"])
+        contains(problems, "the page of the area ventas", a, "Estatus", OVERVIEWS["ventas"])   # «Resumen» until F14B
         contains(problems, "the page of the area ventas", a, "Proyectos", "Cuentas")
         contains(problems, "the page of the area ventas", a, "Lo decidido hace poco", DECISION)
     # with «ver» the whole list of «Lo que sigue» opens: without it, the page shows 7 tasks and «Ver las 10» (fixes of

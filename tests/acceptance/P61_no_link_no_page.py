@@ -35,7 +35,7 @@ def scenarios(inf):
         for path in (DATA_PAGE, ARCH_PAGE):
             if (r / path).exists():
                 problems.append(f"the generator wrote {path}: only the skill development writes the pages")
-        h = P59.html_of("paginaProyecto", [d_with_development(d), PORTAL_ID], problems)
+        h = P59.html_of("paginaProyecto", [d_with_development(d), PORTAL_ID, DEV_TAB], problems)
         if h is not None:
             if "Prototipos" not in [t for t, _, _ in P59.headings(h)]:
                 problems.append("the page of ventas--portal has no <h3> «Prototipos»: it is not a development project's page")

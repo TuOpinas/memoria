@@ -1,6 +1,8 @@
 <title>Tablero</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- F14B (punto 2): la marca de Decisionbits en el favicon, dentro de la página: no se trae nada de fuera -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23141822'/%3E%3Cg transform='translate(.22 5.33) scale(1.135)'%3E%3Ccircle cx='18' cy='31' r='9.5' fill='none' stroke='%23F4F2EC' stroke-width='5'/%3E%3Crect x='25.5' y='4' width='5' height='39' fill='%23F4F2EC'/%3E%3Ccircle cx='38' cy='31' r='12' fill='%23E4572E'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Una página por nivel (2.0.0, P59): índice fijo a la izquierda y una sola columna que se lee de arriba abajo; inicio,
    área y proyecto, sin pestañas. Las fuentes son las del sistema de diseño (brand/entregables/design-system.md) y viajan
@@ -12,18 +14,18 @@
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2")}
 :root{
-  --paper:#F4F5F3; --card:#FFFFFF; --ink:#17201C; --soft:#5D6964; --line:#DFE3DF;
-  --accent:#0F6B4F; --accent-soft:#E3F1EA; --warn:#8A5A00; --warn-soft:#FBF0D6; --late:#B3261E; --late-soft:#FBE6E3;
+  --paper:#F4F5F3; --card:#FFFFFF; --ink:#17201C; --ink-soft:#3D4743; --soft:#5D6964; --line:#DFE3DF;
+  --accent:#0F6B4F; --accent-soft:#E3F1EA; --amber:#D29922; --warn:#8A5A00; --warn-soft:#FBF0D6; --late:#B3261E; --late-soft:#FBE6E3;
   --display:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --code:#EEF0F1;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
-  --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --soft:#9AA8A1; --line:#2C3833;
-  --accent:#5FC49F; --accent-soft:#1D3A2F; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
+  --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --ink-soft:#C9D2CD; --soft:#9AA8A1; --line:#2C3833;
+  --accent:#5FC49F; --accent-soft:#1D3A2F; --amber:#D29922; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
   --code:#1F2425}}
 :root[data-theme="dark"]{color-scheme:dark;
-  --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --soft:#9AA8A1; --line:#2C3833;
-  --accent:#5FC49F; --accent-soft:#1D3A2F; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
+  --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --ink-soft:#C9D2CD; --soft:#9AA8A1; --line:#2C3833;
+  --accent:#5FC49F; --accent-soft:#1D3A2F; --amber:#D29922; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
   --code:#1F2425}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -35,52 +37,67 @@ code{font:13px var(--mono);background:var(--code);padding:1px 4px;border-radius:
 .app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100%}
 .idx{border-right:1px solid var(--line);background:var(--card);padding:18px 14px;position:sticky;top:0;align-self:start;height:100vh;overflow:auto}
 .idx h1{font:700 21px var(--display);margin:0 0 4px;display:flex;gap:8px;align-items:center;justify-content:space-between}
-.idx .sync{font:12px var(--mono);color:var(--soft);margin-bottom:12px}
+.idx .sync{font:12px var(--body);color:var(--soft);margin-bottom:12px}
 .idx input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit}
 .idx ul{list-style:none;margin:10px 0 0;padding:0}
-.idx .nv{display:flex;gap:6px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:4px;text-decoration:none;color:inherit}
+/* F14B (punto 3): el lateral, más compacto; los títulos de área, más pequeños y con aire encima */
+.idx .nv{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink-soft);font-size:13.5px;line-height:1.25}
+.idx .nv.top{color:var(--ink);font-weight:600}
 .idx .nv:hover{background:var(--paper)}
 .idx .nv[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.idx .ar{font-weight:600;margin-top:10px}
-.idx .pr{padding-left:20px;font-size:14px}
+.idx .ar{font:700 15px/1.2 var(--display);color:var(--ink);margin-top:12px;padding-top:10px;border-top:1px solid var(--line);border-radius:0}
+.idx .pr{padding-left:14px}
 .idx .cerr{color:var(--soft)}
 .idx .sep{border-top:1px solid var(--line);margin:12px 0 4px}
 .idx .lnk{border:0;background:none;color:var(--accent);padding:6px 8px;font-size:13px}
 /* sincronizar: el icono de la 1.32.5 con la edad del tablero al lado («hoy», «1 d», «15 d») y el punto si hace falta */
 .sync-g{display:inline-flex;align-items:center;gap:2px;flex:none}
-.sync-cuando{font:500 11.5px/1 var(--mono);color:var(--soft);white-space:nowrap}
+.sync-cuando{font:500 12px/1 var(--body);color:var(--soft);white-space:nowrap}
 .sync-ico{all:unset;position:relative;cursor:pointer;width:30px;height:30px;display:inline-grid;place-items:center;border-radius:999px;color:var(--soft);flex:none}
 .sync-ico svg{width:18px;height:18px}
 .sync-ico:hover{background:var(--accent-soft);color:var(--accent)}
 .sync-ico:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sync-ico.off{opacity:.45}
-.sync-ico.pend::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+/* F14B (punto 1): el punto, de 9px en el ámbar de la marca, con un anillo de 2px del fondo del lateral para que se lea sobre el
+   icono; rojo solo si la última sincronización fue hace más de 7 días */
+.sync-ico.pend::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 2px var(--card)}
+.sync-ico.pend.rojo::after{background:var(--late)}
 .sync-ico.busy,.sync-ico.done{cursor:progress}
 .sync-ico.done{color:var(--accent)}
 .sync-ico.busy svg,.sync-ico.done svg{animation:gira 1s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.sync-ico.busy svg,.sync-ico.done svg{animation:none}}
-/* el estado de cada proyecto en el lateral: el color no basta, la palabra va en su tooltip */
-.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:var(--line)}
-.dot.curso{background:var(--accent)} .dot.pausa{background:var(--warn)} .dot.parado{background:var(--soft)}
-.dot.cerrado{background:transparent;box-shadow:inset 0 0 0 1.5px var(--soft)}
-main{padding:28px 32px 24px;max-width:1180px;min-width:0}
-footer{padding:0 32px 48px;max-width:1180px;font-size:12px;color:var(--soft)}
+/* el estado de cada proyecto en el lateral (F14B, punto 4): una forma por estado, para que no dependa del color; la palabra,
+   en su tooltip */
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:var(--line);position:relative}
+.dot.curso{background:var(--accent)}
+.dot.riesgo{background:var(--accent);outline:2px solid var(--late);outline-offset:1.5px;width:8px;height:8px;margin:0 1px}
+.dot.pausa{background:var(--amber)}
+.dot.parado{background:transparent;box-shadow:inset 0 0 0 1.5px var(--soft)}
+.dot.terminado{background:transparent;border-radius:0;width:9px;height:9px}
+.dot.terminado::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid var(--soft);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+/* F14B (punto 2): la marca cierra el lateral, apagada y sin ocupar sitio; enlaza decisionbits.com */
+.logo-db{display:block;padding:10px 8px 4px;color:var(--soft);opacity:.7} .logo-db:hover,.logo-db:focus-visible{opacity:1}
+.logo-m{--logo:url("data:image/svg+xml,%3Csvg viewBox=%220 -117 901 121%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M43 2Q34 2 26-2Q17-7 12-16Q7-25 7-38L7-41Q7-54 12-63Q17-72 25-77Q34-82 43-82Q50-82 55-80Q60-78 63-76Q66-73 68-70L71-70L71-112L91-112L91 0L71 0L71-10L68-10Q65-5 60-1Q54 2 43 2ZM49-15Q59-15 65-21Q71-27 71-39L71-40Q71-52 65-58Q59-64 49-64Q40-64 34-58Q28-52 28-40L28-39Q28-27 34-21Q40-15 49-15ZM145 2Q133 2 124-3Q115-8 110-17Q105-26 105-39L105-41Q105-53 110-62Q115-72 124-77Q132-82 144-82Q156-82 165-76Q173-71 178-62Q183-53 183-41L183-34L125-34Q125-26 131-20Q137-15 145-15Q154-15 158-19Q162-23 164-27L180-19Q178-14 174-10Q170-5 163-1Q156 2 145 2ZM125-49L162-49Q162-56 157-60Q152-64 144-64Q136-64 131-60Q126-56 125-49ZM233 2Q222 2 212-3Q203-7 198-16Q192-26 192-39L192-41Q192-54 198-63Q203-72 212-77Q222-82 233-82Q245-82 253-78Q261-74 266-67Q271-60 273-51L253-47Q252-52 250-55Q248-59 244-61Q240-64 234-64Q228-64 223-61Q218-58 215-53Q212-48 212-40L212-39Q212-31 215-26Q218-21 223-18Q228-16 234-16Q243-16 248-20Q252-25 254-33L273-28Q271-20 266-13Q261-6 253-2Q245 2 233 2ZM285 0L285-79L305-79L305 0ZM295-89Q290-89 286-92Q282-96 282-101Q282-107 286-111Q290-114 295-114Q301-114 304-111Q308-107 308-101Q308-96 304-92Q301-89 295-89ZM356 2Q340 2 330-4Q320-11 318-24L337-28Q338-23 341-20Q343-16 347-15Q351-14 356-14Q363-14 366-16Q369-19 369-22Q369-26 366-28Q363-30 356-31L352-32Q343-34 336-37Q329-39 325-44Q321-49 321-57Q321-69 330-75Q338-82 352-82Q366-82 375-76Q383-70 386-60L367-54Q366-60 362-63Q358-66 352-66Q347-66 344-64Q341-62 341-58Q341-54 344-52Q347-51 352-50L357-49Q366-47 373-45Q380-42 385-37Q389-32 389-24Q389-11 380-5Q371 2 356 2ZM402 0L402-79L422-79L422 0ZM412-89Q406-89 403-92Q399-96 399-101Q399-107 403-111Q406-114 412-114Q417-114 421-111Q425-107 425-101Q425-96 421-92Q417-89 412-89ZM477 2Q465 2 456-3Q447-7 441-16Q436-26 436-38L436-41Q436-54 441-63Q447-72 456-77Q465-82 477-82Q489-82 499-77Q508-72 513-63Q519-54 519-41L519-38Q519-26 513-16Q508-7 499-3Q489 2 477 2ZM477-16Q487-16 493-22Q499-28 499-39L499-40Q499-52 493-58Q487-64 477-64Q468-64 462-58Q456-52 456-40L456-39Q456-28 462-22Q468-16 477-16ZM533 0L533-79L552-79L552-69L555-69Q557-73 563-77Q568-81 579-81Q588-81 595-76Q602-72 606-65Q609-57 609-47L609 0L589 0L589-46Q589-55 585-59Q580-64 572-64Q563-64 558-58Q553-51 553-40L553 0ZM672 2Q660 2 653-2Q646-7 643-13L641-13L641 0L628 0L628-112L641-112L641-66L643-66Q645-70 649-73Q652-76 658-78Q664-80 672-80Q682-80 690-76Q699-71 704-62Q709-53 709-40L709-38Q709-26 704-16Q699-7 690-3Q682 2 672 2ZM668-9Q681-9 688-17Q696-24 696-38L696-40Q696-54 688-62Q681-69 668-69Q656-69 649-62Q641-54 641-40L641-38Q641-24 649-17Q656-9 668-9ZM733-90Q729-90 726-93Q723-96 723-100Q723-104 726-107Q729-110 733-110Q737-110 740-107Q743-104 743-100Q743-96 740-93Q737-90 733-90ZM727 0L727-78L739-78L739 0ZM790 0Q783 0 780-4Q776-7 776-14L776-67L752-67L752-78L776-78L776-106L789-106L789-78L814-78L814-67L789-67L789-16Q789-11 793-11L811-11L811 0ZM861 2Q847 2 837-4Q827-11 825-26L837-28Q838-21 842-16Q845-12 850-10Q856-8 861-8Q870-8 875-12Q880-15 880-21Q880-27 876-30Q871-32 862-34L856-35Q848-36 842-39Q836-42 832-46Q828-51 828-58Q828-69 836-75Q845-80 858-80Q871-80 880-74Q888-68 890-58L878-55Q877-63 872-66Q866-70 858-70Q850-70 845-67Q841-64 841-58Q841-53 845-50Q850-47 857-46L864-45Q872-44 878-41Q885-39 889-34Q893-29 893-22Q893-10 884-4Q876 2 861 2Z%22/%3E%3C/svg%3E");display:block;width:96px;height:13px;background:currentColor;-webkit-mask:var(--logo) left center/contain no-repeat;mask:var(--logo) left center/contain no-repeat}
+/* F14B (punto 3): unos 75 caracteres para todo el contenido, no para cada bloque: el texto llena su tarjeta */
+main{padding:28px 32px 24px;max-width:calc(75ch + 104px);min-width:0}
+footer{padding:0 32px 48px;max-width:calc(75ch + 104px);font-size:12px;color:var(--soft)}
 .crumb{font-size:13px;color:var(--soft);margin-bottom:24px}
 .crumb button{border:0;background:none;padding:0;color:var(--accent)}
 h2{font:700 34px/1.1 var(--display);margin:0 0 6px;text-wrap:balance}
-h3{font:700 21px/1.3 var(--display);margin:0}
-.meta{color:var(--soft);font-size:13px;margin-bottom:18px;max-width:36rem}
+/* la letra de títulos, solo para el nombre del tablero y el de la página; lo demás, la sans; la mono, solo para código e identificadores */
+h3{font:700 20px/1.25 var(--display);margin:0;color:var(--ink)}
+.meta{color:var(--soft);font-size:13px;margin-bottom:18px}
 .meta b{color:var(--ink);font-weight:600}
-section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:16px}
+section{color:var(--ink-soft);font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:16px}
 .sh{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
-.sh small{font:12px var(--mono);color:var(--soft)}
+.sh small{font:12.5px var(--body);color:var(--soft)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .card-a{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card);text-align:left;display:flex;flex-direction:column;gap:6px}
 .card-a:hover{border-color:var(--accent)}
-.card-a b{font:700 17px var(--display)}
-.card-a span{font-size:14px}
-.card-a em{font:12px var(--mono);color:var(--soft);font-style:normal;margin-top:auto}
+.card-a b{font:700 17px/1.25 var(--display);color:var(--ink)}
+.card-a span{font-size:14px;color:var(--ink-soft)}
+.card-a em{font:12.5px var(--body);color:var(--soft);font-style:normal;margin-top:auto}
 .row{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
 .row.dos{grid-template-columns:minmax(0,1fr) auto}
 /* «Carpeta» (P60) */
@@ -106,7 +123,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 .row .w button{border:0;background:none;padding:0;color:var(--accent);font-size:12px}
 .row.done .t{text-decoration:line-through;color:var(--soft)}
 .sub-h{font-weight:600;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
-.pill{display:inline-block;font:500 11px var(--mono);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.pill{display:inline-block;font:500 12px var(--body);padding:2px 7px;border-radius:999px;white-space:nowrap}
 .pill.late{background:var(--late-soft);color:var(--late)} .pill.soon{background:var(--warn-soft);color:var(--warn)}
 .pill.dec{background:var(--accent-soft);color:var(--accent)} .pill.esp{background:var(--paper);color:var(--soft);border:1px solid var(--line)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -117,15 +134,15 @@ section{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 .more{border:0;background:none;color:var(--accent);padding:8px 0 0;font-size:14px}
 .fecha-f{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .fecha-f input{padding:3px 6px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
-dl.est{margin:8px 0 0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px}
-dl.est dt{font-weight:600} dl.est dd{margin:0;max-width:36rem}
-.lead{font-size:16px;font-weight:500;margin:0;max-width:36rem}
-.pq{margin:4px 0 0;font-size:14px;max-width:36rem}
-details.mas{font-size:14px;max-width:36rem} details.mas>summary{cursor:pointer;color:var(--accent);list-style:none;margin-top:2px}
+dl.est{margin:10px 0 0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 14px}
+dl.est dt{font-weight:600;font-size:13px;padding-top:2px;color:var(--ink)} dl.est dd{margin:0}
+.lead{font-size:17px;font-weight:600;line-height:1.45;margin:0;color:var(--ink)}
+.pq{margin:4px 0 0;font-size:14px}
+details.mas{font-size:14px} details.mas>summary{cursor:pointer;color:var(--accent);list-style:none;margin-top:2px}
 details.mas>summary::-webkit-details-marker{display:none} details.mas[open]>summary{margin-bottom:2px} details.mas p{margin:0}
 ul.plain{margin:6px 0 0;padding-left:18px} ul.plain li{margin:4px 0}
 .doc{padding:8px 0;border-top:1px solid var(--line)} .doc:first-of-type{border-top:0}
-.doc b{font-weight:600} .doc span{display:block;font-size:14px;color:var(--soft)}
+.doc b{font-weight:600;color:var(--ink)} .doc span{display:block;font-size:14px;color:var(--soft)}
 .vacio{color:var(--soft);font-size:14px;margin:0}
 .restr{color:var(--soft)}
 .flash{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:6px;font-size:13px;max-width:min(560px,90vw);z-index:9}
@@ -141,11 +158,46 @@ h1 .dev-m svg{width:15px;height:15px}
 /* 2.0.0 (P61): las fases y piezas de un proyecto de desarrollo */
 .fase{padding:8px 0;border-top:1px solid var(--line)} .fase:first-of-type{border-top:0}
 .pz{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.pz span,.pz a,.ley span{display:inline-block;font:500 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:var(--card)}
-.pz a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--soft);text-underline-offset:2px} .pz a:hover{border-color:var(--accent)!important;color:var(--accent)}
+.ley span{display:inline-block;font:500 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:var(--card)}
 .pz-hecha{background:var(--accent-soft)!important;border-color:var(--accent)!important}
 .pz-curso{background:var(--warn-soft)!important;border-color:var(--warn)!important}
-.ley{margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ley{margin-top:8px;display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap} .ley em{font-style:normal;white-space:nowrap;display:inline-flex;gap:5px;align-items:center}
+/* F14B: las dos pestañas de un proyecto de desarrollo */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 18px}
+.tabs button{border:0;background:none;padding:8px 12px;font:600 15px var(--body);color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)} .tabs button:hover{color:var(--ink)}
+/* F14B: el Estatus del área, como el del proyecto */
+ol.prios{margin:0;padding-left:20px} ol.prios li{margin:2px 0}
+ul.est-proy{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:6px}
+ul.est-proy .pl{border:0;background:none;padding:0;color:var(--accent);font-weight:600}
+/* F14B (punto 5): «Alcance» lleva el borde del acento; el diseño y los dibujos se abren aquí */
+section.alcance{border-left:3px solid var(--accent)}
+.sub-h0{font-weight:600;margin:4px 0 0}
+.doc-dev{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.dibs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.dib{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:12px 14px}
+.dib span{font-size:13px;color:var(--accent)} .dib:hover{border-color:var(--accent)}
+/* F14B (punto 5e): fases y piezas que abren su tarjeta; lo hecho, plegado; las horas */
+.fase-b{all:unset;cursor:pointer;border-radius:4px} .fase-b:hover b{color:var(--accent)} .fase-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pz button{font:500 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:var(--card);color:var(--ink);position:relative}
+.pz button:hover{border-color:var(--accent)!important}
+.pz-dec{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin-left:4px;vertical-align:middle}
+details.pz-hechas{margin-top:6px;font-size:13px;color:var(--soft)} details.pz-hechas>summary{cursor:pointer}
+.cierre{margin:6px 0 0;font-size:13px}
+.aviso-pl{margin:0 0 8px;font-size:14px;color:var(--warn)}
+/* la ventana */
+body.con-modal{overflow:hidden}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(10,14,12,.45);display:grid;place-items:center;padding:24px}
+.modal[hidden]{display:none}
+.modal-c{background:var(--card);color:var(--ink);border-radius:8px;width:min(640px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.modal-c.ancho{width:min(1100px,100%)} .modal-c.alto{height:calc(100vh - 48px)}
+.modal-h{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal-x{border:0;background:none;font-size:22px;line-height:1;padding:2px 8px;border-radius:4px;color:var(--soft)} .modal-x:hover{background:var(--paper);color:var(--ink)}
+.modal-b{padding:16px 18px 20px;overflow:auto;flex:1}
+.modal-c.alto .modal-b{padding:0}
+.dib-f{border:0;width:100%;height:100%;display:block;background:#fff}
+.md h3,.md h4,.md h5{font-family:var(--display);font-weight:700;margin:18px 0 6px} .md h3:first-child{margin-top:0} .md p{margin:6px 0} .md pre{background:var(--code);padding:8px;border-radius:4px;overflow:auto}
+@media (max-width:760px){.modal{padding:0} .modal-c,.modal-c.ancho{width:100%;max-height:100vh;border-radius:0} .modal-c.alto{height:100vh}}
 </style>
 
 <div class="app">
@@ -156,9 +208,21 @@ h1 .dev-m svg{width:15px;height:15px}
   </div>
 </div>
 <div id="flash" class="flash" role="status" hidden></div>
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-t" hidden></div>
 
 <script>
 // >>> paginas
+// Los textos de pantalla que añade o cambia la ronda del tablero de F14 (F14B), juntos aquí para revisarlos y, con las raíces en
+// varios idiomas, pasarlos al paquete de idioma (decisionbits-product/plugin#2026-12-04). Siguen en español dentro de la página.
+const TX = {
+  estatus: "Estatus", sinEstatus: "Sin estatus todavía.", alcance: "Alcance", alcanceDelProyecto: "del proyecto; el diseño no tiene Alcance",
+  entra: "Entra", noEntra: "No entra", comoFunciona: "Cómo funciona", reglas: "Reglas", abierto: "Lo que está abierto", prototipos: "Prototipos",
+  sinPrototipos: "Sin prototipos todavía.", dibujos: "Dibujos del diseño técnico", plan: "Plan", abrir: "Abrir", abrirPagina: "Abrir en página nueva",
+  cerrar: "Cerrar", sinDibujo: "No se pudo traer este dibujo: sincroniza el tablero.", suelta: z => `${z} no tiene fase en el plan: no sale en ninguna`,
+  pulsa: "pulsa una fase o una pieza para ver su tarjeta", decisionPendiente: "decisión pendiente",
+  decisionesPendientes: "Decisiones pendientes", ninguna: "ninguna", piezasHechas: (h, t) => `${h} de ${t} piezas hechas`,
+  haceFalta: "Hace falta sincronizar", carpeta: "Mantenimiento y uso", tabProyecto: "Proyecto", tabDesarrollo: "Desarrollo", alDia: "Al día", sinNada: "nada"
+};
 const plural = (n, uno, varios) => n === 1 ? uno : varios;
 // 2.0.0 (P59, decisionbits-product/plugin#2026-12-01-6): inicio, área y proyecto, una página cada uno, sin pestañas; desde
 // el tablero solo se marca «hecho» o una fecha nueva. Corre solo, sin DOM ni nada de fuera de este bloque: recibe
@@ -200,17 +264,22 @@ const proysDeArea = (D, a) => (a.proyectos || []).map(i => proyDe(D, i)).filter(
 const marca = (D, p, texto, tipo) => (D.cambios || []).find(c => c.tipo === tipo && c.proyecto === p.id && c.paso === texto) || null;
 const hecho = (D, p, s) => !!marca(D, p, s.texto, "hecho");
 const fechaDe = (D, p, s) => { const m = marca(D, p, s.texto, "fecha"); return m ? (m.fecha_nueva || null) : (s.fecha || null); };
-// el Estatus del proyecto (o de un área): la primera línea, con su fecha, y las viñetas «**Clave:** texto»
+// el Estatus del proyecto (o de un área): la primera línea, con su fecha, y las viñetas «**Clave:** texto». Desde F14B,
+// lo sangrado bajo una viñeta son sus elementos («Siguiente» del área: una prioridad por línea, en «subs» y en el tercer
+// sitio de su punto) y la línea de un proyecto del área («- `cuentas/`: cómo va») va aparte, en «proyectos»
 function estatus(txt){
   const ls = String(txt || "").split("\n").map(l => l.replace(/\s+$/, "")).filter(l => l.trim());
-  let fecha = null, tit = ""; const puntos = [];
+  let fecha = null, tit = ""; const puntos = [], proyectos = [];
   ls.forEach((l, k) => {
-    const t = l.trim(), item = /^([-*]|\d+[.)])\s+/.test(t);
+    const t = l.trim(), item = /^([-*]|\d+[.)])\s+/.test(t), sangrado = /^\s{2,}([-*]|\d+[.)])\s+/.test(l);
     if(k === 0 && !item){ const m = t.match(/^(20\d\d-\d\d-\d\d)\s*[·:—-]\s*(.*)$/); if(m){ fecha = m[1]; tit = m[2]; } else tit = t; return; }
     const x = t.replace(/^([-*]|\d+[.)])\s+/, ""), m = x.match(/^\*\*\s*([^*:]+?)\s*:?\s*\*\*\s*:?\s*(.*)$/);
+    const mp = !sangrado && item && x.match(/^`([a-z0-9][a-z0-9_-]*)\/?`\s*[:—–-]\s*(.*)$/i);
+    if(mp){ proyectos.push([mp[1], mp[2]]); return; }
+    if(sangrado && puntos.length && !m){ const u = puntos[puntos.length - 1]; (u[2] = u[2] || []).push(x); return; }
     if(m) puntos.push([m[1], m[2]]); else if(puntos.length) puntos[puntos.length - 1][1] += " " + x; else tit = (tit + " " + x).trim();
   });
-  return {fecha, tit: tit.replace(/^\*\*|\*\*$/g, ""), puntos};
+  return {fecha, tit: tit.replace(/^\*\*|\*\*$/g, ""), puntos, proyectos};
 }
 const primeraFrase = t => { const s = String(t || "").replace(/\*\*/g, "").trim(); return (s.match(/^.+?[.!?](?=\s|$)/) || [s])[0]; };
 function estatusArea(a){
@@ -234,17 +303,47 @@ function filaDecision(d, p){
   const [uno, resto] = partirFrase(d.porque);
   return `<div class="doc" data-decision="${esc(d.id || d.fecha || "")}"><b>${inline(d.titulo)}</b><span>${fmtD(d.fecha)}${p ? " · " + esc(p.nombre) : ""}${d.decidio ? " · decidió " + esc(d.decidio) : ""}</span>${uno ? `<p class="pq">${inline(uno)}</p>` : ""}${resto ? `<details class="mas"><summary>Ver más</summary><p>${inline(resto)}</p></details>` : ""}</div>`;
 }
-// el estado de un proyecto en el lateral (el punto de la 1.32.5, con la palabra en su tooltip): cerrado, en pausa (lo dice su
-// estatus), parado (más de 30 días sin sesión) o en curso
-function estadoProyecto(p, hoy){
-  if(p.cerrado) return {k: "cerrado", cls: "cerrado", tip: "Cerrado: su estatus dice que terminó."};
+// el estado de un proyecto en el lateral (F14B, punto 4: los significados de la 1.32.5, con una forma por estado para que
+// no dependa del color; sin leyenda: lo explica su tooltip, respuesta de Juanjo, 2026-12-04): terminado (en _ARCHIVO), en pausa
+// (su estatus lo dice, o todo lo abierto espera a alguien), parado (más de 30 días sin sesión), en riesgo (dos o más tareas vencidas, o una espera ya
+// vencida) o en curso. D, si llega, pone las fechas marcadas en el tablero y quita lo marcado hecho.
+function estadoProyecto(p, hoy, D){
+  if(p.cerrado) return {k: "terminado", cls: "terminado", tip: "Terminado: su estatus dice que terminó."};
   const linea = String(p.en_corto || p.estado_resumen || "").split("\n")[0];
+  const abiertas = (p.pasos || []).filter(s => !esEncabezado(s.texto) && !(D && hecho(D, p, s)));
+  const fecha = s => D ? fechaDe(D, p, s) : (s.fecha || null);
   if(/\ben pausa\b/i.test(linea)) return {k: "en pausa", cls: "pausa", tip: "En pausa: lo dice su estatus."};
+  if(abiertas.length && abiertas.every(s => RE_ESPERA.test(s.texto))) return {k: "en pausa", cls: "pausa", tip: `En pausa: ${abiertas.length === 1 ? "su tarea abierta espera" : "sus " + abiertas.length + " tareas abiertas esperan"} a alguien.`};
   const dias = p.ultima_sesion && hoy ? diasEntre(p.ultima_sesion, hoy) : null;
-  if(dias === null || dias > 30) return {k: "parado", cls: "parado", tip: dias === null ? "Parado: sin sesiones registradas." : `Parado: sin sesión desde hace ${dias} días.`};
-  return {k: "en curso", cls: "curso", tip: `En curso: última sesión ${dias <= 0 ? "hoy" : dias === 1 ? "ayer" : "hace " + dias + " días"}.`};
+  if(dias === null || dias >= 30) return {k: "parado", cls: "parado", tip: dias === null ? "Parado: sin sesiones registradas." : `Parado: sin sesión desde hace ${dias} días.`};
+  const venc = hoy ? abiertas.filter(s => { const f = fecha(s); return f && diasEntre(f, hoy) > 0; }) : [];
+  const espVenc = venc.filter(s => RE_ESPERA.test(s.texto)).length;
+  const ult = `última sesión ${dias <= 0 ? "hoy" : dias === 1 ? "ayer" : "hace " + dias + " días"}`;
+  if(venc.length >= 2 || espVenc) return {k: "en riesgo", cls: "riesgo", tip: `En riesgo: ${venc.length} ${plural(venc.length, "tarea vencida", "tareas vencidas")}${espVenc ? `, ${espVenc} ${plural(espVenc, "espera", "esperas")} a alguien` : ""}; ${ult}.`};
+  return {k: "en curso", cls: "curso", tip: `En curso: ${ult}.`};
 }
-const puntoEstado = (p, hoy) => { const e = estadoProyecto(p, hoy); return `<i class="dot ${e.cls}" data-estado-proyecto="${e.k}" role="img" aria-label="${esc(e.k)}" data-tip="${esc(e.tip)}"></i>`; };
+const puntoEstado = (p, hoy, D) => { const e = estadoProyecto(p, hoy, D); return `<i class="dot ${e.cls}" data-estado-proyecto="${e.k}" role="img" aria-label="${esc(e.k)}" data-tip="${esc(e.tip)}"></i>`; };
+
+// la sincronización, en palabras (F14B, punto 1): el punto sale si hace falta sincronizar, rojo si la última vez fue hace
+// más de 7 días; el tooltip dice primero la acción. x = {cierres, marcas, desfase, sincronizado, ahora, falta}
+function haceCuanto(desde, ahora){
+  const a = new Date(desde).getTime(), b = new Date(ahora).getTime();
+  if(isNaN(a) || isNaN(b)) return "";
+  const min = Math.max(0, Math.round((b - a) / 6e4)), h = Math.floor(min / 60), d = Math.floor(min / 1440);
+  return min < 60 ? (min < 2 ? "hace un momento" : `hace ${min} minutos`) : h < 24 ? `hace ${h} ${plural(h, "hora", "horas")}` : `hace ${d} ${plural(d, "día", "días")}`;
+}
+function estadoSync(x){
+  x = x || {};
+  const cuando = x.sincronizado && x.ahora ? haceCuanto(x.sincronizado, x.ahora) : "";
+  const dias = x.sincronizado && x.ahora ? (new Date(x.ahora).getTime() - new Date(x.sincronizado).getTime()) / DIA : 0;
+  if(x.falta) return {pend: false, rojo: false, tip: `Sincronizar: ${x.falta}.`};
+  const c = +x.cierres || 0, m = +x.marcas || 0, partes = [];
+  if(c) partes.push(`${c} ${plural(c, "sesión cerrada", "sesiones cerradas")}`);
+  if(m) partes.push(`${m} ${plural(m, "marca hecha", "marcas hechas")} aquí`);
+  if(partes.length) return {pend: true, rojo: dias > 7, tip: `${TX.haceFalta}: ${partes.join(" y ")} desde la última vez${cuando ? ", " + cuando : ""}.`};
+  if(x.desfase) return {pend: true, rojo: dias > 7, tip: `${TX.haceFalta}: la página y los datos son de versiones distintas${cuando ? "; la última vez fue " + cuando : ""}.`};
+  return {pend: false, rojo: false, tip: cuando ? `${TX.alDia}: sincronizado ${cuando}.` : TX.alDia + "."};
+}
 // cuánto hace que el tablero se puso al día, al lado del icono de sincronizar: «hoy», «1 d», «15 d»
 function edadTablero(sincronizado, hoy){
   const f = String(sincronizado || "").slice(0, 10);
@@ -258,8 +357,9 @@ const frasePaso = p => `abre sesión en ${p.area}/${p.slug || String(p.id).split
 function destino(hash, D){
   const h = String(hash || "").replace(/^#/, "");
   if(h === "carpeta") return veCarpeta(D) ? {nivel: "carpeta", id: null} : {nivel: "inicio", id: null};
-  let m = h.match(/^p-(.+?)(?:-t-.*)?$/);
-  if(m && proyDe(D, m[1])) return {nivel: "proyecto", id: m[1]};
+  let m = h.match(/^p-(.+?)(?:-t-(.*))?$/);
+  // un proyecto de desarrollo tiene dos pestañas (F14B, decisionbits-product/plugin#2026-12-04-3): «-t-desarrollo» abre la segunda
+  if(m && proyDe(D, m[1])) return {nivel: "proyecto", id: m[1], ...(m[2] === "desarrollo" && proyDe(D, m[1]).desarrollo ? {tab: "desarrollo"} : {})};
   m = h.match(/^a-(.+?)(?:-t-.*)?$/);
   if(m && areaDe(D, m[1])) return {nivel: "area", id: m[1]};
   return {nivel: "inicio", id: null};
@@ -351,15 +451,28 @@ function noLeido(x, fem){
 // fin de lo restringido
 const restringida = (x, fem) => `<p class="restr"><span class="pill esp">${esc(noLeido(x, fem).pill)}</span> ${noLeido(x, fem).txt}</p>`;
 
+// el Estatus de un área se pinta como el de un proyecto (F14B, punto 6): fecha a la derecha, la frase, las filas, «Siguiente»
+// numerado (marcarlo hecho queda para una pieza aparte: respuesta de Juanjo, 2026-12-04) y una línea por proyecto, con su enlace
+function seccionEstatusArea(D, a){
+  const e = estatus(a.en_corto);
+  if(!e.tit && !e.puntos.length && !e.proyectos.length){ const x = estatusArea(a); e.fecha = x.fecha; e.tit = x.tit; }
+  let h = `<section data-estatus-area><div class="sh"><h3>${TX.estatus}</h3><small>${fmtD(e.fecha)}</small></div><p class="lead">${e.tit ? inline(e.tit) : TX.sinEstatus}</p>`;
+  if(e.puntos.length) h += `<dl class="est">${e.puntos.map(([k, v, subs]) => `<dt>${esc(k)}</dt><dd>${v && v.trim() ? inline(v.trim()) : ""}${(subs || []).length ? `<ol class="prios">${subs.map((s, i) => `<li data-prioridad="${i + 1}">${inline(s)}</li>`).join("")}</ol>` : ""}</dd>`).join("")}</dl>`;
+  if(e.proyectos.length) h += `<ul class="est-proy">${e.proyectos.map(([slug, txt]) => { const p = proyDe(D, `${a.slug}--${slug}`);
+    return `<li${p ? ` data-estatus-proyecto="${esc(p.id)}"` : ""}>${p ? `<button type="button" class="pl" data-go="p-${esc(p.id)}">${esc(p.nombre)}</button>` : `<b>${esc(slug)}</b>`}: ${inline(txt)}</li>`; }).join("")}</ul>`;
+  return h;
+}
 function paginaArea(D, slug, ver){
   ver = ver || {};
   const a = areaDe(D, slug);
   if(!a) return paginaInicio(D, {});
   let h = `<div class="crumb"><button type="button" data-go="">${esc((D.meta || {}).organizacion || "Inicio")}</button> / ${esc(a.nombre)}</div><h2>${esc(a.nombre)}</h2><div class="meta">${esc(a.que || "")}${a.dueno ? `<br>Responsable <b>${esc(a.dueno)}</b>` : ""}${a.lectores ? ` · la lee <b>${esc(a.lectores)}</b>` : ""}</div>`;
   if(!legible(a)) return h + `<section>${restringida(a, true)}</section>`;
-  const e = estatusArea(a), ps = proysDeArea(D, a);
-  h += `<section><div class="sh"><h3>Resumen</h3><small>${fmtD(e.fecha)}</small></div><div class="lead">${e.texto ? inline(String(e.texto).replace(/\n+/g, " ")) : "Sin estatus todavía."}</div>`;
-  if((a.prioridades || []).length) h += `<p class="sub-h">Prioridades</p><ul class="plain">${a.prioridades.map(x => `<li>${inline(typeof x === "string" ? x : (x.texto || ""))}</li>`).join("")}</ul>`;
+  const ps = proysDeArea(D, a);
+  h += seccionEstatusArea(D, a);
+  // «Prioridades» solo para un área sin «Siguiente» en su Estatus (el «Prioridades ahora» de antes de la 1.22): si no, sale dos veces
+  const conSiguiente = estatus(a.en_corto).puntos.some(([k, v, subs]) => /^siguiente$/i.test(k.trim()) && ((subs || []).length || String(v || "").trim()));
+  if(!conSiguiente && (a.prioridades || []).length) h += `<p class="sub-h">Prioridades</p><ul class="plain">${a.prioridades.map(x => `<li>${inline(typeof x === "string" ? x : (x.texto || ""))}</li>`).join("")}</ul>`;
   h += `</section><section><div class="sh"><h3>Proyectos</h3><small>${ps.length}</small></div>`;
   const psVer = ver.proyectos ? ps : ps.slice(0, A_LA_VISTA_LISTA);
   h += psVer.map(p => `<div class="row dos" data-proyecto="${esc(p.id)}"><div><button type="button" class="more" style="padding:0;font-weight:600;font-size:15px" data-go="p-${esc(p.id)}">${esc(p.nombre)}</button>${p.cerrado ? ` <span class="pill esp">cerrado</span>` : ""}<div class="w" style="font-size:14px;color:var(--ink)">${legible(p) ? inline(estatus(p.en_corto).tit || p.estado_resumen || p.objetivo || "") : "Restringido."}</div></div><div class="w">${legible(p) && p.ultima_sesion ? "última sesión " + fmtD(p.ultima_sesion) : ""}</div></div>`).join("") || `<p class="vacio">Sin proyectos.</p>`;
@@ -383,6 +496,12 @@ function paginaProyecto(D, id, ver){
   let h = `<div class="crumb"><button type="button" data-go="">${esc((D.meta || {}).organizacion || "Inicio")}</button> / <button type="button" data-go="a-${esc(a.slug)}">${esc(a.nombre)}</button> / ${esc(p.nombre)}</div><h2>${esc(p.nombre)}</h2>`;
   if(!legible(p)) return h + `<section>${restringida(p, false)}</section>`;
   h += `<div class="meta">${inline(p.objetivo || "")}${p.dueno ? `<br>Responsable <b>${esc(p.dueno)}</b>` : ""}${p.ultima_sesion ? ` · última sesión <b>${fmtD(p.ultima_sesion)}</b>` : ""}${p.cerrado ? ` · <b>cerrado</b>` : ""}</div>`;
+  // un proyecto de desarrollo, en dos pestañas: «Proyecto» (su seguimiento) y «Desarrollo» (lo que es, su alcance y su plan)
+  if(p.desarrollo){
+    const dev = ver.tab === "desarrollo", pid = esc(p.id);
+    h += `<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="${!dev}" data-go="p-${pid}">${TX.tabProyecto}</button><button type="button" role="tab" aria-selected="${dev}" data-go="p-${pid}-t-desarrollo">${TX.tabDesarrollo}</button></div>`;
+    if(dev) return h + seccionDesarrollo(p, (D.desarrollo || {})[p.id]);
+  }
   const e = estatus(p.en_corto);
   if(!e.tit && !e.puntos.length) e.tit = p.estado_resumen || primeraFrase(p.estado_actual) || "";   // sin «En corto», el primer párrafo de su estado
   h += `<section><div class="sh"><h3>Estatus</h3><small>${fmtD(e.fecha)}</small></div><p class="lead">${e.tit ? inline(e.tit) : "Sin estatus escrito."}</p>${e.puntos.length ? `<dl class="est">${e.puntos.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${inline(v)}</dd>`).join("")}</dl>` : ""}</section>`;
@@ -419,52 +538,159 @@ function paginaProyecto(D, id, ver){
   h += `${nTaller ? `<p class="vacio" style="margin-top:10px">En el taller: ${nTaller} notas de trabajo.</p>` : ""}</section>`;
   const ses = (p.sesiones || []).filter(s => esSesion(s.titulo)).slice().sort((x, y) => String(y.fecha || "").localeCompare(String(x.fecha || ""))).slice(0, 3);
   h += `<section><div class="sh"><h3>Últimas sesiones</h3></div>${ses.map(s => `<div class="doc"><b>${fmtD(s.fecha)}${s.quien ? " · " + esc(s.quien) : ""}</b><span>${[s.titulo && !/^\d{4}-\d{2}-\d{2}$/.test(s.titulo) ? esc(s.titulo) : "", inline(s.avances || s.trabajamos || "")].filter(Boolean).join(" · ")}</span></div>`).join("") || `<p class="vacio">Sin sesiones.</p>`}</section>`;
-  // 2.0.0 (P61): un proyecto de desarrollo sigue con lo que es, sus prototipos y sus fases, sin pestaña ni dibujos
-  if(p.desarrollo) h += seccionDesarrollo(p, (D.desarrollo || {})[p.id]);
   return h;
 }
 
-// 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6): lo que muestra un proyecto de desarrollo, de su diseño, su plan y
-// su último seguimiento («dv», que deja build_view.py en el detalle): «Qué es», los prototipos (el modelo de datos y la
-// arquitectura entre ellos, si sus páginas existen) y las fases con el estado de cada pieza. Sin dv, «Cargando…».
-// una pieza con el pull request que apuntó el seguimiento es un enlace a él, con el mismo tooltip
-function chipPieza(z){
-  const a = `class="pz-${EST_PIEZA(z.estado)}" data-pieza="${esc(z.id)}" data-estado="${esc(z.estado || "")}" ${tip(`${z.id}${z.nombre ? " · " + z.nombre : ""} · ${z.estado || "sin estado"}${z.fecha_estado ? " (" + fmtD(z.fecha_estado) + ")" : ""}`)}`;
-  return /^https:\/\/github\.com\//.test(String(z.pr || "")) ? `<a ${a} href="${esc(z.pr)}" target="_blank" rel="noopener">${esc(z.id)}</a>` : `<span ${a}>${esc(z.id)}</span>`;
-}
+// 2.0.0 (P61, decisionbits-product/plugin#2026-12-01-6) y F14B (punto 5): lo que muestra un proyecto de desarrollo, de su
+// diseño, su plan y su último seguimiento («dv», que deja build_view.py en el detalle), en este orden: «Qué es» (con la línea del
+// diseño, que se abre aquí), «Alcance» (el del diseño o, si no lo tiene, el del proyecto), «Cómo funciona», «Reglas»,
+// «Prototipos» (siempre, aunque no haya), «Dibujos del diseño técnico» (si sus páginas existen; se abren aquí) y «Plan», con
+// cada fase y cada pieza abriendo su tarjeta. Sin dv, «Cargando…».
 const EST_PIEZA = e => { e = String(e || "").trim().toLowerCase(); return /^(unida|entregada)/.test(e) ? "hecha" : /^(en curso|revertida)/.test(e) ? "curso" : "pendiente"; };
+const horasTxt = n => n === null || n === undefined || n === "" ? "" : `${String(Math.round(+n * 10) / 10).replace(".", ",")} h`;
+const sinTecnicismo = x => !/^(ninguna|none|—|-)\.?$/i.test(String(x || "").trim());
+function chipPieza(z){
+  const h = horasTxt(z.horas);
+  return `<button type="button" class="pz-${EST_PIEZA(z.estado)}" data-pieza="${esc(z.id)}" data-estado="${esc(z.estado || "")}" aria-haspopup="dialog" ${tip(`${z.id}${z.nombre ? " · " + z.nombre : ""} · ${z.estado || "sin estado"}${h ? " · " + h : ""}`)}>${esc(z.id)}${z.para_antes ? `<i class="pz-dec" role="img" aria-label="${esc(TX.decisionPendiente)}"></i>` : ""}</button>`;
+}
+// «Entra: …» y «No entra: …» del Alcance de proyecto.md, en sus dos partes: lo que entra como lista (sus puntos o su texto)
+function alcanceDeProyecto(txt){
+  const s = String(txt || "").trim(); if(!s) return null;
+  const m = s.match(/^([\s\S]*?)(?:^|\n)\s*\**No entra\**\s*:\s*([\s\S]*)$/i), entra = (m ? m[1] : s).replace(/^\s*\**Entra\**\s*:\s*/i, "");
+  const ls = entra.split("\n").map(l => l.trim()).filter(Boolean), items = ls.filter(l => /^([-*]|\d+[.)])\s+/.test(l)).map(l => l.replace(/^([-*]|\d+[.)])\s+/, ""));
+  const intro = ls.filter(l => !/^([-*]|\d+[.)])\s+/.test(l)).join(" ");
+  return {intro: items.length ? intro : "", entra: items.length ? items : (intro ? [intro] : []), no_entra: m ? m[2].trim().replace(/\n+/g, " ") : ""};
+}
 function seccionDesarrollo(p, dv){
   if(!dv) return `<section><div class="sh"><h3>Qué es</h3></div><p class="vacio">Cargando…</p></section>`;
   if(dv.falta) return `<section><div class="sh"><h3>Qué es</h3></div><p class="vacio">No se pudo traer el detalle de este proyecto: sincroniza el tablero.</p></section>`;
-  const d = dv.diseno || {}, f = dv.fuentes || {}, seg = (f.seguimiento || {}).fecha || "";
-  const lista = xs => `<ul class="plain">${xs.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`, sub = t => `<p class="sub-h">${t}</p>`;
-  let h = `<section><div class="sh"><h3>Qué es</h3><small>del diseño${(f.diseno || {}).actualizado ? " del " + fmtD(f.diseno.actualizado) : ""}</small></div>`;
+  const d = dv.diseno || {}, f = dv.fuentes || {}, seg = (f.seguimiento || {}).fecha || "", fd = f.diseno || {};
+  const lista = xs => `<ul class="plain">${xs.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`;
+  // «Qué es»: el objetivo y la línea del diseño, que se abre aquí mismo; ya no se enlaza el plan, que se dibuja abajo
+  let h = `<section><div class="sh"><h3>Qué es</h3></div>`;
   h += dv.diseno ? `<p class="lead">${inline(d.objetivo || p.objetivo || "")}</p>` : `<p class="vacio">Sin diseño que leer todavía.</p>`;
-  // el diseño y el plan, como los demás documentos locales del tablero: su ruta en la carpeta
-  h += [["diseno", "Diseño"], ["plan", "Plan"]].map(([k, n]) => (f[k] || {}).ruta ? `<div class="doc" data-doc-dev="${k}"><b>${n}</b><span>en la carpeta: <code>${esc(f[k].ruta)}</code>${f[k].actualizado ? " · " + fmtD(f[k].actualizado) : ""}</span></div>` : "").join("");
-  if((d.alcance || []).length) h += sub("Alcance") + lista(d.alcance) + (d.no_entra ? `<p class="w">No entra: ${inline(d.no_entra)}</p>` : "");
-  if((d.como_funciona || []).length) h += sub("Cómo funciona") + `<ol class="plain">${d.como_funciona.map(x => `<li>${inline(x)}</li>`).join("")}</ol>`;
-  if((d.reglas || []).length) h += sub("Reglas") + `<ul class="plain">${d.reglas.map(r => `<li>${inline(r.regla)}${r.excepcion && !/^(ninguna|none|—|-)\.?$/i.test(r.excepcion) ? ` <span class="w">· salvo: ${inline(r.excepcion)}</span>` : ""}</li>`).join("")}</ul>`;
-  if((d.abierto || []).length) h += sub("Lo que está abierto") + lista(d.abierto);
-  if((d.faltan || []).length) h += `<p class="vacio">El diseño no tiene ${d.faltan.map(x => `«${esc(x)}»`).join(" ni ")}.</p>`;
+  if(fd.ruta) h += `<div class="doc-dev" data-doc-dev="diseno"><span>Diseño${fd.actualizado ? " del " + fmtD(fd.actualizado) : ""}</span>${dv.diseno_texto ? `<button type="button" class="chip" data-abrir="diseno" aria-haspopup="dialog">${TX.abrir}</button>` : `<span class="w">en la carpeta: <code>${esc(fd.ruta)}</code></span>`}</div>`;
+  const faltan = (d.faltan || []).filter(x => !/^alcance$/i.test(x));
+  if(faltan.length) h += `<p class="vacio">El diseño no tiene ${faltan.map(x => `«${esc(x)}»`).join(" ni ")}.</p>`;
   h += `</section>`;
+  // «Alcance», lo principal: el del diseño; sin él, el del proyecto, con su nota
+  const ap = (d.alcance || []).length ? null : alcanceDeProyecto(p.alcance);
+  if((d.alcance || []).length) h += `<section class="alcance" data-alcance="diseno"><div class="sh"><h3>${TX.alcance}</h3></div><p class="sub-h0">${TX.entra}</p>${lista(d.alcance)}${d.no_entra ? `<p class="sub-h0">${TX.noEntra}</p><p class="pq">${inline(d.no_entra)}</p>` : ""}</section>`;
+  else if(ap) h += `<section class="alcance" data-alcance="proyecto"><div class="sh"><h3>${TX.alcance}</h3><small>${TX.alcanceDelProyecto}</small></div>${ap.intro ? `<p class="pq">${inline(ap.intro)}</p>` : ""}<p class="sub-h0">${TX.entra}</p>${lista(ap.entra)}${ap.no_entra ? `<p class="sub-h0">${TX.noEntra}</p><p class="pq">${inline(ap.no_entra)}</p>` : ""}</section>`;
+  if((d.como_funciona || []).length) h += `<section><div class="sh"><h3>${TX.comoFunciona}</h3></div><ol class="plain">${d.como_funciona.map(x => `<li>${inline(x)}</li>`).join("")}</ol></section>`;
+  if((d.reglas || []).length || (d.abierto || []).length) {
+    h += `<section><div class="sh"><h3>${TX.reglas}</h3></div>`;
+    if((d.reglas || []).length) h += `<ul class="plain">${d.reglas.map(r => `<li>${inline(r.regla)}${r.excepcion && sinTecnicismo(r.excepcion) ? ` <span class="w">· salvo: ${inline(r.excepcion)}</span>` : ""}</li>`).join("")}</ul>`;
+    if((d.abierto || []).length) h += `<p class="sub-h">${TX.abierto}</p>` + lista(d.abierto);
+    h += `</section>`;
+  }
+  // «Prototipos»: siempre; en el método, un prototipo es lo que se discute antes de construir, y que falte se ve
   const pr = dv.prototipos || [];
-  h += `<section><div class="sh"><h3>Prototipos</h3><small>${pr.length}</small></div>`;
+  h += `<section><div class="sh"><h3>${TX.prototipos}</h3><small>${pr.length || ""}</small></div>`;
   h += pr.length ? pr.map(x => x.url ? `<div class="doc"><a data-proto="${esc(x.nombre)}" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.nombre)}</b> ↗</a></div>`
-    : `<div class="doc" data-proto="${esc(x.nombre)}"><b>${esc(x.nombre)}</b><span>en la carpeta: <code>${esc(x.ruta || "")}</code></span></div>`).join("") : `<p class="vacio">Sin prototipos.</p>`;
+    : x.pagina ? `<div class="doc"><button type="button" class="pl" data-proto="${esc(x.nombre)}" data-dibujo="${esc(x.nombre)}" aria-haspopup="dialog"><b>${esc(x.nombre)}</b> · ${TX.abrir}</button></div>`
+    : `<div class="doc" data-proto="${esc(x.nombre)}"><b>${esc(x.nombre)}</b><span>en la carpeta: <code>${esc(x.ruta || "")}</code></span></div>`).join("") : `<p class="vacio">${TX.sinPrototipos}</p>`;
   h += `</section>`;
+  // «Dibujos del diseño técnico»: el modelo de datos y la arquitectura, si sus páginas existen; se abren aquí
+  const dib = dv.dibujos || [];
+  if(dib.length) h += `<section><div class="sh"><h3>${TX.dibujos}</h3></div><div class="dibs">${dib.map(x => x.html || x.pagina
+    ? `<button type="button" class="dib" data-dibujo="${esc(x.nombre)}" aria-haspopup="dialog"><b>${esc(x.nombre)}</b><span>${TX.abrir}</span></button>`
+    : `<div class="doc"><b>${esc(x.nombre)}</b><span>en la carpeta: <code>${esc(x.ruta || "")}</code></span></div>`).join("")}</div></section>`;
+  // «Plan»: cada fase y cada pieza abren su tarjeta; lo hecho, plegado; las piezas sin fase, dichas para una persona
   const pl = dv.plan || {}, porId = {}; (pl.piezas || []).forEach(z => { porId[z.id] = z; });
   const fases = pl.fases || [], vivas = fases.filter(x => x.estado !== "cerrada"), cerradas = fases.filter(x => x.estado === "cerrada");
-  h += `<section><div class="sh"><h3>Fases y piezas</h3><small>${seg ? `estado del último seguimiento, del <time datetime="${esc(seg)}">${fmtL(seg)}</time>` : "sin seguimiento todavía"}</small></div>`;
-  h += vivas.map(x => { const zs = (x.piezas || []).map(i => porId[i]).filter(Boolean), n = zs.filter(z => EST_PIEZA(z.estado) === "hecha").length;
-    return `<div class="fase" data-fase="${esc(x.id)}"><b>${esc(x.id)}${x.nombre ? " · " + esc(x.nombre) : ""}</b> <span class="w">${n} de ${zs.length} entregadas</span><div class="pz">${zs.map(chipPieza).join("")}</div></div>`; }).join("");
+  h += `<section><div class="sh"><h3>${TX.plan}</h3><small>${seg ? `estado del último seguimiento, del <time datetime="${esc(seg)}">${fmtL(seg)}</time>` : "sin seguimiento todavía"}</small></div>`;
+  const sueltas = (dv.avisos || []).map(a => String(a.texto || "").match(/^(\S+) es de la fase «[^»]*», que no está en «Fases»/)).filter(Boolean).map(m => m[1]);
+  h += sueltas.map(z => `<p class="aviso-pl" data-suelta="${esc(z)}">${esc(TX.suelta(z))}</p>`).join("");
+  h += vivas.map(x => { const zs = (x.piezas || []).map(i => porId[i]).filter(Boolean), hechas = zs.filter(z => EST_PIEZA(z.estado) === "hecha"), resto = zs.filter(z => EST_PIEZA(z.estado) !== "hecha");
+    const hs = x.horas_total !== null && x.horas_total !== undefined ? (x.horas_faltan !== null && x.horas_faltan !== undefined ? `faltan ${horasTxt(x.horas_faltan)} de ${horasTxt(x.horas_total)}` : horasTxt(x.horas_total)) : "";
+    return `<div class="fase"><button type="button" class="fase-b" data-fase="${esc(x.id)}" aria-haspopup="dialog"><b>${esc(x.id)}${x.nombre ? " · " + esc(x.nombre) : ""}</b> <span class="w">${hechas.length} de ${zs.length} entregadas${hs ? " · " + hs : ""}</span></button>`
+      + `<div class="pz">${resto.map(chipPieza).join("")}</div>`
+      + (hechas.length ? `<details class="pz-hechas"><summary>✓ ${hechas.length} ${plural(hechas.length, "hecha", "hechas")}</summary><div class="pz">${hechas.map(chipPieza).join("")}</div></details>` : "")
+      + (x.horas_cierre ? `<p class="w cierre">Cierre de fase · ${horasTxt(x.horas_cierre)}</p>` : "") + `</div>`; }).join("");
   if(cerradas.length) h += `<div class="fase" data-fases-cerradas="${cerradas.length}"><b>${cerradas.length} fase${cerradas.length === 1 ? " cerrada" : "s cerradas"}</b> <span class="w">${cerradas.reduce((n, x) => n + (x.piezas || []).length, 0)} piezas</span></div>`;
   if(!fases.length) h += `<p class="vacio">${dv.plan ? "El plan no tiene fases." : "Sin plan todavía."}</p>`;
-  else h += `<p class="w ley"><span class="pz-hecha">P</span> unida o entregada <span class="pz-curso">P</span> en curso <span class="pz-pendiente">P</span> pendiente</p>`;
+  else h += `<p class="w ley">${[["hecha", "", "unida o entregada"], ["curso", "", "en curso"], ["pendiente", "", "pendiente"], ["pendiente", `<i class="pz-dec" aria-hidden="true"></i>`, TX.decisionPendiente]].map(([c, i, x]) => `<em><span class="pz-${c}">P${i}</span> ${x}</em>`).join("")} <em>· ${TX.pulsa}</em></p>`;
   return h + `</section>`;
 }
 
+// lo que se abre en la ventana (F14B, puntos 5 y 5e): el marco, el diseño, un dibujo y las tarjetas de fase y de pieza.
+// Funciones puras: devuelven HTML; la página lo pone en #modal
+const marcoModal = (titulo, cuerpo, acciones, cls) => `<div class="modal-c${cls ? " " + cls : ""}"><div class="modal-h"><h3 id="modal-t">${titulo}</h3><div class="acts">${acciones || ""}<button type="button" class="modal-x" data-cerrar aria-label="${TX.cerrar}">×</button></div></div><div class="modal-b">${cuerpo}</div></div>`;
+// un markdown sencillo, para el diseño: títulos, listas, tablas, párrafos y lo de inline(); sin la cabecera del archivo
+function mdHtml(txt){
+  const ls = String(txt || "").replace(/^---\n[\s\S]*?\n---\n/, "").split("\n");
+  let h = "", i = 0;
+  const celdas = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  while(i < ls.length){
+    const l = ls[i];
+    if(!l.trim()){ i++; continue; }
+    let m = l.match(/^(#{1,6})\s+(.*)$/);
+    if(m){ const n = Math.min(6, m[1].length + 2); h += `<h${n}>${inline(m[2])}</h${n}>`; i++; continue; }
+    if(/^\s*\|/.test(l) && ls[i + 1] && /^\s*\|?\s*:?-{2,}/.test(ls[i + 1])){
+      const cab = celdas(l); i += 2; const filas = [];
+      while(i < ls.length && /^\s*\|/.test(ls[i])) filas.push(celdas(ls[i++]));
+      h += `<div class="tw"><table><thead><tr>${cab.map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${filas.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; continue;
+    }
+    if(/^\s*([-*]|\d+[.)])\s+/.test(l)){
+      const ord = /^\s*\d+[.)]\s+/.test(l), its = [];
+      while(i < ls.length && /^\s*([-*]|\d+[.)])\s+/.test(ls[i])) its.push(ls[i++].replace(/^\s*([-*]|\d+[.)])\s+/, ""));
+      h += `<${ord ? "ol" : "ul"} class="plain">${its.map(x => `<li>${inline(x)}</li>`).join("")}</${ord ? "ol" : "ul"}>`; continue;
+    }
+    if(/^```/.test(l)){ const cod = []; i++; while(i < ls.length && !/^```/.test(ls[i])) cod.push(ls[i++]); i++; h += `<pre>${esc(cod.join("\n"))}</pre>`; continue; }
+    const par = []; while(i < ls.length && ls[i].trim() && !/^(#{1,6}\s|\s*\||\s*([-*]|\d+[.)])\s|```)/.test(ls[i])) par.push(ls[i++].trim());
+    h += `<p>${inline(par.join(" "))}</p>`;
+  }
+  return h;
+}
+function modalDiseno(dv){
+  const fd = (dv && dv.fuentes && dv.fuentes.diseno) || {};
+  return marcoModal(`Diseño${fd.actualizado ? " del " + fmtD(fd.actualizado) : ""}`, `<div class="md">${mdHtml((dv || {}).diseno_texto)}</div>`, "", "ancho");
+}
+// un dibujo, en un iframe con srcdoc y sandbox: no se trae nada de fuera; «Abrir en página nueva» lo abre aparte
+// un dibujo o un prototipo que es un archivo HTML: su página llega aparte (datos/paginas/<huella>.json) y se pasa en html
+const paginaDe = (dv, nombre) => [...((dv || {}).dibujos || []), ...((dv || {}).prototipos || [])].find(y => y.nombre === nombre) || null;
+function modalDibujo(dv, nombre, html){
+  const x = paginaDe(dv, nombre), src = html || (x && x.html);
+  if(!x || !src) return marcoModal(esc(nombre), `<p class="vacio">${TX.sinDibujo}</p>`);
+  return marcoModal(esc(x.nombre), `<iframe class="dib-f" sandbox="allow-scripts" title="${esc(x.nombre)}" srcdoc="${esc(src)}"></iframe>`,
+    `<button type="button" class="chip" data-abrir-pagina="${esc(x.nombre)}">${TX.abrirPagina}</button>`, "ancho alto");
+}
+// la tarjeta de una fase: para qué es, su versión, horas y piezas, y las decisiones que la bloquean
+function tarjetaFase(dv, fid){
+  const pl = (dv || {}).plan || {}, x = (pl.fases || []).find(y => y.id === fid);
+  if(!x) return marcoModal(esc(fid), `<p class="vacio">Esta fase ya no está en el plan.</p>`);
+  const zs = (x.piezas || []).map(i => (pl.piezas || []).find(z => z.id === i)).filter(Boolean);
+  const hechas = x.piezas_hechas !== null && x.piezas_hechas !== undefined ? x.piezas_hechas : zs.filter(z => EST_PIEZA(z.estado) === "hecha").length;
+  const total = x.piezas_total !== null && x.piezas_total !== undefined ? x.piezas_total : zs.length;
+  const bloquean = zs.filter(z => z.para_antes && EST_PIEZA(z.estado) !== "hecha");
+  const obj = String(x.en_llano || "").trim() || String(x.listo_cuando || "").trim();
+  let b = obj ? `<p class="lead">${inline(obj)}</p>` : `<p class="vacio">El plan no dice para qué es esta fase.</p>`;
+  if(x.que_podra) b += `<p class="pq">${inline(x.que_podra)}</p>`;
+  b += `<dl class="est"><dt>Versión</dt><dd>${x.version ? esc(x.version) : "por fijar"}</dd>`;
+  if(x.horas_total !== null && x.horas_total !== undefined) b += `<dt>Horas</dt><dd>${x.horas_faltan !== null && x.horas_faltan !== undefined ? `faltan ${horasTxt(x.horas_faltan)} de ${horasTxt(x.horas_total)}` : horasTxt(x.horas_total)}</dd>`;
+  b += `<dt>Piezas</dt><dd>${TX.piezasHechas(hechas, total)}</dd>`;
+  b += `<dt>${TX.decisionesPendientes}</dt><dd>${bloquean.length ? `<ul class="plain">${bloquean.map(z => `<li>${inline(z.para_antes)} <span class="w">(${esc(z.id)})</span></li>`).join("")}</ul>` : TX.ninguna}</dd></dl>`;
+  return marcoModal(`${esc(x.id)}${x.nombre ? " · " + esc(x.nombre) : ""}`, b);
+}
+// la tarjeta de una pieza: qué entrega y para quién, su estado y su pull request, sus horas y si espera una decisión
+function tarjetaPieza(dv, pid){
+  const pl = (dv || {}).plan || {}, z = (pl.piezas || []).find(y => y.id === pid);
+  if(!z) return marcoModal(esc(pid), `<p class="vacio">Esta pieza ya no está en el plan.</p>`);
+  const pr = /^https:\/\/github\.com\//.test(String(z.pr || "")) ? `<a href="${esc(z.pr)}" target="_blank" rel="noopener">${esc(String(z.pr).replace(/^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\//, "#"))} ↗</a>` : "";
+  let b = z.entrega ? `<p class="lead">${inline(z.entrega)}</p>` : `<p class="vacio">El plan no dice qué entrega.</p>`;
+  b += `<dl class="est"><dt>Estado</dt><dd>${esc(z.estado || "sin estado")}${z.fecha_estado ? ` <span class="w">· seguimiento del ${fmtD(z.fecha_estado)}</span>` : ""}</dd>`;
+  if(pr) b += `<dt>Pull request</dt><dd>${pr}</dd>`;
+  if(z.horas !== null && z.horas !== undefined) b += `<dt>Horas</dt><dd>${horasTxt(z.horas)} de sesión con IA</dd>`;
+  if(z.para_antes) b += `<dt>${TX.decisionPendiente}</dt><dd>${inline(z.para_antes)}</dd>`;
+  if(z.tecnica) b += `<dt>Técnica</dt><dd>sin escenarios ni verificación</dd>`;
+  return marcoModal(`${esc(z.id)}${z.nombre ? " · " + esc(z.nombre) : ""}`, b + `</dl>`);
+}
+
 const AYUDA = "https://decisionbits.com/docs/method";
+// la marca de Decisionbits al pie del lateral (F14B, punto 2): el logotipo solo, de brand/entregables/logo, en el color del texto
+// apagado; con el símbolo cuando Brand elija el icono
+const MARCA_DB = `<i class="logo-m" role="img" aria-label="Decisionbits"></i>`;
 const ICONO_CODIGO = `<span class="dev-m" role="img" aria-label="Proyecto de desarrollo" data-tip="Proyecto de desarrollo" tabindex="0"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5 1.5 8 5 11.5M11 4.5 14.5 8 11 11.5M9.2 3 6.8 13"/></svg></span>`;
 // >>> archivado
 // 1.31.3 (P41): qué sale en el lateral y qué dice el botón de lo archivado. Corre solo, sin nada de la página: recibe las áreas
@@ -483,13 +709,15 @@ function menuArchivado(areas, proyectos, ver){
   return {boton: n ? (ver ? "Ocultar lo archivado" : `Mostrar lo archivado (${n})`) : null, grupos: ver ? vigentes.concat(archivadas) : vigentes};
 }
 // <<< archivado
-// el índice: inicio, cada área con sus proyectos, lo archivado tras su botón y, al pie, la ayuda en decisionbits.com.
-// «Carpeta», solo para quien administra (P60), va entre el separador y la ayuda.
+// el índice: inicio, «Mantenimiento y uso» (la página «Carpeta» de P60, solo para quien administra) y la ayuda en
+// decisionbits.com arriba; cada área con sus proyectos, con una línea fina encima; lo archivado tras su botón, y al pie la
+// marca (F14B, segunda vuelta de Juanjo, 2026-12-04).
 function indice(D, filtro){
   const q = String(filtro || "").trim().toLowerCase(), m = D.meta || {};
   const ps = (D.proyectos || []).map(p => ({...p, cerrado: !!p.cerrado && legible(p)}));
   const {boton, grupos} = menuArchivado(D.areas || [], ps, !!D.verArchivado || !!q);
-  let h = `<li><button type="button" class="nv" data-go="">Inicio</button></li>`;
+  let h = `<li><button type="button" class="nv top" data-go="">Inicio</button></li>`;
+  if(!q) h += `${veCarpeta(D) ? `<li><button type="button" class="nv top" data-go="carpeta">${TX.carpeta}</button></li>` : ""}<li><a class="nv top" href="${AYUDA}" target="_blank" rel="noopener">Cómo funciona ↗</a></li>`;
   let rotulo = false;
   for(const g of grupos){
     const a = areaDe(D, g.slug); if(!a) continue;
@@ -497,10 +725,10 @@ function indice(D, filtro){
     const lista = g.proyectos.map(x => proyDe(D, x.id)).filter(p => p && (!q || String(p.nombre).toLowerCase().includes(q) || String(a.nombre).toLowerCase().includes(q)));
     if(q && !lista.length) continue;
     h += `<li><button type="button" class="nv ar${g.archivada ? " cerr" : ""}" data-go="a-${esc(a.slug)}"${g.archivada ? " data-archivado" : ""}><span class="side-nombre">${esc(a.nombre)}</span>${g.archivada ? ` <span class="pill esp">archivada</span>` : ""}</button></li>`;
-    for(const p of lista) h += `<li><button type="button" class="nv pr${p.cerrado ? " cerr" : ""}" data-go="p-${esc(p.id)}"${p.cerrado ? " data-archivado" : ""}>${legible(p) ? puntoEstado(p, D.hoy) : ""}<span class="side-nombre">${esc(p.nombre)}</span>${p.desarrollo ? ICONO_CODIGO : ""}</button></li>`;
+    for(const p of lista) h += `<li><button type="button" class="nv pr${p.cerrado ? " cerr" : ""}" data-go="p-${esc(p.id)}"${p.cerrado ? " data-archivado" : ""}>${legible(p) ? puntoEstado(p, D.hoy, D) : ""}<span class="side-nombre">${esc(p.nombre)}</span>${p.desarrollo ? ICONO_CODIGO : ""}</button></li>`;
   }
   if(boton && !q) h += `<li><button type="button" class="lnk" data-arch>${esc(boton)}</button></li>`;
-  h += `<li class="sep"></li>${veCarpeta(D) && !q ? `<li><button type="button" class="nv" data-go="carpeta">Carpeta</button></li>` : ""}<li><a class="nv" href="${AYUDA}" target="_blank" rel="noopener">Cómo funciona ↗</a></li>`;
+    h += `<li class="sep"></li><li class="logo-li"><a class="logo-db" data-logo href="https://decisionbits.com" target="_blank" rel="noopener" aria-label="Decisionbits, en decisionbits.com" data-tip="Abre decisionbits.com en otra pestaña">${MARCA_DB}</a></li>`;
   return `<ul>${h}</ul>`;
 }
 // «Carpeta» (2.0.0, P60, decisionbits-product/plugin#2026-12-01-6): solo la ve quien administra la carpeta, en su propio
@@ -555,7 +783,7 @@ function actividad(D){
 }
 function paginaCarpeta(D){
   const m = D.meta || {}, c = m.carpeta || {}, fuera = m.fuera || [];
-  let h = `<div class="crumb"><button type="button" data-go="">${esc(m.organizacion || "Inicio")}</button> / Carpeta</div><h2>Carpeta</h2><div class="meta">Solo la ve quien administra la carpeta${m.administra ? `: <b>${esc(m.administra)}</b>` : ""}.</div>`;
+  let h = `<div class="crumb"><button type="button" data-go="">${esc(m.organizacion || "Inicio")}</button> / ${TX.carpeta}</div><h2>${TX.carpeta}</h2><div class="meta">Solo la ve quien administra la carpeta${m.administra ? `: <b>${esc(m.administra)}</b>` : ""}.</div>`;
   // 1. personas y acceso, como lo declara guia.md
   h += `<section><div class="sh"><h3>Personas y acceso</h3><small>lo declarado en la guía</small></div><div class="tw"><table><thead><tr><th>Área</th><th>Responde</th><th>Colabora</th><th>La lee</th><th>Acceso</th></tr></thead><tbody>`;
   for(const a of (c.areas || [])){
@@ -695,13 +923,14 @@ function syncBtn(){
   const falta = syncFalta(), retenida = new Set(META.cola_retenida || []);
   const marcadas = CAMBIOS.filter(c => (c.tipo === "fecha" || c.tipo === "hecho") && !retenida.has(c.id)).length;
   const desfase = !!(META.version_tablero && META.version_tablero !== VERSION_TABLERO), nCierres = cierresPend().length;
-  const pend = !falta && !HAY_NUEVO && (marcadas > 0 || desfase || nCierres > 0);
-  const t = falta ? `Sincronizar: ${falta}.` : SYNC_STATE === "corriendo" ? "Lanzando la sincronización…" : SYNC_STATE === "lanzada" ? "Sincronizando: tarda unos minutos."
-    : HAY_NUEVO ? "Hay una versión más nueva del tablero: vuelve a cargar la página." : pend ? (marcadas ? `${marcadas} marca${marcadas === 1 ? "" : "s"} de aquí se escribe${marcadas === 1 ? "" : "n"} en la carpeta al sincronizar.` : nCierres ? `${nCierres} sesi${nCierres === 1 ? "ón cerrada" : "ones cerradas"} después de la última vez.` : "La página y los datos son de versiones distintas.")
-    : "Trae lo que se escribió en la carpeta y le pasa lo que marcaste aquí.";
+  // F14B (punto 1): lo que dice el tooltip y si sale el punto, de estadoSync, que corre solo
+  const es = estadoSync({cierres: nCierres, marcas: marcadas, desfase, sincronizado: META.sincronizado || META.snapshot, ahora: nowISO(), falta});
+  const pend = !falta && !HAY_NUEVO && es.pend;
+  const t = falta ? es.tip : SYNC_STATE === "corriendo" ? "Lanzando la sincronización…" : SYNC_STATE === "lanzada" ? "Sincronizando: tarda unos minutos."
+    : HAY_NUEVO ? "Hay una versión más nueva del tablero: vuelve a cargar la página." : es.tip;
   // el icono de la 1.32.5: las flechas giran mientras se lanza y corre; al lado, la edad del tablero; el punto, si hace falta
   const ico = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M16.5 8.5A6.5 6.5 0 0 0 5 6.2M3.5 11.5A6.5 6.5 0 0 0 15 13.8"/><path d="M16.5 3.5v5h-5M3.5 16.5v-5h5"/></svg>`;
-  const cls = (falta ? " off" : "") + (SYNC_STATE === "corriendo" ? " busy" : "") + (SYNC_STATE === "lanzada" ? " done" : "") + (!SYNC_STATE && pend ? " pend" : "");
+  const cls = (falta ? " off" : "") + (SYNC_STATE === "corriendo" ? " busy" : "") + (SYNC_STATE === "lanzada" ? " done" : "") + (!SYNC_STATE && pend ? " pend" + (es.rojo ? " rojo" : "") : "");
   const edad = edadTablero(META.sincronizado || META.snapshot, today());
   return `<span class="sync-g"><button type="button" class="sync-ico${cls}" data-sync data-pend="${pend ? 1 : 0}" aria-label="Sincronizar ahora${pend ? ": hace falta" : ""}" ${falta || SYNC_STATE ? "disabled" : ""} ${tip(t)}>${ico}</button>${edad && !SYNC_STATE ? `<span class="sync-cuando" aria-hidden="true">${esc(edad)}</span>` : ""}</span>`;
 }
@@ -721,12 +950,57 @@ function _render(){
   document.querySelectorAll("#idx [data-go]").forEach(b => b.setAttribute("aria-current", b.dataset.go === cur ? "page" : "false"));
   const q = $("#q"); if(q && document.activeElement !== q && FILTRO){ /* conserva lo escrito */ }
   if(!META){ $("#main").innerHTML = SIN_DATOS ? sinDatosTxt() : `<p class="vacio">Cargando…</p>`; $("#foot").innerHTML = ""; return; }
-  $("#main").innerHTML = v.nivel === "carpeta" ? paginaCarpeta(d) : v.nivel === "proyecto" ? paginaProyecto(d, v.id, VER) : v.nivel === "area" ? paginaArea(d, v.id, VER) : paginaInicio(d, VER);
+  $("#main").innerHTML = v.nivel === "carpeta" ? paginaCarpeta(d) : v.nivel === "proyecto" ? paginaProyecto(d, v.id, {...VER, tab: v.tab}) : v.nivel === "area" ? paginaArea(d, v.id, VER) : paginaInicio(d, VER);
   if(FECHA_ABIERTA){ const [pid, i] = FECHA_ABIERTA.split("|"); const r = document.querySelector(`[data-marca="fecha"][data-k="${CSS.escape(FECHA_ABIERTA)}"]`); if(r){ r.closest(".acts").insertAdjacentHTML("afterend", formFecha(FECHA_ABIERTA)); const inp = $("#fecha-in"); if(inp) inp.focus(); } else FECHA_ABIERTA = ""; void pid; void i; }
   if(v.nivel === "proyecto" && byId[v.id] && byId[v.id].desarrollo) traerTextos(v.id);
   $("#foot").innerHTML = esc(`Al día del ${fmtL(META.snapshot)}${META.sincronizado ? ` · puesto al día desde la carpeta el ${new Date(META.sincronizado).toLocaleString("es-MX", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}).replace(/\.$/, "")}` : ""}. La carpeta manda: lo que marcas aquí, una tarea hecha o una fecha nueva, se escribe en ella en la siguiente sincronización.`);
   document.title = "Tablero " + org;
 }
+// ---- la ventana (F14B): el diseño, un dibujo y las tarjetas del plan se abren aquí; se cierra con Esc, un clic fuera o × ----
+let MODAL_VUELTA = null;
+const dvActual = () => { const v = destino(location.hash.slice(1), D()); return v.nivel === "proyecto" ? (devDeTextos()[v.id] || null) : null; };
+function abrirModal(html){
+  const m = $("#modal"); if(m.hidden) MODAL_VUELTA = document.activeElement; m.innerHTML = html; m.hidden = false; document.body.classList.add("con-modal"); const app = document.querySelector(".app"); if(app) app.inert = true;
+  const x = m.querySelector("[data-cerrar]"); if(x) x.focus();
+}
+function cerrarModal(){
+  const m = $("#modal"); if(m.hidden) return; m.hidden = true; m.innerHTML = ""; document.body.classList.remove("con-modal"); const app = document.querySelector(".app"); if(app) app.inert = false;
+  if(MODAL_VUELTA && MODAL_VUELTA.isConnected) MODAL_VUELTA.focus(); MODAL_VUELTA = null;
+}
+// las páginas que ya se trajeron, por su huella
+const PAGINAS = {};
+async function verPagina(nombre){
+  const dv = dvActual(), x = paginaDe(dv, nombre); if(!x) return;
+  if(x.html || !x.pagina){ abrirModal(modalDibujo(dv, nombre)); return; }
+  if(!PAGINAS[x.pagina]){
+    abrirModal(marcoModal(esc(x.nombre), `<p class="vacio">Cargando…</p>`));
+    try{ const r = await leerArchivo("paginas/" + x.pagina + ".json"); PAGINAS[x.pagina] = String((r || {}).html || ""); }
+    catch(err){ PAGINAS[x.pagina] = ""; }
+    if($("#modal").hidden) return;
+  }
+  abrirModal(modalDibujo(dv, nombre, PAGINAS[x.pagina]));
+}
+function abrirEnPagina(nombre){
+  const x = paginaDe(dvActual(), nombre), html = x && (x.html || PAGINAS[x.pagina]);
+  if(!html) return;
+  try{ const u = URL.createObjectURL(new Blob([html], {type: "text/html"})); const w = window.open(u, "_blank"); if(w) w.opener = null; else flash("El navegador no dejó abrir otra pestaña aquí."); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+  catch(err){ flash("No se pudo abrir en otra pestaña."); }
+}
+document.addEventListener("click", e => {
+  const m = $("#modal");
+  if(!m.hidden){
+    if(e.target === m){ cerrarModal(); return; }
+    const c = e.target.closest && e.target.closest("[data-cerrar],[data-abrir-pagina]");
+    if(c && c.dataset.cerrar !== undefined){ cerrarModal(); return; }
+    if(c && c.dataset.abrirPagina){ abrirEnPagina(c.dataset.abrirPagina); return; }
+    if(m.contains(e.target)) return;
+  }
+  const o = e.target.closest && e.target.closest("[data-abrir],[data-dibujo],[data-fase],[data-pieza]");
+  if(o && o.tagName === "BUTTON"){ const dv = dvActual(); if(!dv) return;
+    if(o.dataset.dibujo){ verPagina(o.dataset.dibujo); return; }
+    abrirModal(o.dataset.abrir === "diseno" ? modalDiseno(dv) : o.dataset.fase ? tarjetaFase(dv, o.dataset.fase) : tarjetaPieza(dv, o.dataset.pieza)); return; }
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#modal").hidden){ e.stopImmediatePropagation(); cerrarModal(); } }, true);
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("button,[data-go]"); if(!b) return;
   if(b.dataset.go !== undefined){ VER = {todo: false, docs: "vigentes"}; FECHA_ABIERTA = ""; if(location.hash.slice(1) === b.dataset.go) render(); else location.hash = b.dataset.go; if(b.closest("#idx") || b.closest(".crumb") || b.classList.contains("card-a")) window.scrollTo(0, 0); return; }
@@ -743,7 +1017,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => { if(e.target.id !== "q") return; FILTRO = e.target.value; const pos = e.target.selectionStart; clearTimeout(render.t); render.t = setTimeout(() => { render(); const q = $("#q"); if(q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(x){} } }, 150); });
 document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "fecha-in"){ const b = document.querySelector("[data-fecha-ok]"); if(b) b.click(); } if(e.key === "Escape" && FECHA_ABIERTA){ FECHA_ABIERTA = ""; render(); } });
-window.addEventListener("hashchange", () => { VER = {todo: false, docs: "vigentes"}; FECHA_ABIERTA = ""; render(); });
+window.addEventListener("hashchange", () => { VER = {todo: false, docs: "vigentes"}; FECHA_ABIERTA = ""; cerrarModal(); render(); });
 
 // ---- de dónde vienen los datos ----
 const leerArchivo = async n => { const r = await fetch("datos/" + n, {cache: "no-store"}); if(!r.ok){ const e = new Error(n + " " + r.status); e.status = r.status; throw e; } return r.json(); };

@@ -70,7 +70,7 @@ from context_core.minimum import puerta_de_escritura  # noqa: E402
 # entregables/_ARCHIVO/ never counts as in force
 from context_core.archive import resolver as _resolver, tipo_de_cierre, fila_archivada, ARCHIVO  # noqa: E402
 from context_core.development import seccion_desarrollo, DESIGN, PLAN, FOLLOW_UP, ARCHITECTURE  # noqa: E402
-from context_core.dev_view import vista_desarrollo, drawing_pages  # noqa: E402
+from context_core.dev_view import vista_desarrollo, drawing_pages, prototypes_of  # noqa: E402
 # --- fin de quién escribe ---
 ROOT = pathlib.Path(sys.argv[1])
 # 1.25.3: the folder hangs from $HOME/mnt with the last segment of its path as its name, or with «<parent>--<segment>» if another
@@ -172,7 +172,7 @@ PLUGIN_VERSION = _arg("--version")
 # The format of what the generator writes per project. The project and workshop fingerprints saved by an update
 # can be used to reuse their documents while this number does not change, even if the plugin version changes (1.24.3: before,
 # every version forced rereading the whole folder). Raise it as soon as what comes out for a project or an area changes.
-FORMATO_DATOS = "13"   # 2.0.0 (reading of F13): each piece's pull request and the design with sections in English; 2.0.0 (P61): a development project brings «Qué es», its prototypes and its phases, without drawings; 2.0.0 (P59): no premises or challenges; 1.32.3: «base» delivered in the drawings; 1.32.0: the state of each box, «Recurso» in the infrastructure and point 4 unreviewed; 1.31.2: the drawing's warnings say «Arquitectura técnica»; 1.30.0: the plan by state, the data by groups and the system of the Desarrollo tab; 1.29.1: «En corto», the role of each box, the base and the hours of the Desarrollo tab; 1.29.0: the walkthrough, the verbs and the counts of the Desarrollo tab; 1.28.0: the mark and the Desarrollo tab of a development project; 1.26.8: the maintenance fixes go apart from the sessions; 1.25.3: «Acceso: Restringidas» is read as restricted
+FORMATO_DATOS = "14"   # 2.0.0 (F14B): the drawings embedded in the detail and the design's text for its modal; 2.0.0 (reading of F13): each piece's pull request and the design with sections in English; 2.0.0 (P61): a development project brings «Qué es», its prototypes and its phases, without drawings; 2.0.0 (P59): no premises or challenges; 1.32.3: «base» delivered in the drawings; 1.32.0: the state of each box, «Recurso» in the infrastructure and point 4 unreviewed; 1.31.2: the drawing's warnings say «Arquitectura técnica»; 1.30.0: the plan by state, the data by groups and the system of the Desarrollo tab; 1.29.1: «En corto», the role of each box, the base and the hours of the Desarrollo tab; 1.29.0: the walkthrough, the verbs and the counts of the Desarrollo tab; 1.28.0: the mark and the Desarrollo tab of a development project; 1.26.8: the maintenance fixes go apart from the sessions; 1.25.3: «Acceso: Restringidas» is read as restricted
 # --lineas: the inventory comes out in lines (inventory, how many files, their paths) to read it without another call.
 # --si-cambia <fingerprint>: if the root's fingerprint matches, it only prints «UP TO DATE» and nothing needs to be brought.
 # --sin-cambios <h1,h2,…>: the project fingerprints saved by the last update (meta/estado «huellas»). A project
@@ -1074,6 +1074,33 @@ def reason_of(p):
         return INV.get("motivos", {}).get(rel(p), "sin-leer")
     return why_not(p) or "sin-leer"
 
+def _board_may_open(r):
+    """A path from the root the board may read: inside it and outside fuentes/, taller/, restringido/ and base/."""
+    parts = pathlib.PurePosixPath(r).parts
+    return bool(r) and r != "por crear" and not r.startswith("/") and ".." not in parts \
+        and not {"fuentes", "taller", "restringido"} & {x.lower() for x in parts} \
+        and parts[0].lower() != "base" and not any(x.startswith(".") for x in parts)
+
+
+PAGE_LIMIT = 3 * 1024 * 1024
+
+
+def page_of(r):
+    """2.0.0 (F14B): an HTML page of the folder (a drawing or a prototype that is a file) as a file of the board of its own,
+    datos/paginas/<fingerprint>.json, which the page brings only when it is opened. Returns the fingerprint, or None if it is
+    not an HTML page the board may open, cannot be read, came empty (a marker of a copy without a console) or is too big."""
+    if not r or not r.lower().endswith((".html", ".htm")) or not _board_may_open(r):
+        return None
+    txt = read(ROOT / r)
+    if not txt or not txt.strip() or len(txt.encode("utf-8")) > PAGE_LIMIT:
+        return None
+    h = hashlib.sha1(txt.encode("utf-8")).hexdigest()[:16]
+    if OUT is not None:
+        (OUT / "paginas").mkdir(parents=True, exist_ok=True)
+        (OUT / "paginas" / f"{h}.json").write_text(json.dumps({"html": txt}, ensure_ascii=False), encoding="utf-8")
+    return h
+
+
 def development_paths(project_text, project=""):
     """What the board reads of a project with the section: the design, the plan and the follow-up, as paths from the root
     (2.0.0, P61: no longer the architecture and the data detail, which the development skill's pages draw). Only
@@ -1081,18 +1108,15 @@ def development_paths(project_text, project=""):
     sec = seccion_desarrollo(project_text, project)   # with the project, the fixed paths of 2.0.0 (P52)
     if not sec.found:
         return None, []
-    def good(r):
-        parts = pathlib.PurePosixPath(r).parts
-        return bool(r) and r != "por crear" and not r.startswith("/") and ".." not in parts \
-            and not {"fuentes", "taller", "restringido"} & {x.lower() for x in parts} \
-            and parts[0].lower() != "base" and not any(x.startswith(".") for x in parts)
-    paths = [r for r in (sec.paths.get(k, "") for k in (DESIGN, PLAN, FOLLOW_UP)) if good(r)]
+    paths = [r for r in (sec.paths.get(k, "") for k in (DESIGN, PLAN, FOLLOW_UP)) if _board_may_open(r)]
     return sec, paths
 
 
-def drawing_pages_of(sec):
+def drawing_pages_of(sec, embed=False):
     """2.0.0 (P61): the data model and the architecture, pages that drawings.py writes beside the architecture; the board
-    links them as a prototype only if they exist, and never writes them."""
+    shows them only if they exist, and never writes them. 2.0.0 (F14B): with embed, each carries «pagina», the file of the
+    board with its page (page_of), which the board opens in place; a page that came empty (a marker of a copy without a
+    console) goes without it, and the board names it by its path."""
     out = []
     for r, name in drawing_pages(sec.paths.get(ARCHITECTURE, "")):
         p = ROOT / r
@@ -1102,7 +1126,12 @@ def drawing_pages_of(sec):
         else:
             present = p.is_file()
         if present:
-            out.append({"nombre": name, "ruta": r})
+            d = {"nombre": name, "ruta": r}
+            if embed:
+                h_ = page_of(r)
+                if h_:
+                    d["pagina"] = h_
+            out.append(d)
     return out
 
 
@@ -1315,9 +1344,19 @@ if INVENTORY:
                             _if_readable(d_ / n, its_files)
                 except OSError:
                     pass
-            for r_ in development_paths(tp, rel(pc))[1]:
+            _dsec, _dpaths = development_paths(tp, rel(pc))
+            for r_ in _dpaths:
                 if rel(ROOT / r_) not in its_files:
                     _if_readable(ROOT / r_, its_files)
+            # 2.0.0 (F14B): the two drawing pages and the prototypes that are HTML files travel with the project, so the
+            # board can open them
+            if _dsec is not None:
+                _design_ = read(ROOT / _dsec.paths.get(DESIGN, "")) if _board_may_open(_dsec.paths.get(DESIGN, "")) else None
+                _htmls = [r_ for r_, _n in drawing_pages(_dsec.paths.get(ARCHITECTURE, ""))] + \
+                    [x_["ruta"] for x_ in prototypes_of(_design_ or "", _dsec.prototypes) if x_.get("ruta")]
+                for r_ in _htmls:
+                    if r_.lower().endswith((".html", ".htm")) and _board_may_open(r_) and (ROOT / r_).is_file() and rel(ROOT / r_) not in its_files:
+                        _if_readable(ROOT / r_, its_files)
             fe = deliverable_dates(pc)
             tal = workshop_of(pc)
             sub_ = deliverables_in_subfolders(pc)
@@ -1585,7 +1624,17 @@ for a in guide_areas:
             pdoc["desarrollo"] = True
             # 2.0.0 (P61): «Qué es», the prototypes and the phases with their pieces; the drawings are separate pages
             pdoc["_desarrollo"] = vista_desarrollo(sec_, read_development, drawings=False)
-            pdoc["_desarrollo"]["prototipos"] += drawing_pages_of(sec_)
+            # 2.0.0 (F14B): the drawings are not prototypes: they go apart, with their page, and the design's text goes
+            # whole, so the board opens both in place
+            pdoc["_desarrollo"]["dibujos"] = drawing_pages_of(sec_, embed=True)
+            # and a prototype that is an HTML file of the folder opens the same way
+            for x_ in pdoc["_desarrollo"].get("prototipos") or []:
+                h_ = page_of(x_.get("ruta") or "")
+                if h_:
+                    x_["pagina"] = h_
+            _design_txt = read_development(sec_.paths.get(DESIGN, ""))
+            if _design_txt:
+                pdoc["_desarrollo"]["diseno_texto"] = _design_txt
             plan_by_state(pdoc["_desarrollo"], read_development(sec_.paths.get(PLAN, "")))
         mq = re.search(r"(?:Responsable|Dueñ[oa]):\s*(.+)", pdoc["quien"])
         pdoc["dueno"] = mq.group(1).strip() if mq else a["dueno"]

@@ -35,7 +35,7 @@ SAMPLE_ROOT = REPO / "tests" / "board" / "root"
 BLOCK_START, BLOCK_END = "// >>> paginas", "// <<< paginas"
 
 H_HOME = ["Cómo va cada área", "Te toca", "Por dónde empezar"]
-H_AREA = ["Resumen", "Proyectos", "Lo decidido hace poco", "Documentos"]
+H_AREA = ["Estatus", "Proyectos", "Lo decidido hace poco", "Documentos"]   # «Resumen» until F14B (2026-12-04)
 H_PROJECT = ["Estatus", "Lo que sigue", "Lo decidido", "Documentos", "Últimas sesiones"]
 TURN_KINDS = ("vence", "decidir", "espera")
 DOCS = "https://decisionbits.com/docs/method"

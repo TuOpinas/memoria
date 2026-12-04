@@ -12,6 +12,10 @@ Jiménez-Alfaro on 2026-12-03, «Sí y opción A»; brief decisionbits-product/p
 
 By running the board's generator over P61's sample root (from P05_readers.py) with the design and the follow-up
 changed here, and paginaProyecto of the «paginas» block of view.html with node over P61's «D».
+
+Superseded by F14B (Juanjo's board comments, 2026-12-04): «Qué es» links the design and no longer the plan (no plan
+line and no plan path in the page); the section «Fases y piezas» is now «Plan»; and a piece's pull request is linked from
+its card (tarjetaPieza), since the piece's box opens that card: the box keeps its tooltip.
 Usage, from the repository root: python3 -I tests/acceptance/P61_f13_reading.py (0 passes, 1 fails, 2 could not be set
 up).
 """
@@ -51,18 +55,20 @@ def design_in_english(problems):
         problems.append(f"diseno.reglas («Rules») is {json.dumps(rules, ensure_ascii=False)[:160]}")
     P05.igual(problems, "diseno.faltan (everything is there, in English)", P05.saca(d, "diseno", "faltan"), [])
     # the page: no «El diseño no tiene»
-    h = P59.html_of("paginaProyecto", [d_with_development(d), PORTAL_ID], problems)
+    h = P59.html_of("paginaProyecto", [d_with_development(d), PORTAL_ID, DEV_TAB], problems)
     if h is not None and "El diseño no tiene" in P59.text_of(P59.section(h, "Qué es")):
         problems.append("with the sections in English, «Qué es» still says «El diseño no tiene …»")
 
 
 def design_documents(problems):
-    h = P59.html_of("paginaProyecto", [d_with_development(dev_by_hand()), PORTAL_ID], problems)
+    h = P59.html_of("paginaProyecto", [d_with_development(dev_by_hand()), PORTAL_ID, DEV_TAB], problems)
     if h is None:
         return
     q = P59.section(h, "Qué es")
     docs = {a.get("data-doc-dev"): t for _, a, t in with_tag(q, "data-doc-dev")}
-    for k, path in (("diseno", P05.DISENO), ("plan", P05.PLAN)):
+    if "plan" in docs:   # F14B: no line for the plan
+        problems.append("«Qué es» still links the plan (data-doc-dev=\"plan\")")
+    for k, path in (("diseno", P05.DISENO),):   # F14B: the plan's line is gone
         if k not in docs:
             problems.append(f"«Qué es» does not link the document «{k}» (data-doc-dev=\"{k}\"): it brings {sorted(x for x in docs if x)}")
         elif path not in docs[k]:
@@ -70,7 +76,7 @@ def design_documents(problems):
     # without a plan in the sources, only the design
     dev = dev_by_hand()
     dev["fuentes"]["plan"] = None
-    h = P59.html_of("paginaProyecto", [d_with_development(dev), PORTAL_ID], problems)
+    h = P59.html_of("paginaProyecto", [d_with_development(dev), PORTAL_ID, DEV_TAB], problems)
     if h is not None:
         ks = [a.get("data-doc-dev") for _, a, _ in with_tag(P59.section(h, "Qué es"), "data-doc-dev")]
         if ks != ["diseno"]:
@@ -95,18 +101,23 @@ def pieces_with_pull_request(problems):
     for z in dev["plan"]["piezas"]:
         if z["id"] == "P03":
             z["pr"] = pr
-    h = P59.html_of("paginaProyecto", [d_with_development(dev), PORTAL_ID], problems)
+    h = P59.html_of("paginaProyecto", [d_with_development(dev), PORTAL_ID, DEV_TAB], problems)
     if h is None:
         return
-    chips = {a.get("data-pieza"): (tag, a) for tag, a, _ in with_tag(P59.section(h, "Fases y piezas"), "data-pieza")}
+    chips = {a.get("data-pieza"): (tag, a) for tag, a, _ in with_tag(P59.section(h, "Plan"), "data-pieza")}   # F14B: «Plan»
     tag, a = chips.get("P03", (None, {}))
-    if tag != "a" or a.get("href") != pr or a.get("target") != "_blank" or "noopener" not in (a.get("rel") or ""):
-        problems.append(f"the chip of P03, with a pull request, is not a link to {pr} that opens outside: <{tag} {a}>")
-    elif not all(x in (a.get("data-tip") or "") for x in ("P03", "Carrito", "unida")):
+    if not all(x in (a.get("data-tip") or "") for x in ("P03", "Carrito", "unida")):
         problems.append(f"the chip of P03 lost its tooltip (name, state and date): «{a.get('data-tip')}»")
-    tag, a = chips.get("P04", (None, {}))
-    if tag == "a" or a.get("href"):
-        problems.append("the chip of P04, without a pull request, is a link")
+    # F14B: the link to the pull request is in the piece's card
+    for pid, link in (("P03", pr), ("P04", None)):
+        c = P59.html_of("tarjetaPieza", [dev, pid], problems)
+        if c is None:
+            break
+        links = [x for _, x, _ in with_tag(c, "href") if "github.com" in (x.get("href") or "")]
+        if link and not any(x.get("href") == link and x.get("target") == "_blank" and "noopener" in (x.get("rel") or "") for x in links):
+            problems.append(f"the card of {pid}, with a pull request, has no link to {link} that opens outside")
+        if not link and links:
+            problems.append(f"the card of {pid}, without a pull request, links {links[0].get('href')}")
 
 
 def scenarios(inf):

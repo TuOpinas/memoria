@@ -16,6 +16,12 @@
 - Layout. The space under the breadcrumb is back (20px or more), the body is limited to the design system's container
   (1180px) and the long prose to its measure (36rem).
 
+Superseded by F14B (Juanjo's board comments, 2026-12-04): the sidebar's states are now en curso, en riesgo, en pausa,
+parado and terminado («cerrado» reads «terminado»; cuentas goes without its overdue steps
+here, which would make it «en riesgo»), and the layout's measure is one cap of about 75 characters on the whole content
+area (`main` with a max-width in ch, 70ch to 80ch plus its padding), not one on each block: `.lead`, `.pq` and
+`dl.est dd` carry no max-width. The 20px under the breadcrumb stays.
+
 Through the pure functions of the «paginas» block of view.html, run with node over the «D» of P59_home_without_tabs.py
 changed here, through view.html as text and by running data.py pagina in a temporary folder.
 Usage, from the repository root: python3 -I tests/acceptance/P59_f13_reading.py (0 passes, 1 fails, 2 could not be set
@@ -203,6 +209,7 @@ def fonts(problems):
 def sidebar(problems):
     D = sample()
     D["proyectos"][0]["ultima_sesion"] = "2026-12-01"                 # cuentas: en curso
+    D["proyectos"][0]["pasos"] = []                                   # F14B: with its overdue steps it would be «en riesgo»
     D["proyectos"][2]["ultima_sesion"] = "2026-10-01"                 # soporte: parado (more than 30 days)
     D["proyectos"].append({"id": "ventas--viejo", "area": "ventas", "slug": "viejo", "nombre": "Viejo", "cerrado": True,
                            "pasos": [], "en_corto": "2026-09-01 · Proyecto terminado.", "decisiones": [], "sesiones": [],
@@ -222,8 +229,9 @@ def sidebar(problems):
                 dots[m.group(1)] = None
                 continue
             dots[m.group(1)] = (a["data-estado-proyecto"], html.unescape(a["data-tip"]))
+        # F14B: «cerrado» → «terminado»
         for pid, expected_state in (("ventas--cuentas", "en curso"), ("ventas--precios", "en pausa"), ("operacion--soporte", "parado"),
-                                    ("ventas--viejo", "cerrado")):
+                                    ("ventas--viejo", "terminado")):
             x = dots.get(pid)
             if not x:
                 problems.append(f"{pid} does not carry its status dot (data-estado-proyecto with data-tip) in the sidebar")
@@ -253,14 +261,16 @@ def layout(problems):
     m = re.search(r"\.crumb\{[^}]*margin-bottom:\s*(\d+)px", t)
     if not m or int(m.group(1)) < 20:
         problems.append(f"under the breadcrumb there are {m.group(1) if m else '?'}px: the 1.32.5 space is 20px or more")
-    for sel in ("main", "footer"):
-        m = re.search(r"(?m)^" + sel + r"\{[^}]*max-width:\s*([0-9a-z.]+)", t)
-        if not m or m.group(1) != "1180px":
-            problems.append(f"{sel} is not limited to the design system's «container» (1180px): {m.group(1) if m else 'no max-width'}")
-    for sel in (".lead", ".meta"):
-        m = re.search(r"(?m)^" + re.escape(sel) + r"\{[^}]*max-width:\s*([0-9a-z.]+)", t)
-        if not m or m.group(1) != "36rem":
-            problems.append(f"{sel} is not limited to the design system's «measure» (36rem)")
+    # F14B: one cap of about 75 characters on the whole content area, not on each block
+    m = re.search(r"(?m)^main\{[^}]*max-width:\s*(?:calc\(\s*)?(\d+(?:\.\d+)?)ch\b", t)
+    if not m or not 70 <= float(m.group(1)) <= 80:
+        problems.append(f"main is not capped in ch, between 70ch and 80ch (plus its padding): {m.group(0)[-40:] if m else 'no max-width in ch'}")
+    for sel in (".lead", ".pq", "dl.est dd"):
+        for rule in re.finditer(r"(?m)(?:^|\}|\s)([^{}]*?)\{([^}]*)\}", t):
+            sels = [s.strip() for s in rule.group(1).split(",")]
+            if sel in sels and re.search(r"(?<![\w-])max-width\s*:", rule.group(2)):
+                problems.append(f"{sel} still carries its own max-width: the cap is on the content area")
+                break
     return problems
 
 
@@ -268,7 +278,7 @@ def scenarios(inf):
     inf.escenario("Short lists", lists([]))
     inf.escenario("Fonts of the design system, served by the board", fonts([]))
     inf.escenario("Sidebar: status dots, the board's age, no counts", sidebar([]))
-    inf.escenario("Breadcrumb spacing and the body's width", layout([]))
+    inf.escenario("Breadcrumb spacing and the body's width", layout([]))   # the width superseded by F14B
 
 
 if __name__ == "__main__":

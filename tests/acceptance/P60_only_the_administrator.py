@@ -278,7 +278,9 @@ def folder_data(o, path=""):
 
 
 def is_folder_entry(at, t):
-    return at.get("data-go") == "carpeta" and "Carpeta" in t
+    # its name in the index is «Mantenimiento y uso» since the second round of Juanjo's comments on the board (F14B,
+    # 2026-12-04); the page and its address stay those of «Carpeta»
+    return at.get("data-go") == "carpeta" and "Mantenimiento y uso" in t
 
 
 def scenarios(inf):

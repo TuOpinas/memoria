@@ -219,6 +219,16 @@ def normalize(line, tmp, version):
     return line
 
 
+# F14B (2026-12-04) raised the board's data format to 14 (the drawings and the design's text in the detail): the format's
+# number and the fingerprint it enters change, and the reference keeps those of 13. What this scenario guards is the language,
+# not the format, so both sides compare without those two values.
+DATA_FORMAT = re.compile(r'("(?:formato_datos|huella)": ")[^"]*(")')
+
+
+def without_data_format(lines):
+    return [DATA_FORMAT.sub(r"\1<format>\2", l) for l in lines]
+
+
 def without_boxes(lines):
     """Drops the box header lines, and in any other line takes the box's old name for its new one (the close names its
     box inside an instruction: «El recuadro «Memoria · sesión cerrada · 3 archivos» …»)."""
@@ -274,8 +284,8 @@ def compare(problems):
         problems.append(f"{LAYOUTS['new']['root']} is not the root the reference was made on (its bytes changed): a "
                         "difference below may come from the sample and not from the scripts")
     for name, old_lines in ref["lines"].items():
-        want = without_boxes([table.get(l, l) for l in old_lines])
-        got = without_boxes(result["outputs"].get(name, []))
+        want = without_data_format(without_boxes([table.get(l, l) for l in old_lines]))
+        got = without_data_format(without_boxes(result["outputs"].get(name, [])))
         if result["codes"].get(name) != ref["codes"].get(name):
             problems.append(f"{name}: exits with {result['codes'].get(name)}, and before P62 with {ref['codes'].get(name)}")
         if want != got:
