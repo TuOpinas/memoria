@@ -14,7 +14,7 @@ It needs the Claude desktop app with Cowork (macOS 14 or later, or Windows 10 ve
 
 On Windows, a Google Drive for desktop folder (the G: drive, or wherever it is mounted) connects the same way, but Claude's console does not mount it: those computers work without a console, on a copy, with the whole method available and somewhat slower. To move files they need the Google Drive connector turned on in Claude.
 
-In the app, in Cowork: Customize › Plugins, the arrow on the Add button › Add marketplace › Add from a repository. Type `decisionbits/plugins`, leave Sync automatically on and select Sync. Then, in the Discover tab, find Decisionbits Local and select Add. In some versions you need to check in Add › Manage marketplaces that `memoria` shows as Synced. With Sync automatically, new versions arrive by themselves. The step-by-step recipe for each person, with the board, is the section «Cómo conectarte» («How to connect») that the `new` skill writes in each `guia.md`.
+In the app, in Cowork: Customize › Plugins, the arrow on the Add button › Add marketplace › Add from a repository. Type `decisionbits/plugins`, leave Sync automatically on and select Sync. Then, in the Discover tab, find Decisionbits Local and select Add. In some versions you need to check in Add › Manage marketplaces that `memoria-marketplace` shows as Synced. With Sync automatically, new versions arrive by themselves. If you installed it under its former name, `memoria`, install Decisionbits Local as above; if `memoria` still appears among your plugins, remove it. The step-by-step recipe for each person, with the board, is the section «Cómo conectarte» («How to connect») that the `new` skill writes in each `guia.md`.
 
 For advanced users, by command (in Claude Code or in the app):
 
@@ -41,7 +41,7 @@ In a Claude Team or Enterprise organization, the owner can distribute the plugin
 | `new` | Setting up what is missing: the organization's root, an area or a project; and, as an annex, adopting a folder that came from another structure, without deleting the originals |
 | `ask` | Answering what the organization already knows, without writing anything |
 | `review` | An in-depth quality review of a project, a deliverable, a development or the whole folder, against its objective and with independent reviewers; it includes the folder's audit |
-| `development` | The kit of a project that builds software: the follow-up from GitHub, each piece's acceptance scenarios and the verification by a model that did not build it before the yes, with its templates |
+| `development` | The kit of a project that builds software: the follow-up from GitHub, each piece's acceptance scenarios and the verification by a model that did not build it before the piece is accepted, with its templates |
 | `board` | Setting up and maintaining a personal page that shows the whole folder, brought up to date when whoever set it up asks, with the help inside |
 | `board-task` | The steps of the board's update, loaded by its scheduled task; not used in a conversation |
 
@@ -75,13 +75,13 @@ Whoever has no access sees the folder greyed out, with its name, and a button to
 
 The model rests on one condition: administering the shared folder belongs to whoever runs the organization or to someone they fully trust, because whoever administers can remove any restriction. If something also has to be hidden from them, that organization opens a separate shared folder and writes it in the house rules of `guia.md`.
 
-Claude takes part: when it places material, adopts a folder, writes a deliverable or closes the session, if it detects signs of sensitive information in a material, it says so and proposes moving it to `restringido/`. The user decides, and nothing moves without their confirmation. Limited access is set and removed by whoever administers the folder on Drive's website, or by Claude in their session with their yes to the exact list («aplica los permisos», «apply the permissions», since 1.19).
+Claude takes part: when it places material, adopts a folder, writes a deliverable or closes the session, if it detects signs of sensitive information in a material, it says so and proposes moving it to `restringido/`. The user decides, and nothing moves without their confirmation. Limited access is set and removed by whoever administers the folder on Drive's website, or by Claude in their session once they approve the exact list («aplica los permisos» («apply the permissions»), since 1.19).
 
 ## Status and support
 
 The method is alive: it changes often, and each version says in [CHANGELOG.md](CHANGELOG.md) what has to be done in each root. It is published as is, with no support or warranty of any kind, and no commitment of versions or compatibility. Whoever installs it answers for their folder and for their Drive's permissions.
 
-**The plugin sends nothing of your folder to Decisionbits.** It has no server or connector of ours: it reads and writes `.md` files in the folder you connect, with the tools of your own Claude account, and you can read here everything that runs. Since 2.0.0, opening a session downloads two one-byte files from a public release of this repository so that GitHub counts installs and use; nothing of the folder goes with them, and a root can turn it off (the plugin's [README](plugins/decisionbits-local/README.md#usage-counter) says how).
+**The plugin sends nothing of your folder to Decisionbits.** It has no server or connector of ours: it reads and writes `.md` files in the folder you connect, with the tools of your own Claude account, and you can read here everything that runs. Since 2.0.0, opening a session downloads two one-byte files from a public release of this repository so that GitHub counts installs and use. Nothing of the folder goes with them but a number from 0 to 511 computed from its title, from which the title cannot be recovered; like any download, GitHub sees the address it comes from. A root can turn it off (the plugin's [README](plugins/decisionbits-local/README.md#usage-counter) says how).
 
 Issues are welcome and contributions follow `CONTRIBUTING.md`; there is no commitment to answer or to a timeline.
 
@@ -91,4 +91,4 @@ MIT, see `LICENSE`. You may use, adapt and redistribute it, also for commercial 
 
 ## Versions
 
-What changes in each version, and what has to be done in each root, is in [CHANGELOG.md](CHANGELOG.md). Entries from 2.0.0 on are in English; earlier ones are in Spanish, as they were published.
+In [CHANGELOG.md](CHANGELOG.md): entries from 2.0.0 on are in English; earlier ones are in Spanish, as they were published.

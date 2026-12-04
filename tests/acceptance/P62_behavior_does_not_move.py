@@ -12,8 +12,8 @@ on 2026-12-04, under the runner's limit of 5 minutes per file):
 2. the suite of `.github/workflows/tests.yml` (`pruebas.yml` until P80), read from the file itself: the `run:` steps of its job «session», in
    order (its job «board», the browser walk of the board, runs in tests.yml on the same pull request and is left to it,
    so this file stays under the runner's limit of 5 minutes), each with bash -e from the repository root and `RUNNER_TEMP` set to a temporary folder, with the
-   Python of the PATH only (CI runs them with 3.9, 3.10 and the current one). Left out: the job «secretos» (it installs
-   detect-secrets from the network; CI runs it), the job «aviso», and the lines that install (`pip install`,
+   Python of the PATH only (CI runs them with 3.9, 3.10 and the current one). Left out: the job «secrets» (it installs
+   detect-secrets from the network; CI runs it), the job «notify», and the lines that install (`pip install`,
    `npm install`, `playwright install`: what they install is used if it is already there). Without Node and Playwright on
    the machine, the line that checks Playwright loads is left out too, and `probar.sh` skips the browser walk and says so;
    in CI both are there.
