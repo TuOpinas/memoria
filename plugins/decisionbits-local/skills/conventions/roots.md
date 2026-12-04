@@ -1,0 +1,17 @@
+# Several roots and handovers
+
+Annex of the contract (`conventions`, section 1). It is read when more than one root is connected, when someone asks to pass something from one root to another, and when migrating.
+
+## Independence between roots
+
+A session may have more than one root connected at once, or a root and the plugin's repo. Work is done in one at a time: if there is more than one folder with `guia.md` and `metodo.md`, before reading or writing anything ask which one, each writing says which root it is done in, and switching roots is announced. Each root still belongs to a single organization: nothing written in a root uses facts, figures, names or decisions from another root, nor from the plugin's repo, except by a handover; and nothing written in the plugin's repo uses facts of a particular organization, because the plugin is identical for all of them. Comparing the shape of two roots (do they have the same pieces? the same header?) is not touching their content, and that work is not saved inside either of them. What one organization keeps about another, for example whoever maintains the method keeping the history of a migration done for a client, is limited to what is operational for whoever keeps it: what was delivered and when, never the content of the client's work.
+
+## Handover between roots
+
+ Sometimes something from one root has to reach another: what was decided about a client in its supplier's root and the client needs in its own, or the other way round. It only happens if the person working asks for it, piece by piece, towards a root where they can write. Before writing, they are shown the exact text that would pass, which file of the other root it would go to, and what is left out and why (personal data, contracts, credentials, internal figures, what belongs to other clients); it is written only when they confirm. At the destination it enters rewritten for its context and through the door that fits it: a decision is registered as a decision of whoever takes it on there, and a document enters through `fuentes/` or as a deliverable of whoever makes it theirs. The session of the destination project notes what came, from which root, who asked for it and when. The origin is not touched. Credentials, and one organization's data towards the root of another that has nothing to do with them, never pass, even if asked: say why. The rest is decided by whoever asks for the handover, who has the last word.
+
+## Where a migration's record lives
+
+That sets where each thing lives when an organization adopts the method. **The migration's record belongs to whoever migrates**: the audits, the plans and the manifests go to their root, in one project per organization named after the organization and not after the work. They tell what the supplier did and talk about the system migrated from, which the organization starting the method never used and which means nothing to it.
+
+Into the organization's root enters only what its team needs to operate, and it enters where it is used, not in a separate project: the decisions recovered from its earlier material, each in the `decisiones.md` of the project it belongs to and marked as pending confirmation; and the confidential material that was left out of scope, with its row in the corresponding `fuentes/inventario.md`. Nothing else: its root keeps no trace of the system migrated from, not in the paths, nor in the vocabulary, nor in the names of its files.

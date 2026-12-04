@@ -1,0 +1,17 @@
+# Without a folder: read only
+
+Annex of the `session` skill (and of `ask`). Read when the conversation has no folder connected with `guia.md` and `metodo.md` after looking for it, and they ask for something of the method.
+
+When the session has no folder connected (from the phone, from the web) and has the Google Drive connector, a session can be opened and consulted by reading the root in Drive. Nothing is written in it.
+
+**Without the connector, or without the root in Drive**, the method does not go on and the answer starts like this:
+- Without the Google Drive connector: «Memoria no conectada: esta conversación no tiene la carpeta de la organización, y desde aquí no tengo cómo buscarla en Google Drive. Abre Claude en la computadora donde está la carpeta, o añádela con «+».»
+- With the connector, if the root is not in Drive: «Memoria no conectada: esta conversación no tiene la carpeta de la organización, y no la encuentro en Google Drive (puede estar en iCloud, en otra nube o en otra cuenta). Abre Claude en la computadora donde está la carpeta, o añádela con «+».»
+
+**Finding the root.** With the connector, look for files called `guia.md` (`title = 'guia.md'`) and keep the folder that also has `metodo.md` at its first level. If there is more than one, ask which, as with several connected roots. If there is none, say that the root is not in Drive or that this account does not see it, and that the memory is worked from the computer with the folder connected.
+
+**Reading by levels.** The same levels as section 12 of `conventions`. Listing a folder with `parentId` returns each file with a snippet of its text, which is enough for the headers and the dates. Ask for the snippet at the right size, because by default it comes at about 5,000 characters per file and an opening without a folder cost about ten times more than with one: to move through the structure (areas, projects, folder names), `excludeContentSnippets`; for headers and dates, `snippetVerbosity` at `BRIEF`; and `decisiones.md` and `sesiones.md` are read whole only if the snippet does not already bring the five and the three most recent entries; a whole file is read with `read_file_content`, which returns the Markdown with its marks escaped (`\#`, `\---`): read them as if they were not. The search for warnings is done with `fullText contains 'Afecta a: <area>/<proyecto>'`, instead of going through the files.
+
+**What is said.** The first answer starts with the box of «What I answer» of the skill, with the header «Decisionbits · <organización> · v<versión> · solo lectura» and a single row: «Desde aquí no se registra nada.» After that, the same as when opening with the folder.
+
+**What happens with what comes out of the session.** Nothing is written in the root or in the board: no decisions, no log, no steps, no Estatus, nothing in the board's base (since 2.0.0 no opening reads what was marked on the board, and its update removes what is not «hecho» or a date). What has to be registered is given to the person as text to paste in the next session that has the folder connected: each decision quoted as it would be written (title, «Decidió:», «Por qué:», «Descartado:» if there is one, and «Afecta a:»), the log entry and the steps that change. One line says so: «Desde aquí no se registra nada: pega este texto al abrir la próxima sesión con la carpeta conectada.» A decision is not taken as registered until then.

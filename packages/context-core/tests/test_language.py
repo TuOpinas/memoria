@@ -6,14 +6,14 @@ that language reads restricted (review of 1.25.2, finding 9)."""
 import dataclasses, pathlib, shutil, sys, tempfile, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
 sys.path[:0] = [str(LIB)]
 
 from context_core import language  # noqa: E402
 from context_core.load import load_root  # noqa: E402
 
-ROOT = REPO / "pruebas" / "tablero" / "raiz"
+ROOT = REPO / "tests" / "board" / "root"
 NAMES = {"guide": "guide.md", "method": "method.md", "area_file": "overview.md", "project_file": "project.md",
          "decisions_file": "decisions.md", "sessions_file": "log.md", "base": "common", "premises_file": "premises.md",
          "deliverables": "deliverables", "workshop": "workshop", "sources": "sources", "restricted": "restricted"}

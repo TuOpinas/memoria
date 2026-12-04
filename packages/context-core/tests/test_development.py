@@ -3,7 +3,7 @@
 import pathlib, re, sys, unicodedata, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 sys.path[:0] = [str(LIB)]
 
 from context_core import development as dev, dev_view, parse  # noqa: E402
@@ -115,8 +115,8 @@ class Section(unittest.TestCase):
     def test_prototypes_no_aplica(self):
         # F11's review: a project with no screens (an API, a CLI) says «no aplica», and nothing is missing
         import re as _re
-        texto = _re.sub(r"^Prototipos:.*$", "Prototipos: no aplica", PROYECTO, flags=_re.M)
-        s = dev.development_section(texto)
+        text = _re.sub(r"^Prototipos:.*$", "Prototipos: no aplica", PROYECTO, flags=_re.M)
+        s = dev.development_section(text)
         self.assertEqual(s.prototypes, [])
         self.assertNotIn(dev.PROTOTYPES, [m.key for m in dev.missing_pieces(s, lambda p: True)])
 
@@ -144,7 +144,7 @@ class Section(unittest.TestCase):
         self.assertEqual(dev.development_section(fenced).paths[dev.DESIGN], "shared-memory/product-design/entregables/diseno.md")
 
     def test_quien_participa_does_not_take_the_section(self):
-        # abrir.py, cerrar.py and verificar.sh cut «Quién participa» at the next «## » (the doubt of the kit's first
+        # open.py, close.py and verify.sh cut «Quién participa» at the next «## » (the doubt of the kit's first
         # review): a «Desarrollo» after it does not leak its people into the project's collaborators
         resp, coll, _, raw = parse.who_takes_part(parse.frontmatter(PROYECTO)[1])
         self.assertEqual(resp, "Ana Pérez")

@@ -2,7 +2,7 @@
 import pathlib, sys, tempfile, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"
 sys.path.insert(0, str(LIB))
 
 from context_core.language import ES  # noqa: E402

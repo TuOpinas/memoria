@@ -1,11 +1,11 @@
 """Whether an area is restricted: one rule in context_core (rules.area_is_restricted, compat.area_restringida) for the
-opening, the board, the permissions check, the migration and verificar.sh, and it is abrir.py's 1.25.1 reading, frozen
+opening, the board, the permissions check, the migration and verify.sh, and it is open.py's 1.25.1 reading, frozen
 with its cases in tests/reference/acceso_1_25_1.py (review of 1.25.2, finding 10). Where the board's or the migration's
-1.25.1 copy disagreed, abrir.py read the area restricted: aligning everyone on it only ever closes an area."""
+1.25.1 copy disagreed, open.py read the area restricted: aligning everyone on it only ever closes an area."""
 import itertools, pathlib, re, sys, unicodedata, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-LIB = CORE.parent.parent / "plugins" / "memoria" / "lib"   # the package lives inside the plugin since P58
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 sys.path.insert(0, str(LIB))
 
 from context_core import compat, parse, rules  # noqa: E402
@@ -50,7 +50,7 @@ class Access(unittest.TestCase):
                 self.assertEqual(compat.area_restringida(cells, header), expected)
 
     def test_restringidas(self):
-        """«Acceso: Restringidas»: abrir.py read it closed and the 1.25.1 board open; now everyone reads it closed."""
+        """«Acceso: Restringidas»: open.py read it closed and the 1.25.1 board open; now everyone reads it closed."""
         for header in (R["H122"], R["H125"]):
             cells = ["a", "", "Ana", "Beto", "Todo el equipo", "Restringidas"]
             self.assertFalse(R["tablero"](cells, header))
@@ -66,7 +66,7 @@ class Access(unittest.TestCase):
                         self.assertEqual(rules.area_is_restricted(short, header), R["abrir"](header, short))
 
     def test_other_copies_only_close(self):
-        """Wherever the board's or the migration's 1.25.1 copy differed from abrir.py, abrir.py said restricted."""
+        """Wherever the board's or the migration's 1.25.1 copy differed from open.py, open.py said restricted."""
         differ = 0
         for header in HEADERS:
             for cells in rows(header):

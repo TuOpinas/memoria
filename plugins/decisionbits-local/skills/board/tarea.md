@@ -1,0 +1,1 @@
+Since 1.24.9 the steps of the board's update are this plugin's skill `board-task`. Load it with the Skill tool (`decisionbits-local:board-task`) and follow it to the letter with the four values of this task's prompt. In it, «the skill directory» is the folder of this file. When it ends, the update marks on Inicio that the task's prompt has to change.

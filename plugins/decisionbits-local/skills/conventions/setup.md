@@ -1,0 +1,62 @@
+# Setup, publication and other models
+
+Annex of the contract (`conventions`, sections 11 and 13). It is read by `new` when setting up a root, by `board`, and by whoever asks how the method is set up or published. The instructions block below is the one the plugin's start notice injects in every session.
+
+## Updating the method
+
+The method is updated by publishing a new version of the plugin. The first readable line of `metodo.md` carries the version and a fingerprint of its content, written by `build-method.sh`: any change of text changes it even if the number does not. When a session opens, that line in the root is compared with the one of the plugin's `metodo.md`. The root is behind if the plugin's version is greater, or if it is the same and the root carries no fingerprint; with the same version and different fingerprints nothing is touched (it only happens between two publications). If it is behind, the session that opens (skill `session`) or the update of any board (step 1c of the skill `board-task`) copies the plugin's `metodo.md` over the root's, without asking and without touching anything else; the session does not say so (it asks nothing of anyone) and the board's task tells it in its summary. Any account does it, not only the responsible of context, because it is an exact copy of the plugin and not the organization's content: a new version reaches the folder with the first person who opens a session or syncs a board with the updated plugin. Never backwards. If the account has no permission to write in the folder's first level, the writing is rejected, no other way is tried, nothing is said and the next account that can will do it. If the one behind is the plugin of whoever opens, they are told to update it. Nobody has to remember to copy it. Nobody edits `metodo.md` inside an organization's folder.
+
+Two scripts come with the plugin and nobody has to remember their steps (`build-method.sh`, which builds `metodo.md`, is called by `release.sh`). `release.sh` publishes a version: before touching anything it checks that the version is greater than the current one, that the contract declares the major.minor and that the README has its entry; it raises the number where it lives, regenerates `metodo.md` and says what is left to do by hand. If something fails halfway, it leaves the files as they were. `verify.sh` is run over an organization's root: it checks the structure, the names, the headers, the states and that each area's `Proyectos` block lists everything it has to list. It writes nothing: of each `.md` it reads the header and looks for wiki links and absolute paths, it does not go into `fuentes/` or `restringido/`, and a folder that cannot be read is skipped.
+
+## The folder in Google Drive
+
+It is the job of whoever administers the folder, once per organization, before anyone connects. The same holds for another cloud with team drives; the example is Drive.
+
+**Better a shared drive of the organization.** Its files belong to the organization and not to a person: if someone leaves, nothing is lost or changes owner, and permissions are given per member. Shared drives are Google Workspace's; with a personal Gmail account there are none, and then the root is a normal folder in the administrator's «Mi unidad», shared with the team. In that case the files belong to that person: if they leave the organization, they have to be moved to another account first.
+
+**The root** is the whole drive or a folder of its first level, with `guia.md` and `metodo.md` inside, and a name that can be typed (contract, section 6). Each organization, only one.
+
+**The permissions**, as section 1 of the contract says:
+
+- The whole team, «Lector» on the drive (or on the root folder).
+- Each area's responsible and whoever collaborates in it, «Gestor de contenido» on that area's folder, given with right click › Compartir on the folder; whoever collaborates in a single project, only on that project's folder. «Colaborador» does not work, because it does not let files be moved or deleted, and «Gestor de contenido» on the whole drive opens writing in every area.
+- The responsible of context, «Gestor de contenido» on `guia.md` and `base/`.
+- Whoever administers, «Administrador» of the drive, and nobody else.
+- In «Mi unidad», without a shared drive, the roles are «Lector» and «Editor»: «Editor» where the above says «Gestor de contenido».
+- What is restricted is marked on its folder with Drive's limited access, from the web. On a shared drive the administrator sets it; Google allows it on shared drives since 2025.
+
+**On each person's computer**, Drive for desktop only streams shared drives: it does not copy them whole to disk as it can with «Mi unidad». That is why the folder is marked «Disponible sin conexión» on each computer, and it is checked that its files came down before connecting the folder to Claude. On Windows the drive appears as a separate drive letter (for example, G:) and is connected the same way. Claude's console does not mount it, so those computers work without a console (annex `no-console.md`): everything works, somewhat slower, and moving files needs the Google Drive connector enabled in Claude. Nobody has to change anything in Drive.
+
+## Setup in Claude
+
+The method's main use is Claude with the root connected and the plugin installed. The setup has two rules.
+
+**One Claude project per person**, named after their area, or after the organization if that person runs every area. Where they write is not decided by the project's name but by their account in `guia.md`, so a single project serves for every area of whoever runs them all.
+
+**The whole root is connected, never an area's folder.** `guia.md`, `metodo.md` and `base/` live at the root; reading crosses areas; `ask` searches what any area produced and `session` warns of other areas' decisions that affect the project. With only one area connected, the method breaks on the first call. Connecting more opens no risk: who can read and write where is set by the folders' permissions, not by the scope of the connection, and what is restricted stays restricted inside a connected folder.
+
+The root is linked to the project, and working in an area needs no other folder. If several roots are linked, «Independence between roots» (section 1) applies.
+
+**The board is optional and personal.** Anyone sets it up from their own account by writing «monta el tablero» with the root connected; the skill `board` publishes the page, which is brought up to date when that person asks, with its button, from their computer and with their permissions (when opened it warns of closed sessions it does not show yet; a task that regenerates it each morning is created only if asked): what their account does not read in the folder shows as restricted, and what their task writes it writes with their permissions. It shows everything the account reads, with the recent sessions whole, and that is why it is only that person's and is not shared: whoever wants one sets it up (until 1.17 there was also a public mode, which moves to this one on its own). It is found by its name among the account's artifacts; nothing of it is left in the root. What is touched on the board waits in its queue until the next update writes it into the folder, or until the project's next session if it needs judgment; the page never writes in the root. When a new version of the plugin comes out, the next update republishes the page on the same URL without anyone asking.
+
+**Nobody pastes instructions into the project.** The plugin brings a start hook that, when each session starts, injects the block below as context, and with it how to know where each person writes: the account that opens the session is looked up in «Quién es quién» of `guia.md`, its name in the Responsable and Colabora columns of the areas table and in the `Colabora:` line of each project, and those areas and projects are theirs. So the method applies as soon as the folder is connected, updates itself with each version of the plugin and does not depend on anyone copying a text right. The same notice asks for the minimal opening of the skill `session` in the first answer of any conversation with the folder connected, whatever the request, and a second hook, at the end of each answer, asks for it once per conversation if it was missing; without connected folders neither does anything, and on an error the second lets it pass. The block stays here for whoever works with another model without the plugin, or on a surface where the plugin's start does not run: in that case it is pasted as is and a line of one's own is added below saying where one writes. The text names no skills, because Claude picks them on its own:
+
+```
+Este proyecto trabaja sobre una memoria de trabajo permanente: la carpeta conectada, que sigue el método del plugin `decisionbits-local`. Aplícalo en todo lo que hagas aquí, y no guardes nada en tu memoria: si un dato importa, va a un archivo de la carpeta.
+Al empezar, lee solo lo justo para saber dónde está cada cosa (con el plugin, su apertura mínima; sin él, `guia.md`) y no leas nada más hasta saber qué necesitas: la carpeta se lee por niveles y `guia.md` dice dónde está cada cosa.
+Lee y escribe la carpeta por su copia en esta computadora, nunca por el conector de Google Drive aunque esté conectado, salvo para crear carpetas, mover, renombrar o mandar a la papelera cuando la consola de la computadora no ve la carpeta, y para leer o aplicar los permisos de la carpeta cuando lo pido; si no la ves, pídeme que la añada. Sin ninguna carpeta conectada (desde el teléfono o la web), la raíz se puede leer por el conector de Drive, sin escribir nada en ella.
+Escribe solo donde tu cuenta es responsable o colabora, según `guia.md` y la línea «Colabora:» de cada proyecto, o donde te diga que trabajo si la cuenta no aparece, y en ningún otro sitio de la carpeta; si no está claro, pregúntamelo antes de escribir nada. Si algo le toca a otra área, dímelo y yo se lo pido a su responsable.
+No des por aprobado ningún documento ni edites lo ya registrado en decisiones o sesiones.
+Si una carpeta no se deja leer, está restringida: dímelo y sigue con lo que sí puedas leer, sin suponer lo que hay dentro.
+Lo que hagas para un proyecto, un documento, un PDF o un análisis, guárdalo en su carpeta en cuanto exista, como borrador, y no en «Claude outputs»; cerrar sesión es registrar lo que pasó, no guardar.
+Las fechas que escribas en la carpeta son las del día en la zona horaria de la organización, la línea TODAY de la apertura; nunca la del reloj de la consola ni del contenedor, que van en UTC y por la tarde ya dicen mañana.
+Antes de guardar algo, pregúntate si alguien más lo va a leer y si contiene datos que no todos deben ver. Si algo parece confidencial, avísame y propón moverlo; no lo muevas tú.
+```
+
+The block is identical in any organization: it names none, has no blanks to fill and nothing of a given root enters it. What is a root's own lives in `guia.md`, which the second line sends to. Where each person writes comes from `guia.md` and from the session's account; if no area matches the account, the AI asks before writing instead of assuming.
+
+The steps to connect (create the project with the area's name, install the plugin, connect the root, check with «abre sesión en...» and, if wanted, set up the board) live in a guide published on decisionbits.com, not in the root (2.0.0, P56): the skill `new` leaves in «Cómo conectarte» of `guia.md` a single line with its link. Roots set up earlier keep their recipe until their responsible of context replaces it with that line; the maintenance may propose it, never write it on its own.
+
+**Other models.** Gemini or another model without the plugin read `metodo.md`, a page of about 5 KB generated by `build-method.sh` (2.0.0, P56): how the folder is ordered, the rules that are not broken and how to open, decide and close by hand, with the link to the full method on decisionbits.com. The whole contract stays in the plugin (this skill) and is not copied to the root. The bar for a rule to enter the page: if another AI without it can break the folder, it enters.
+
+**Programmers.** A repository's `CLAUDE.md` links the project's folder in the root (`area/proyecto`). Code decisions that depend on a design are anchored in `decisiones.md` and in that project's vigente deliverables, not in code comments. To know what was decided before writing code, they use the skill `ask`.

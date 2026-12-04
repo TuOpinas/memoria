@@ -1,29 +1,29 @@
-# Corre las pruebas en cada pull request contra main y contra la rama de una versión (version-*), donde entran las
-# piezas de una versión (decisionbits-product/plugin#2026-12-02, method#2026-12-02-13).
-# Los scripts del plugin corren en la computadora de cada persona con el Python que tenga (3.9 en un Mac de serie,
-# 3.10 en la consola de la app), y la 1.23.0 salió con un cierre que no arrancaba con ellos. Por eso las pruebas de
-# sesión y los scripts del tablero que no necesitan navegador corren con 3.9, 3.10 y el actual, y probar_compila.py tiene
-# siempre python3.9 y python3.10 a mano.
-# El tablero (probar.sh) corre una vez, con el Python actual, Node 22 y Playwright con Chromium.
-# Las acciones van fijadas por commit, con su etiqueta al lado: una etiqueta que se mueve no cambia lo que corre (paso 0).
+# Runs the tests on every pull request against main and against a version's branch (version-*), where a version's
+# pieces go in (decisionbits-product/plugin#2026-12-02, method#2026-12-02-13).
+# The plugin's scripts run on each person's computer with whatever Python it has (3.9 on a stock Mac, 3.10 in the
+# app's console), and 1.23.0 shipped with a close that did not start with them. That is why the session tests and the
+# board's scripts that need no browser run with 3.9, 3.10 and the current one, and test_compile.py always has
+# python3.9 and python3.10 at hand.
+# The board (test.sh) runs once, with the current Python, Node 22 and Playwright with Chromium.
+# The actions are pinned by commit, with their tag beside them: a tag that moves does not change what runs (step 0).
 name: Pruebas
-# Además corre cada lunes sobre main, sin pull request: un cambio del entorno de GitHub (el 2026-11-03, ubuntu-latest sin
-# Python 3.9) se ve antes del siguiente pull request, como un issue y no como una sorpresa.
+# It also runs every Monday on main, without a pull request: a change in GitHub's environment (on 2026-11-03, ubuntu-latest
+# without Python 3.9) is seen before the next pull request, as an issue and not as a surprise.
 on:
   pull_request:
     branches: [main, 'version-*']
   schedule:
-    - cron: "41 13 * * 1"   # lunes, 07:41 en Ciudad de México
+    - cron: "41 13 * * 1"   # Mondays, 07:41 in Mexico City
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   secretos:
-    # cada archivo del repositorio, que es público: un secreto que entre aquí queda expuesto. Un falso positivo va en
-    # .secrets.baseline (detect-secrets scan --disable-plugin HexHighEntropyString --baseline .secrets.baseline, y
-    # luego audit; regenerarla sin --disable-plugin devuelve el detector hexadecimal), nunca apagando la comprobación. Si
-    # falla con «git add .secrets.baseline», un secreto ya aceptado cambió de línea: se sube la baseline que reescribió. Las huellas hexadecimales del paquete metido en los scripts cambian
-    # con cada versión: por eso ese detector va apagado, y los demás (claves, tokens, contraseñas) no.
+    # every file of the repository, which is public: a secret that gets in here is exposed. A false positive goes in
+    # .secrets.baseline (detect-secrets scan --disable-plugin HexHighEntropyString --baseline .secrets.baseline, and
+    # then audit; regenerating it without --disable-plugin brings back the hexadecimal detector), never by turning the check off. If
+    # it fails with «git add .secrets.baseline», a secret already accepted moved to another line: push the baseline it rewrote. The hexadecimal fingerprints of the package inlined in the scripts change
+    # with every version: that is why that detector is off, and the others (keys, tokens, passwords) are not.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -33,12 +33,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
-      - name: Secretos
-        run: |  # pragma: allowlist secret (la línea de abajo instala detect-secrets, no es un secreto)
+      - name: Secrets
+        run: |  # pragma: allowlist secret (the line below installs detect-secrets, it is not a secret)
           pip install detect-secrets==1.5.0
           git ls-files -z | xargs -0 detect-secrets-hook --disable-plugin HexHighEntropyString --baseline .secrets.baseline
   sesion:
-    runs-on: ubuntu-24.04   # ubuntu-latest pasó a 26.04 el 2026-11-03 y setup-python no tiene ahí el 3.9
+    runs-on: ubuntu-24.04   # ubuntu-latest moved to 26.04 on 2026-11-03 and setup-python does not have 3.9 there
     strategy:
       fail-fast: false
       matrix:
@@ -46,52 +46,52 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          persist-credentials: false   # ningún paso empuja: lo que se instala no ve el token
-      # el último de la lista queda como python3
+          persist-credentials: false   # no step pushes: what is installed does not see the token
+      # the last one of the list stays as python3
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: |
             3.9
             3.10
             ${{ matrix.python }}
-      - name: Los scripts compilan con un Python viejo
-        run: python3 pruebas/probar_compila.py
-      # context-core (paso 0 de la versión alojada): sus pruebas con cada Python de la matriz, y que la copia metida en los
-      # ocho scripts sea la del paquete
+      - name: The scripts compile with an old Python
+        run: python3 tests/test_compile.py
+      # context-core (step 0 of the hosted version): its tests with each Python of the matrix, and that the copy inlined in the
+      # eight scripts is the package's
       - name: context-core
         run: |
           python3 -m unittest discover -s packages/context-core/tests -v
           python3 packages/context-core/inline.py --check
-      - name: Pruebas de sesión
+      - name: Session tests
         run: |
-          # pytest, para probar que el workflow de aceptación del kit no lee la configuración de fuera de su carpeta
+          # pytest, to test that the kit's acceptance workflow does not read the configuration from outside its folder
           python3 -m pip install -q pytest==8.3.5
           python3 --version
           fallos=0
-          for f in pruebas/sesion/probar_*.py pruebas/aceptacion/probar_control.py; do
+          for f in tests/session/test_*.py tests/acceptance/test_control.py; do
             echo "== $f"
             python3 "$f" || fallos=$((fallos + 1))
           done
           [ "$fallos" -eq 0 ] || { echo "$fallos prueba(s) de sesión fallaron"; exit 1; }
-      # los scripts del tablero que no necesitan navegador, con el mismo Python: aplicar_cambios.py corre en la computadora
-      # de cada persona, y datos.py y plan_subida.py en la tarea
-      - name: Scripts del tablero
+      # the board's scripts that need no browser, with the same Python: apply_changes.py runs on each person's
+      # computer, and data.py and upload_plan.py in the task
+      - name: Board scripts
         run: |
           fallos=0
-          for f in pruebas/tablero/probar_datos.py pruebas/tablero/probar_plan.py pruebas/tablero/probar_mantenimiento.py; do
+          for f in tests/board/test_data.py tests/board/test_plan.py tests/board/test_maintenance.py; do
             echo "== $f"
             python3 "$f" || fallos=$((fallos + 1))
           done
-          copia="$RUNNER_TEMP/raiz-aplicar"; rm -rf "$copia"; cp -R pruebas/tablero/raiz "$copia"
-          echo "== pruebas/tablero/aplicar.py"
-          python3 pruebas/tablero/aplicar.py plugins/memoria/skills/board/aplicar_cambios.py "$copia" || fallos=$((fallos + 1))
+          copia="$RUNNER_TEMP/raiz-aplicar"; rm -rf "$copia"; cp -R tests/board/root "$copia"
+          echo "== tests/board/apply.py"
+          python3 tests/board/apply.py plugins/decisionbits-local/skills/board/apply_changes.py "$copia" || fallos=$((fallos + 1))
           [ "$fallos" -eq 0 ] || { echo "$fallos prueba(s) del tablero fallaron"; exit 1; }
   tablero:
-    runs-on: ubuntu-24.04   # ubuntu-latest pasó a 26.04 el 2026-11-03 y setup-python no tiene ahí el 3.9
+    runs-on: ubuntu-24.04   # ubuntu-latest moved to 26.04 on 2026-11-03 and setup-python does not have 3.9 there
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          persist-credentials: false   # ningún paso empuja: lo que se instala no ve el token
+          persist-credentials: false   # no step pushes: what is installed does not see the token
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: |
@@ -101,19 +101,19 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version: '22'
-      # Playwright fuera del repositorio; NODE_PATH para que lo encuentren probar.sh y recorrer.js. Con versión fija: el
-      # 2026-11-05 playwright 1.65.0 salió antes que su playwright-core y la instalación sin versión dejó de funcionar
-      - name: Playwright con Chromium
+      # Playwright outside the repository; NODE_PATH so that test.sh and walk.js find it. With a pinned version: on
+      # 2026-11-05 playwright 1.65.0 came out before its playwright-core and the unpinned install stopped working
+      - name: Playwright with Chromium
         run: |
           mkdir -p "$RUNNER_TEMP/pw"
           npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.64.1
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Tablero
+      - name: Board
         run: |
-          node -e "require('playwright')" || { echo "Playwright no se carga: probar.sh se saltaría el recorrido"; exit 1; }
-          bash pruebas/tablero/probar.sh /tmp/salida
-      - name: Capturas
+          node -e "require('playwright')" || { echo "Playwright no se carga: test.sh se saltaría el recorrido"; exit 1; }
+          bash tests/board/test.sh /tmp/salida
+      - name: Screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
@@ -121,7 +121,7 @@ jobs:
           path: /tmp/salida/capturas
           if-no-files-found: ignore
   aviso:
-    # la corrida de los lunes que falla abre un issue (o comenta el que ya está abierto con el mismo título)
+    # the Monday run that fails opens an issue (or comments on the one already open with the same title)
     needs: [secretos, sesion, tablero]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-24.04
@@ -129,7 +129,7 @@ jobs:
     permissions:
       issues: write
     steps:
-      - name: Abrir o comentar el issue
+      - name: Open or comment on the issue
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
