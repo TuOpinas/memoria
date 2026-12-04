@@ -172,7 +172,7 @@ PLUGIN_VERSION = _arg("--version")
 # The format of what the generator writes per project. The project and workshop fingerprints saved by an update
 # can be used to reuse their documents while this number does not change, even if the plugin version changes (1.24.3: before,
 # every version forced rereading the whole folder). Raise it as soon as what comes out for a project or an area changes.
-FORMATO_DATOS = "14"   # 2.0.0 (F14B): the drawings embedded in the detail and the design's text for its modal; 2.0.0 (reading of F13): each piece's pull request and the design with sections in English; 2.0.0 (P61): a development project brings «Qué es», its prototypes and its phases, without drawings; 2.0.0 (P59): no premises or challenges; 1.32.3: «base» delivered in the drawings; 1.32.0: the state of each box, «Recurso» in the infrastructure and point 4 unreviewed; 1.31.2: the drawing's warnings say «Arquitectura técnica»; 1.30.0: the plan by state, the data by groups and the system of the Desarrollo tab; 1.29.1: «En corto», the role of each box, the base and the hours of the Desarrollo tab; 1.29.0: the walkthrough, the verbs and the counts of the Desarrollo tab; 1.28.0: the mark and the Desarrollo tab of a development project; 1.26.8: the maintenance fixes go apart from the sessions; 1.25.3: «Acceso: Restringidas» is read as restricted
+FORMATO_DATOS = "15"   # 2.0.0 (F14B, second round): «docs_desarrollo», the design, the plan and the architecture linking to the Desarrollo tab; 2.0.0 (F14B): the drawings embedded in the detail and the design's text for its modal; 2.0.0 (reading of F13): each piece's pull request and the design with sections in English; 2.0.0 (P61): a development project brings «Qué es», its prototypes and its phases, without drawings; 2.0.0 (P59): no premises or challenges; 1.32.3: «base» delivered in the drawings; 1.32.0: the state of each box, «Recurso» in the infrastructure and point 4 unreviewed; 1.31.2: the drawing's warnings say «Arquitectura técnica»; 1.30.0: the plan by state, the data by groups and the system of the Desarrollo tab; 1.29.1: «En corto», the role of each box, the base and the hours of the Desarrollo tab; 1.29.0: the walkthrough, the verbs and the counts of the Desarrollo tab; 1.28.0: the mark and the Desarrollo tab of a development project; 1.26.8: the maintenance fixes go apart from the sessions; 1.25.3: «Acceso: Restringidas» is read as restricted
 # --lineas: the inventory comes out in lines (inventory, how many files, their paths) to read it without another call.
 # --si-cambia <fingerprint>: if the root's fingerprint matches, it only prints «UP TO DATE» and nothing needs to be brought.
 # --sin-cambios <h1,h2,…>: the project fingerprints saved by the last update (meta/estado «huellas»). A project
@@ -1636,6 +1636,11 @@ for a in guide_areas:
             if _design_txt:
                 pdoc["_desarrollo"]["diseno_texto"] = _design_txt
             plan_by_state(pdoc["_desarrollo"], read_development(sec_.paths.get(PLAN, "")))
+            # 2.0.0 (F14B, Juanjo's comment of 2026-12-04): the design, the plan and the architecture stay in «Documentos», but
+            # their rows link to the Desarrollo tab; the board knows them by their file in this project's entregables/
+            _ents = rel(pc) + "/entregables/"
+            pdoc["docs_desarrollo"] = {sec_.paths[k_][len(_ents):]: v_ for k_, v_ in ((DESIGN, "diseno"), (PLAN, "plan"), (ARCHITECTURE, "arquitectura"))
+                                       if (sec_.paths.get(k_) or "").startswith(_ents)}
         mq = re.search(r"(?:Responsable|Dueñ[oa]):\s*(.+)", pdoc["quien"])
         pdoc["dueno"] = mq.group(1).strip() if mq else a["dueno"]
         # the names, without the accounts: the account only serves to know who writes, and is not shown on any board
