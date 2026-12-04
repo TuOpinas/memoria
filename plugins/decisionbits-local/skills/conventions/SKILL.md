@@ -3,143 +3,143 @@ name: conventions
 description: The method's contract - folder structure, file headers, states, how the root is read, what is public and what is restricted - with its annexes for writing a deliverable, reviewing and publishing it, and placing what arrives. Read it before creating or changing any file in an organization's memory, and when they ask how something is organized, where it goes, what a state means or who writes where. Also when they say 'prepara el documento de...', 'necesito un documento con...', 'documenta lo que decidimos sobre...', 'actualiza el entregable X' (deliverable.md); 'revisa X', '¿esto está listo?', '¿qué está desactualizado?', 'pásalo a vigente', 'ya lo aprobó...' (publish.md; not 'revisa los permisos', which is session); '¿dónde guardo esto?', 'ordena Claude outputs', a document or link pasted without saying where, or a loose file at the root (placing.md).
 ---
 
-# Convenciones
+# Conventions
 
-Contrato base del método. Si una skill contradice algo de aquí o de sus anexos, manda el contrato. Siete anexos viven junto a este archivo. `writing.md` reúne lo que hace falta para escribir (estructura de `area.md` y `proyecto.md`, formatos de los registros, cabecera, rotación y prohibiciones) y se carga antes de cualquier escritura en la carpeta; para cerrar sesión o escribir el `Estatus` de un área basta con él, y para crear, guardar o publicar un documento, mover, migrar o montar se carga además este archivo. Los otros tres se leen solo cuando hacen falta: `roots.md` (varias raíces, traspasos, registro de una migración), `setup.md` (montaje, publicación, bloque de instrucciones, programadores) y `no-console.md` (cómo se lee y se escribe cuando la raíz está conectada pero el shell de la computadora no la ve). Three hold work that people ask for by name, and each is read when its phrase comes (2.0.0, P64): `deliverable.md` (creating or updating a deliverable), `publish.md` (reviewing a deliverable, sweeping what fell out of date, publishing from `borrador` to `vigente`) and `placing.md` (where what arrives goes, and tidying «Claude outputs»).
+The method's base contract. If a skill contradicts something here or in its annexes, the contract wins. Seven annexes live beside this file. `writing.md` gathers what is needed to write (the structure of `area.md` and `proyecto.md`, the formats of the records, the header, rotation and prohibitions) and is loaded before any writing in the folder; to close a session or write an area's `Estatus` it is enough, and to create, save or publish a document, move, migrate or set up, this file is loaded too. The next three are read only when needed: `roots.md` (several roots, handovers, the record of a migration), `setup.md` (setup, publishing, the instructions block, programmers) and `no-console.md` (how to read and write when the root is connected but the computer's shell does not see it). Three hold work that people ask for by name, and each is read when its phrase comes (2.0.0, P64): `deliverable.md` (creating or updating a deliverable), `publish.md` (reviewing a deliverable, sweeping what fell out of date, publishing from `borrador` to `vigente`) and `placing.md` (where what arrives goes, and tidying «Claude outputs»).
 
 Versión del método: **1.32**
 
-## 1. Las tres capas de propiedad
+## 1. The three layers of ownership
 
-| Capa | Quién responde | Qué contiene |
+| Layer | Who answers for it | What it holds |
 |---|---|---|
-| El plugin y `metodo.md` | Solo el responsable del método | Cómo se trabaja. Idéntico en todas las organizaciones |
-| `guia.md` y `base/` | Un único responsable de contexto | Quién es la organización, cómo se organiza, qué sistemas usa, qué reglas propias tiene |
-| Cada área | El responsable del área | El trabajo real |
+| The plugin and `metodo.md` | Only the method's owner | How the work is done. The same in every organization |
+| `guia.md` and `base/` | A single context owner | Who the organization is, how it is organized, what systems it uses, what rules of its own it has |
+| Each area | The area's owner | The real work |
 
-Nadie responde fuera de su capa, y nadie pide que se escriba en la capa de otro. Un área lee `base/` y `metodo.md`, nunca los modifica. Las skills escriben en nombre de quien las usa y respetan las mismas capas. Una capa no cambia porque algo esté restringido: el responsable de un área lo es también de lo restringido dentro de ella.
+Nobody answers for anything outside their layer, and nobody asks for writing in someone else's layer. An area reads `base/` and `metodo.md` and never changes them. The skills write on behalf of whoever uses them and respect the same layers. A layer does not change because something is restricted: an area's owner also owns what is restricted inside it.
 
-### Quién teclea, y por dónde entra lo de fuera
+### Who types, and where outside material comes in
 
-Responder por un archivo y escribirlo son dos cosas distintas. **Lo que hay en una carpeta de trabajo lo escribe la IA en sesión**: `guia.md`, `base/`, los `area.md` y los `proyecto.md`, los registros y los entregables. Las personas deciden qué dice cada archivo y lo piden, la IA es la que teclea. `metodo.md` no es excepción: lo genera un script disparado desde una sesión.
+Answering for a file and writing it are two different things. **What is in a working folder is written by the AI in session**: `guia.md`, `base/`, the `area.md` and `proyecto.md` files, the records and the deliverables. People decide what each file says and ask for it; the AI is the one that types. `metodo.md` is no exception: a script triggered from a session generates it.
 
-De ahí sale el valor de la carpeta: todo lo que hay dentro entró por el método y alguien respondió por ello. En cuanto entra material que nadie puso a propósito, un almacén que una aplicación escribe sola, un archivo copiado a mano o un índice mantenido aparte, la carpeta deja de ser fiable y la IA lee ruido como si fuera contexto.
+That is where the folder's value comes from: everything inside came in through the method and someone answered for it. As soon as material comes in that nobody put there on purpose (a store an application writes on its own, a file copied by hand, an index kept apart), the folder stops being reliable and the AI reads noise as if it were context.
 
-**La única puerta para el material que llega de fuera es `fuentes/`**, la del proyecto al que pertenece. De fuera es lo que no produjo el equipo del proyecto: un export, un PDF de un tercero, una transcripción, un documento que mandó un cliente. Entra a `fuentes/`, no se edita, y lo que se construya con él se escribe aparte y lo cita.
+**The one door for material that comes from outside is `fuentes/`**, that of the project it belongs to. Outside means what the project's team did not produce: an export, a third party's PDF, a transcript, a document a client sent. It goes into `fuentes/`, it is not edited, and whatever is built with it is written apart and cites it.
 
-Los formatos que la IA no puede teclear, una presentación o una hoja de cálculo, son la excepción a quién escribe y no a por dónde se entra: los arma el equipo del proyecto con su herramienta y son producto suyo; si vinieron de fuera entran por `fuentes/` como cualquier otro material. La sección 3 lo detalla.
+Formats the AI cannot type, a presentation or a spreadsheet, are the exception to who writes, not to where things come in: the project's team builds them with its tool and they are its product; if they came from outside they come in through `fuentes/` like any other material. Section 3 gives the details.
 
-**Lo que se produce para un proyecto se guarda en su carpeta en cuanto existe**, no al cerrar la sesión: un documento, un PDF, una propuesta o un análisis van a `entregables/`, o a `taller/` si no salen del proyecto, con `estado: borrador`, aunque falte pulirlos, y aunque los haya hecho otra herramienta y no el anexo `deliverable.md`. Lo que solo vive en la conversación se pierde con ella y nadie más lo ve. Cerrar la sesión es registrar lo que pasó, no guardar lo que se hizo. Por la misma razón, una tarea programada que escribe en la carpeta algo más que fechas de pasos deja su línea en el `sesiones.md` del proyecto, con «(tarea)» en el título: si no, su trabajo parece una sesión que nadie cerró. Lo mismo el mantenimiento de la carpeta cuando mueve, renombra o pone cabecera a algo dentro de un proyecto, con «(mantenimiento)» (1.26.8, `writing.md`, sección 8).
+**What is produced for a project is saved in its folder as soon as it exists**, not when the session closes: a document, a PDF, a proposal or an analysis goes to `entregables/`, or to `taller/` if it does not leave the project, with `estado: borrador`, even if it still needs polishing, and even if another tool made it and not the annex `deliverable.md`. What lives only in the conversation is lost with it and nobody else sees it. Closing the session is recording what happened, not saving what was done. For the same reason, a scheduled task that writes in the folder anything more than the dates of steps leaves its line in the project's `sesiones.md`, with «(tarea)» in the title: otherwise its work looks like a session nobody closed. The same for the folder's maintenance when it moves, renames or puts a header on something inside a project, with «(mantenimiento)» (1.26.8, `writing.md`, section 8).
 
-**«Claude outputs» no es parte de la memoria.** Es la carpeta donde la app de Claude guarda por su cuenta lo que produce cuando trabaja sobre una carpeta conectada. Lo que hay ahí no tiene proyecto, nadie lo encuentra y el tablero no lo ve como trabajo de nadie. Lo que se haga para un proyecto se guarda directamente en ese proyecto; si la app lo dejó en «Claude outputs», se mueve a su proyecto en cuanto existe. La sesión que lo produjo lo recoge al cerrar; la apertura de cada conversación del responsable de contexto lista lo que quede y propone colocarlo (a los demás no se les dice al abrir), y se ordena también con la frase «ordena Claude outputs» (anexo `placing.md`). Con el plugin, un hook no deja escribir ahí desde Claude y dice dónde va, y si algo aparece igual (un comando, la propia app) pide moverlo en ese momento; sin consola, cuando la carpeta no está montada en la computadora, quedan el cierre de la sesión que lo produjo y la apertura del responsable de contexto. `verify.sh` y el tablero cuentan los archivos que siguen ahí.
+**«Claude outputs» is not part of the memory.** It is the folder where the Claude app saves on its own what it produces when it works on a connected folder. What is there has no project, nobody finds it and the board does not see it as anyone's work. What is made for a project is saved directly in that project; if the app left it in «Claude outputs», it is moved to its project as soon as it exists. The session that produced it collects it when closing; the opening of each conversation of the context owner lists what is left and proposes placing it (the others are not told at the opening), and it is also tidied with the phrase «ordena Claude outputs» (annex `placing.md`). With the plugin, a hook does not let Claude write there and says where it goes, and if something shows up anyway (a command, the app itself) it asks to move it at that moment; without a console, when the folder is not mounted on the computer, what is left is the close of the session that produced it and the opening of the context owner. `verify.sh` and the board count the files still there.
 
-Ninguna carpeta de trabajo aloja el almacén de datos de una aplicación. Lo escribe la aplicación sola, crece por su cuenta y nadie responde por lo que hay dentro.
+No working folder hosts an application's data store. The application writes it on its own, it grows by itself and nobody answers for what is inside.
 
-La migración es la excepción declarada. El material que se adopta al migrar no llega de fuera: es el trabajo anterior de la propia organización, y entra donde le toque con `estado: borrador` y con la trazabilidad que se pueda reconstruir, salvo lo que su responsable en el origen pida publicar al migrar. Lo que en el origen ya era material de entrada entra por `fuentes/` como en cualquier proyecto. Lo detalla el anexo `adopt.md` de la skill `new`.
+Migration is the declared exception. The material adopted when migrating does not come from outside: it is the organization's own earlier work, and it goes where it belongs with `estado: borrador` and with whatever traceability can be rebuilt, except what its owner at the origin asks to publish when migrating. What at the origin was already input material comes in through `fuentes/` as in any project. The annex `adopt.md` of the skill `new` gives the details.
 
-Es norma, no candado. Nada impide abrir un archivo y editarlo a mano, y a veces hay que hacerlo; detectar lo que entró por otro camino es trabajo del barrido (anexo `publish.md`). La propiedad no cambia: quien responde por un archivo sigue siendo su responsable, lo que cambia es la mano que escribe.
+It is a rule, not a lock. Nothing stops anyone from opening a file and editing it by hand, and sometimes that has to be done; detecting what came in by another path is the sweep's job (annex `publish.md`). Ownership does not change: whoever answers for a file is still its owner; what changes is the hand that writes.
 
-La raíz es la carpeta que contiene `guia.md`, `metodo.md` y `base/`. Ninguna instrucción del método usa rutas absolutas, porque cada usuario tiene la carpeta sincronizada en un sitio distinto.
+The root is the folder that holds `guia.md`, `metodo.md` and `base/`. No instruction of the method uses absolute paths, because each user has the folder synced in a different place.
 
-**La carpeta se lee y se escribe por su copia en la computadora**, con las herramientas de la carpeta conectada, y nunca por un conector de Google Drive u otro servicio en la nube, ni para buscar ni para escribir, aunque esté conectado. Por el conector no se ven la estructura, las cabeceras ni las fechas de los archivos, y lo que se escribe por ahí puede acabar en otro formato o fuera de su sitio. Si la carpeta no aparece entre las conectadas, se pide añadirla. **La única excepción es leer sin carpeta:** una sesión que no tiene ninguna carpeta conectada, como una desde el teléfono o la web, puede leer una raíz que vive en Google Drive por el conector de Drive, por niveles como siempre, y no escribe nada en ella; lo que salga de esa sesión se le da a la persona como texto para pegar en la siguiente sesión con la carpeta conectada, que es la que lo registra (skill `session`, anexo `no-folder.md`). Con la carpeta conectada, el conector no se usa para la memoria, con una excepción: **sin consola** (la carpeta está conectada pero el shell de la computadora no la monta, como pasa con Google Drive en Windows), se lee y se escribe con las herramientas que traen y escriben archivos, y lo único que pasa por el conector es crear carpetas, mover, renombrar y mandar a la papelera (y localizar lo que se mueve), que esas herramientas no hacen; nunca leer ni escribir contenido. Cómo se sabe y cómo se trabaja así lo dice el anexo `no-console.md`. El conector sirve además para leer los permisos de la carpeta y compararlos con lo que declara la raíz, en la sesión del responsable de contexto, y para aplicar lo que deja (compartir como «Lector» o «Colaborador», marcar el acceso limitado) en la sesión de quien administra y con su sí (skill `session`, anexo `permissions.md`), y para lo que no es la memoria, como un documento que alguien comparte, y si eso entra a la memoria lo hace por `fuentes/`.
+**The folder is read and written through its copy on the computer**, with the connected folder's tools, and never through a Google Drive connector or another cloud service, neither to search nor to write, even if it is connected. Through the connector the structure, the headers and the files' dates cannot be seen, and what is written that way can end up in another format or out of place. If the folder is not among the connected ones, ask to add it. **The one exception is reading without a folder:** a session with no folder connected, such as one from the phone or the web, may read a root that lives in Google Drive through the Drive connector, by levels as always, and writes nothing in it; what comes out of that session is given to the person as text to paste in the next session with the folder connected, which is the one that records it (skill `session`, annex `no-folder.md`). With the folder connected, the connector is not used for the memory, with one exception: **without a console** (the folder is connected but the computer's shell does not mount it, as happens with Google Drive on Windows), reading and writing are done with the tools that fetch and write files, and the only things that go through the connector are creating folders, moving, renaming and sending to the trash (and locating what is moved), which those tools do not do; never reading or writing content. How to tell and how to work that way is in the annex `no-console.md`. The connector also serves to read the folder's permissions and compare them with what the root declares, in the context owner's session, and to apply what that leaves (sharing as «Lector» or «Colaborador», marking limited access) in the session of whoever administers and with their yes (skill `session`, annex `permissions.md`), and for what is not the memory, such as a document someone shares; if that enters the memory, it does so through `fuentes/`.
 
-### Quién es el responsable
+### Who is responsible
 
-**El responsable por defecto de un área o de un proyecto nuevo es la persona desde cuya cuenta se abre la sesión.** Se propone su nombre al crear y solo se pregunta si en ese momento se asigna a otra persona. Un área o un proyecto sin responsable con nombre y apellido no se crea.
+**The default owner of a new area or project is the person whose account opens the session.** Their name is proposed when creating, and the only question is whether it is assigned to someone else at that moment. An area or a project without an owner with first and last name is not created.
 
-La cuenta de cada persona está una sola vez en `guia.md`, en «Quién es quién» (abajo), y todo lo demás la nombra por su nombre: la tabla de áreas, «Contexto común», los proyectos. Eso es lo que permite comprobar, y no solo suponer, que quien pide publicar es el responsable del proyecto. Si la identidad de la cuenta no está disponible, por ejemplo con otro modelo leyendo `metodo.md`, se pregunta el nombre y se anota de quién viene la petición.
+Each person's account appears only once in `guia.md`, in «Quién es quién» (below), and everything else names them by their name: the areas table, «Contexto común», the projects. That is what makes it possible to check, and not just assume, that whoever asks to publish is the project's owner. If the account's identity is not available, for example with another model reading `metodo.md`, ask for the name and note whom the request comes from.
 
-### Quién colabora
+### Who collaborates
 
-Un área tiene un solo responsable, pero pueden escribir en ella más personas: **quienes colaboran**. Se declaran por su nombre en la columna «Colabora» de la tabla de áreas de `guia.md`, separados por comas, y valen para toda el área, también para los proyectos que aún no existen. Quien colabora en un solo proyecto, y no en toda el área, se declara en `Quién participa` de ese `proyecto.md`, con una línea `Colabora: Nombre Apellido, Nombre Apellido`. La tabla la escribe el responsable de contexto; la línea del proyecto, la sesión del responsable del área.
+An area has a single owner, but more people can write in it: **those who collaborate**. They are declared by name in the «Colabora» column of the areas table in `guia.md`, separated by commas, and they hold for the whole area, including projects that do not exist yet. Whoever collaborates in a single project, and not in the whole area, is declared in `Quién participa` of that `proyecto.md`, with a line `Colabora: Nombre Apellido, Nombre Apellido`. The context owner writes the table; the session of the area's owner writes the project's line.
 
-Si quien va a colaborar en un proyecto todavía no está en «Quién es quién», el responsable del área no espera: escribe `Colabora: Nombre Apellido (correo)`, con su cuenta entre paréntesis. Es el **alta provisional**: esa persona escribe en el proyecto desde ya, y la revisión de permisos, el tablero y `verificar` se lo dicen al responsable de contexto, que añade su línea a «Quién es quién» y deja en el proyecto solo el nombre. Fuera de «Quién es quién», es el único sitio de la carpeta donde va una cuenta, junto con el correo de una cuenta sin nombre (abajo).
+If someone who is going to collaborate in a project is not yet in «Quién es quién», the area's owner does not wait: they write `Colabora: Nombre Apellido (correo)`, with the account in parentheses. This is the **provisional registration**: that person writes in the project from now on, and the permissions review, the board and `verificar` tell the context owner, who adds their line to «Quién es quién» and leaves only the name in the project. Outside «Quién es quién», it is the only place in the folder where an account goes, together with the e-mail of an account without a name (below).
 
-| Puede | El responsable | Quien colabora |
+| Can | The owner | Whoever collaborates |
 |---|---|---|
-| Abrir y cerrar sesión en los proyectos donde colabora, y escribir su bitácora | sí | sí |
-| Guardar borradores en `entregables/`, `taller/` y `fuentes/` | sí | sí |
-| Registrar las decisiones de su propio trabajo, con su nombre en `Decidió` | sí | sí |
-| Poner al día `Estatus` y `Siguientes pasos` del proyecto al cerrar | sí | sí |
-| Publicar un entregable como `vigente` | sí | no |
-| Escribir el `Estatus` del área | sí | no |
-| Crear o cerrar un proyecto, o declarar quién colabora en él | sí | no |
+| Open and close sessions in the projects where they collaborate, and write their log | yes | yes |
+| Save drafts in `entregables/`, `taller/` and `fuentes/` | yes | yes |
+| Record the decisions of their own work, with their name in `Decidió` | yes | yes |
+| Bring the project's `Estatus` and `Siguientes pasos` up to date when closing | yes | yes |
+| Publish a deliverable as `vigente` | yes | no |
+| Write the area's `Estatus` | yes | no |
+| Create or close a project, or declare who collaborates in it | yes | no |
 
-Una decisión de quien colabora vale como cualquier otra. Si el responsable no está de acuerdo, la reemplaza con una decisión suya, nunca la edita. En Drive, quien colabora en el área tiene escritura en la carpeta del área; quien colabora en un proyecto, solo en la carpeta de ese proyecto.
+A decision of whoever collaborates counts like any other. If the owner disagrees, they replace it with a decision of their own, never edit it. In Drive, whoever collaborates in the area has write access to the area's folder; whoever collaborates in a project, only to that project's folder.
 
-**Dos personas en el mismo proyecto no cierran sesión a la vez.** La carpeta no bloquea a nadie: si dos cierres escriben a la vez, el segundo puede pisar al primero. Por eso el cierre compara, antes de escribir, la hora de la última escritura de `proyecto.md`, `decisiones.md` y `sesiones.md` con la que vio al abrir, y si cambió, relee y suma lo suyo a lo que encontró (skill `session`, anexo `close.md`). Reduce el riesgo, no lo elimina: lo que otra persona escribió y la carpeta compartida aún no bajó a esta computadora no se ve.
+**Two people in the same project do not close a session at the same time.** The folder does not lock anyone: if two closes write at once, the second can overwrite the first. That is why the close compares, before writing, the time of the last write of `proyecto.md`, `decisiones.md` and `sesiones.md` with the one it saw when opening, and if it changed, it rereads and adds its part to what it found (skill `session`, annex `close.md`). It reduces the risk, it does not remove it: what another person wrote and the shared folder has not yet brought down to this computer is not seen.
 
-La carpeta tampoco impide que quien colabora edite la línea `Colabora:` de un proyecto, porque escribe en la misma carpeta. Las skills no la tocan desde su sesión; lo que de verdad decide quién escribe son los permisos de la carpeta compartida.
+Nor does the folder stop whoever collaborates from editing a project's `Colabora:` line, because they write in the same folder. The skills do not touch it from their session; what really decides who writes is the shared folder's permissions.
 
 ### Quién es quién
 
-Cada persona de la raíz está **una sola vez** en la sección «Quién es quién» de `guia.md`, con una línea `- Nombre Apellido · cuenta@`. La cuenta es la de Claude y es la identidad de la persona; el nombre es como el resto de la carpeta la nombra, tal cual está escrito aquí. Dos nombres se comparan sin mayúsculas, con los espacios juntos y con las tildes iguales en Mac y en Windows; sin tilde no es el mismo nombre. La sección la escribe el responsable de contexto, y la apertura no la imprime: la leen los scripts, y la sesión recibe el nombre de su cuenta, que es el de «Sesión de:».
+Each person of the root appears **only once** in the «Quién es quién» section of `guia.md`, with a line `- Nombre Apellido · cuenta@`. The account is the Claude one and is the person's identity; the name is how the rest of the folder names them, exactly as written here. Two names are compared ignoring case, with spaces collapsed and with accents made equal on Mac and on Windows; without the accent it is not the same name. The context owner writes the section, and the opening does not print it: the scripts read it, and the session receives its account's name, which is the one in «Sesión de:».
 
-Una línea puede llevar, detrás, separados por «·»:
+A line may carry, after it, separated by «·»:
 
-| Marca | Qué dice |
+| Marker | What it says |
 |---|---|
-| `cuentas: a@…, b@…` | la misma persona trabaja con dos cuentas de Claude |
-| `en Drive: otra@…` | entra a Drive con otra cuenta; vale también para quien no usa Claude y solo lee |
-| `sin cuenta` | es de la organización y no usa Claude todavía: no escribe en ningún sitio. No puede ser responsable de un área, salvo con `registra: Nombre`, la persona que escribe por ella |
-| `sin confirmar` | línea nueva cuya cuenta aún no abrió sesión; la quita el responsable de contexto cuando esa persona abre la suya (su apertura se lo recuerda). La revisión de permisos no comparte la carpeta con ella sin decirlo |
-| `también: Otra Grafía` | otro nombre de la misma persona (un apodo, un apellido que cambió) |
-| `de: Organización` | alguien de fuera que trabaja con Claude en esta raíz (un consultor, un socio) |
-| `baja AAAA-MM-DD` | ya no está: no escribe. **La línea no se borra nunca**, porque los registros la siguen nombrando |
-| `compartida con: Nombre` | dos personas usan la misma cuenta; el cierre pregunta quién trabajó |
+| `cuentas: a@…, b@…` | the same person works with two Claude accounts |
+| `en Drive: otra@…` | they enter Drive with another account; it also works for someone who does not use Claude and only reads |
+| `sin cuenta` | they belong to the organization and do not use Claude yet: they write nowhere. They cannot own an area, except with `registra: Nombre`, the person who writes for them |
+| `sin confirmar` | a new line whose account has not opened a session yet; the context owner removes it when that person opens theirs (their opening reminds them). The permissions review does not share the folder with them without saying so |
+| `también: Otra Grafía` | another name of the same person (a nickname, a surname that changed) |
+| `de: Organización` | someone from outside who works with Claude in this root (a consultant, a partner) |
+| `baja AAAA-MM-DD` | no longer here: does not write. **The line is never deleted**, because the records still name them |
+| `compartida con: Nombre` | two people use the same account; the close asks who worked |
 
-`? · cuenta@` es una cuenta de la que no se sabe el nombre: escribe donde la tabla pone su correo, en Responsable o en Colabora, y `verificar` lo señala hasta que se complete. Cualquier otro correo suelto en la tabla no da escritura: solo cuenta lo que está en «Quién es quién», y un nombre o una cuenta escrita en dos líneas no es de nadie hasta que se corrija. Una cuenta va en una sola línea. Dos personas con el mismo nombre se distinguen con el segundo apellido o una inicial, y la marca la lleva quien llega después. Las personas de fuera que no trabajan con Claude en la raíz no van aquí: se escriben «Nombre Apellido (Organización)» (`writing.md`, «Personas de fuera»).
+`? · cuenta@` is an account whose name is not known: it writes where the table puts its e-mail, in Responsable or in Colabora, and `verificar` flags it until it is completed. Any other loose e-mail in the table gives no write access: only what is in «Quién es quién» counts, and a name or an account written on two lines belongs to nobody until it is fixed. An account goes on a single line. Two people with the same name are told apart by the second surname or an initial, and whoever arrives later carries the mark. People from outside who do not work with Claude in the root do not go here: they are written «Nombre Apellido (Organización)» (`writing.md`, «Personas de fuera»).
 
-En los archivos vivos (la tabla de áreas, «Contexto común», «Quién participa» de los proyectos abiertos y la línea de un proyecto restringido en `area.md`) un nombre que no está en «Quién es quién» es un error que `verificar` señala, y no da acceso a nada. En los registros (`decisiones.md`, `sesiones.md`) no se comprueba: no se editan, y nombran también a quien ya se fue.
+In the living files (the areas table, «Contexto común», «Quién participa» of open projects and the line of a restricted project in `area.md`) a name that is not in «Quién es quién» is an error that `verificar` flags, and it gives access to nothing. In the records (`decisiones.md`, `sesiones.md`) it is not checked: they are not edited, and they also name whoever has left.
 
-### Independencia entre raíces
+### Independence between roots
 
-Se trabaja en una raíz a la vez: con más de una conectada, antes de leer o escribir se pregunta en cuál, cada escritura dice en qué raíz se hace y cambiar de raíz se anuncia. Nada que se escriba en una raíz usa hechos de otra, ni del repo del plugin, salvo por un traspaso que la persona pide y confirma pieza a pieza; y el repo del plugin no guarda hechos de ninguna organización. Cómo es un traspaso y dónde vive el registro de una migración lo dice `roots.md`, junto a este archivo, que se lee con más de una raíz conectada, cuando se pide un traspaso y al migrar.
+Work is done in one root at a time: with more than one connected, ask which one before reading or writing, each write says in which root it is made, and switching roots is announced. Nothing written in a root uses facts from another, nor from the plugin's repo, except through a handover the person asks for and confirms piece by piece; and the plugin's repo keeps no facts of any organization. What a handover is and where the record of a migration lives is in `roots.md`, beside this file, which is read with more than one root connected, when a handover is asked for and when migrating.
 
-### Permisos en la carpeta compartida
+### Permissions in the shared folder
 
-Valen para cualquier sistema de carpetas (Drive, OneDrive, iCloud…); el ejemplo de siempre es Drive, donde el acceso limitado se pone desde la web.
+They hold for any folder system (Drive, OneDrive, iCloud…); the usual example is Drive, where limited access is set from the web.
 
-- Lectura de toda la raíz para todo el equipo, salvo lo restringido.
-- Escritura en la carpeta de un área solo para su responsable y quienes colaboran en ella, y en la de un proyecto, además, para quienes colaboran en ese proyecto (sección 1, «Quién colabora»).
-- Escritura en `guia.md` y en `base/` solo para el responsable de contexto. La IA escribe los dos, y solo puede hacerlo en la sesión de esa persona; desde la sesión de otra área prepara el texto y se lo pasa.
-- Administrar la carpeta compartida es de quien dirige la organización, o de una persona de su total confianza, y de nadie más. Es una sola persona, el administrador principal: administra la carpeta, responde por el contexto y es su dueña en Drive (propietaria en «Mi unidad», administradora en una unidad compartida). Lo lee todo, también lo restringido. Quien administra puede quitar cualquier restricción, así que todo lo que sigue se apoya en esa lista. `permissions.py` (skill `session`, «revisa los permisos») avisa si `guia.md` nombra a dos personas, si no es la dueña en Drive o si no lee un área restringida.
+- Read access to the whole root for the whole team, except what is restricted.
+- Write access to an area's folder only for its owner and those who collaborate in it, and to a project's folder, also for those who collaborate in that project (section 1, «Who collaborates»).
+- Write access to `guia.md` and `base/` only for the context owner. The AI writes both, and can only do so in that person's session; from another area's session it prepares the text and hands it over.
+- Administering the shared folder belongs to whoever runs the organization, or to a person of their full trust, and to nobody else. It is a single person, the main administrator: they administer the folder, answer for the context and are its owner in Drive (owner in «Mi unidad», manager in a shared drive). They read everything, including what is restricted. Whoever administers can remove any restriction, so everything that follows rests on that list. `permissions.py` (skill `session`, «revisa los permisos») warns if `guia.md` names two people, if they are not the owner in Drive or if they do not read a restricted area.
 
-### Lo restringido
+### What is restricted
 
-Lo que no puede leer todo el equipo se marca en la carpeta que lo contiene, ahí donde ya está, con el acceso limitado de Drive: esa carpeta deja de heredar los permisos de arriba y solo entra quien esté añadido a ella. No hay carpeta compartida aparte, ni espejos, ni rutas alternativas. Una organización tiene una sola carpeta compartida.
+What the whole team cannot read is marked on the folder that holds it, right where it already is, with Drive's limited access: that folder stops inheriting the permissions from above and only whoever is added to it gets in. There is no separate shared folder, no mirrors, no alternative paths. An organization has a single shared folder.
 
-Se restringe en tres sitios y en ninguno más:
+Restriction is done in three places and no others:
 
-| Qué | Dónde se marca |
+| What | Where it is marked |
 |---|---|
-| Un área entera | La carpeta del área |
-| Un proyecto entero, dentro de un área que sí lee todo el equipo | La carpeta del proyecto |
-| Parte de un proyecto | `<proyecto>/restringido/` |
+| A whole area | The area's folder |
+| A whole project, inside an area the whole team does read | The project's folder |
+| Part of a project | `<proyecto>/restringido/` |
 
-Lo que decide dónde va cada cosa es quién puede leerla, no de qué trata: da igual que sea una cuenta de cliente, recursos humanos, finanzas o legal.
+What decides where each thing goes is who can read it, not what it is about: it does not matter whether it is a client account, human resources, finance or legal.
 
-**Un proyecto no se parte.** Sigue siendo uno, con un responsable, un `proyecto.md`, un `decisiones.md` y un `sesiones.md`. Lo que no puede leer todo el equipo va a `restringido/`, **una carpeta plana** con su propio `inventario.md`. No repite dentro las carpetas del proyecto. Si hace falta saber si uno de ellos es un entregable o material de taller, lo dice su fila en ese `inventario.md`.
+**A project is not split.** It stays one, with one owner, one `proyecto.md`, one `decisiones.md` and one `sesiones.md`. What the whole team cannot read goes to `restringido/`, **a flat folder** with its own `inventario.md`. It does not repeat the project's folders inside. If it matters whether one of its files is a deliverable or workshop material, its row in that `inventario.md` says so.
 
-En el `fuentes/inventario.md` público queda la fila que dice que ese material existe y dónde está, nunca lo que dice. Sin ella nadie sabe que hay algo ni a quién pedirlo, que es lo mismo que busca el método al dejar visible el nombre de una carpeta restringida.
+The public `fuentes/inventario.md` keeps the row that says that material exists and where it is, never what it says. Without it nobody knows there is something or whom to ask, which is the same thing the method seeks by leaving a restricted folder's name visible.
 
-**Dónde escala.** En `restringido/` no entran nunca `proyecto.md`, `decisiones.md` ni `sesiones.md`. Si lo que hay que esconder es una decisión, el estado o el objetivo, el proyecto no se puede partir: se restringe entero.
+**Where it escalates.** `proyecto.md`, `decisiones.md` and `sesiones.md` never go into `restringido/`. If what has to be hidden is a decision, the status or the objective, the project cannot be split: it is restricted whole.
 
-**El nombre se ve.** Quien no tiene acceso ve la carpeta en gris, con su nombre, y un botón para solicitarlo que llega a quien administra. Por eso la carpeta de dentro de un proyecto se llama siempre `restringido` y no dice de qué trata. Las áreas y los proyectos se siguen listando en `guia.md` y en `area.md` con su nombre y su responsable, estén restringidos o no: el equipo tiene que poder saber que existen y a quién pedir acceso; lo que no puede es leerlos. Y lo dicen: un área restringida lleva «Restringida» en su columna «Acceso» de `guia.md`, y una que lee todo el equipo, «Abierta»; la columna «Quién la lee» dice, con nombres de «Quién es quién», quién la lee sin escribir en ella (su responsable, quienes colaboran y quien administra la leen siempre), o «Todo el equipo» si está abierta. Quién lee un proyecto restringido y su `restringido/` lo dice una línea `Lo lee: Nombre, Nombre` en `Quién participa` de su `proyecto.md`; sin ella, su responsable, quienes colaboran y quien administra. Un proyecto restringido empieza su línea del bloque `Proyectos` de su `area.md` por esa palabra: `` - `slug/` — restringido: … ``. Decir en la línea que una parte del proyecto está en `restringido/` no lo declara restringido. Es lo único que deja ver que algo está restringido a quien sí puede leerlo, por ejemplo a la herramienta que genera un tablero con la cuenta de quien administra la carpeta.
+**The name is visible.** Whoever has no access sees the folder in grey, with its name, and a button to request access that reaches whoever administers. That is why the folder inside a project is always called `restringido` and does not say what it is about. Areas and projects are still listed in `guia.md` and in `area.md` with their name and their owner, restricted or not: the team has to be able to know they exist and whom to ask for access; what it cannot do is read them. And they say so: a restricted area carries «Restringida» in its «Acceso» column of `guia.md`, and one the whole team reads, «Abierta»; the «Quién la lee» column says, with names from «Quién es quién», who reads it without writing in it (its owner, those who collaborate and whoever administers always read it), or «Todo el equipo» if it is open. Who reads a restricted project and its `restringido/` is said by a line `Lo lee: Nombre, Nombre` in `Quién participa` of its `proyecto.md`; without it, its owner, those who collaborate and whoever administers. A restricted project starts its line in the `Proyectos` block of its `area.md` with that word: `` - `slug/` — restringido: … ``. Saying in the line that part of the project is in `restringido/` does not declare it restricted. It is the only thing that lets someone who can read it see that something is restricted, for example the tool that generates a board with the account of whoever administers the folder.
 
-Si una organización necesita que ni el nombre de un área se vea, o que quien administra la carpeta compartida no pueda ver algo, ese caso se resuelve con una carpeta compartida aparte y se escribe en las reglas propias de `guia.md`.
+If an organization needs not even an area's name to be visible, or needs whoever administers the shared folder not to see something, that case is solved with a separate shared folder and written in the rules of its own in `guia.md`.
 
-Poner y quitar el acceso limitado solo lo puede hacer quien administra la carpeta compartida. Lo hace desde la web, o lo aplica Claude en su sesión con el conector de Google Drive, con su sí a la lista exacta de cambios (skill `session`, anexo `permissions.md`). Ninguna otra skill lo hace: dicen qué carpeta hay que limitar y para quién, y esperan.
+Only whoever administers the shared folder can set and remove limited access. They do it from the web, or Claude applies it in their session with the Google Drive connector, with their yes to the exact list of changes (skill `session`, annex `permissions.md`). No other skill does it: they say which folder must be limited and for whom, and wait.
 
-### Material sensible dentro de un proyecto que lee todo el equipo
+### Sensitive material inside a project the whole team reads
 
-Un archivo con datos personales, facturación, contratos o credenciales no se guarda en `fuentes/`: se guarda en `restringido/` del mismo proyecto, y en el `fuentes/inventario.md` público queda una fila con qué es, dónde está y qué tener presente al usarlo. No obliga a restringir el proyecto entero.
+A file with personal data, billing, contracts or credentials is not saved in `fuentes/`: it is saved in `restringido/` of the same project, and the public `fuentes/inventario.md` keeps a row with what it is, where it is and what to keep in mind when using it. It does not force restricting the whole project.
 
-La IA participa en esa decisión. Cuando una skill detecta indicios de información sensible en un material (nombres junto a RFC, CURP o NSS, facturación por cliente, contratos, contraseñas, datos de salud, salarios), lo dice y propone llevarlo a `restringido/`. El usuario decide si lo es o no. Nada se mueve sin que el usuario lo confirme.
+The AI takes part in that decision. When a skill detects signs of sensitive information in a material (names together with RFC, CURP or NSS, billing per client, contracts, passwords, health data, salaries), it says so and proposes taking it to `restringido/`. The user decides whether it is. Nothing is moved without the user confirming it.
 
-Ese material se lee igual que `fuentes/`: es privado del proyecto y no se cita en `basado_en` salvo por su fila de `inventario.md`.
+That material is read like `fuentes/`: it is private to the project and is not cited in `basado_en` except through its row in `inventario.md`.
 
-## 2. Estructura
+## 2. Structure
 
 ```
 RAIZ/
@@ -165,83 +165,83 @@ RAIZ/
   _ARCHIVO/             (las áreas archivadas)
 ```
 
-Dentro de un proyecto, `entregables/_ARCHIVO/` guarda los entregables reemplazados.
+Inside a project, `entregables/_ARCHIVO/` keeps the replaced deliverables.
 
-### Lo que ya no está en vigor, fuera de la vista
+### What is no longer in force, out of sight
 
-La carpeta tiene que servir a quien la abre sin Claude, para mirar algo o después de dejar el producto, y lo que esa persona ve tiene que estar en vigor (decisionbits-product/method#2026-12-02-7, plugin 2.0.0). Por eso lo que ya no lo está va a una carpeta reservada, `_ARCHIVO`:
+The folder has to serve whoever opens it without Claude, to look at something or after leaving the product, and what that person sees has to be in force (decisionbits-product/method#2026-12-02-7, plugin 2.0.0). That is why what no longer is goes to a reserved folder, `_ARCHIVO`:
 
-- **Un proyecto cerrado** va a `<area>/_ARCHIVO/<proyecto>/` al cerrarse («Proyecto terminado el …» o «Proyecto archivado sin terminar el …», `writing.md`). Reabrirlo es devolver la carpeta a su sitio.
-- **Un área archivada** va a `_ARCHIVO/<area>/` en la raíz cuando todos sus proyectos están cerrados o se movieron. Conserva su fila en la tabla de áreas de `guia.md`, que es lo que dice quién escribe y la única autoridad de que está archivada: su «Qué es» empieza por «Archivada el AAAA-MM-DD.», y el `Estatus` de su `area.md` por «Área archivada el AAAA-MM-DD.» y dice adónde fue lo que seguía vivo.
-- **Un entregable reemplazado** va a `entregables/_ARCHIVO/` de su proyecto en el mismo acto que lo reemplaza, con su carpeta de agrupación si la tenía.
+- **A closed project** goes to `<area>/_ARCHIVO/<proyecto>/` when it closes («Proyecto terminado el …» or «Proyecto archivado sin terminar el …», `writing.md`). Reopening it is putting the folder back in its place.
+- **An archived area** goes to `_ARCHIVO/<area>/` in the root when all its projects are closed or were moved. It keeps its row in the areas table of `guia.md`, which is what says who writes and the only authority that it is archived: its «Qué es» starts with «Archivada el AAAA-MM-DD.», and the `Estatus` of its `area.md` with «Área archivada el AAAA-MM-DD.» and says where what was still alive went.
+- **A replaced deliverable** goes to its project's `entregables/_ARCHIVO/` in the same act that replaces it, with its grouping folder if it had one.
 
-`_ARCHIVO` **no cuenta en ninguna ruta ni en ningún identificador**: `area/proyecto`, los identificadores de las decisiones, «Afecta a» y `basado_en` se quedan como se escribieron. Quien lee una ruta la busca en su sitio y, si no está, en el `_ARCHIVO` que le toca (sección 12); una cita a `entregables/x.md` se resuelve así. Nada se borra ni cambia de nombre al moverse, y un traslado es siempre un cambio de sitio de la misma carpeta o del mismo archivo, nunca una copia: así conserva su acceso limitado, sus enlaces y su historial. Lo que hay en vista lo mueven el cierre de sesión (un proyecto que se cierra, un entregable que se reemplaza) y el mantenimiento de la carpeta (lo que ya estaba cerrado, archivado o reemplazado), siempre con el sí de su responsable. El primer traslado sube la «Versión mínima del plugin» de la raíz a la versión que trae `_ARCHIVO`, porque un plugin anterior no lo busca ahí.
+`_ARCHIVO` **counts in no path and in no identifier**: `area/proyecto`, the decisions' identifiers, «Afecta a» and `basado_en` stay as they were written. Whoever reads a path looks for it in its place and, if it is not there, in the `_ARCHIVO` that applies (section 12); a citation of `entregables/x.md` is resolved that way. Nothing is deleted or renamed when moved, and a move is always a change of place of the same folder or the same file, never a copy: that way it keeps its limited access, its links and its history. What is in view is moved by the session close (a project that closes, a deliverable that is replaced) and by the folder's maintenance (what was already closed, archived or replaced), always with its owner's yes. The first move raises the root's «Versión mínima del plugin» to the version that brings `_ARCHIVO`, because an earlier plugin does not look for it there.
 
-Como un nombre archivado sigue siendo dueño de sus citas, no se reutiliza: no se crea un proyecto con el nombre de uno de `<area>/_ARCHIVO/`, ni un entregable con el de uno de `entregables/_ARCHIVO/`, ni se cierra o reemplaza algo cuyo sitio en el archivo ya está ocupado.
+Since an archived name still owns its citations, it is not reused: no project is created with the name of one in `<area>/_ARCHIVO/`, nor a deliverable with that of one in `entregables/_ARCHIVO/`, and nothing is closed or replaced whose place in the archive is already taken.
 
-Tres niveles: área, proyecto, carpeta del proyecto. Un cuarto nivel significa que ahí había dos proyectos, con una excepción: dentro de `entregables/`, `taller/` y `fuentes/` se permite **un** nivel de agrupación cuando hay material suficiente para que la lista deje de leerse; el nombre de la subcarpeta sigue la convención de nombres y no lleva número de fase. Antes de crearla vale la pena probar con el asunto por delante del nombre del archivo, que agrupa igual en el listado y no añade nivel. `restringido/` no admite ninguno: es plano.
+Three levels: area, project, the project's folder. A fourth level means there were two projects there, with one exception: inside `entregables/`, `taller/` and `fuentes/` **one** grouping level is allowed when there is enough material that the list stops being readable; the subfolder's name follows the naming convention and carries no phase number. Before creating it, it is worth trying with the subject at the front of the file's name, which groups the same in the listing and adds no level. `restringido/` allows none: it is flat.
 
-`guia.md` es de la organización y solo de ella: qué es la carpeta, qué áreas hay con su responsable, quienes colaboran, quién las lee y su acceso, quién responde por el contexto, quién administra la carpeta compartida, quién es quién (el nombre y la cuenta de cada persona), las reglas propias de la casa y una línea con el enlace a la guía para conectarse, `https://decisionbits.com/docs/connect`, y su zona horaria en una línea «Zona horaria:» si no es la de Ciudad de México, la que usan las fechas de la sesión y del tablero. Su título es «<Organización> · esta carpeta», y **el nombre de la organización**, el que usan el aviso de arranque y el tablero, es lo que va antes del «·». Nada de lo que es igual en cualquier organización entra ahí: eso vive en `metodo.md`, que genera el plugin y nadie edita, y que lleva este contrato y el índice de skills para que funcionen también con otro modelo o con quien abra la carpeta sin el plugin.
+`guia.md` belongs to the organization and to it alone: what the folder is, what areas there are with their owner, those who collaborate, who reads them and their access, who answers for the context, who administers the shared folder, who is who (each person's name and account), the house's own rules and a line with the link to the guide for connecting, `https://decisionbits.com/docs/connect`, and its time zone in a line «Zona horaria:» if it is not Mexico City's, the one the session's and the board's dates use. Its title is «<Organización> · esta carpeta», and **the organization's name**, the one the start notice and the board use, is what comes before the «·». Nothing that is the same in any organization goes there: that lives in `metodo.md`, which the plugin generates and nobody edits, and which carries this contract and the index of skills so that they also work with another model or for whoever opens the folder without the plugin.
 
-### Los archivos de `base/`
+### The files of `base/`
 
-| Archivo | Qué contiene |
+| File | What it holds |
 |---|---|
-| `contexto.md` | Quién es la organización, criterios transversales, qué datos son sensibles |
-| `glosario.md` | Vocabulario de la casa: siglas, nombres internos, qué significa cada cosa |
-| `sistemas.md` | Una tabla con cuatro columnas: sistema, para qué, quién da acceso, antes de usarlo |
+| `contexto.md` | Who the organization is, cross-cutting criteria, what data is sensitive |
+| `glosario.md` | The house's vocabulary: acronyms, internal names, what each thing means |
+| `sistemas.md` | A table with four columns: system, what for, who gives access, before using it |
 
-Se leen a demanda, no al abrir sesión: `glosario.md` cuando aparece vocabulario de la casa, `sistemas.md` cuando el trabajo toca un sistema, `contexto.md` cuando la pregunta es sobre la organización.
+They are read on demand, not when opening a session: `glosario.md` when the house's vocabulary appears, `sistemas.md` when the work touches a system, `contexto.md` when the question is about the organization.
 
-Las reglas propias de una organización no llevan archivo: van en `guia.md`, que es donde vive todo lo suyo. Son las que este contrato no puede prever, como un tipo de dato adicional que cuenta como confidencial, una convención de nombres para las áreas o vocabulario que conviene fijar antes de que cada quien lo escriba distinto. No pueden cambiar ni contradecir nada de lo que dice este documento; si alguna lo hace, manda este documento y se avisa al responsable de contexto.
+An organization's own rules have no file: they go in `guia.md`, where everything of its own lives. They are the ones this contract cannot foresee, such as an additional kind of data that counts as confidential, a naming convention for the areas or vocabulary worth fixing before everyone writes it differently. They cannot change or contradict anything this document says; if one does, this document wins and the context owner is warned.
 
-Las dos plantillas del método, brief y comparativo, viven en el plugin, dentro de la skill `new`. No se copian a la raíz.
+The method's two templates, brief and comparison, live in the plugin, inside the skill `new`. They are not copied to the root.
 
-### Estructura de `area.md`
+### Structure of `area.md`
 
-Fija, porque varias skills leen y escriben en ella. Está en `writing.md`, junto a este archivo, con lo que dice cada sección: el `Estatus`, el bloque `Proyectos`, que es el índice de contexto del área, y `Quién participa`, donde vive el responsable.
+Fixed, because several skills read and write in it. It is in `writing.md`, beside this file, with what each section says: the `Estatus`, the `Proyectos` block, which is the area's context index, and `Quién participa`, where the owner lives.
 
-## 3. Los archivos de un proyecto
+## 3. The files of a project
 
-| Archivo | Tipo | Qué contiene |
+| File | Type | What it holds |
 |---|---|---|
-| `proyecto.md` | Vivo | Estatus, objetivo, alcance, siguientes pasos, quién participa |
-| `decisiones.md` | Registro | Qué se decidió, cuándo, por qué, qué se descartó y a qué afecta |
-| `sesiones.md` | Registro | En qué se trabajó cada día y qué se avanzó |
-| `entregables/` | Vivo | El producto del proyecto, en cualquier estado |
-| `taller/` | Vivo | Lo que el equipo escribe para llegar al producto y no es el producto |
-| `fuentes/` | Inmutable | Insumos crudos: exports, PDFs, transcripciones, material sin clasificar |
-| `fuentes/inventario.md` | Registro | Tabla de lo que llegó de fuera y no vive en la carpeta, y de lo que está en `restringido/`: se le añaden filas, las que hay no se editan. Solo existe si hay filas |
+| `proyecto.md` | Living | Status, objective, scope, next steps, who takes part |
+| `decisiones.md` | Record | What was decided, when, why, what was discarded and what it affects |
+| `sesiones.md` | Record | What was worked on each day and what moved forward |
+| `entregables/` | Living | The project's product, in any state |
+| `taller/` | Living | What the team writes to reach the product and is not the product |
+| `fuentes/` | Immutable | Raw inputs: exports, PDFs, transcripts, unclassified material |
+| `fuentes/inventario.md` | Record | A table of what came from outside and does not live in the folder, and of what is in `restringido/`: rows are added, existing ones are not edited. It exists only if there are rows |
 
-Los tres archivos de la raíz del proyecto y las tres carpetas existen siempre, aunque estén vacías. `sesiones.md` es obligatorio y lo escribe la skill de cierre de sesión, no el usuario.
+The three files at the project's root and the three folders always exist, even if empty. `sesiones.md` is mandatory and the session-close skill writes it, not the user.
 
-### Qué separa un entregable del taller
+### What separates a deliverable from the workshop
 
-Un proyecto produce dos cosas y solo una sale. La prueba para saber cuál es cada archivo cabe en una pregunta: **¿se lo puedo dar a alguien de fuera del proyecto?** Si la respuesta es sí, es un entregable. Si es no, es taller.
+A project produces two things and only one leaves it. The test for each file fits in one question: **can I give it to someone outside the project?** If the answer is yes, it is a deliverable. If it is no, it is workshop.
 
-`entregables/` es lo que otra área puede consumir cuando esté vigente. `taller/` es todo lo demás que escribió el equipo para llegar hasta ahí: el inventario que hubo que levantar, las notas de una conversación, el análisis intermedio, el diagnóstico del que sale una propuesta, el encuadre de un trabajo que se absorbió. Es de la casa, se escribió en sesión y nadie lo va a leer fuera del proyecto.
+`entregables/` is what another area can consume once it is in force. `taller/` is everything else the team wrote to get there: the inventory that had to be drawn up, the notes of a conversation, the intermediate analysis, the diagnosis a proposal comes from, the framing of a piece of work that was absorbed. It belongs to the house, it was written in session and nobody will read it outside the project.
 
-La secuencia las ordena sin que haya que pensarlo: **`fuentes/` es lo que entra, `taller/` es donde se trabaja, `entregables/` es lo que sale.**
+The sequence orders them without having to think: **`fuentes/` is what comes in, `taller/` is where the work is done, `entregables/` is what goes out.**
 
-El taller no lleva estado propio ni carpeta de borradores: sus archivos llevan la misma cabecera que cualquier otro, casi siempre en `borrador`.
+The workshop has no state of its own and no drafts folder: its files carry the same header as any other, almost always in `borrador`.
 
-En el taller **no se abren registros**. Las decisiones y las sesiones del proyecto, incluidas las que ocurren trabajando ahí dentro, van a `decisiones.md` y a `sesiones.md`, que son del proyecto entero. Lo único con forma de registro que puede vivir en el taller es material adoptado de otro sitio, congelado, al que no se le añaden entradas.
+**No records are opened** in the workshop. The project's decisions and sessions, including those that happen while working in there, go to `decisiones.md` and `sesiones.md`, which belong to the whole project. The only record-shaped thing that can live in the workshop is material adopted from elsewhere, frozen, to which no entries are added.
 
-No hay carpeta de borradores. Un entregable a medias vive en `entregables/` con `estado: borrador`, y lo que todavía no es nada vive en la conversación hasta que merezca ser un archivo.
+There is no drafts folder. A half-done deliverable lives in `entregables/` with `estado: borrador`, and what is not anything yet lives in the conversation until it deserves to be a file.
 
-No hay carpeta aparte para binarios. Una presentación hecha directo en PowerPoint o Keynote, una hoja de cálculo hecha en Excel o Numbers, un PDF que nadie generó desde texto: lo que decide dónde va es quién lo produjo. Si lo hizo el equipo del proyecto, con las manos que sea, es producto suyo y va a `entregables/` con nombre en minúsculas y guiones, igual que cualquier otro entregable. Si vino de fuera, entra por `fuentes/` aunque el proyecto lo vaya a usar tal cual, y entonces el entregable es el documento que lo cita. No lleva cabecera propia porque el formato no la admite; su estado y de qué se construyó se anotan en la entrada de `decisiones.md` que lo produjo, o en el `Estatus` del proyecto. El lugar donde vive la raíz de la organización ya previsualiza estos formatos, así que no hace falta sacarlos de la estructura para poder verlos.
+There is no separate folder for binaries. A presentation made directly in PowerPoint or Keynote, a spreadsheet made in Excel or Numbers, a PDF nobody generated from text: what decides where it goes is who produced it. If the project's team made it, with whatever hands, it is its product and goes to `entregables/` with a name in lowercase and hyphens, like any other deliverable. If it came from outside, it comes in through `fuentes/` even if the project will use it as it is, and then the deliverable is the document that cites it. It carries no header of its own because the format does not allow one; its state and what it was built from are noted in the `decisiones.md` entry that produced it, or in the project's `Estatus`. The place where the organization's root lives already previews these formats, so there is no need to take them out of the structure to see them.
 
-### Estructura de `proyecto.md`
+### Structure of `proyecto.md`
 
-Fija, porque varias skills escriben en ella. Está en `writing.md`, junto a este archivo, con el `Estatus`, para quien no va a leer más, y con lo que cambia cuando el proyecto se cierra.
+Fixed, because several skills write in it. It is in `writing.md`, beside this file, with the `Estatus`, for whoever will not read further, and with what changes when the project closes.
 
-### Los nombres reservados solo existen en su sitio
+### Reserved names exist only in their place
 
-`proyecto.md`, `decisiones.md`, `sesiones.md` y `area.md` solo existen donde el método los pone. Todo lo que se adopte y los traiga se renombra a lo que de verdad es, porque un archivo llamado `proyecto.md` promete estar vivo y un `decisiones.md` promete ser un registro que solo crece y que nadie edita, y fuera de su sitio ninguna de las dos cosas es cierta.
+`proyecto.md`, `decisiones.md`, `sesiones.md` and `area.md` exist only where the method puts them. Anything adopted that brings them is renamed to what it really is, because a file called `proyecto.md` promises to be alive and a `decisiones.md` promises to be a record that only grows and nobody edits, and out of their place neither is true.
 
-El caso que más lo pide es un proyecto que se pliega dentro de otro, cuando dos trabajos dejan de ser distintos y pasan a ser el mismo. Su encuadre entra al `taller/` como un documento más. Sus registros **se funden** con los del proyecto que recibe, o entre sí si se absorben varios a la vez, copiando las entradas tal cual y añadiendo a cada encabezado de qué venían; ninguna se edita. Lo que no se hace nunca es dejar cinco bitácoras conviviendo dentro de una carpeta: nadie las abre y compiten con el registro vivo. El resto de su material se coloca por las reglas de siempre, y lo absorbido conserva su contenido y sus fechas: lo que se pierde es su maquinaria, y esa es la intención.
+The case that asks for it most is a project folded into another, when two pieces of work stop being different and become the same. Its framing goes into `taller/` as one more document. Its records **are merged** with those of the receiving project, or with each other if several are absorbed at once, copying the entries as they are and adding to each heading where they came from; none is edited. What is never done is leaving five logs living side by side inside a folder: nobody opens them and they compete with the living record. The rest of its material is placed by the usual rules, and what is absorbed keeps its content and its dates: what is lost is its machinery, and that is the intention.
 
-### Estructura de `fuentes/inventario.md`
+### Structure of `fuentes/inventario.md`
 
 ```markdown
 | Qué es | Enlace | Qué tener presente |
@@ -250,13 +250,13 @@ El caso que más lo pide es un proyecto que se pliega dentro de otro, cuando dos
 | Nómina del equipo, 2026 | `restringido/nomina-2026.xlsx` | Solo el total agregado sale a un entregable |
 ```
 
-## 4. Vivo o registro, nunca las dos cosas
+## 4. Living or record, never both
 
-Un archivo vivo se reescribe y refleja el presente; un registro solo crece, con las entradas nuevas arriba, y las anteriores no se editan jamás. Los formatos de `decisiones.md` y `sesiones.md`, el identificador de una entrada, y el aviso entre áreas están en `writing.md`.
+A living file is rewritten and reflects the present; a record only grows, with new entries on top, and earlier ones are never edited. The formats of `decisiones.md` and `sesiones.md`, an entry's identifier, and the notice between areas are in `writing.md`.
 
-### Estructura de `guia.md`
+### Structure of `guia.md`
 
-Las secciones de `guia.md` van en este orden y con estos nombres, que leen `open.py`, `permissions.py`, el tablero y `verify.sh` (1.23; la plantilla con sus huecos está en la skill `new`):
+The sections of `guia.md` go in this order and with these names, which `open.py`, `permissions.py`, the board and `verify.sh` read (1.23; the template with its gaps is in the skill `new`):
 
 ```markdown
 # <Organización> · esta carpeta
@@ -290,119 +290,119 @@ https://decisionbits.com/docs/connect
 ## Versión mínima del plugin      (solo si una migración la escribió)
 ```
 
-**El primer párrafo dice qué es la organización y no habla de la carpeta**: es lo que el tablero enseña arriba de Inicio, y mientras siga con el hueco de la plantilla o hable del método, el tablero no lo enseña y Mantenimiento lo pide al responsable de contexto. «Responsable» lleva un solo nombre de «Quién es quién», limpio: un matiz («de forma interina») va en «Qué es». «Colabora» lleva nombres separados por comas, o nada (sección 1, «Quién colabora»). «Acceso» es «Abierta» o «Restringida» (sección 1, «Lo restringido»). Las etiquetas de «Quién responde por qué» empiezan como aquí, que es como las leen los scripts. «Servidor:» lleva la cuenta de servicio con la que el servidor de la memoria escribe en la unidad compartida de la organización, en nombre de quien entra a él: una por organización, y no da permisos a nadie, porque quién escribe dónde lo decide el servidor con esta misma `guia.md`. En Drive tiene «Gestor de contenido» en la unidad entera y nada más, y `permissions.py` lo comprueba (1.26.1). No va en «Quién es quién», que es de personas. Quien entra al servidor con otra cuenta que la de Claude la lleva también en «cuentas:» de su línea, porque con esa cuenta trabaja con la IA (`· cuentas: a@claude, b@drive · en Drive: b@drive`).
+**The first paragraph says what the organization is and does not talk about the folder**: it is what the board shows at the top of Inicio, and while it still has the template's gap or talks about the method, the board does not show it and Mantenimiento asks the context owner for it. «Responsable» carries a single name from «Quién es quién», clean: a nuance («de forma interina») goes in «Qué es». «Colabora» carries names separated by commas, or nothing (section 1, «Who collaborates»). «Acceso» is «Abierta» or «Restringida» (section 1, «What is restricted»). The labels of «Quién responde por qué» start as here, which is how the scripts read them. «Servidor:» carries the service account with which the memory server writes in the organization's shared drive, on behalf of whoever enters it: one per organization, and it gives permissions to nobody, because who writes where is decided by the server with this same `guia.md`. In Drive it has «Gestor de contenido» on the whole drive and nothing more, and `permissions.py` checks it (1.26.1). It does not go in «Quién es quién», which is for people. Whoever enters the server with an account other than the Claude one also carries it in «cuentas:» on their line, because with that account they work with the AI (`· cuentas: a@claude, b@drive · en Drive: b@drive`).
 
-## 5. Cabecera
+## 5. Header
 
-Todo `.md` empieza con una cabecera de `estado` (`borrador`, `vigente` o `reemplazado`) y `actualizado`, y en `entregables/` y `taller/` además `aportacion` (una línea con lo que la pieza aporta) y `basado_en`, salvo `guia.md`, `metodo.md` y el contenido de `fuentes/`. Qué lleva cada archivo y qué significa cada estado está en `writing.md`.
+Every `.md` starts with a header of `estado` (`borrador`, `vigente` or `reemplazado`) and `actualizado`, and in `entregables/` and `taller/` also `aportacion` (a line with what the piece contributes) and `basado_en`, except `guia.md`, `metodo.md` and the content of `fuentes/`. What each file carries and what each state means is in `writing.md`.
 
-## 6. Nombres
+## 6. Names
 
-Minúsculas, guiones en vez de espacios, sin acentos ni eñes, sin fechas ni números de versión, sin números de fase ni de etapa. `flujo-aprobacion.md`, no `Flujo de Aprobación v2 FINAL.md` ni `fase1-flujo-aprobacion.md`.
+Lowercase, hyphens instead of spaces, no accents or eñes, no dates or version numbers, no phase or stage numbers. `flujo-aprobacion.md`, not `Flujo de Aprobación v2 FINAL.md` nor `fase1-flujo-aprobacion.md`.
 
-**Un número que identifica el asunto sí entra** (1.23): el de una norma, un contrato, un pedido, un modelo o la versión de algo que no es el archivo, cuando cada archivo es un documento distinto y no una versión del mismo. `revision-de-calidad-1-22-5.md` es el informe de la revisión de la versión 1.22.5 y no cambia cuando sale la 1.22.6, que tiene su propio informe; `nom-035.md` o `contrato-4512.md` nombran su asunto. La prueba: si al salir el siguiente el anterior sigue valiendo tal cual, es otro asunto y el número va; si el nuevo sustituye al anterior, es una versión y no va: se edita el archivo o se marca `reemplazado`. Muchos archivos de un mismo tipo se agrupan en una subcarpeta (sección 2), como `taller/revisiones-de-calidad/`.
+**A number that identifies the subject does go in** (1.23): that of a standard, a contract, an order, a model or the version of something that is not the file, when each file is a different document and not a version of the same one. `revision-de-calidad-1-22-5.md` is the report of the review of version 1.22.5 and does not change when 1.22.6 comes out, which has its own report; `nom-035.md` or `contrato-4512.md` name their subject. The test: if when the next one comes out the previous one still holds as it is, it is another subject and the number goes in; if the new one replaces the previous one, it is a version and it does not: the file is edited or marked `reemplazado`. Many files of the same kind are grouped in a subfolder (section 2), like `taller/revisiones-de-calidad/`.
 
-El nombre de un archivo es estable durante toda su vida. El historial de versiones lo lleva la carpeta compartida (Drive, OneDrive…), el estado lo lleva la cabecera y el orden de las fases lo cuenta `proyecto.md`.
+A file's name is stable for its whole life. The shared folder (Drive, OneDrive…) keeps the version history, the header keeps the state and `proyecto.md` tells the order of the phases.
 
-**`_ARCHIVO` es la única excepción** (sección 2): empieza por guion bajo y va en mayúsculas para que se ordene arriba en Finder, en el Explorador de Windows y en Drive, y no se confunda con un área, un proyecto ni un documento. Solo existe en la raíz, en un área y dentro de `entregables/`, y no forma parte de ninguna ruta ni de ningún identificador. En SharePoint su orden no se comprobó, y puede quedar entre las carpetas vivas (hueco aceptado por Juanjo Jiménez-Alfaro el 2026-12-02).
+**`_ARCHIVO` is the only exception** (section 2): it starts with an underscore and is in capitals so that it sorts at the top in Finder, in Windows Explorer and in Drive, and is not mistaken for an area, a project or a document. It exists only in the root, in an area and inside `entregables/`, and is part of no path and no identifier. In SharePoint its order was not checked, and it may land among the living folders (gap accepted by Juanjo Jiménez-Alfaro on 2026-12-02).
 
-Las carpetas de área y de proyecto siguen la misma regla, y por una razón más: una referencia `area/proyecto#AAAA-MM-DD` en `Afecta a` o `Reemplaza` solo se resuelve con nombres así. `Ventas Norte/cuentas` no la encuentra nadie, y sin dar error.
+Area and project folders follow the same rule, and for one more reason: a reference `area/proyecto#AAAA-MM-DD` in `Afecta a` or `Reemplaza` only resolves with names like these. `Ventas Norte/cuentas` is found by nobody, and without an error.
 
-### El nombre de una carpeta compartida
+### The name of a shared folder
 
-La raíz es una carpeta compartida y su nombre se ve en Drive, así que ese sí lleva mayúsculas y espacios: `Acme`. Solo letras, números, espacios y guiones, y los acentos y las eñes que traiga el nombre propio. Ningún otro signo, porque ese nombre se escribe a mano muchas veces y un signo raro se copia mal. Si una organización ya tiene una carpeta con un signo así, se propone renombrarla; el método no depende del nombre, porque ninguna instrucción usa rutas absolutas.
+The root is a shared folder and its name is seen in Drive, so that one does carry capitals and spaces: `Acme`. Only letters, numbers, spaces and hyphens, and the accents and eñes the proper name brings. No other sign, because that name is typed by hand many times and an odd sign is copied wrong. If an organization already has a folder with such a sign, propose renaming it; the method does not depend on the name, because no instruction uses absolute paths.
 
-## 7. Qué es público
+## 7. What is public
 
-La superficie pública de un proyecto son `entregables/` y `decisiones.md`. Es lo que otra área puede leer para construir encima, y solo si el entregable está `vigente`. `area.md` y `proyecto.md` también se leen desde fuera, porque son el índice que lleva hasta esa superficie, y de `sesiones.md`, la cabecera de cada entrada (abajo).
+A project's public surface is `entregables/` and `decisiones.md`. It is what another area can read to build on, and only if the deliverable is `vigente`. `area.md` and `proyecto.md` are also read from outside, because they are the index that leads to that surface, and of `sesiones.md`, each entry's header (below).
 
-**Un proyecto es público** cuando su área no es «Restringida» en `guia.md` (sección 1, «Lo restringido»), su línea del bloque `Proyectos` de su `area.md` no empieza por «restringido» y esa línea existe. Fuera de su área, de un proyecto que no es público no sale más que su nombre y su responsable. El tablero no aplica este criterio: es de una persona, no se comparte y muestra todo lo que lee su cuenta (desde la 1.18 no hay tablero público).
+**A project is public** when its area is not «Restringida» in `guia.md` (section 1, «What is restricted»), its line in the `Proyectos` block of its `area.md` does not start with «restringido» and that line exists. Outside its area, nothing leaves a project that is not public but its name and its owner. The board does not apply this criterion: it belongs to one person, is not shared and shows everything its account reads (since 1.18 there is no public board).
 
-El cuerpo de `sesiones.md`, `taller/`, `fuentes/` y todo lo que está restringido son taller privado. Nadie de fuera del área los lee ni los cita en `basado_en`. Un entregable sí cita el taller de su propio proyecto, que es de donde salió.
+The body of `sesiones.md`, `taller/`, `fuentes/` and everything restricted are private workshop. Nobody outside the area reads them or cites them in `basado_en`. A deliverable does cite its own project's workshop, which is where it came from.
 
-Del `taller/` también hay una parte pública: **su inventario**, que es la cabecera de cada archivo (`estado`, `actualizado`, `aportacion`, `basado_en`, `reemplazado_por`) y su título. Dice qué hay, en qué estado y qué sostiene cada pieza, sin contar cómo se llegó, y es lo que el tablero enseña en «Qué hay» a quien lee el área (decisión 2026-10-23). El cuerpo sigue siendo privado: nadie de fuera del área lo lee, lo cita ni lo copia. Por eso la línea `aportacion` de un archivo del taller, como su título, no lleva nada restringido ni personal.
+The `taller/` also has a public part: **its inventory**, which is each file's header (`estado`, `actualizado`, `aportacion`, `basado_en`, `reemplazado_por`) and its title. It says what there is, in what state and what each piece supports, without telling how it was reached, and it is what the board shows in «Qué hay» to whoever reads the area (decision 2026-10-23). The body stays private: nobody outside the area reads it, cites it or copies it. That is why the `aportacion` line of a workshop file, like its title, carries nothing restricted or personal.
 
-De `sesiones.md` hay una parte pública: la cabecera de cada entrada, que es la fecha, el título y la línea «Tema». Dice qué está moviendo el proyecto sin contar cómo, y es lo que otra área y `ask` pueden leer de una bitácora ajena. El resto de la entrada es el cuerpo y sigue siendo taller privado. Lo que otra área necesita saber de un proyecto está pensado para leerse sin la bitácora: su `Estatus`, sus decisiones y sus entregables vigentes, y el `Estatus` de su área.
+`sesiones.md` has a public part: each entry's header, which is the date, the title and the «Tema» line. It says what the project is moving without telling how, and it is what another area and `ask` can read of someone else's log. The rest of the entry is the body and stays private workshop. What another area needs to know about a project is meant to be read without the log: its `Estatus`, its decisions and its deliverables in force, and its area's `Estatus`.
 
-Dentro de la misma área, un entregable puede citar en `basado_en` una fuente de otro proyecto del área, siempre la original y nunca una copia: un export vive en un solo `fuentes/` y los demás lo citan por su ruta. Entre áreas no se citan fuentes, solo entregables vigentes y decisiones.
+Within the same area, a deliverable may cite in `basado_en` a source from another project of the area, always the original and never a copy: an export lives in a single `fuentes/` and the others cite it by its path. Between areas no sources are cited, only deliverables in force and decisions.
 
-### Lo restringido se cita en una sola dirección
+### What is restricted is cited in one direction only
 
-Un archivo restringido puede citar en `basado_en` lo que quiera de lo que sí lee todo el equipo: entregables vigentes, decisiones, `base/`. Al revés, nunca. Nada que lea todo el equipo cita, nombra ni resume un archivo restringido, porque quien lo lea no va a poder abrirlo y porque la cita misma ya cuenta algo de lo que hay dentro. La única excepción es la fila de `fuentes/inventario.md`, que dice que un material existe y dónde está, no lo que dice.
+A restricted file may cite in `basado_en` whatever it wants of what the whole team does read: deliverables in force, decisions, `base/`. The other way round, never. Nothing the whole team reads cites, names or summarizes a restricted file, because whoever reads it will not be able to open it and because the citation itself already tells something of what is inside. The only exception is the row in `fuentes/inventario.md`, which says that a material exists and where it is, not what it says.
 
-Vale igual para `Afecta a`: una decisión restringida puede apuntar a cualquier proyecto, y una decisión que lee todo el equipo apunta a un área o a un proyecto restringido por su nombre, que ya está listado, nunca a uno de sus archivos.
+The same holds for `Afecta a`: a restricted decision may point to any project, and a decision the whole team reads points to a restricted area or project by its name, which is already listed, never to one of its files.
 
-Lo aprendido dentro de un área restringida vuelve a la memoria común **reescrito, no movido**: se publica como entregable propio de un proyecto que lee todo el equipo, con lo que sirve para la próxima vez y sin los datos, las cifras ni los nombres de donde salió. Un archivo restringido no sale nunca de donde está; un aprendizaje sí cambia de sitio, y lo hace escribiéndolo de nuevo.
+What is learned inside a restricted area comes back to the common memory **rewritten, not moved**: it is published as a deliverable of its own in a project the whole team reads, with what serves for next time and without the data, figures or names it came from. A restricted file never leaves where it is; a lesson does change place, and it does so by being written anew.
 
-## 8. Rotación
+## 8. Rotation
 
-Los registros que crecen demasiado (por líneas o por tamaño) o cambian de año se archivan con el año en el nombre, y la apertura y el tablero siguen leyendo los archivados de este año y del anterior junto al vivo: en `writing.md`.
+Records that grow too much (by lines or by size) or change year are archived with the year in the name, and the opening and the board keep reading this year's and last year's archives together with the living one: in `writing.md`.
 
-## 9. Lo que no existe en este sistema
+## 9. What does not exist in this system
 
-Lo que ya excluyen las prohibiciones (`writing.md`, sección 10) y el resto del contrato no se repite aquí. Además, no existen:
+What the prohibitions (`writing.md`, section 10) and the rest of the contract already exclude is not repeated here. Besides, these do not exist:
 
-- Una carpeta `metodo/` dentro de la raíz. El método vive en el plugin y en `metodo.md`
-- El tablero dentro de la raíz. La página que muestra la carpeta entera, su base de datos, sus scripts y su tarea viven fuera, en la cuenta de la persona que lo montó; es derivado de la raíz y nunca su fuente, y en la raíz no deja ni su enlace
-- Carpetas llamadas `varios`, `otros`, `temp` o `borrador`
-- Un archivo por decisión
-- Enlaces wiki `[[asi]]`, callouts propietarios, archivos `.canvas`
-- Cualquier archivo que el usuario tenga que rellenar a mano
-- `AGENTS.md` ni ningún archivo de instrucciones para la IA dentro de la raíz. Las instrucciones son las skills, el aviso de arranque del plugin y `guia.md`
-- Rutas absolutas dentro de cualquier archivo
-- Estado del método guardado en la memoria del modelo ni en la memoria de proyecto de Claude: es por persona, no se comparte, no se ve y puede contradecir un archivo sin que nadie lo note. Si un dato importa, está en un `.md`
+- A `metodo/` folder inside the root. The method lives in the plugin and in `metodo.md`
+- The board inside the root. The page that shows the whole folder, its database, its scripts and its task live outside, in the account of the person who set it up; it is derived from the root and never its source, and it does not even leave its link in the root
+- Folders called `varios`, `otros`, `temp` or `borrador`
+- A file per decision
+- Wiki links `[[asi]]`, proprietary callouts, `.canvas` files
+- Any file the user has to fill in by hand
+- `AGENTS.md` or any instructions file for the AI inside the root. The instructions are the skills, the plugin's start notice and `guia.md`
+- Absolute paths inside any file
+- The method's state kept in the model's memory or in Claude's project memory: it is per person, not shared, not visible and can contradict a file without anyone noticing. If a fact matters, it is in a `.md`
 
-## 10. Prohibiciones
+## 10. Prohibitions
 
-Valen para todas las skills, no se repiten en ninguna y están en `writing.md`, que se carga antes de cualquier escritura.
+They hold for every skill, are not repeated in any and are in `writing.md`, which is loaded before any writing.
 
-## 11. Actualización del método
+## 11. Updating the method
 
-El método se actualiza publicando una versión nueva del plugin, y cada raíz recibe su `metodo.md` sola, de la primera cuenta con el plugin más nuevo que abre sesión o pone al día un tablero. Nadie edita `metodo.md` dentro de la carpeta de una organización. La regla completa (cuándo se copia, quién, qué pasa sin permiso), cómo se publica una versión y cómo se verifica una raíz están en `setup.md`, junto a este archivo.
+The method is updated by publishing a new version of the plugin, and each root receives its `metodo.md` on its own, from the first account with the newest plugin that opens a session or brings a board up to date. Nobody edits `metodo.md` inside an organization's folder. The full rule (when it is copied, by whom, what happens without permission), how a version is published and how a root is verified are in `setup.md`, beside this file.
 
 **When a version changes the structure**, its notes say how each root is brought up to date. Since 2.0.0 the plugin carries no migration of earlier forms, because every root is on today's: old entries of the records keep their names and are read as they are. Adopting a folder with another structure is the skill `new` (annex `adopt.md`).
 
-**La versión mínima del plugin** (1.26). `guia.md` lleva la sección «Versión mínima del plugin»: su primer párrafo empieza por la versión más antigua del plugin que puede escribir en la raíz y sigue con qué pasa con una anterior y cómo actualizar. Con un plugin anterior la carpeta se lee y se consulta, pero no se escribe nada: ni sesiones, ni decisiones, ni documentos, ni el tablero. Desde la 1.26 lo hacen cumplir los scripts (la apertura abre en solo lectura y dice cómo actualizar; el cierre y la puesta al día del tablero se niegan); hasta la 1.25.8, que no conocen la sección, la leen en `guia.md` en la apertura completa y la siguen como regla de la casa. Ese segundo camino es blando: no llega a la apertura mínima ni a la puesta al día programada del tablero de un plugin anterior, que sigue aplicando su cola hasta que se actualice, y depende de que el modelo la obedezca. Un error en la sección cierra la escritura, nunca la abre: un título mal escrito sigue contando como la sección, y si su primer párrafo no empieza por la versión, nadie escribe hasta que el responsable de contexto lo corrija (su sesión puede hacerlo con un solo cambio). Cada cambio de estructura sube el número; una versión que solo añade comportamiento no la toca. La 1.26.8 la sube a la 1.26.8: las entradas «(mantenimiento)» de la bitácora son una forma nueva, y un plugin anterior las contaría como sesiones. `close.py` no escribe esas entradas en una raíz que pida una versión anterior.
+**The minimum plugin version** (1.26). `guia.md` carries the section «Versión mínima del plugin»: its first paragraph starts with the oldest plugin version that can write in the root and goes on with what happens with an earlier one and how to update. With an earlier plugin the folder is read and looked up, but nothing is written: no sessions, no decisions, no documents, no board. Since 1.26 the scripts enforce it (the opening opens read-only and says how to update; the close and the board's update refuse); up to 1.25.8, which do not know the section, they read it in `guia.md` at the full opening and follow it as a house rule. That second path is soft: it does not reach the minimal opening nor the scheduled board update of an earlier plugin, which keeps applying its queue until it is updated, and it depends on the model obeying it. An error in the section closes writing, never opens it: a misspelled title still counts as the section, and if its first paragraph does not start with the version, nobody writes until the context owner fixes it (their session can do it with a single change). Each structure change raises the number; a version that only adds behavior does not touch it. 1.26.8 raises it to 1.26.8: the «(mantenimiento)» entries of the log are a new form, and an earlier plugin would count them as sessions. `close.py` does not write those entries in a root that asks for an earlier version.
 
-## 12. Cómo se lee
+## 12. How it is read
 
-Nunca se lee todo, y casi nunca se lee `base/`. Al abrir, se carga lo justo para saber qué existe y dónde está cada cosa; el resto entra cuando el trabajo del día lo pide, y por su nombre.
+Never is everything read, and `base/` is almost never read. At the opening, just enough is loaded to know what exists and where each thing is; the rest comes in when the day's work asks for it, and by its name.
 
-**Nivel 0, siempre, y nada más que esto.** Tres lecturas cortas:
+**Level 0, always, and nothing more than this.** Three short reads:
 
-1. La primera línea de `metodo.md`, para la versión y la huella de la raíz.
-2. `guia.md` entero, salvo «Quién es quién», que leen los scripts. Es el mapa: qué áreas hay, quién responde por cada una y quién colabora, quién mantiene el contexto, quién administra la carpeta y las reglas propias de la casa. Cabe en una pantalla.
-3. El bloque `Proyectos` del `area.md` que toca. Dice qué proyectos hay y qué entregables vigentes tiene cada uno.
+1. The first line of `metodo.md`, for the root's version and fingerprint.
+2. All of `guia.md`, except «Quién es quién», which the scripts read. It is the map: what areas there are, who answers for each and who collaborates, who keeps the context, who administers the folder and the house's own rules. It fits on one screen.
+3. The `Proyectos` block of the `area.md` concerned. It says what projects there are and what deliverables in force each one has.
 
-Con eso ya se sabe qué existe, de quién es y dónde está. Todo lo demás se pide por su nombre. Una excepción (1.32.3): para listar los proyectos sin saber cuál se abre, o encontrar uno por su título, la apertura completa lee el primer «# » de cada `proyecto.md` legible; la mínima no abre ninguno.
+With that it is already known what exists, whose it is and where it is. Everything else is asked for by its name. One exception (1.32.3): to list the projects without knowing which one is opened, or to find one by its title, the full opening reads the first «# » of each readable `proyecto.md`; the minimal one opens none.
 
-**La apertura mínima**, en la primera respuesta de cualquier conversación con la carpeta conectada aunque no se trabaje en ningún proyecto, lee menos que el nivel 0: la primera línea de `metodo.md`, el título y la tabla de áreas de `guia.md` (sin imprimirla), una línea por proyecto de cada área y cuántos archivos hay sueltos en «Claude outputs» y de cuándo es el último. Sin `guia.md` entero: entra con el nivel 0 en cuanto se abre un proyecto (skill `session`).
+**The minimal opening**, in the first answer of any conversation with the folder connected even if no project is worked on, reads less than level 0: the first line of `metodo.md`, the title and the areas table of `guia.md` (without printing it), one line per project of each area, and how many loose files there are in «Claude outputs» and how recent the last one is. Without all of `guia.md`: it comes in with level 0 as soon as a project is opened (skill `session`).
 
-**Nivel 1, del proyecto activo, una vez que se sabe cuál es.** `proyecto.md`, con sus diez primeros siguientes pasos; las cinco entradas más recientes de `decisiones.md`; las tres más recientes de `sesiones.md`; las cabeceras de `entregables/`, nunca su cuerpo; y el inventario de lo que no se imprimió, con su tamaño: cuántas entradas más tienen los registros, las notas de `taller/` por su cabecera y las filas de `fuentes/inventario.md`. Para los avisos de apertura se miran además, sin abrirlos, la fecha `actualizado` de `base/contexto.md` y las cabeceras de lo que citan los entregables en `basado_en`. La apertura no lee el tablero: lo que se marca en él («hecho» y una fecha nueva) lo aplica a la carpeta su puesta al día (skill `board`).
+**Level 1, of the active project, once it is known which one.** `proyecto.md`, with its first ten next steps; the five most recent entries of `decisiones.md`; the three most recent of `sesiones.md`; the headers of `entregables/`, never their body; and the inventory of what was not printed, with its size: how many more entries the records have, the notes of `taller/` by their header and the rows of `fuentes/inventario.md`. For the opening's warnings, the `actualizado` date of `base/contexto.md` and the headers of what the deliverables cite in `basado_en` are also looked at, without opening them. The opening does not read the board: what is marked on it («hecho» and a new date) is applied to the folder by its update (skill `board`).
 
-**Nivel 2, a demanda, cada uno con su disparador.**
+**Level 2, on demand, each with its trigger.**
 
-| Se lee | Cuando |
+| Read | When |
 |---|---|
-| `base/glosario.md` | aparece una sigla o un nombre interno que no se entiende |
-| `base/sistemas.md` | el trabajo toca un sistema |
-| `base/contexto.md` | la pregunta es sobre la organización, o se va a escribir algo que sale del proyecto |
-| `area.md` entero | la pregunta es sobre el área y no sobre un proyecto |
-| `decisiones.md` con sus archivados de este año y del anterior (`decisiones-<año>.md`), completo | se va a escribir o revisar un entregable |
-| El cuerpo de un entregable | la pregunta pide su contenido y no basta con saber que existe |
-| Un archivo de `taller/` | hace falta cómo se llegó al entregable, y el entregable no basta |
-| Un archivo de `fuentes/` | el trabajo del día lo pide, por su nombre |
+| `base/glosario.md` | an acronym or internal name appears that is not understood |
+| `base/sistemas.md` | the work touches a system |
+| `base/contexto.md` | the question is about the organization, or something that leaves the project is going to be written |
+| all of `area.md` | the question is about the area and not about a project |
+| `decisiones.md` with its archives of this year and last year (`decisiones-<año>.md`), complete | a deliverable is going to be written or reviewed |
+| A deliverable's body | the question asks for its content and knowing it exists is not enough |
+| A file of `taller/` | how the deliverable was reached is needed, and the deliverable is not enough |
+| A file of `fuentes/` | the day's work asks for it, by its name |
 
 On a complex question the session considers other areas and projects, and says what it did not read.
 
-**Lo que está en `_ARCHIVO`** (sección 2) se lee por su nombre de siempre: una ruta se busca en su sitio y, si no está, en `<area>/_ARCHIVO/`, en `_ARCHIVO/` de la raíz o en `entregables/_ARCHIVO/`. Que esté ahí no es que falte, y nada lo da por perdido: está cerrado, archivado o reemplazado. Lo de `entregables/_ARCHIVO/` nunca cuenta como vigente.
+**What is in `_ARCHIVO`** (section 2) is read by its usual name: a path is looked for in its place and, if it is not there, in `<area>/_ARCHIVO/`, in the root's `_ARCHIVO/` or in `entregables/_ARCHIVO/`. Being there is not being missing, and nothing takes it as lost: it is closed, archived or replaced. What is in `entregables/_ARCHIVO/` never counts as in force.
 
-Ningún nivel se salta: no se abre el cuerpo de un entregable sin haber visto su cabecera, ni un proyecto sin haber visto el bloque `Proyectos` de su área. Y se para en el primer nivel que responde: si `guia.md` ya dice quién lleva algo, ahí termina la lectura.
+No level is skipped: a deliverable's body is not opened without having seen its header, nor a project without having seen its area's `Proyectos` block. And reading stops at the first level that answers: if `guia.md` already says who handles something, reading ends there.
 
-La única operación que recorre la raíz entera es la búsqueda de las líneas `Afecta a:` que nombran el proyecto activo, al abrir sesión. Busca un patrón de línea, no lee archivos, y las carpetas restringidas sin acceso fallan y se saltan.
+The only operation that goes through the whole root is the search for the `Afecta a:` lines that name the active project, when opening a session. It searches for a line pattern, it reads no files, and restricted folders without access fail and are skipped.
 
-Si el camino lleva a una carpeta restringida sin acceso, la lectura falla. Eso no es un error ni un hueco: se dice qué área o qué proyecto es y quién es su responsable, y ahí se para. No se deduce lo que hay dentro por los nombres de las carpetas ni se da por hecho que no hay nada.
+If the path leads to a restricted folder without access, the read fails. That is not an error or a gap: say which area or project it is and who its owner is, and stop there. Do not deduce what is inside from the folders' names, nor take for granted that there is nothing.
 
-## 13. Montaje
+## 13. Setup
 
-Se conecta la raíz completa, nunca la carpeta de un área: `guia.md`, `metodo.md` y `base/` viven en la raíz y la lectura cruza áreas. Cada persona trabaja desde su cuenta, y dónde escribe sale de su fila en `guia.md`, como responsable o como colaborador, y de la línea `Colabora:` de los proyectos. El plugin trae un aviso de arranque que inyecta las instrucciones en cada sesión, así que nadie pega nada en el proyecto de Claude. El tablero es opcional y personal (skill `board`). El montaje en detalle, el bloque de instrucciones para quien use otro modelo sin el plugin y lo que vale para programadores están en `setup.md`, junto a este archivo.
+The whole root is connected, never an area's folder: `guia.md`, `metodo.md` and `base/` live in the root and reading crosses areas. Each person works from their account, and where they write comes from their row in `guia.md`, as owner or as collaborator, and from the projects' `Colabora:` line. The plugin brings a start notice that injects the instructions in each session, so nobody pastes anything into the Claude project. The board is optional and personal (skill `board`). Setup in detail, the instructions block for whoever uses another model without the plugin and what holds for programmers are in `setup.md`, beside this file.
