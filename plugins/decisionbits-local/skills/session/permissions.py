@@ -28,7 +28,7 @@ domain or «anyone with the link» is always warned about.
 """
 import json, os, pathlib, re, sys
 
-# --- who writes: «Quién es quién» and the areas table of guia.md, and a project's «Colabora:» line ---
+# --- quién escribe: «Quién es quién» y la tabla de áreas de guia.md, y la línea «Colabora:» de un proyecto ---
 # Since step 0 of the hosted version it lives in one place, the context_core package, and since P58 only once, as
 # ordinary code, in the plugin's lib/context_core (or in context_core/ beside the script when prepare.py downloads it):
 # the lines below, which packages/context-core/inline.py writes, find it. With it also come the rule of what is
@@ -57,7 +57,7 @@ from context_core.archive import resolver, carpetas_de_proyectos  # noqa: E402
 from context_core.compat import (CORREO, clave_nombre, registro_personas, persona, nombres_de,  # noqa: E402
                                  altas_provisionales, columnas_personas, fila_cuentas, colaboran_en, area_restringida,
                                  acceso_de)
-# --- end of who writes ---
+# --- fin de quién escribe ---
 ROLE = {"organizer": "Administrador", "fileOrganizer": "Gestor de contenido", "writer": "Colaborador",
         "commenter": "Comentarista", "reader": "Lector", "owner": "Propietario"}
 ROLE_MY_DRIVE = {"owner": "Propietario", "writer": "Editor", "commenter": "Comentarista", "reader": "Lector"}
