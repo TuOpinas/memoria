@@ -339,7 +339,7 @@ def size_and_dependencies(p):
         raise SetupFailed("this Python does not give sys.stdlib_module_names (3.10 or later is needed to run this test)")
     own = {"context_core", "mirror"}
     for f in [OPEN] + sorted((PLUGIN / "lib" / "context_core").glob("*.py")):
-        if f.parent.name == "context_core" and "uso" not in f.stem:
+        if f.parent.name == "context_core" and "usage" not in f.stem:
             continue
         try:
             tree = ast.parse(f.read_text(encoding="utf-8"), feature_version=(3, 9))

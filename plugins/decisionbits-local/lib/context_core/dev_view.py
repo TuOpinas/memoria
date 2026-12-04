@@ -991,3 +991,4 @@ def drawings_view(section: DevSection, read: Callable[[str], object]) -> dict:
 vista_desarrollo = development_view
 datos_por_grupos = data_by_groups
 el_sistema = read_system
+TIPOS_SISTEMA = SYSTEM_TYPES

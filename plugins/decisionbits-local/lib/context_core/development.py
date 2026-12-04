@@ -33,7 +33,7 @@ TO_BUILD = "por crear"
 NOBODY = "nadie"                                # what «Audita» says when the project has no audit
 NOT_APPLICABLE = "no aplica"                    # what «Prototipos» says in a project with no screens (an API, a CLI)
 
-# the section's keys, as written in the template (seccion-desarrollo.md), in their order
+# the section's keys, as written in the template (templates/development-section.md), in their order
 REPOSITORIES = "Repositorios"
 DESIGN = "Diseño"
 PROTOTYPES = "Prototipos"

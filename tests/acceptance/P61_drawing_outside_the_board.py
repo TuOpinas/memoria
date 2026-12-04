@@ -16,7 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P61_page_top_to_bottom import *  # noqa: E402,F401,F403  (what P61 shares)
 
 LIMIT = 256 * 1024
-FORBIDDEN = (">>> trazado", "trazarDesarrollo", "dev-svg", "datos_disposicion", "datos_por_grupos", "el_sistema(",
+FORBIDDEN = (">>> trazado", "trazarDesarrollo", "dev-svg", "datos_disposicion", "datos_por_grupos", "el_sistema(", "data_by_groups", "read_system(",
              "componentes_flujo", "infraestructura_contenedores")
 MAX_SVG = 2          # the two icons of the project's kind
 WINDOW = 400         # characters within which an icon closes its </svg>

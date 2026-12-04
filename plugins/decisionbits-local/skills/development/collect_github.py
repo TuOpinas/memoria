@@ -174,7 +174,7 @@ def in_acceptance(file, c):
 
 def harness(file, c):
     """A file of the acceptance folder that belongs to no piece (does not start with «P01_»): the harness that goes
-    with the control in its «Kit · » (flujo.py, probar_control.py, the RESUMEN)."""
+    with the control in its «Kit · » (in this repository flow.py, test_control.py and the summary; in a repository of the kit, its own)."""
     return in_acceptance(file, c) and not re.match(r"^" + ID + r"_", file.rsplit("/", 1)[-1])
 
 
