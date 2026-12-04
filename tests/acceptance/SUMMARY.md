@@ -1,1228 +1,1228 @@
-# Pruebas de aceptación · resumen para quien acepta
+# Acceptance tests · summary for whoever accepts
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-22, en el plan (fase F1, versión 1.27.1). Este resumen está escrito a mano; desde la pieza P09 se genera desde las propias pruebas.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-22, in the plan (phase F1, version 1.27.1). This summary is written by hand; from piece P09 on it is generated from the tests themselves.
 
-## Qué buscan
+## What they look for
 
-El kit entrega a cada proyecto una comprobación automática que GitHub corre en cada pull request. Aquí se llama «la comprobación»; los títulos de las pruebas la llaman «el check», que es lo mismo. Estas pruebas buscan que elija bien las pruebas de cada pieza, las corra todas de una vez y no deje pasar archivos o títulos mal puestos.
+The kit gives each project an automatic check that GitHub runs on every pull request. Here it is called «the check»; the tests' titles call it «el check», which is the same thing. These tests look for it to pick each piece's tests correctly, run them all at once and not let badly named files or titles through.
 
-Una pieza está **activa** cuando sus pruebas ya cuentan: su pull request la añadió a la lista de piezas activas del repositorio. Las pruebas de una pieza que aún no está activa existen, fallan y no deben correr ni estorbar.
+A piece is **active** when its tests already count: its pull request added it to the repository's list of active pieces. The tests of a piece that is not active yet exist, fail, and must neither run nor get in the way.
 
-## Cómo están planteadas
+## How they are set up
 
-Cada prueba arma un repositorio de mentira con un pull request de mentira, corre sobre él la comprobación tal como la entrega el kit y mira qué pasó: si quedó en verde o en rojo, qué pruebas corrieron y qué dijeron sus mensajes de error.
+Each test builds a fake repository with a fake pull request, runs the check on it exactly as the kit delivers it, and looks at what happened: whether it ended green or red, which tests ran and what their error messages said.
 
-Cada fila de abajo lleva el título tal como lo imprime la prueba al correr, para poder casar un «FALLA» con su fila. Las filas marcadas **Añadido** no están en los escenarios aprobados: son casos de control, y se aprueban con este resumen.
+Each row below carries the title exactly as the test prints it when it runs, so a «FALLA» can be matched to its row. The rows marked **Added** are not in the approved scenarios: they are control cases, and they are approved with this summary.
 
-Cuando se escribieron fallaban todas las filas menos una, y debían: las piezas aún no existían. Desde la 1.27.1 pasan. La columna «La pone en verde» dice qué pieza hace pasar cada fila.
+When they were written every row but one failed, as they should: the pieces did not exist yet. Since 1.27.1 they pass. The column «Turns it green» says which piece makes each row pass.
 
-## P01 · Selección exacta de la pieza
+## P01 · Exact selection of the piece
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Solo corren las pruebas de la pieza | P1 está activa y su prueba pasa. P10 y AP1 tienen pruebas en la carpeta, que fallan, y no están activas; la de P10 lleva «P1_» en su nombre interno | Corre la prueba de P1 y ninguna de las otras; queda en verde | P01 |
-| El fallo nombra a su pieza (falla P1, pasa P10) | P1 y P10 activas; la prueba de P1 falla | Queda en rojo, y el error nombra a P1 y no a P10 | P01 |
-| **Añadido:** El fallo nombra a su pieza (falla P10, pasa P1) | Lo mismo, al revés | Queda en rojo, y el error nombra a P10 y no a P1 | P01 |
-| **Añadido:** Con todas las pruebas pasando, el check queda en verde | P1 y P10 activas; las dos pasan | Corren las dos y queda en verde | P01 |
+| Solo corren las pruebas de la pieza | P1 is active and its test passes. P10 and AP1 have tests in the folder, which fail, and are not active; P10's carries «P1_» in its internal name | P1's test runs and none of the others; it ends green | P01 |
+| El fallo nombra a su pieza (falla P1, pasa P10) | P1 and P10 active; P1's test fails | It ends red, and the error names P1 and not P10 | P01 |
+| **Added:** El fallo nombra a su pieza (falla P10, pasa P1) | The same, the other way round | It ends red, and the error names P10 and not P1 | P01 |
+| **Added:** Con todas las pruebas pasando, el check queda en verde | P1 and P10 active; both pass | Both run and it ends green | P01 |
 
-**Cambia un escenario aprobado, y pide tu aprobación.** El primero decía «P1 y P10 activas; al correr P1, solo corre la de P1». Con la pieza P02 todas las activas corren juntas, así que «correr solo P1» deja de existir. La prueba lo plantea así: P10 tiene pruebas pero aún no está activa, y no debe correr.
+**An approved scenario changes, and it asks for your approval.** The first one said «P1 and P10 active; when P1 runs, only P1's runs». With piece P02 all the active ones run together, so «running only P1» no longer exists. The test puts it this way: P10 has tests but is not active yet, and must not run.
 
-## P02 · Una sola corrida
+## P02 · A single run
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una corrida prueba todas las piezas activas | P1, P2 y P3 activas; fallan P1 y P3. **Añadido:** P4 tiene una prueba que falla y no está activa | Corren las tres en una sola corrida; queda en rojo, y el error nombra a P1 y a P3. **Añadido:** la de P4 no corre ni se nombra | P02, con P01 hecha |
-| Una prueba saltada no cuenta como pasada (la saltada es de P1) | P1 y P2 activas; P1 tiene una prueba que pasa y otra que se salta | Queda en rojo y el error nombra a P1, no a P2 | P01 |
-| **Añadido:** Una prueba saltada no cuenta como pasada (la saltada es de P2) | Lo mismo, al revés | Queda en rojo y el error nombra a P2, no a P1 | P01 |
-| **Añadido:** Con todas las pruebas pasando, una sola corrida y el check en verde | P1, P2 y P3 activas y pasando; P4 falla y no está activa | Corren las tres en una sola corrida, no la de P4, y queda en verde | P02, con P01 hecha |
+| Una corrida prueba todas las piezas activas | P1, P2 and P3 active; P1 and P3 fail. **Added:** P4 has a test that fails and is not active | The three run in a single run; it ends red, and the error names P1 and P3. **Added:** P4's does not run and is not named | P02, with P01 done |
+| Una prueba saltada no cuenta como pasada (la saltada es de P1) | P1 and P2 active; P1 has one test that passes and another that is skipped | It ends red and the error names P1, not P2 | P01 |
+| **Added:** Una prueba saltada no cuenta como pasada (la saltada es de P2) | The same, the other way round | It ends red and the error names P2, not P1 | P01 |
+| **Added:** Con todas las pruebas pasando, una sola corrida y el check en verde | P1, P2 and P3 active and passing; P4 fails and is not active | The three run in a single run, not P4's, and it ends green | P02, with P01 done |
 
-Las dos filas de la prueba saltada son un seguro: la comprobación de hoy ya rechaza las saltadas, y pasan en cuanto P01 está hecha. Están para que P02 no lo rompa.
+The two rows about the skipped test are a safeguard: today's check already rejects skipped ones, and they pass as soon as P01 is done. They are there so that P02 does not break it.
 
-## P03 · «Tiene pruebas» por el nombre del archivo
+## P03 · «Has tests» by the file's name
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| El archivo de una prueba empieza por su pieza (test_P1_extra.py) | Un pull request «Escenarios · P1» trae `P1_alta.py`, bien nombrado, y ese otro archivo | Queda en rojo, y el error nombra el archivo y dice que empieza por «P1_» | P03 |
-| El archivo de una prueba empieza por su pieza (P1extra.py) | Lo mismo, con ese archivo | Lo mismo | P03 |
-| El archivo de una prueba empieza por su pieza (extra_P1.py) | Lo mismo, con ese archivo | Lo mismo | P03 |
-| **Añadido:** El archivo de una prueba empieza por su pieza (P2_extra.py) | Lo mismo, con un archivo de otra pieza | Lo mismo: en «Escenarios · P1» solo entran archivos de P1 | P03 |
-| **Añadido:** Un pull request de escenarios bien nombrado queda en verde | «Escenarios · P1» con `P1_alta.py`, que falla porque la pieza no existe, y el archivo de apoyo `conftest.py`, que no es de ninguna pieza | Queda en verde | P01 |
-| Un título mal escrito no se cuela («P01: alta») | P01 tiene pruebas; un pull request de código se titula así | Queda en rojo y el error dice que el título empieza «P01 · » | P03 |
-| **Añadido:** Un título mal escrito no se cuela («P07: alta») | Lo mismo con P07, para que el mensaje no lleve «P01» fijo | Queda en rojo y el error dice «P07 · » | P03 |
-| **Añadido:** Un título mal escrito no se cuela («P01 - alta») | Lo mismo con un guion en vez de dos puntos | Queda en rojo y el error dice «P01 · » | P03 |
-| **Añadido:** Un título así, de una pieza sin pruebas, no falla por el título | P1 no tiene pruebas; sí las tienen P10 y P01, y un archivo de P01 lleva «P1» en el nombre. El pull request se titula «P1: algo» | Queda en verde. Es la única fila que hoy ya pasa | — |
-| **Añadido:** El pull request de la pieza, bien titulado, queda en verde | «P01 · alta» añade P01 a la lista de activas, y su prueba pasa | Queda en verde | P01 |
+| El archivo de una prueba empieza por su pieza (test_P1_extra.py) | A pull request «Escenarios · P1» brings `P1_alta.py`, well named, and that other file | It ends red, and the error names the file and says it starts with «P1_» | P03 |
+| El archivo de una prueba empieza por su pieza (P1extra.py) | The same, with that file | The same | P03 |
+| El archivo de una prueba empieza por su pieza (extra_P1.py) | The same, with that file | The same | P03 |
+| **Added:** El archivo de una prueba empieza por su pieza (P2_extra.py) | The same, with a file of another piece | The same: in «Escenarios · P1» only P1's files go in | P03 |
+| **Added:** Un pull request de escenarios bien nombrado queda en verde | «Escenarios · P1» with `P1_alta.py`, which fails because the piece does not exist, and the support file `conftest.py`, which belongs to no piece | It ends green | P01 |
+| Un título mal escrito no se cuela («P01: alta») | P01 has tests; a code pull request is titled like that | It ends red and the error says the title starts «P01 · » | P03 |
+| **Added:** Un título mal escrito no se cuela («P07: alta») | The same with P07, so the message does not carry a fixed «P01» | It ends red and the error says «P07 · » | P03 |
+| **Added:** Un título mal escrito no se cuela («P01 - alta») | The same with a hyphen instead of a colon | It ends red and the error says «P01 · » | P03 |
+| **Added:** Un título así, de una pieza sin pruebas, no falla por el título | P1 has no tests; P10 and P01 do, and a file of P01 carries «P1» in its name. The pull request is titled «P1: algo» | It ends green. It is the only row that already passes today | — |
+| **Added:** El pull request de la pieza, bien titulado, queda en verde | «P01 · alta» adds P01 to the list of active ones, and its test passes | It ends green | P01 |
 
-## Lo que las pruebas piden de más
+## What the tests ask for beyond the scenarios
 
-Además de lo marcado «Añadido», las pruebas exigen cinco cosas que tus escenarios no dicen con esas palabras:
+Besides what is marked «Added», the tests require five things your scenarios do not say in those words:
 
-1. El nombre de la pieza que falla tiene que ir en un mensaje de error de la comprobación, no en cualquier parte de la salida.
-2. Ningún mensaje de error puede nombrar a una pieza que no falló entre las activas, ni a una que no está activa. Un error como «Falla P1 (activas: P1, P2, P3)» no vale.
-3. La prueba que falla o se salta tiene que haber llegado a correr: no vale que la comprobación quede en rojo por otra razón.
-4. «Queda en verde» quiere decir que la comprobación termina bien y sin ningún mensaje de error.
-5. El error de un archivo mal nombrado tiene que traer el nombre del archivo y el prefijo «P1_» tal cual.
+1. The name of the failing piece has to be in an error message of the check, not just anywhere in the output.
+2. No error message may name a piece that did not fail among the active ones, nor one that is not active. An error like «Falla P1 (activas: P1, P2, P3)» does not do.
+3. The test that fails or is skipped has to have actually run: the check ending red for another reason does not count.
+4. «Ends green» means the check finishes well and without any error message.
+5. The error for a badly named file has to carry the file's name and the prefix «P1_» as it is.
 
-## P04 no está en este pull request
+## P04 is not in this pull request
 
-Su prueba es de otro tipo: el seguimiento lo hace Claude, sin programa, así que se prueba con una sesión real. Su escenario se retiró de aquí porque todavía no puede correr y no comprobaba la cita que no coincide con el plan. Vuelve en su propio pull request, con pull requests ya unidos, que es lo que mira el seguimiento.
+Its test is of another kind: the follow-up is done by Claude, with no program, so it is tested with a real session. Its scenario was withdrawn from here because it cannot run yet and did not check the citation that does not match the plan. It comes back in its own pull request, with pull requests already merged, which is what the follow-up looks at.
 
-## Lo que no es una prueba
+## What is not a test
 
-- `run.py` es el corredor propio del control: con archivos da `PASA`, `FALLA` o `NO_CORRIO` por cada uno, y por piezas termina con «N pasan · M fallan · K saltadas», que cuenta archivos de prueba, no filas de este resumen. Una prueba que no arranca o se salta no cuenta como pasada ni como fallo.
-- `test_control.py` comprueba que el control del repositorio es la plantilla con lo de memoria, y lo genera con `--escribe`.
-- `flow.py` arma el repositorio de mentira y corre la comprobación. Entiende una parte de lo que GitHub admite, que su cabecera lista; ante lo que no entiende, se detiene con un error en vez de correr otra cosa.
+- `run.py` is the control's own runner: with files it gives `PASA`, `FALLA` or `NO_CORRIO` for each, and by pieces it ends with «N pasan · M fallan · K saltadas», which counts test files, not rows of this summary. A test that does not start or is skipped counts neither as passed nor as a failure.
+- `test_control.py` checks that the repository's control is the template with memoria's values, and generates it with `--escribe`.
+- `flow.py` builds the fake repository and runs the check. It understands a part of what GitHub accepts, which its header lists; faced with what it does not understand, it stops with an error instead of running something else.
 
-## Lo que queda sabido
+## What remains known
 
-- La regla del título se prueba con dos puntos y con guion, no con todas las formas de escribirlo mal.
-- El seguro de las saltadas no cubre las pruebas marcadas «se espera que falle», que la comprobación de hoy también rechaza.
-- Si se interrumpe con Ctrl-C a mitad, queda una carpeta temporal sin borrar.
-- Con el bash de serie de un Mac las pruebas no corren: avisan y salen con error.
+- The title rule is tested with a colon and with a hyphen, not with every way of writing it wrong.
+- The skipped-tests safeguard does not cover tests marked «expected to fail», which today's check also rejects.
+- If it is interrupted with Ctrl-C halfway, a temporary folder is left undeleted.
+- With a Mac's stock bash the tests do not run: they warn and exit with an error.
 
-## Fase F2 · La vista de desarrollo del tablero
+## Phase F2 · The board's development view
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-23, en el plan (fase F2, versión 1.28.0).
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-23, in the plan (phase F2, version 1.28.0).
 
-**Cómo están planteadas.** Las cuatro piezas se prueban igual. Hay una organización de mentira, escrita dentro de la primera prueba: un área «ventas» con dos proyectos, «portal», que construye software (lleva la sección «Desarrollo», con su diseño, su plan, su seguimiento y un documento con el detalle de los datos), y «campaña», que no. Cada prueba la escribe en una carpeta temporal, le cambia lo que pide su escenario, genera el tablero sobre ella y lee lo que el tablero prepara para la pestaña Desarrollo del portal. No abre ningún navegador.
+**How they are set up.** The four pieces are tested the same way. There is a fake organization, written inside the first test: an area «ventas» with two projects, «portal», which builds software (it carries the «Desarrollo» section, with its design, its plan, its follow-up and a document with the detail of the data), and «campaña», which does not. Each test writes it into a temporary folder, changes in it what its scenario asks, generates the board on it and reads what the board prepares for the portal's Development tab. It opens no browser.
 
-Hoy fallan todas las filas, y deben: el tablero todavía no prepara nada para esa pestaña. La columna «La pone en verde» dice qué pieza hace pasar cada fila.
+Today every row fails, as it should: the board does not prepare anything for that tab yet. The column «Turns it green» says which piece makes each row pass.
 
-**Lo que queda para la verificación en pantalla**, porque estas pruebas no lo ven: que la pestaña dibuje de verdad las columnas, las tarjetas, el flujo de pasos y los diagramas; que un clic abra el detalle de una fase, de una pieza o de una entidad; y que la marca «Desarrollo» se vea en cada sitio del tablero donde sale el proyecto. Las pruebas comprueban que todo eso está preparado con los datos correctos.
+**What is left for the verification on screen**, because these tests do not see it: that the tab really draws the columns, the cards, the flow of steps and the diagrams; that a click opens the detail of a phase, a piece or an entity; and that the «Desarrollo» mark shows in every place of the board where the project appears. The tests check that all of that is prepared with the right data.
 
-### P05 · Lectores y plantilla del diseño
+### P05 · Readers and the design template
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Se lee un diseño hecho con la plantilla | El diseño del portal, hecho con la plantilla, con «Grupo» en los datos, «Entidades» en los conceptos y «Conecta con» en componentes e infraestructura | Salen el objetivo, los tres pasos de «Cómo funciona», las dos reglas con su excepción, y cada entidad con su grupo y sus relaciones, cada concepto con sus entidades, y cada componente y pieza de infraestructura con lo que conecta | P05 |
-| Se leen un plan y su último seguimiento | El plan con dos fases y tres piezas, y un seguimiento con dos entradas: la de arriba (20 de noviembre) dice el estado de P01 y P02; la de abajo (10 de noviembre), el de las tres | Salen las fases con sus piezas, cada pieza con sus escenarios, y P01 y P02 con el estado y la fecha de la entrada de arriba. P03, que solo sale en la de abajo, no se lleva su estado de ahí | P05 |
-| Una tabla que no se puede leer se nombra, no rompe (sin la columna «Grupo» de «Datos») | Al diseño le falta esa columna | El tablero se genera sin romperse, un aviso nombra «Grupo», y el objetivo, los pasos, las reglas, los conceptos, los componentes y la infraestructura salen enteros | P05 |
-| **Añadido:** Una tabla que no se puede leer se nombra, no rompe (sin la sección «Reglas») | Al diseño le falta esa sección | Lo mismo: un aviso nombra «Reglas» y lo demás sale entero, entidades incluidas | P05 |
+| Se lee un diseño hecho con la plantilla | The portal's design, made with the template, with «Grupo» in the data, «Entidades» in the concepts and «Conecta con» in components and infrastructure | Out come the objective, the three steps of «Cómo funciona», the two rules with their exception, and each entity with its group and its relations, each concept with its entities, and each component and piece of infrastructure with what it connects to | P05 |
+| Se leen un plan y su último seguimiento | The plan with two phases and three pieces, and a follow-up with two entries: the top one (20 November) gives the state of P01 and P02; the bottom one (10 November), that of all three | Out come the phases with their pieces, each piece with its scenarios, and P01 and P02 with the state and date of the top entry. P03, which only appears in the bottom one, does not take its state from there | P05 |
+| Una tabla que no se puede leer se nombra, no rompe (sin la columna «Grupo» de «Datos») | The design lacks that column | The board is generated without breaking, a warning names «Grupo», and the objective, the steps, the rules, the concepts, the components and the infrastructure come out whole | P05 |
+| **Added:** Una tabla que no se puede leer se nombra, no rompe (sin la sección «Reglas») | The design lacks that section | The same: a warning names «Reglas» and the rest comes out whole, entities included | P05 |
 
-### P08 · Pestaña Desarrollo: resumen y plan
+### P08 · Development tab: summary and plan
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| La pestaña muestra el resumen y el plan como tablero | El portal con su sección, diseño, plan y seguimiento | Salen el objetivo, los pasos de «Cómo funciona» en orden y las reglas; el plan, una columna por fase en el orden del plan (F1 con P01 y P02, F2 con P03), cada pieza con el estado del último seguimiento, y la fecha de ese seguimiento | P08, con P05 hecha |
-| Una fase abre su detalle | La misma | Cada fase trae su frase «en llano», qué podrá hacer quién, su versión y su «Listo cuando», tal como los dice el plan | P08, con P05 hecha |
-| Una pieza abre su detalle | La misma | Cada pieza trae qué entrega, sus escenarios (título y su Dado, Cuando y Entonces) y quién los aprobó y cuándo | P08, con P05 hecha |
-| Cada fuente dice su fecha | La misma | Salen la fecha del diseño (15 de noviembre), la del plan (18) y la del seguimiento (20), cada una con el documento del que sale | P08, con P05 hecha |
-| Sin seguimiento el plan se sigue viendo | El proyecto dice «Seguimiento: por crear» y no hay archivo de seguimiento | Salen las fases y las tres piezas, ninguna con estado, y un aviso del seguimiento dice que aún no lo hay | P08, con P05 hecha |
-| Lo que no se puede leer se dice, y lo demás se pinta | La tabla de piezas del plan está escrita como una frase, no como tabla | Un aviso del plan dice que no se pudo leer, y el objetivo, los pasos y las reglas salen enteros | P08, con P05 hecha |
-| Los proyectos de desarrollo llevan una marca | El portal, con la sección, y la campaña, sin ella | El portal lleva la marca «Desarrollo» y tiene pestaña; la campaña no tiene ni marca ni pestaña | P08 |
+| La pestaña muestra el resumen y el plan como tablero | The portal with its section, design, plan and follow-up | Out come the objective, the steps of «Cómo funciona» in order and the rules; the plan, one column per phase in the plan's order (F1 with P01 and P02, F2 with P03), each piece with the state of the last follow-up, and the date of that follow-up | P08, with P05 done |
+| Una fase abre su detalle | The same | Each phase brings its «en llano» sentence, what who will be able to do, its version and its «Listo cuando», as the plan says them | P08, with P05 done |
+| Una pieza abre su detalle | The same | Each piece brings what it delivers, its scenarios (title and its Dado, Cuando and Entonces) and who approved them and when | P08, with P05 done |
+| Cada fuente dice su fecha | The same | Out come the date of the design (15 November), of the plan (18) and of the follow-up (20), each with the document it comes from | P08, with P05 done |
+| Sin seguimiento el plan se sigue viendo | The project says «Seguimiento: por crear» and there is no follow-up file | Out come the phases and the three pieces, none with a state, and a follow-up warning says there is none yet | P08, with P05 done |
+| Lo que no se puede leer se dice, y lo demás se pinta | The plan's pieces table is written as a sentence, not as a table | A plan warning says it could not be read, and the objective, the steps and the rules come out whole | P08, with P05 done |
+| Los proyectos de desarrollo llevan una marca | The portal, with the section, and the campaña, without it | The portal carries the «Desarrollo» mark and has a tab; the campaña has neither mark nor tab | P08 |
 
-### P10 · El modelo de datos en la pestaña
+### P10 · The data model in the tab
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Las entidades se dibujan con sus relaciones | Cuatro entidades en dos grupos (cliente y pedido en «Ventas», producto y categoría en «Catálogo»), con relaciones dentro de un grupo y entre los dos | Cada entidad sale con su grupo, cada relación con su tipo, y cada relación va a una entidad que está | P10, con P05 hecha |
-| Una entidad muestra su detalle y sus conceptos | La línea «Detalle:» del diseño apunta a un documento con una fila para «cliente», y dos conceptos («Pedido» y «Cliente frecuente») la nombran | «cliente» trae los datos de su fila (campos y dónde se guarda) y esos dos conceptos | P10, con P05 hecha |
-| Un desajuste se dice, no se esconde | El diseño tiene una entidad «factura» sin fila en el detalle, y el detalle una fila «envio» que el diseño no tiene | Salen las cinco entidades, y hay dos avisos de los datos: uno nombra «factura» y otro «envio» | P10, con P05 hecha |
+| Las entidades se dibujan con sus relaciones | Four entities in two groups (cliente and pedido in «Ventas», producto and categoría in «Catálogo»), with relations within a group and between the two | Each entity comes out with its group, each relation with its type, and each relation goes to an entity that exists | P10, with P05 done |
+| Una entidad muestra su detalle y sus conceptos | The design's «Detalle:» line points to a document with a row for «cliente», and two concepts («Pedido» and «Cliente frecuente») name it | «cliente» brings the data of its row (fields and where it is stored) and those two concepts | P10, with P05 done |
+| Un desajuste se dice, no se esconde | The design has an entity «factura» with no row in the detail, and the detail a row «envio» the design does not have | The five entities come out, and there are two data warnings: one names «factura» and the other «envio» | P10, with P05 done |
 
-### P11 · Componentes e infraestructura en la pestaña
+### P11 · Components and infrastructure in the tab
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Cada diagrama muestra qué se conecta con qué | Cuatro componentes y tres piezas de infraestructura, con «Conecta con» lleno | Cada fila sale como una caja con lo que conecta, y cada conexión va a otra caja de la misma tabla | P11, con P05 hecha |
-| Una conexión a algo desconocido se dice | «Panel interno» conecta también con «Buzón», que no está en los componentes, y «Dominio» con «CDN», que no está en la infraestructura | Salen todas las cajas y las conexiones que sí existen; un aviso de los componentes nombra «Buzón» y uno de la infraestructura nombra «CDN» | P11, con P05 hecha |
+| Cada diagrama muestra qué se conecta con qué | Four components and three pieces of infrastructure, with «Conecta con» filled | Each row comes out as a box with what it connects to, and each connection goes to another box of the same table | P11, with P05 done |
+| Una conexión a algo desconocido se dice | «Panel interno» also connects to «Buzón», which is not among the components, and «Dominio» to «CDN», which is not in the infrastructure | All the boxes come out and the connections that do exist; a components warning names «Buzón» and an infrastructure one names «CDN» | P11, with P05 done |
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. «Lo nombra» quiere decir que el texto de un aviso trae el nombre tal cual: «Grupo», «Reglas», «factura», «envio», «Buzón», «CDN».
-2. En el escenario del seguimiento con dos entradas, a P03, que solo sale en la de abajo, no se le pide un estado concreto: solo que no se lleve el de esa entrada.
-3. Sin la columna «Grupo», «lo demás» son las otras partes del diseño; no se exige que las entidades salgan.
-4. «Sin romperse» quiere decir que el tablero se genera entero, como hoy: sale bien, no a medias.
-5. Del resumen «en llano» de una fase se comprueba su frase; la tabla de pieza y qué arregla no se comprueba aquí: cada pieza de la fase ya sale con lo que entrega.
-6. Cada relación se espera en la entidad donde el diseño la escribe, una sola vez, no repetida en la otra.
-7. En un desajuste de datos se piden dos avisos, uno por cada cosa que no cuadra.
-8. Con el plan entero no puede haber ningún aviso del plan: así el aviso de «no se pudo leer» no vale si sale siempre.
+1. «Names it» means the text of a warning carries the name as it is: «Grupo», «Reglas», «factura», «envio», «Buzón», «CDN».
+2. In the scenario of the follow-up with two entries, P03, which only appears in the bottom one, is not asked for a particular state: only that it does not take that entry's.
+3. Without the «Grupo» column, «the rest» is the other parts of the design; the entities are not required to come out.
+4. «Without breaking» means the board is generated whole, as today: it comes out right, not halfway.
+5. Of a phase's «en llano» summary its sentence is checked; the piece table and what it fixes are not checked here: each piece of the phase already comes out with what it delivers.
+6. Each relation is expected on the entity where the design writes it, once, not repeated on the other.
+7. In a data mismatch two warnings are asked for, one for each thing that does not fit.
+8. With the plan whole there can be no plan warning at all: that way the «could not be read» warning does not count if it always shows.
 
-## Fase F4 · Los diagramas como camino, y el detalle en una ventana
+## Phase F4 · The diagrams as a path, and the detail in a window
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-23, en el plan (fase F4, versión 1.29.0).
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-23, in the plan (phase F4, version 1.29.0).
 
-**Cómo están planteadas.** P16, P17 y P18, como las de F2: a la organización de mentira se le cambia lo que pide el escenario (una línea «Flujo:», la columna «Externo», las columnas Proveedor, Cuenta y Ambiente), se genera el tablero y se lee lo que prepara para la pestaña Desarrollo. P15 es de pantalla: lee la página del tablero como texto, sin abrirla.
+**How they are set up.** P16, P17 and P18, like F2's: the fake organization gets what the scenario asks changed (a «Flujo:» line, the «Externo» column, the columns Proveedor, Cuenta and Ambiente), the board is generated and what it prepares for the Development tab is read. P15 is a screen one: it reads the board's page as text, without opening it.
 
-Hoy fallan todas las filas, y deben. «La pone en verde» dice qué pieza hace pasar cada fila.
+Today every row fails, as it should. «Turns it green» says which piece makes each row pass.
 
-**Queda para la verificación en pantalla**: el dibujo de las tres vistas (la fila del flujo con lo de arriba y abajo, las flechas de los componentes, los contenedores con su etiqueta, el verbo sobre la línea); que lo externo se distinga por algo más que el color; que la ventana se abra con el foco dentro, que Esc y el clic fuera la cierren y el foco vuelva; que diga «Sin detalle»; y que la marca sea un icono, sin la palabra, con su texto también al pasar el ratón.
+**Left for the verification on screen**: the drawing of the three views (the row of the flow with what goes above and below, the components' arrows, the containers with their label, the verb on the line); that what is external is told apart by something more than colour; that the window opens with the focus inside, that Esc and a click outside close it and the focus comes back; that it says «Sin detalle»; and that the mark is an icon, without the word, with its text also on hover.
 
-### P15 · El detalle en una ventana, y el icono
+### P15 · The detail in a window, and the icon
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una pieza se abre en una ventana | La página del tablero | Tiene una ventana (`<dialog`) | P15 |
-| La ventana se cierra y devuelve el foco | La misma | Lo mismo: sin abrirla solo se ve que la ventana existe | P15 |
-| Lo que no tiene nada que mostrar se dice | La misma | Tiene la ventana y el texto «Sin detalle» | P15 |
-| La marca es un icono | La misma | Tiene, escrito tal cual, `aria-label="Proyecto de desarrollo"` | P15 |
+| Una pieza se abre en una ventana | The board's page | It has a window (`<dialog`) | P15 |
+| La ventana se cierra y devuelve el foco | The same | The same: without opening it, only that the window exists can be seen | P15 |
+| Lo que no tiene nada que mostrar se dice | The same | It has the window and the text «Sin detalle» | P15 |
+| La marca es un icono | The same | It has, written as it is, `aria-label="Proyecto de desarrollo"` | P15 |
 
-### P16 · El modelo de datos como camino
+### P16 · The data model as a path
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| El flujo es una fila, en su orden | «**Flujo:** cliente → pedido → producto» bajo «Datos», y otra línea «Flujo:» en «Componentes», antes | El flujo es cliente, pedido, producto; categoría va arriba y nada abajo. **Añadido:** cada entidad en un solo sitio, y ningún aviso pide «Flujo:» | P16, con P05 hecha |
-| **Añadido:** El flujo es una fila, en su orden (lo que recibe dos flechas va abajo) | «Flujo: cliente → pedido», y cliente se relaciona con producto: a producto apuntan cliente y pedido | Producto va abajo, categoría arriba | P16, con P05 hecha |
-| Una relación lleva su verbo | La relación de producto se escribe «categoria (vive en)» | Lleva el verbo «vive en» y el tipo vacío. **Añadido:** la de cliente sigue como en la 1.28.0, «1:N» sin verbo | P16, con P05 hecha |
-| Sin flujo se dibuja como antes | La muestra tal cual | Las entidades y relaciones como en la 1.28.0, sin disposición en fila, y un aviso de los datos pide «Flujo:» | P16, con P05 hecha |
-| Una entidad desconocida en el flujo se dice | «Flujo: cliente -> pedido -> envio -> producto» (sin negrita, con «->»); «envio» no está en «Datos» | Las entidades enteras, el flujo cliente, pedido, producto, y un aviso de los datos nombra «envio» | P16, con P05 hecha |
+| El flujo es una fila, en su orden | «**Flujo:** cliente → pedido → producto» under «Datos», and another «Flujo:» line in «Componentes», before it | The flow is cliente, pedido, producto; categoría goes above and nothing below. **Added:** each entity in one place only, and no warning asks for «Flujo:» | P16, with P05 done |
+| **Added:** El flujo es una fila, en su orden (lo que recibe dos flechas va abajo) | «Flujo: cliente → pedido», and cliente relates to producto: cliente and pedido point to producto | Producto goes below, categoría above | P16, with P05 done |
+| Una relación lleva su verbo | Producto's relation is written «categoria (vive en)» | It carries the verb «vive en» and an empty type. **Added:** cliente's stays as in 1.28.0, «1:N» without a verb | P16, with P05 done |
+| Sin flujo se dibuja como antes | The sample as it is | The entities and relations as in 1.28.0, with no row layout, and a data warning asks for «Flujo:» | P16, with P05 done |
+| Una entidad desconocida en el flujo se dice | «Flujo: cliente -> pedido -> envio -> producto» (without bold, with «->»); «envio» is not in «Datos» | The entities whole, the flow cliente, pedido, producto, and a data warning names «envio» | P16, with P05 done |
 
-### P17 · Los componentes como recorrido
+### P17 · The components as a route
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| El recorrido es una fila de flechas | «Componentes» con la columna «Externo» y «**Flujo:** Tienda web → API → Motor de pagos»; «Datos» con su propia línea «Flujo:» | El recorrido es Tienda web, API, Motor de pagos, y las cuatro cajas salen con lo que conectan y si son externas | P17, con P05 hecha |
-| Lo externo se distingue, no solo por el color | «Motor de pagos» con «sí» en «Externo»; los demás, vacía; sin línea «Flujo:» | Motor de pagos es externo y los otros tres propios. **Añadido:** sin «Flujo:» no hay recorrido | P17, con P05 hecha |
-| Una conexión a algo desconocido se dice | La tabla nueva, «Flujo: Tienda web -> API -> Motor de pagos» (sin negrita, con «->»), y «Panel interno» conecta también con «Buzón», que no está | Un aviso de los componentes nombra «Buzón», y salen las cajas, lo externo y el recorrido | P17, con P05 hecha |
+| El recorrido es una fila de flechas | «Componentes» with the «Externo» column and «**Flujo:** Tienda web → API → Motor de pagos»; «Datos» with its own «Flujo:» line | The route is Tienda web, API, Motor de pagos, and the four boxes come out with what they connect to and whether they are external | P17, with P05 done |
+| Lo externo se distingue, no solo por el color | «Motor de pagos» with «sí» in «Externo»; the others, empty; no «Flujo:» line | Motor de pagos is external and the other three are own. **Added:** without «Flujo:» there is no route | P17, with P05 done |
+| Una conexión a algo desconocido se dice | The new table, «Flujo: Tienda web -> API -> Motor de pagos» (without bold, with «->»), and «Panel interno» also connects to «Buzón», which does not exist | A components warning names «Buzón», and the boxes, what is external and the route come out | P17, with P05 done |
 
-### P18 · La infraestructura por proveedor y cuenta
+### P18 · The infrastructure by provider and account
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Un contenedor por proveedor y cuenta | Con Proveedor, Cuenta y Ambiente: servidor web y base de datos en Nube · tienda-prod; dominio en Nube · cuenta-dominios | Dos contenedores, en ese orden: Nube · tienda-prod · producción con las dos piezas, y Nube · cuenta-dominios con el dominio. Cada pieza lleva su proveedor, cuenta y ambiente. **Añadido:** ningún aviso pide separar por proveedor | P18, con P05 hecha |
-| La columna vieja se sigue dibujando | La muestra tal cual, con «Dónde» | Una caja por fila con lo que conecta, sin contenedores, y un aviso de la infraestructura nombra «Proveedor» | P18, con P05 hecha |
-| Un servicio externo tiene su propio contenedor | Una fila más, «Carpeta de comprobantes», en Google Drive con la cuenta del cliente, entre las dos de tienda-prod | Un contenedor para ella sola, entre el de tienda-prod (con sus dos piezas) y el de cuenta-dominios | P18, con P05 hecha |
+| Un contenedor por proveedor y cuenta | With Proveedor, Cuenta and Ambiente: web server and database in Nube · tienda-prod; domain in Nube · cuenta-dominios | Two containers, in that order: Nube · tienda-prod · producción with the two pieces, and Nube · cuenta-dominios with the domain. Each piece carries its provider, account and environment. **Added:** no warning asks to split by provider | P18, with P05 done |
+| La columna vieja se sigue dibujando | The sample as it is, with «Dónde» | One box per row with what it connects to, no containers, and an infrastructure warning names «Proveedor» | P18, with P05 done |
+| Un servicio externo tiene su propio contenedor | One more row, «Carpeta de comprobantes», in Google Drive with the client's account, between the two of tienda-prod | A container for it alone, between tienda-prod's (with its two pieces) and cuenta-dominios's | P18, with P05 done |
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. «En una fila, en su orden» es la lista del flujo en el orden de la línea; abajo van las entidades que reciben dos o más relaciones escritas en filas del flujo; arriba, las demás.
-2. Una relación con solo cardinalidad sigue como en la 1.28.0, sin verbo (así no cambian P05 ni P10); una con verbo lleva el tipo vacío.
-3. «Lo nombra» y «dice qué añadir»: el texto de un aviso trae «envio», «Buzón», «Flujo:» o «Proveedor» tal cual.
-4. La columna «Externo» va antes de «Conecta con»; «sí» es externo y la celda vacía, propio.
-5. En la conexión desconocida de P17, «lo demás» es lo de la 1.29.0: cajas, lo externo y el recorrido. El aviso de «Buzón» ya sale hoy (lo pide P11); la fila falla por lo demás.
-6. Los contenedores se comparan por proveedor, cuenta, ambiente y piezas, en orden; si traen más datos, no se miran.
-7. El servicio externo se reconoce por otro proveedor y otra cuenta: el contrato no tiene marca de «del cliente».
+1. «In a row, in its order» is the flow's list in the line's order; below go the entities that receive two or more relations written in rows of the flow; above, the rest.
+2. A relation with only a cardinality stays as in 1.28.0, without a verb (so P05 and P10 do not change); one with a verb carries an empty type.
+3. «Names it» and «says what to add»: the text of a warning carries «envio», «Buzón», «Flujo:» or «Proveedor» as it is.
+4. The «Externo» column goes before «Conecta con»; «sí» is external and the empty cell, own.
+5. In P17's unknown connection, «the rest» is what 1.29.0 brings: boxes, what is external and the route. The «Buzón» warning already shows today (P11 asks for it); the row fails because of the rest.
+6. The containers are compared by provider, account, environment and pieces, in order; if they bring more data, it is not looked at.
+7. The external service is recognized by another provider and another account: the contract has no «del cliente» mark.
 
-### Lo que queda sabido
+### What remains known
 
-- Si dos filas comparten proveedor y cuenta pero no ambiente, el contrato no dice qué ambiente lleva el contenedor: la muestra usa uno solo.
-- «Sin detalle» ya está hoy en la página (la ficha de una entidad sin detalle): la fila 3 de P15 solo prueba, de hecho, que hay ventana.
-- P15 busca el atributo escrito exactamente `aria-label="Proyecto de desarrollo"`: otra forma de dar el mismo texto a los lectores de pantalla no la cuenta.
+- If two rows share provider and account but not environment, the contract does not say which environment the container carries: the sample uses only one.
+- «Sin detalle» is already on the page today (the card of an entity without detail): row 3 of P15 in fact only tests that there is a window.
+- P15 looks for the attribute written exactly `aria-label="Proyecto de desarrollo"`: another way of giving screen readers the same text does not count.
 
-## P23 · La apertura conecta los repositorios
+## P23 · The opening connects the repositories
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-23, en el plan.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-23, in the plan.
 
-**Cómo están planteadas.** La prueba escribe la misma organización de mentira de F2 en una carpeta temporal, abre la sesión de un proyecto con la apertura del plugin, como la cuenta de Ana Pérez, y lee lo que la apertura le pide a la sesión que responda: su lista de pasos numerados. El portal construye software y su sección «Desarrollo» dice «Repositorios: muestra/portal»; la campaña no tiene esa sección.
+**How they are set up.** The test writes the same fake organization of F2 into a temporary folder, opens a project's session with the plugin's opening, as Ana Pérez's account, and reads what the opening asks the session to answer: its list of numbered steps. The portal builds software and its «Desarrollo» section says «Repositorios: muestra/portal»; the campaña does not have that section.
 
-Hoy fallan las tres primeras filas, y deben: la apertura todavía no nombra los repositorios. La cuarta ya pasa hoy: la apertura de la campaña no habla de repositorios porque todavía no lo hace en ningún proyecto; está para que P23 no lo rompa.
+Today the first three rows fail, as they should: the opening does not name the repositories yet. The fourth already passes today: the campaña's opening does not talk about repositories because it does not do so in any project yet; it is there so that P23 does not break it.
 
-**Queda para la verificación en pantalla**: que la sesión conecte de verdad cada repositorio con escritura antes de trabajar, y que, si uno no se puede conectar, lo diga en una línea con el motivo y siga. Eso lo hace el modelo con su herramienta de repositorios; la prueba solo comprueba que la apertura se lo pide.
+**Left for the verification on screen**: that the session really connects each repository with write access before working, and that, if one cannot be connected, it says so in one line with the reason and goes on. The model does that with its repositories tool; the test only checks that the opening asks it to.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| La apertura nombra los repositorios que conectar | Se abre el portal, con «Repositorios: muestra/portal» | Un paso nombra `muestra/portal` tal cual y dice «con escritura» y «antes de trabajar» | P23 |
-| **Añadido:** La apertura nombra los repositorios que conectar (dos repositorios) | La línea dice «Repositorios: muestra/portal · muestra/api» | Un mismo paso nombra los dos y dice «con escritura» y «antes de trabajar» | P23 |
-| Un repositorio que no se puede conectar se dice | Se abre el portal | El paso que nombra `muestra/portal` dice «una línea», «motivo» y «sigue» | P23 |
-| En otros proyectos no se dice nada | Se abre la campaña, sin «Desarrollo» | Lo que la apertura pide responder tiene pasos, y en ningún sitio dice «repositorio» ni «con escritura» | ya pasa hoy |
+| La apertura nombra los repositorios que conectar | The portal is opened, with «Repositorios: muestra/portal» | A step names `muestra/portal` as it is and says «with write access» and «before working» | P23 |
+| **Added:** La apertura nombra los repositorios que conectar (dos repositorios) | The line says «Repositorios: muestra/portal · muestra/api» | One same step names both and says «with write access» and «before working» | P23 |
+| Un repositorio que no se puede conectar se dice | The portal is opened | The step that names `muestra/portal` says «one line», «reason» and «go on» | P23 |
+| En otros proyectos no se dice nada | The campaña is opened, without «Desarrollo» | What the opening asks to answer has steps, and nowhere does it say «repositor» or «with write access» | already passes today |
 
-La fila de dos repositorios sale del contrato de la pieza, no de un escenario aparte: es cómo se comprueba «cada uno».
+The two-repositories row comes from the piece's contract, not from a separate scenario: it is how «each one» is checked.
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. «Lo que responde la apertura» es su sección «=== RESPUESTA», hasta la siguiente «=== » o el final; un paso va desde su «1. » hasta el siguiente número, aunque ocupe varias líneas.
-2. Los nombres de los repositorios se buscan tal cual, con sus mayúsculas; «con escritura», «antes de trabajar», «una línea», «motivo» y «sigue» se buscan sin distinguir mayúsculas («Con escritura» también vale).
-3. «Se dice en una línea con el motivo, y se sigue» se comprueba en el mismo paso que nombra los repositorios, no en otro.
-4. En la campaña, «nada sobre repositorios» se mira en toda la apertura, no solo en lo que pide responder. **Añadido:** se pide que haya pasos, para que la fila no pase porque la apertura no diga nada de nada.
+1. «What the opening answers» is its section «=== RESPONSE», up to the next «=== » or the end; a step goes from its «1. » to the next number, even if it takes several lines.
+2. The repositories' names are looked for as they are, with their capitals; «with write access», «before working», «one line», «reason» and «go on» are looked for ignoring case («With write access» also does).
+3. «It is said in one line with the reason, and it goes on» is checked in the same step that names the repositories, not in another.
+4. In the campaña, «nothing about repositories» is looked for in the whole opening, not only in what it asks to answer. **Added:** steps are required, so that the row does not pass because the opening says nothing at all.
 
-### Lo que queda sabido
+### What remains known
 
-- Un repositorio que no se puede conectar no se puede simular desde la apertura: la prueba no distingue qué repositorio falla, solo que el paso pide decirlo y seguir.
-- La prueba busca palabras, no el sentido: un paso que dijera «no conectes con escritura… antes de trabajar» también pasaría. Eso lo ve quien verifica.
+- A repository that cannot be connected cannot be simulated from the opening: the test does not tell which repository fails, only that the step asks to say so and go on.
+- The test looks for words, not meaning: a step that said «do not connect with write access… before working» would also pass. Whoever verifies sees that.
 
-## Fase F5 · El tablero se lee de un vistazo
+## Phase F5 · The board reads at a glance
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-23, en el plan (fase F5, versión 1.29.1): los dos nuevos de P15 y los de P19, P20, P21, P22 y P25.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-23, in the plan (phase F5, version 1.29.1): the two new ones of P15 and those of P19, P20, P21, P22 and P25.
 
-**Cómo están planteadas.** Hay dos maneras de mirar.
+**How they are set up.** There are two ways of looking.
 
-- **Lo que el tablero prepara.** Como en F2 y F4: a la organización de mentira se le cambia lo que pide el escenario (una columna «En corto», una base, las columnas «Horas» y «Para antes»), se genera el tablero y se lee lo que prepara para la pestaña Desarrollo.
-- **El dibujo.** P19, P20 y P21 miran además el dibujo. La página del tablero tendrá un trozo que calcula dónde va cada caja, cada línea y cada verbo. La prueba saca ese trozo de la página, lo corre aparte (con node) sobre lo que preparó el tablero y mide el resultado en píxeles. No abre ningún navegador.
-- P21 se corre sobre dos muestras: el diseño de plugin-memoria tal cual y uno con la forma del de product-design (la nueva, con «En corto», ocho entidades y dos componentes externos) y otros nombres.
-- P25 saca de la página, igual, el trozo que decide con qué pestaña se abre un proyecto, y lo corre aparte.
-- P15 lee la página como texto, igual que en F4.
+- **What the board prepares.** As in F2 and F4: the fake organization gets what the scenario asks changed (an «En corto» column, a base, the «Horas» and «Para antes» columns), the board is generated and what it prepares for the Development tab is read.
+- **The drawing.** P19, P20 and P21 also look at the drawing. The board's page will have a part that works out where each box, each line and each verb goes. The test takes that part out of the page, runs it apart (with node) on what the board prepared and measures the result in pixels. It opens no browser.
+- P21 is run on two samples: plugin-memoria's design as it is and one with the shape of product-design's (the new one, with «En corto», eight entities and two external components) and other names.
+- P25 takes out of the page, the same way, the part that decides which tab a project opens on, and runs it apart.
+- P15 reads the page as text, as in F4.
 
-Hoy fallan todas las filas, y deben: la pieza que las pone en verde aún no existe. Las cuatro filas de P15 de F4 siguen pasando y no cambian.
+Today every row fails, as it should: the piece that turns them green does not exist yet. The four rows of P15 from F4 still pass and do not change.
 
-**Lo que queda para la verificación en pantalla**, porque estas pruebas no lo ven:
-- P15: que el icono se vea detrás de un nombre cortado, y que el tooltip salga al pasar el ratón, al enfocar y al tocar.
-- P19: los colores de verdad, que la caja enseñe su línea corta bajo el nombre, y que la ventana de una caja diga su rol con palabras.
-- P20: que la ventana de una entidad liste su relación con la base.
-- P21: que un dibujo ancho se desplace de lado.
-- P22: las horas y la marca en la tarjeta, la suma en la fase y lo que dice la ventana.
-- P25: que al elegir otro proyecto en el menú lateral se abra de verdad en esa pestaña, y que desde Estatus a otro proyecto de desarrollo siga en Estatus.
-- P20: que la banda quede debajo del flujo.
-- P19 a P21: que lo que se ve sea lo que calculó el trazado (sin cruces, verbos libres, letra de 13 px) en los dos diseños reales, y que la infraestructura lleve sus contenedores.
-- P15: el icono en los tres sitios (menú lateral, su área y junto al título).
+**What is left for the verification on screen**, because these tests do not see it:
+- P15: that the icon shows behind a cut name, and that the tooltip appears on hover, on focus and on touch.
+- P19: the real colours, that the box shows its short line under the name, and that a box's window says its role in words.
+- P20: that an entity's window lists its relation with the base.
+- P21: that a wide drawing scrolls sideways.
+- P22: the hours and the mark on the card, the sum in the phase and what the window says.
+- P25: that choosing another project in the side menu really opens it on that tab, and that from Estatus to another development project it stays on Estatus.
+- P20: that the band sits below the flow.
+- P19 to P21: that what is seen is what the layout worked out (no crossings, free verbs, 13 px letters) in the two real designs, and that the infrastructure carries its containers.
+- P15: the icon in the three places (side menu, its area and next to the title).
 
-Todo esto se recorre sobre la candidata, con los diseños reales de product-design y plugin-memoria.
+All this is walked on the candidate, with the real designs of product-design and plugin-memoria.
 
-### P15 · El icono, siempre visto y explicado (F5)
+### P15 · The icon, always seen and explained (F5)
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| El icono sobrevive a un nombre largo | La página del tablero | El nombre del menú lateral va en su propio elemento (`class="side-nombre"`), y la página lo corta con «…» (una regla de `.side-nombre` con `text-overflow:ellipsis`) | P15 |
-| El icono se explica al momento | La misma | El icono lleva el tooltip propio del tablero (`data-tip="Proyecto de desarrollo"`). **Añadido:** que no quede el del navegador (`title="Proyecto de desarrollo"`, que hoy sí está) | P15 |
+| El icono sobrevive a un nombre largo | The board's page | The side menu's name goes in its own element (`class="side-nombre"`), and the page cuts it with «…» (a rule of `.side-nombre` with `text-overflow:ellipsis`) | P15 |
+| El icono se explica al momento | The same | The icon carries the board's own tooltip (`data-tip="Proyecto de desarrollo"`). **Added:** that the browser's one does not remain (`title="Proyecto de desarrollo"`, which is there today) | P15 |
 
-### P19 · Cajas que dicen qué son
+### P19 · Boxes that say what they are
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una caja lleva su línea corta | «En corto» en las tres secciones, en otro sitio en cada una (segunda columna en «Datos», última en «Componentes», tercera en «Infraestructura»), con una celda vacía en cada sección | Cada fila trae su línea corta tal cual, o vacía si la celda lo está. **Añadido:** la columna en otra posición en cada sección | P19 |
-| Sin la columna nada cambia | La muestra tal cual | Cada caja trae la línea corta vacía, y ningún aviso nombra «En corto» | P19 |
-| El color dice el rol | En «Componentes»: el flujo «Tienda web → API»; «Motor de pagos» es externo; «Buzón» recibe una línea y no saca ninguna; «Panel interno» saca líneas sin estar en el flujo | Tienda web y API son del flujo; Buzón es destino; Motor de pagos y Panel interno, del resto: salen los tres roles, y el externo va con el resto. **Añadido:** en «Datos» (el flujo cliente → pedido → producto, con categoría de base), los tres del flujo son del flujo y la base es del resto; en la infraestructura, que no tiene flujo, la base de datos es destino y las otras dos, del flujo | P19 |
-| La leyenda nombra los roles | La misma, con la infraestructura sin conexiones (todo del resto) | Componentes tiene tres roles y Datos dos: su leyenda trae una entrada por cada rol, cada una con texto. **Añadido:** la infraestructura tiene uno solo y su leyenda va vacía | P19 |
+| Una caja lleva su línea corta | «En corto» in the three sections, in a different place in each (second column in «Datos», last in «Componentes», third in «Infraestructura»), with an empty cell in each section | Each row brings its short line as it is, or empty if the cell is. **Added:** the column in a different position in each section | P19 |
+| Sin la columna nada cambia | The sample as it is | Each box brings an empty short line, and no warning names «En corto» | P19 |
+| El color dice el rol | In «Componentes»: the flow «Tienda web → API»; «Motor de pagos» is external; «Buzón» receives a line and sends none; «Panel interno» sends lines without being in the flow | Tienda web and API are of the flow; Buzón is a destination; Motor de pagos and Panel interno, of the rest: the three roles come out, and the external one goes with the rest. **Added:** in «Datos» (the flow cliente → pedido → producto, with categoría as the base), the three of the flow are of the flow and the base is of the rest; in the infrastructure, which has no flow, the database is a destination and the other two, of the flow | P19 |
+| La leyenda nombra los roles | The same, with the infrastructure without connections (all of the rest) | Componentes has three roles and Datos two: their legend brings one entry per role, each with text. **Added:** the infrastructure has only one and its legend is empty | P19 |
 
-### P20 · La base compartida, sin líneas
+### P20 · The shared base, without lines
 
-En todas las filas, la organización de mentira tiene el flujo «cliente → pedido → producto», y pedido y producto apuntan a «categoría», que queda fuera: categoría es la base. Pedido → producto lleva el verbo «lleva».
+In every row, the fake organization has the flow «cliente → pedido → producto», and pedido and producto point to «categoría», which stays outside: categoría is the base. Pedido → producto carries the verb «lleva».
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| La base es una banda sin líneas | Esa | Las dos relaciones hacia categoría van marcadas como relaciones con la base, y las demás no. En el dibujo, categoría está en la banda, y ninguna línea llega a ella ni sale de ella. **Añadido:** con el diseño de plugin-memoria, donde la base, «Project», apunta a «Area», tampoco sale ninguna línea de «Project» | P20 |
-| **Añadido:** La base es una banda sin líneas (sin «Flujo:» no hay base) | Las mismas relaciones, sin la línea «Flujo:» | Ninguna relación va marcada, y no hay banda | P20 |
-| Las relaciones con la base se siguen contando | Esa | La relación producto → categoría sigue ahí con su verbo «vive en», marcada como relación con la base, y el dibujo trae una nota que dice dónde están | P20 |
-| Cualquier otra relación guarda su línea | Esa | Pedido → producto tiene su línea y su verbo «lleva» | P20 |
+| La base es una banda sin líneas | That one | The two relations towards categoría are marked as relations with the base, and the others are not. In the drawing, categoría is in the band, and no line reaches it or leaves it. **Added:** with plugin-memoria's design, where the base, «Project», points to «Area», no line leaves «Project» either | P20 |
+| **Added:** La base es una banda sin líneas (sin «Flujo:» no hay base) | The same relations, without the «Flujo:» line | No relation is marked, and there is no band | P20 |
+| Las relaciones con la base se siguen contando | That one | The relation producto → categoría is still there with its verb «vive en», marked as a relation with the base, and the drawing brings a note that says where they are | P20 |
+| Cualquier otra relación guarda su línea | That one | Pedido → producto has its line and its verb «lleva» | P20 |
 
-### P21 · Líneas que se pueden seguir
+### P21 · Lines that can be followed
 
-Las tres vistas (datos, componentes, infraestructura) de los dos diseños de muestra.
+The three views (data, components, infrastructure) of the two sample designs.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Ninguna línea pasa por encima de una caja | Las seis vistas | Cada tramo de cada línea es horizontal o vertical. Ningún tramo pasa por dentro de una caja que no sea una de las dos que une. **Añadido:** cada fila es una caja; cada relación o conexión tiene su línea; y cada línea sale de su caja y llega a la otra (cada extremo puede quedar hasta a 12 px de su caja, el sitio de la punta de flecha) | P21 |
-| Un verbo va en un tramo libre | Las mismas | Ningún verbo se monta sobre una caja (tampoco sobre las dos que une) ni sobre otro verbo. **Añadido:** cada relación con verbo que se dibuja tiene el suyo; las que van a la base o salen de ella no se dibujan ni lo llevan | P21 |
-| El texto guarda su tamaño | Las mismas | La página declara que su letra más pequeña es de 13 px o más, en cada dibujo | P21 |
-| Un rótulo largo pasa a dos líneas | Las mismas, y además una caja de componentes con un nombre de 70 letras | Cada rótulo de caja y de contenedor tiene una o dos líneas. Uno de una línea va entero. Uno de dos líneas forma, junto, el texto entero; si se corta, se corta al final de la segunda línea con «…» y el tooltip lleva el texto entero. El de 70 letras va en dos líneas | P21 |
+| Ninguna línea pasa por encima de una caja | The six views | Each segment of each line is horizontal or vertical. No segment passes inside a box that is not one of the two it joins. **Added:** each row is a box; each relation or connection has its line; and each line leaves its box and reaches the other (each end may be up to 12 px from its box, the place of the arrowhead) | P21 |
+| Un verbo va en un tramo libre | The same | No verb sits on a box (not on the two it joins either) or on another verb. **Added:** each relation with a verb that is drawn has its own; those that go to the base or leave it are neither drawn nor carry it | P21 |
+| El texto guarda su tamaño | The same | The page declares that its smallest letter is 13 px or more, in each drawing | P21 |
+| Un rótulo largo pasa a dos líneas | The same, and also a components box with a 70-letter name | Each box and container label has one or two lines. A one-line one goes whole. A two-line one forms, together, the whole text; if it is cut, it is cut at the end of the second line with «…» and the tooltip carries the whole text. The 70-letter one goes in two lines | P21 |
 
-### P22 · Horas y paradas en el plan
+### P22 · Hours and stops in the plan
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una pieza enseña sus horas | «Horas» y «Para antes» detrás de «Qué entrega»: P01 «0.5», P02 «0,75», P03 «1.5 h» | Cada pieza trae sus horas (0.5, 0.75 y 1.5). F1 suma 1.25 y F2, 1.5. **Añadido:** ningún aviso del plan nombra las columnas | P22 |
-| **Añadido:** Una pieza enseña sus horas (la celda vacía no cuenta) | P01 «1», P02 y P03 vacías | P01 tiene 1 hora y las otras dos, ninguna. F1 suma 1 y F2 se queda sin horas | P22 |
-| Una parada se marca | P02 lleva «Que Ana Pérez apruebe la lista de precios» en «Para antes»; las otras, nada | P02 trae ese texto y las otras, el texto vacío | P22 |
-| Sin las columnas el plan se dibuja como hoy | La muestra tal cual | Las fases y sus piezas como en la 1.29.0, sin horas y sin «Para antes», y ningún aviso del plan nombra las columnas | P22 |
+| Una pieza enseña sus horas | «Horas» and «Para antes» after «Qué entrega»: P01 «0.5», P02 «0,75», P03 «1.5 h» | Each piece brings its hours (0.5, 0.75 and 1.5). F1 adds up to 1.25 and F2, 1.5. **Added:** no plan warning names the columns | P22 |
+| **Added:** Una pieza enseña sus horas (la celda vacía no cuenta) | P01 «1», P02 and P03 empty | P01 has 1 hour and the other two, none. F1 adds up to 1 and F2 is left without hours | P22 |
+| Una parada se marca | P02 carries «Que Ana Pérez apruebe la lista de precios» in «Para antes»; the others, nothing | P02 brings that text and the others, empty text | P22 |
+| Sin las columnas el plan se dibuja como hoy | The sample as it is | The phases and their pieces as in 1.29.0, without hours and without «Para antes», and no plan warning names the columns | P22 |
 
-### P25 · La pestaña se queda al cambiar de proyecto
+### P25 · The tab stays when changing project
 
-**Retirada en 2.0.0 (P59):** el tablero ya no tiene pestañas (decisionbits-product/plugin#2026-12-01-6). La prueba y la pieza salen de la lista de activas en el commit de P59; lo que garantizaba (llegar al mismo sitio al cambiar de proyecto) lo cubre ahora P59: toda dirección de antes, con o sin pestaña, cae en la página de su nivel.
+**Retired in 2.0.0 (P59):** the board no longer has tabs (decisionbits-product/plugin#2026-12-01-6). The test and the piece leave the list of active ones in P59's commit; what it guaranteed (landing in the same place when changing project) is now covered by P59: every old address, with or without a tab, lands on the page of its level.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Desarrollo se queda abierta | Un proyecto abierto en su pestaña Desarrollo; se elige otro proyecto de desarrollo | Se abre en Desarrollo | P25 |
-| Sin la pestaña, vuelve a Estatus | Lo mismo, y se elige un proyecto que no es de desarrollo | Se abre en Estatus | P25 |
+| Desarrollo se queda abierta | A project open on its Development tab; another development project is chosen | It opens on Development | P25 |
+| Sin la pestaña, vuelve a Estatus | The same, and a project that is not a development one is chosen | It opens on Estatus | P25 |
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. «Ve el nombre y la línea corta debajo» (P19) se comprueba en lo que prepara el tablero, no en el dibujo.
-2. Los roles de P19 siguen este orden de reglas:
-   - lo externo, y la base de P20, son del resto;
-   - lo que nombra la línea «Flujo:» es del flujo;
-   - lo que recibe líneas y no saca ninguna es destino;
-   - en una sección sin «Flujo:» (la infraestructura nunca la tiene), lo que tiene alguna línea es del flujo;
-   - lo demás es del resto.
-3. «Ninguna línea llega a la base» (P20) quiere decir también que ninguna sale de ella: una relación de la base hacia otra entidad no se dibuja, no lleva verbo y no cuenta para el rol de la otra. Así, en plugin-memoria, «Project → Area» no tiene línea.
-4. Un verbo no puede montarse ni sobre las dos cajas que une.
-5. «Un dibujo más ancho que la página» (P21): como la prueba no conoce la página, el mínimo de 13 px se pide en todos los dibujos.
-6. Dos líneas de un rótulo forman, juntas, el texto entero, separadas por un espacio o sin él (una palabra partida).
-7. La suma de horas de una fase cuenta solo las piezas que tienen horas. Si ninguna tiene, la fase se queda sin horas, no en cero.
+1. «Sees the name and the short line under it» (P19) is checked in what the board prepares, not in the drawing.
+2. P19's roles follow this order of rules:
+   - what is external, and P20's base, are of the rest;
+   - what the «Flujo:» line names is of the flow;
+   - what receives lines and sends none is a destination;
+   - in a section without «Flujo:» (the infrastructure never has it), what has any line is of the flow;
+   - the rest is of the rest.
+3. «No line reaches the base» (P20) also means that none leaves it: a relation from the base towards another entity is not drawn, carries no verb and does not count for the other's role. So, in plugin-memoria, «Project → Area» has no line.
+4. A verb may not sit even on the two boxes it joins.
+5. «A drawing wider than the page» (P21): since the test does not know the page, the 13 px minimum is asked of every drawing.
+6. Two lines of a label form, together, the whole text, separated by a space or without it (a split word).
+7. A phase's sum of hours counts only the pieces that have hours. If none has, the phase is left without hours, not at zero.
 
-### Lo que queda sabido
+### What remains known
 
-- P21 no mide el ancho del texto. Un rótulo de una sola línea que se salga de su caja no lo ve. Solo comprueba la forma del rótulo y que el de 70 letras pase a dos líneas.
-- Que un contenedor con un rótulo largo pase a dos líneas solo se ve si alguna de las muestras lo tiene; no hay un caso hecho a propósito, como el de la caja de 70 letras.
-- P15 busca los textos escritos exactamente así: `class="side-nombre"`, `data-tip="Proyecto de desarrollo"` y `title="Proyecto de desarrollo"`. No ve si el nombre de cada proyecto del menú usa esa clase: solo que la clase y su regla existen.
-- P25 solo prueba lo que pasa al salir de Desarrollo. Desde otra pestaña (Estatus, Pasos, Registro, Qué hay) los escenarios no dicen con cuál se abre, y la prueba no lo mira.
-- Las pruebas de P19, P20, P21 y P25 necesitan node en el PATH (el de la imagen de GitHub); sin él no se montan y salen con 2, no con fallo.
-- Un cambio en las pruebas de P21 o en la muestra de P05 se corre también contra P19, P20, P25 y P41, que dependen de ellos (P41 importa de P21, que importa de P05).
+- P21 does not measure the width of the text. A one-line label that sticks out of its box it does not see. It only checks the shape of the label and that the 70-letter one goes to two lines.
+- That a container with a long label goes to two lines is only seen if one of the samples has one; there is no case made on purpose, like the 70-letter box.
+- P15 looks for the texts written exactly so: `class="side-nombre"`, `data-tip="Proyecto de desarrollo"` and `title="Proyecto de desarrollo"`. It does not see whether the name of each project in the menu uses that class: only that the class and its rule exist.
+- P25 only tests what happens when leaving Development. From another tab (Estatus, Pasos, Registro, Qué hay) the scenarios do not say which one it opens on, and the test does not look.
+- The tests of P19, P20, P21 and P25 need node in the PATH (the one of GitHub's image); without it they are not set up and exit with 2, not with a failure.
+- A change in P21's tests or in P05's sample is also run against P19, P20, P25 and P41, which depend on them (P41 imports from P21, which imports from P05).
 
-## Fase F6 · El plan por estado, los datos por grupos, el sistema y el proceso en la ayuda
+## Phase F6 · The plan by state, the data by groups, the system and the process in the help
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-25, en el plan (fase F6, versión 1.30.0): los de P26, P27, P28 y P33.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-25, in the plan (phase F6, version 1.30.0): those of P26, P27, P28 and P33.
 
-**Cómo están planteadas.** Igual que en F5, de tres maneras:
+**How they are set up.** As in F5, in three ways:
 
-- **Lo que el tablero prepara.** A la organización de mentira se le cambia lo que pide el escenario, se genera el tablero y se lee lo que prepara para la pestaña Desarrollo. Los cambios son, según el caso:
-  - un seguimiento con otros estados;
-  - las columnas «Horas», «Para antes» y «Horas de cierre»;
-  - una pieza técnica;
-  - la tabla «Grupos»;
-  - las columnas «Tipo» y «Corre en».
-- **El dibujo.** P27 y P28 sacan de la página el trozo que calcula el dibujo, lo corren aparte (con node) y miden lo que sale. No abren ningún navegador.
-- **La página como texto.** P26, P27, P28 y P33 buscan en la página del tablero textos escritos tal cual: la marca «técnica» (`data-marca="tecnica"`), los textos de la decisión pendiente, «Cierre de fase», el botón «Todas las relaciones», «Arquitectura técnica» y los artículos de la ayuda.
+- **What the board prepares.** The fake organization gets what the scenario asks changed, the board is generated and what it prepares for the Development tab is read. The changes are, depending on the case:
+  - a follow-up with other states;
+  - the columns «Horas», «Para antes» and «Horas de cierre»;
+  - a technical piece;
+  - the «Grupos» table;
+  - the columns «Tipo» and «Corre en».
+- **The drawing.** P27 and P28 take out of the page the part that works out the drawing, run it apart (with node) and measure what comes out. They open no browser.
+- **The page as text.** P26, P27, P28 and P33 look in the board's page for texts written as they are: the «técnica» mark (`data-marca="tecnica"`), the texts of the pending decision, «Cierre de fase», the «Todas las relaciones» button, «Arquitectura técnica» and the help's articles.
 
-Hoy fallan todas las filas, y deben: la pieza que las pone en verde aún no existe. Las de P16 a P22 siguen pasando y no cambian.
+Today every row fails, as it should: the piece that turns them green does not exist yet. Those of P16 to P22 still pass and do not change.
 
-**Una pieza «hecha»** es la unida o la entregada. Lo decidió quien acepta el 2026-11-25: una pieza cuenta como terminada cuando su pull request se une, entregada o no. «En curso» y «Revertida» están en curso.
+**A «done» piece** is a merged or delivered one. Whoever accepts decided it on 2026-11-25: a piece counts as finished when its pull request is merged, delivered or not. «En curso» and «Revertida» are in progress.
 
-**Lo que queda para la verificación en pantalla**, porque estas pruebas no lo ven:
+**What is left for the verification on screen**, because these tests do not see it:
 - **P26.**
-  - Que la pieza hecha salga atenuada, con palomita y plegada al final de su columna, y la que va en curso primero y resaltada.
-  - Lo que dice la cabecera de la fase: horas que faltan del total y piezas hechas del total.
-  - Que la fase cerrada salga plegada.
-  - Que la línea «Cierre de fase» salga al pie de la columna, con sus horas (la prueba solo ve que la página trae ese texto).
-  - Que la marca diga «decisión pendiente» en la tarjeta que la lleva, y que la ventana diga «Decisión pendiente antes de construirla: …» con su texto.
-  - Que la tarjeta técnica lleve el rótulo «técnica».
+  - That the done piece comes out dimmed, with a tick and folded at the end of its column, and the one in progress first and highlighted.
+  - What the phase's header says: hours left of the total and pieces done of the total.
+  - That the closed phase comes out folded.
+  - That the «Cierre de fase» line comes out at the foot of the column, with its hours (the test only sees that the page carries that text).
+  - That the mark says «decisión pendiente» on the card that carries it, and that the window says «Decisión pendiente antes de construirla: …» with its text.
+  - That the technical card carries the «técnica» label.
 - **P27.**
-  - El borde grueso del centro y el discontinuo del aparte, tal como se ven.
-  - Los colores de cada grupo.
-  - Que el botón «Todas las relaciones» cambie el dibujo y, al pulsarlo otra vez, vuelvan los grupos.
-  - Que la ventana de una entidad liste sus relaciones con otros grupos.
+  - The thick border of the centre and the dashed one of the set-apart, as they look.
+  - The colours of each group.
+  - That the «Todas las relaciones» button changes the drawing and, when pressed again, the groups come back.
+  - That an entity's window lists its relations with other groups.
 - **P28.**
-  - Que la vista se titule «Arquitectura técnica» y no haya dibujo de componentes (la prueba solo ve que la página trae ese texto y que el trazado deja sin dibujo los componentes).
-  - El color de cada tipo.
-  - Que la ventana de una pieza enseñe las filas de sus componentes.
+  - That the view is titled «Arquitectura técnica» and there is no components drawing (the test only sees that the page carries that text and that the layout leaves the components without a drawing).
+  - The colour of each type.
+  - That a piece's window shows the rows of its components.
 - **P33.**
-  - Leer si los once pasos son los del proceso y van en su orden: la prueba solo los cuenta.
-  - Que el texto diga que la auditoría es a criterio del auditor: la prueba solo busca la palabra «auditor».
-  - Que la ayuda se abra y se lea bien.
-- **Todas.** Que los dibujos de product-design y de plugin-memoria se lean bien con sus tablas nuevas.
+  - Reading whether the eleven steps are those of the process and go in their order: the test only counts them.
+  - That the text says the audit is at the auditor's discretion: the test only looks for the word «auditor».
+  - That the help opens and reads well.
+- **All of them.** That the drawings of product-design and plugin-memoria read well with their new tables.
 
-### P26 · El plan por estado
+### P26 · The plan by state
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Los estados se distinguen | El último seguimiento de la muestra da P01 «unida», P02 «en curso», y P03 no sale | P01 es hecha, P02 en curso y P03 pendiente | P26 |
-| **Añadido:** Los estados se distinguen (unida, revertida, otro estado y entregada en mayúsculas) | P01 «UNIDA», P02 «revertida», P03 «pendiente»; y aparte, P01 «ENTREGADA (1.0.0)» | La unida en mayúsculas es hecha, la revertida en curso, el otro estado es pendiente, y la entregada en mayúsculas es hecha | P26 |
-| La fase dice lo que le falta | Horas: P01 0.5 (unida), P02 0.75, P03 1.5; sin «Horas de cierre» | F1: 1.25 de total, faltan 0.75, 1 de 2 piezas hechas. F2: 1.5, faltan 1.5, 0 de 1. Con F1 cerrada, le faltan 0. **Añadido:** con P01 «Revertida», F1 tiene 0 hechas y le faltan 1.25. Ningún aviso nombra «Horas de cierre» | P26 |
-| **Añadido:** La fase dice lo que le falta (sin horas) | Ni horas ni cierre en ninguna parte | El total y lo que falta, sin horas (null); las piezas se cuentan igual | P26 |
-| Una decisión pendiente se lee como tal | P02 lleva texto en «Para antes» | Ese texto sigue llegando, y la página tiene «decisión pendiente» y «Decisión pendiente antes de construirla:» | P26 |
-| El cierre de la fase se ve | Las horas de arriba, y «Horas de cierre» F1 «0,5» y F2 «1.5 h» | F1: 1.75 de total, faltan 1.25 (0.75 + 0.5). F2: 3 de total, faltan 3. La página tiene «Cierre de fase» | P26 |
-| **Añadido:** El cierre de la fase se ve (celda vacía, y sin horas en las piezas) | Sin horas en las piezas; cierre F1 vacío y F2 «1» | F1, todo sin horas; F2: cierre 1, total 1, faltan 1 | P26 |
-| Una pieza técnica se marca | El bloque de P03 en «Hecha cuando» dice «Pieza técnica, sin escenarios.» en vez de su escenario | P03 es técnica y P01 y P02 no, y la página tiene la marca `data-marca="tecnica"` | P26 |
-| Sin seguimiento, como hoy | «Seguimiento: por crear» y sin el archivo | Las fases y piezas como en la 1.29.1, sin estado ni grupo, sin piezas hechas ni horas que faltan, y el aviso del seguimiento que ya sale. **Añadido:** con horas, el total sí se cuenta | P26 |
+| Los estados se distinguen | The sample's last follow-up gives P01 «unida», P02 «en curso», and P03 does not appear | P01 is done, P02 in progress and P03 pending | P26 |
+| **Added:** Los estados se distinguen (unida, revertida, otro estado y entregada en mayúsculas) | P01 «UNIDA», P02 «revertida», P03 «pendiente»; and apart, P01 «ENTREGADA (1.0.0)» | The merged one in capitals is done, the reverted one in progress, the other state is pending, and the delivered one in capitals is done | P26 |
+| La fase dice lo que le falta | Hours: P01 0.5 (merged), P02 0.75, P03 1.5; no «Horas de cierre» | F1: 1.25 in total, 0.75 left, 1 of 2 pieces done. F2: 1.5, 1.5 left, 0 of 1. With F1 closed, it has 0 left. **Added:** with P01 «Revertida», F1 has 0 done and 1.25 left. No warning names «Horas de cierre» | P26 |
+| **Added:** La fase dice lo que le falta (sin horas) | No hours and no closing anywhere | The total and what is left, without hours (null); the pieces are counted the same | P26 |
+| Una decisión pendiente se lee como tal | P02 carries text in «Para antes» | That text still arrives, and the page has «decisión pendiente» and «Decisión pendiente antes de construirla:» | P26 |
+| El cierre de la fase se ve | The hours above, and «Horas de cierre» F1 «0,5» and F2 «1.5 h» | F1: 1.75 in total, 1.25 left (0.75 + 0.5). F2: 3 in total, 3 left. The page has «Cierre de fase» | P26 |
+| **Added:** El cierre de la fase se ve (celda vacía, y sin horas en las piezas) | No hours on the pieces; F1's closing empty and F2's «1» | F1, all without hours; F2: closing 1, total 1, 1 left | P26 |
+| Una pieza técnica se marca | P03's block in «Hecha cuando» says «Pieza técnica, sin escenarios.» instead of its scenario | P03 is technical and P01 and P02 are not, and the page has the mark `data-marca="tecnica"` | P26 |
+| Sin seguimiento, como hoy | «Seguimiento: por crear» and no file | The phases and pieces as in 1.29.1, with no state or group, no pieces done nor hours left, and the follow-up warning that already shows. **Added:** with hours, the total is counted | P26 |
 
-### P27 · Los datos por grupos
+### P27 · The data by groups
 
-La muestra cambia las entidades de «Datos» por seis nuevas, en cuatro grupos, por este orden de la tabla «Grupos»:
-- **Enlaces**, que relaciona: se relaciona con Cosas, con el verbo «une».
-- **Cosas**, el centro.
-- **Registro**, debajo, que actualiza Cosas.
-- **Acceso**, aparte. Tiene una relación con Cosas y otra entre sus dos entidades, para ver que ninguna se dibuja.
+The sample replaces the entities of «Datos» with six new ones, in four groups, in this order of the «Grupos» table:
+- **Enlaces**, which relates: it relates to Cosas, with the verb «une».
+- **Cosas**, the centre.
+- **Registro**, below, which updates Cosas.
+- **Acceso**, apart. It has one relation with Cosas and another between its two entities, to see that neither is drawn.
 
-Dentro de Cosas, «cosa» vive en «carpeta». «enlace» → «cosa» y «acto» → «cosa» son relaciones entre grupos distintos. La línea «Detalle:» se quita, para que un aviso de desajuste de P10 no nombre a cada entidad nueva.
+Inside Cosas, «cosa» lives in «carpeta». «enlace» → «cosa» and «acto» → «cosa» are relations between different groups. The «Detalle:» line is removed, so that a P10 mismatch warning does not name every new entity.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Los grupos se apilan | La muestra de cuatro grupos | El tablero trae los grupos como la tabla. El dibujo va por grupos, con un contenedor por grupo en el orden de la tabla, de arriba abajo, y cada entidad dentro del suyo con su nombre y su «En corto». **Añadido:** ningún aviso, de ninguna parte, pide «Grupos» | P27 |
-| El centro, y lo que va aparte | La misma | Solo el centro es grueso y solo el aparte es discontinuo, y ninguna línea toca el aparte ni sus cajas | P27 |
-| Líneas entre grupos y dentro de uno | La misma | Una línea entre Enlaces y Cosas con «une», y otra entre Registro y Cosas con «actualiza». Una entre cosa y carpeta con «vive en». Ninguna entre cajas de grupos distintos. Las relaciones entre grupos distintos siguen en las entidades. Sin banda | P27 |
-| El color y la leyenda salen de los grupos | Tres grupos (sin Acceso ni sus entidades) | Cada contenedor con un color distinto; la leyenda, una entrada por grupo con su «En corto» | P27 |
-| Todas las relaciones, a petición | La de cuatro | Sin opciones, por grupos. Con «todas», por flujo, y el dibujo es el mismo que el de ese diseño sin grupos (el de la 1.29.1), donde enlace → cosa sí tiene línea. La página tiene el botón `data-accion="todas-las-relaciones"` | P27 |
-| Sin la tabla, como hoy | La muestra de P05 tal cual | Sin grupos; un aviso, de cualquier parte, nombra «Grupos»; los datos van por flujo, con una caja por entidad y una línea por relación | P27 |
-| Una entidad sin grupo se dice | Una entidad más, «suelta», del grupo «Huérfanos», que no está en la tabla | Un aviso la nombra; su caja no tiene grupo, no está en ningún contenedor y queda debajo del último | P27 |
+| Los grupos se apilan | The four-group sample | The board brings the groups as the table does. The drawing goes by groups, with one container per group in the table's order, top to bottom, and each entity inside its own with its name and its «En corto». **Added:** no warning, from anywhere, asks for «Grupos» | P27 |
+| El centro, y lo que va aparte | The same | Only the centre is thick and only the set-apart one is dashed, and no line touches the set-apart one or its boxes | P27 |
+| Líneas entre grupos y dentro de uno | The same | A line between Enlaces and Cosas with «une», and another between Registro and Cosas with «actualiza». One between cosa and carpeta with «vive en». None between boxes of different groups. The relations between different groups stay in the entities. No band | P27 |
+| El color y la leyenda salen de los grupos | Three groups (without Acceso or its entities) | Each container with a different colour; the legend, one entry per group with its «En corto» | P27 |
+| Todas las relaciones, a petición | The four-group one | Without options, by groups. With «todas», by flow, and the drawing is the same as that of this design without groups (1.29.1's), where enlace → cosa does have a line. The page has the button `data-accion="todas-las-relaciones"` | P27 |
+| Sin la tabla, como hoy | P05's sample as it is | No groups; a warning, from anywhere, names «Grupos»; the data go by flow, with one box per entity and one line per relation | P27 |
+| Una entidad sin grupo se dice | One more entity, «suelta», of the group «Huérfanos», which is not in the table | A warning names it; its box has no group, is in no container and sits below the last one | P27 |
 
-### P28 · El sistema
+### P28 · The system
 
-La infraestructura de la muestra pasa a tener «En corto», «Tipo», «Proveedor», «Cuenta» y «Ambiente». Son cuatro piezas, en dos proveedores (Nube y Banco) y tres contenedores:
-- **Dominio**, externo: solo llama, al Servidor web.
-- **Servidor web**, corre: llama a «Base de datos (lee)», con verbo, y a «Pasarela», sin él.
-- **Base de datos**, guarda: solo recibe.
-- **Pasarela**, externo: solo recibe.
+The sample's infrastructure now has «En corto», «Tipo», «Proveedor», «Cuenta» and «Ambiente». There are four pieces, in two providers (Nube and Banco) and three containers:
+- **Dominio**, external: it only calls, the Servidor web.
+- **Servidor web**, runs: it calls «Base de datos (lee)», with a verb, and «Pasarela», without one.
+- **Base de datos**, stores: it only receives.
+- **Pasarela**, external: it only receives.
 
-En «Componentes», una columna «Corre en» al final: Tienda web y API corren en Servidor web.
+In «Componentes», a «Corre en» column at the end: Tienda web and API run on Servidor web.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Un dibujo en lugar de dos | Esa | El diseño dice que hay sistema; el trazado trae «sistema» y deja sin dibujo los componentes y la infraestructura; la llamada que titula la sección del dibujo dice «Arquitectura técnica» (#2026-11-27-4). **Añadido:** ningún aviso, de ninguna parte, pide «Tipo» | P28 |
-| Marcos y orden | Esa | Tres contenedores; cada caja dentro de uno solo. Servidor web y Base de datos en el mismo, y Dominio y Pasarela en otros. Dominio queda más arriba que Base de datos y que Pasarela | P28 |
-| El color dice el tipo | Esa | Cada pieza y su caja con su tipo; la leyenda, una entrada por cada uno de los tres tipos, con texto | P28 |
-| **Añadido:** El color dice el tipo (celda vacía) | La celda «Tipo» de Base de datos, vacía | Su tipo es el texto vacío | P28 |
-| Los componentes van dentro de su pieza | Esa | Servidor web lista Tienda web y API, en el orden de «Componentes», en el tablero y en su caja; las demás, ninguno; cada componente dice dónde corre | P28 |
-| **Añadido:** Los componentes van dentro de su pieza (sin «Corre en») | Con «Tipo» y sin «Corre en» | Ningún componente dice dónde corre y ninguna pieza lista componentes | P28 |
-| Un verbo en la línea es opcional | Esa | «Conecta con» sigue siendo la lista de nombres (Servidor web: Base de datos y Pasarela), y los verbos van aparte (solo «lee»). En el dibujo, tres líneas y un solo verbo, «lee», en Servidor web → Base de datos | P28 |
-| Sin «Tipo», como hoy | La muestra de P05 tal cual | No hay sistema; el trazado trae «sistema» vacío (null) y los dibujos de componentes e infraestructura con una caja por fila; un aviso, de cualquier parte, nombra «Tipo» | P28 |
+| Un dibujo en lugar de dos | That one | The design says there is a system; the layout brings «sistema» and leaves the components and the infrastructure without a drawing; the call that titles the drawing's section says «Arquitectura técnica» (#2026-11-27-4). **Added:** no warning, from anywhere, asks for «Tipo» | P28 |
+| Marcos y orden | That one | Three containers; each box inside one only. Servidor web and Base de datos in the same one, and Dominio and Pasarela in others. Dominio sits higher than Base de datos and Pasarela | P28 |
+| El color dice el tipo | That one | Each piece and its box with its type; the legend, one entry for each of the three types, with text | P28 |
+| **Added:** El color dice el tipo (celda vacía) | Base de datos's «Tipo» cell, empty | Its type is the empty text | P28 |
+| Los componentes van dentro de su pieza | That one | Servidor web lists Tienda web and API, in «Componentes»'s order, on the board and in its box; the others, none; each component says where it runs | P28 |
+| **Added:** Los componentes van dentro de su pieza (sin «Corre en») | With «Tipo» and without «Corre en» | No component says where it runs and no piece lists components | P28 |
+| Un verbo en la línea es opcional | That one | «Conecta con» is still the list of names (Servidor web: Base de datos and Pasarela), and the verbs go apart (only «lee»). In the drawing, three lines and a single verb, «lee», on Servidor web → Base de datos | P28 |
+| Sin «Tipo», como hoy | P05's sample as it is | There is no system; the layout brings «sistema» empty (null) and the components and infrastructure drawings with one box per row; a warning, from anywhere, names «Tipo» | P28 |
 
-### P33 · El proceso en la ayuda
+### P33 · The process in the help
 
-Retirada en la 2.0.0 (F11): la ayuda del kit de antes se cambió por un artículo del camino ligero, y la ayuda entera se va a decisionbits.com en F13.
+Retired in 2.0.0 (F11): the old kit's help was replaced by an article on the light path, and the whole help moves to decisionbits.com in F13.
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. «Hecha» (P26) es la pieza cuyo estado empieza por «Unida» o «Entregada». «En curso» es la que empieza por «En curso» o «Revertida». Lo demás es pendiente, también si no sale en la última entrada. Sin distinguir mayúsculas.
-2. Lo que falta a una fase cuenta como cero las piezas sin horas y el cierre sin horas. Una fase cerrada no tiene nada que falte. Sin seguimiento, lo que falta y las piezas hechas no se cuentan (null); el total sí.
-3. «Tiene que ser null» y «el texto vacío» se piden con la clave presente, no ausente.
-4. La pieza técnica se reconoce por «pieza técnica, sin escenarios» en su bloque de «Hecha cuando», también con mayúscula al principio.
-5. «Su nombre y su “En corto”» (P27) se comprueba en la caja: sus líneas, juntas, son el nombre y el «En corto» de la entidad.
-6. «Ninguna línea toca el aparte» vale también para sus relaciones con otros grupos y para las de dentro de él.
-7. «El dibujo por flujo de 1.29.1» (P27) se compara con el mismo diseño sin grupos, que es como la 1.29.1 lo dibujaba. Así no hace falta guardar la salida de la 1.29.1.
-8. «Una pieza de la que solo salen líneas» (P28) es Dominio. «Las que solo reciben» son Base de datos y Pasarela. Servidor web, que llama y recibe, no se compara.
-9. «Los verbos» de una pieza sin ninguna conexión con verbo van vacíos, `{}`.
-10. La sección de un artículo de la ayuda (P33) es su clave `g:"…"`, como en la página de hoy. «en cualquier momento», «no detiene» y «auditor» se buscan sin distinguir mayúsculas, «auditor» como palabra entera; los nombres de los roles, tal cual.
-11. La fila de Audita es la fila de la tabla cuya primera celda (`<td>` o `<th>`, sin sus etiquetas) es «Audita», desde su `<tr>` hasta su `</tr>`; en ella no puede aparecer «decide». Lo que haya después de la tabla no cuenta.
-12. Si el trazado de la página devuelve null o nada (P27 y P28), las filas que miran el dibujo fallan y lo dicen.
+1. «Done» (P26) is the piece whose state starts with «Unida» or «Entregada». «In progress» is the one that starts with «En curso» or «Revertida». The rest is pending, also if it does not appear in the last entry. Ignoring case.
+2. What a phase has left counts as zero the pieces without hours and the closing without hours. A closed phase has nothing left. Without a follow-up, what is left and the pieces done are not counted (null); the total is.
+3. «Must be null» and «the empty text» are asked for with the key present, not absent.
+4. The technical piece is recognized by «pieza técnica, sin escenarios» in its «Hecha cuando» block, also with a capital at the start.
+5. «Its name and its “En corto”» (P27) is checked on the box: its lines, together, are the entity's name and «En corto».
+6. «No line touches the set-apart one» also holds for its relations with other groups and for those inside it.
+7. «1.29.1's drawing by flow» (P27) is compared with the same design without groups, which is how 1.29.1 drew it. That way there is no need to keep 1.29.1's output.
+8. «A piece from which lines only leave» (P28) is Dominio. «Those that only receive» are Base de datos and Pasarela. Servidor web, which calls and receives, is not compared.
+9. «The verbs» of a piece with no connection with a verb are empty, `{}`.
+10. The section of a help article (P33) is its key `g:"…"`, as in today's page. «en cualquier momento», «no detiene» and «auditor» are looked for ignoring case, «auditor» as a whole word; the roles' names, as they are.
+11. The Audita row is the table row whose first cell (`<td>` or `<th>`, without its tags) is «Audita», from its `<tr>` to its `</tr>`; «decide» may not appear in it. What comes after the table does not count.
+12. If the page's layout returns null or nothing (P27 and P28), the rows that look at the drawing fail and say so.
 
-### Lo que queda sabido
+### What remains known
 
-- Los avisos de «Grupos» y de «Tipo» se buscan en todos los avisos, de cualquier parte, tanto donde se piden como donde se pide que no los haya: así lo dice la enmienda al contrato tras la revisión de calidad.
-- Que una relación entre grupos distintos «se liste en la ventana de cada una» solo se comprueba a medias: la relación sigue en las entidades del tablero, pero la ventana no se mira.
-- El aviso de la entidad sin grupo se busca en cualquier parte, porque el contrato no dice en cuál.
-- P27 y P28 necesitan node en el PATH; sin él no se montan y salen con 2.
-- P33 cuenta los `<li>` de la lista, no lee los pasos: once pasos cualesquiera pasan.
+- The «Grupos» and «Tipo» warnings are looked for in all warnings, from anywhere, both where they are asked for and where it is asked that there be none: so says the amendment to the contract after the quality review.
+- That a relation between different groups «is listed in each one's window» is only half checked: the relation stays in the board's entities, but the window is not looked at.
+- The warning of the entity without a group is looked for anywhere, because the contract does not say in which.
+- P27 and P28 need node in the PATH; without it they are not set up and exit with 2.
+- P33 counts the list's `<li>`, it does not read the steps: any eleven steps pass.
 
-## Fase F7 · El kit (P29, P30 y P31)
+## Phase F7 · The kit (P29, P30 and P31)
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-25, en el plan (fase F7, versión 1.30.0). El octavo de P30, «El corredor propio es parte del kit», lo aprobó el mismo día y entró en el plan después. P32 es una pieza técnica y no tiene pruebas.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-25, in the plan (phase F7, version 1.30.0). P30's eighth, «El corredor propio es parte del kit», he approved the same day and it entered the plan afterwards. P32 is a technical piece and has no tests.
 
-**Cómo están planteadas.**
-- **P29 y P31, por la apertura.** Se prueban como P23: la organización de mentira de F2 se escribe en una carpeta temporal, se le cambia lo que pide el escenario y se abre la sesión del proyecto con la cuenta de Ana Pérez. P29 lee los avisos de la apertura, las líneas que empiezan por «Desarrollo:». P31 lee los pasos que la apertura pide a la sesión.
-- **P29, también por el lector de la sección.** Es la parte del plugin que lee la sección «Desarrollo» y dice qué falta. La prueba mira qué personas lee en cada rol y qué da como pieza que falta. Lee además dos plantillas del kit como texto: la de la sección y la de las reglas del repositorio.
-- **P30, por el control.** Como P01 a P03: cada prueba monta un repositorio de mentira con un pull request de mentira y corre sobre él la comprobación tal como la entrega el kit. Para Vitest, la prueba escribe un Vitest de mentira. Deja el informe con la misma forma que el de verdad, sin instalar nada. Para el corredor propio escribe un corredor de pocas líneas que responde según el contrato.
+**How they are set up.**
+- **P29 and P31, through the opening.** They are tested like P23: F2's fake organization is written into a temporary folder, what the scenario asks is changed in it and the project's session is opened with Ana Pérez's account. P29 reads the opening's warnings, the lines that start with «Desarrollo:». P31 reads the steps the opening asks of the session.
+- **P29, also through the section's reader.** It is the part of the plugin that reads the «Desarrollo» section and says what is missing. The test looks at which people it reads in each role and what it gives as a missing piece. It also reads two of the kit's templates as text: the section's and the repository rules'.
+- **P30, through the control.** Like P01 to P03: each test builds a fake repository with a fake pull request and runs the check on it exactly as the kit delivers it. For Vitest, the test writes a fake Vitest. It leaves the report with the same shape as the real one, without installing anything. For the own runner it writes a runner of a few lines that answers according to the contract.
 
-**Lo que P30 necesita para correr.** El arnés de las pruebas del control (`flow.py`) tiene que dejar cambiar por caso el corredor que declara el control y hacer ejecutable un archivo del repositorio de mentira. Eso llega en un pull request «Kit · » aparte, que se une antes que este. Sin él, P30 juzga las filas de pytest y después dice que no se pudo montar porque falta el cambio del kit (salida 2, no fallo). Hacen falta también `node` y `npx` en el PATH, porque el Vitest de mentira es un guion de `node`; sin ellos, P30 tampoco se monta.
+**What P30 needs to run.** The control tests' harness (`flow.py`) has to allow changing, case by case, the runner the control declares and making a file of the fake repository executable. That comes in a separate «Kit · » pull request, merged before this one. Without it, P30 judges the pytest rows and then says it could not be set up because the kit change is missing (exit 2, not a failure). `node` and `npx` are also needed in the PATH, because the fake Vitest is a `node` script; without them, P30 is not set up either.
 
-**Qué falla hoy.** Hoy fallan, y deben, las filas de «Audita: nadie», «Recibe», las plantillas y P31 «La apertura pide comprobar el repositorio». En P30, con el arnés del kit, fallan todas las filas menos cinco, porque el control aún no entiende `CORREDOR`. Ya pasan hoy las filas de lo que tiene que seguir igual: P29 «Los otros tres siguen contando», P31 «En otros proyectos no se dice nada», en P30 las cuatro de «Una pieza ya construida entra pasando» y «Una pieza sin construir tiene que fallar» con pytest, y una del identificador (abajo). Esa parte del control ya existe hoy: ya trata como activa a una pieza que el mismo pull request de escenarios añade a la lista. Esas filas son un seguro para que F7 no rompa lo que ya funciona.
+**What fails today.** Today the rows of «Audita: nadie», «Recibe», the templates and P31 «La apertura pide comprobar el repositorio» fail, as they should. In P30, with the kit's harness, every row but five fails, because the control does not understand `CORREDOR` yet. The rows of what has to stay the same already pass today: P29 «Los otros tres siguen contando», P31 «En otros proyectos no se dice nada», in P30 the four of «Una pieza ya construida entra pasando» and «Una pieza sin construir tiene que fallar» with pytest, and one of the identifier (below). That part of the control already exists today: it already treats as active a piece that the same scenarios pull request adds to the list. Those rows are a safeguard so that F7 does not break what already works.
 
-«Audita: nadie» ya no da aviso hoy en la apertura. Su fila falla solo por el lector, que lee «nadie» como una persona.
+«Audita: nadie» no longer gives a warning in the opening today. Its row fails only because of the reader, which reads «nadie» as a person.
 
-**Queda para la verificación sobre la candidata**, porque estas pruebas no lo ven:
-- que la sesión de verdad compruebe el repositorio que conecta y diga lo que falta;
-- que la comprobación lea bien el informe de un Vitest de verdad (se ve al montarla en un repositorio que lo usa);
-- que una prueba de Vitest marcada con `test.fails` no cuente como que pasa: el informe no la distingue de una que pasa;
-- que la skill `development` diga cómo adopta el kit un proyecto con el código ya construido;
-- que un seguimiento traiga lo que añade P32.
+**Left for the verification on the candidate**, because these tests do not see it:
+- that the real session checks the repository it connects and says what is missing;
+- that the check reads a real Vitest's report correctly (it shows when it is set up in a repository that uses it);
+- that a Vitest test marked with `test.fails` does not count as passing: the report does not tell it apart from one that passes;
+- that the `development` skill says how a project with its code already built adopts the kit;
+- that a follow-up brings what P32 adds.
 
-### P29 · Roles que sirven a cualquier proyecto
+### P29 · Roles that serve any project
 
-Desde la 2.0.0 (P52), «Administra» sale de la sección y «Audita» es opcional: la fila «Los otros tres siguen contando» pasa a «Los otros dos siguen contando» (Acepta y Construye), con dos filas más que comprueban que «Audita» y «Administra» vacías no avisan; la plantilla de la sección, en inglés, explica los cuatro roles bajo «What each role does».
+Since 2.0.0 (P52), «Administra» leaves the section and «Audita» is optional: the row «Los otros tres siguen contando» becomes «Los otros dos siguen contando» (Acepta and Construye), with two more rows that check that empty «Audita» and «Administra» do not warn; the section's template, in English, explains the four roles under «What each role does».
 
-| Título que imprime | Situación | Tiene que pasar | Hoy |
+| Title it prints | Situation | Must happen | Today |
 |---|---|---|---|
-| «Audita: nadie» no es algo que falte («Audita: nadie») | La sección del portal dice «Audita: nadie» | El lector no lee a nadie en Audita (lista vacía) y no la da como pieza que falta; ningún aviso «Desarrollo:» de la apertura nombra «Audita» | falla (por el lector; la apertura ya no avisa) |
-| **Añadido:** lo mismo con «Audita: Nadie» y con «Audita: NADIE» | Lo mismo, con otras mayúsculas | Lo mismo | falla (por el lector) |
-| «Recibe» es opcional | La sección sin línea «Recibe», y otra con «Recibe: Ana Pérez (ana@muestra.mx)» | En las dos, ni el lector ni la apertura avisan de «Recibe». En la segunda, el lector lee en Recibe una sola persona, con el mismo nombre y correo que lee en «Acepta», que en la muestra es la misma persona | falla |
-| Los otros tres siguen contando («Acepta» vacía) | La línea «Acepta:» sin nada detrás | El lector da «Acepta» como pieza que falta y un aviso «Desarrollo:» nombra «Acepta» | ya pasa |
-| Los otros tres siguen contando («Construye» vacía) | Lo mismo con «Construye» | Lo mismo | ya pasa |
-| Los otros tres siguen contando («Administra» vacía) | Lo mismo con «Administra» | Lo mismo | ya pasa |
-| **Añadido:** Los otros tres siguen contando («Audita» vacía) | «Audita:» sin nada, ni «nadie» | Lo mismo: vacía no es «nadie» | ya pasa |
-| Las plantillas llevan los roles | Las plantillas del kit | La plantilla de la sección trae las cinco líneas en su ejemplo y una viñeta por rol en «Qué hace cada rol», cada una con texto detrás del nombre. Las reglas del repositorio dicen «pregunta a quien acepta» y no «pregunta a quien audita». **Añadido, del encargo y no del escenario:** la viñeta de Audita dice «nadie» y ya no dice «da el sí» ni «decide en los puntos de control»; la de Acepta dice «puntos de control» y «da el sí» | falla |
+| «Audita: nadie» no es algo que falte («Audita: nadie») | The portal's section says «Audita: nadie» | The reader reads nobody in Audita (empty list) and does not give it as a missing piece; no «Desarrollo:» warning of the opening names «Audita» | fails (because of the reader; the opening no longer warns) |
+| **Added:** the same with «Audita: Nadie» and with «Audita: NADIE» | The same, with other capitals | The same | fails (because of the reader) |
+| «Recibe» es opcional | The section without a «Recibe» line, and another with «Recibe: Ana Pérez (ana@muestra.mx)» | In both, neither the reader nor the opening warns about «Recibe». In the second, the reader reads a single person in Recibe, with the same name and e-mail it reads in «Acepta», which in the sample is the same person | fails |
+| Los otros tres siguen contando («Acepta» vacía) | The «Acepta:» line with nothing after it | The reader gives «Acepta» as a missing piece and a «Desarrollo:» warning names «Acepta» | already passes |
+| Los otros tres siguen contando («Construye» vacía) | The same with «Construye» | The same | already passes |
+| Los otros tres siguen contando («Administra» vacía) | The same with «Administra» | The same | already passes |
+| **Added:** Los otros tres siguen contando («Audita» vacía) | «Audita:» with nothing, not even «nadie» | The same: empty is not «nadie» | already passes |
+| Las plantillas llevan los roles | The kit's templates | The section's template brings the role lines in its example and one bullet per role under «What each role does» (before 2.0.0, «Qué hace cada rol»), each with text after the name. The repository rules say «ask whoever accepts» and not «ask whoever audits» (before 2.0.0, «pregunta a quien acepta» and «pregunta a quien audita»). **Added, from the brief and not from the scenario:** Audita's bullet says «nadie» and no longer says «merges» or «decides at the checkpoints» (before, «da el sí» or «decide en los puntos de control»); Acepta's says «checkpoints» and «merging is the yes» (before, «puntos de control» and «da el sí») | fails |
 
-### P30 · Un control, un corredor por proyecto
+### P30 · One control, one runner per project
 
-| Título que imprime | Situación | Tiene que pasar | Hoy, con el arnés del kit |
+| Title it prints | Situation | Must happen | Today, with the kit's harness |
 |---|---|---|---|
-| Las mismas reglas con cualquiera de las dos (pytest) | El control declara `CORREDOR: pytest`; un pull request de código con la prueba de P05 (activa) fallando y la de P06 pasando | El control declara pytest; queda en rojo y el error nombra a P05, no a P06 | falla (el control no declara `CORREDOR`) |
-| Las mismas reglas con cualquiera de las dos (vitest) | El mismo pull request, con `CORREDOR: vitest` y pruebas `.test.ts` | Lo mismo | falla |
-| **Añadido:** Las mismas reglas con cualquiera de las dos (vitest, P05 «passed» con una prueba saltada) | El informe da el archivo de P05 como `passed`, con una prueba `skipped` | Queda en rojo y el error nombra a P05: una prueba saltada no cuenta, como con pytest | falla |
-| El corredor propio de un proyecto (falla P05) | Un corredor del proyecto dice «FALLA» de la prueba de P05 | Queda en rojo y el error nombra a P05, no a P06 | falla |
-| El corredor propio de un proyecto (todas pasan) | El corredor dice «PASA» de todas | Corren las dos y queda en verde | falla |
-| El corredor propio de un proyecto («Escenarios · P05» sin añadirla, su prueba dice FALLA: verde) | Con el corredor propio, «Escenarios · P05» trae la prueba de P05 y no la añade a la lista; el corredor dice «FALLA» | Corre y queda en verde | falla |
-| El corredor propio de un proyecto («Escenarios · P05» sin añadirla, su prueba dice PASA: rojo) | Lo mismo; el corredor dice «PASA» | Corre y queda en rojo | falla (no corre) |
-| **Añadido:** El corredor propio de un proyecto (sale con 3) | El corredor sale con 3 | El corredor se llamó; queda en rojo y un error dice que las pruebas «no se pudieron correr» | falla |
-| **Añadido, del encargo:** El corredor propio de un proyecto (sin SUFIJO) | Corredor propio con `SUFIJO` sin declarar, y con `SUFIJO` vacío | En los dos, queda en rojo y un error dice «SUFIJO» | falla |
-| Un archivo que no se corrió cuenta como no corrido (el corredor propio no escribe su línea) | El corredor no escribe nada de la prueba de P05 | Queda en rojo y un error nombra el archivo | falla |
-| **Añadido:** lo mismo (el corredor propio dice NO_CORRIO) | El corredor dice «NO_CORRIO» de ella | Lo mismo | falla |
-| Un archivo que no se corrió cuenta como no corrido (el informe de Vitest no lo trae) | El informe de Vitest no trae la prueba de P05 | Lo mismo | falla |
-| Sin corredor no hay control (CORREDOR vacío) | `CORREDOR` vacío | Queda en rojo y un error dice «CORREDOR» | falla |
-| **Añadido:** Sin corredor no hay control (CORREDOR con otra palabra) | `CORREDOR: jest` | Lo mismo | falla |
-| Sin corredor no hay control (vitest sin el archivo de CONFIG) | `CORREDOR: vitest` y el archivo de `CONFIG` no existe | Queda en rojo y un error dice «CONFIG» | falla |
-| Un identificador puede acabar en letra («H22a · …» toma solo las de H22a) | H22, H22a y H22b con prueba; solo H22a activa y su prueba pasa; las otras fallarían | Corre solo la de H22a y queda en verde | falla |
-| **Añadido:** Un identificador puede acabar en letra («H22 · …» no toma las de H22a ni H22b) | Al revés: H22 activa y pasando | Corre solo la de H22 y queda en verde | ya pasa |
-| Un identificador puede acabar en letra («Escenarios · H22a» con un archivo de H22b) | «Escenarios · H22a» trae `H22a_x.py` y `H22b_x.py` | Queda en rojo; un error nombra `H22b_x.py` y ninguno `H22a_x.py` | falla (hoy no reconoce ninguno de los dos) |
-| **Añadido:** Un identificador puede acabar en letra («Escenarios · H22a» con solo lo suyo) | «Escenarios · H22a» trae solo `H22a_x.py`, que falla como debe | Queda en verde | falla |
-| Una pieza ya construida entra pasando (la añade y su prueba pasa: verde) | «Escenarios · P05» añade P05 a la lista y su prueba pasa | Queda en verde | ya pasa |
-| Una pieza ya construida entra pasando (la añade y su prueba falla: rojo) | Lo mismo, y su prueba falla | Queda en rojo | ya pasa |
-| Una pieza sin construir tiene que fallar (no la añade y su prueba falla: verde) | «Escenarios · P05» sin tocar la lista; su prueba falla | Queda en verde | ya pasa |
-| Una pieza sin construir tiene que fallar (no la añade y su prueba pasa: rojo) | Lo mismo, y su prueba pasa | Queda en rojo | ya pasa |
-| El corredor propio es parte del kit (cambia con el código en el pull request de la versión: verde) | «P09 · …» cambia el corredor propio y código, y todas las pruebas pasan | Queda en verde y lo cuenta como kit (2.0.0, camino ligero) | falla |
-| El corredor propio es parte del kit (un pull request «Kit · …» lo cambia: verde) | «Kit · …» cambia solo el corredor propio, y todas las pruebas pasan | Queda en verde | falla |
+| Las mismas reglas con cualquiera de las dos (pytest) | The control declares `CORREDOR: pytest`; a code pull request with P05's test (active) failing and P06's passing | The control declares pytest; it ends red and the error names P05, not P06 | fails (the control does not declare `CORREDOR`) |
+| Las mismas reglas con cualquiera de las dos (vitest) | The same pull request, with `CORREDOR: vitest` and `.test.ts` tests | The same | fails |
+| **Added:** Las mismas reglas con cualquiera de las dos (vitest, P05 «passed» con una prueba saltada) | The report gives P05's file as `passed`, with one test `skipped` | It ends red and the error names P05: a skipped test does not count, as with pytest | fails |
+| El corredor propio de un proyecto (falla P05) | A project's runner says «FALLA» of P05's test | It ends red and the error names P05, not P06 | fails |
+| El corredor propio de un proyecto (todas pasan) | The runner says «PASA» of all of them | Both run and it ends green | fails |
+| El corredor propio de un proyecto («Escenarios · P05» sin añadirla, su prueba dice FALLA: verde) | With the own runner, «Escenarios · P05» brings P05's test and does not add it to the list; the runner says «FALLA» | It runs and ends green | fails |
+| El corredor propio de un proyecto («Escenarios · P05» sin añadirla, su prueba dice PASA: rojo) | The same; the runner says «PASA» | It runs and ends red | fails (does not run) |
+| **Added:** El corredor propio de un proyecto (sale con 3) | The runner exits with 3 | The runner was called; it ends red and an error says the tests «no se pudieron correr» | fails |
+| **Added, from the brief:** El corredor propio de un proyecto (sin SUFIJO) | Own runner with `SUFIJO` undeclared, and with `SUFIJO` empty | In both, it ends red and an error says «SUFIJO» | fails |
+| Un archivo que no se corrió cuenta como no corrido (el corredor propio no escribe su línea) | The runner writes nothing about P05's test | It ends red and an error names the file | fails |
+| **Added:** the same (el corredor propio dice NO_CORRIO) | The runner says «NO_CORRIO» of it | The same | fails |
+| Un archivo que no se corrió cuenta como no corrido (el informe de Vitest no lo trae) | Vitest's report does not bring P05's test | The same | fails |
+| Sin corredor no hay control (CORREDOR vacío) | `CORREDOR` empty | It ends red and an error says «CORREDOR» | fails |
+| **Added:** Sin corredor no hay control (CORREDOR con otra palabra) | `CORREDOR: jest` | The same | fails |
+| Sin corredor no hay control (vitest sin el archivo de CONFIG) | `CORREDOR: vitest` and the `CONFIG` file does not exist | It ends red and an error says «CONFIG» | fails |
+| Un identificador puede acabar en letra («H22a · …» toma solo las de H22a) | H22, H22a and H22b with a test; only H22a active and its test passes; the others would fail | Only H22a's runs and it ends green | fails |
+| **Added:** Un identificador puede acabar en letra («H22 · …» no toma las de H22a ni H22b) | The other way round: H22 active and passing | Only H22's runs and it ends green | already passes |
+| Un identificador puede acabar en letra («Escenarios · H22a» con un archivo de H22b) | «Escenarios · H22a» brings `H22a_x.py` and `H22b_x.py` | It ends red; an error names `H22b_x.py` and none `H22a_x.py` | fails (today it recognizes neither) |
+| **Added:** Un identificador puede acabar en letra («Escenarios · H22a» con solo lo suyo) | «Escenarios · H22a» brings only `H22a_x.py`, which fails as it should | It ends green | fails |
+| Una pieza ya construida entra pasando (la añade y su prueba pasa: verde) | «Escenarios · P05» adds P05 to the list and its test passes | It ends green | already passes |
+| Una pieza ya construida entra pasando (la añade y su prueba falla: rojo) | The same, and its test fails | It ends red | already passes |
+| Una pieza sin construir tiene que fallar (no la añade y su prueba falla: verde) | «Escenarios · P05» without touching the list; its test fails | It ends green | already passes |
+| Una pieza sin construir tiene que fallar (no la añade y su prueba pasa: rojo) | The same, and its test passes | It ends red | already passes |
+| El corredor propio es parte del kit (cambia con el código en el pull request de la versión: verde) | «P09 · …» changes the own runner and code, and all tests pass | It ends green and counts it as kit (2.0.0, light path) | fails |
+| El corredor propio es parte del kit (un pull request «Kit · …» lo cambia: verde) | «Kit · …» changes only the own runner, and all tests pass | It ends green | fails |
 
-### P31 · El kit, montado o dicho
+### P31 · The kit, set up or stated
 
-| Título que imprime | Situación | Tiene que pasar | Hoy |
+| Title it prints | Situation | Must happen | Today |
 |---|---|---|---|
-| La apertura pide comprobar el repositorio | Se abre el portal, con «Repositorios: muestra/portal» | El paso que nombra `muestra/portal`, o el de antes o el de después, dice en un mismo paso «comprueba», «CLAUDE.md», «control», «corredor», «una línea» y «falta» | falla |
-| En otros proyectos no se dice nada | Se abre la campaña, sin «Desarrollo» | Lo que la apertura pide responder tiene pasos, y no dice «corredor» ni «control de pruebas» | ya pasa |
+| La apertura pide comprobar el repositorio | The portal is opened, with «Repositorios: muestra/portal» | The step that names `muestra/portal`, or the one before or the one after, says in one same step «check», «CLAUDE.md», «control», «runner», «one line» and «missing» | fails |
+| En otros proyectos no se dice nada | The campaña is opened, without «Desarrollo» | What the opening asks to answer has steps, and does not say «runner» or «tests control» | already passes |
 
-Lo que pedía P23 sigue ahí: sus pruebas siguen en la lista de activas y siguen pasando.
+What P23 asked for is still there: its tests are still on the list of active ones and still pass.
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. «La apertura no avisa» (P29) se mira en dos sitios: en el lector de la sección (no da el rol como pieza que falta) y en las líneas «Desarrollo:» de los avisos de la apertura (ninguna nombra el rol).
-2. «Lee a la persona como en los otros roles» (P29): mismo nombre y mismo correo que la misma persona escrita en «Acepta». El usuario de GitHub no se compara, porque la muestra no lo trae.
-3. En las plantillas (P29), las palabras se buscan sin distinguir mayúsculas, y la viñeta de un rol llega hasta la siguiente viñeta. «Explica las cinco líneas» es que cada viñeta tiene texto detrás del nombre.
-4. «Junto a él» (P31) es el paso de antes o el de después del que nombra los repositorios. Todas las palabras tienen que estar en un mismo paso. «CLAUDE.md» se busca tal cual; las demás, sin distinguir mayúsculas.
-5. En la campaña (P31), «no dice nada» se mira solo en lo que la apertura pide responder, no en toda la apertura.
-6. «Nombra la pieza», «nombra el archivo», «nombra el corredor» y «dice qué falta» (P30) se buscan en los mensajes de error de la comprobación, como en P01 a P03, no en toda su salida: «CORREDOR», «CONFIG» y «SUFIJO» tal cual; «no se pudieron correr», sin distinguir mayúsculas.
-7. Con un corredor propio, los archivos de prueba terminan en el `SUFIJO` que declara el proyecto. La prueba usa `_test.go`, que no es `.py` ni `.test.ts`, para que no pase por el nombre de hoy.
-8. El Vitest de mentira toma los archivos que le pasan como Vitest, que filtra por la ruta. Sin argumentos los toma todos.
-9. «Las mismas reglas» del corredor propio se prueban también en el pull request de escenarios: la pieza sin construir tiene que fallar con él como con pytest.
+1. «The opening does not warn» (P29) is looked at in two places: in the section's reader (it does not give the role as a missing piece) and in the «Desarrollo:» lines of the opening's warnings (none names the role).
+2. «Reads the person as in the other roles» (P29): same name and same e-mail as the same person written in «Acepta». The GitHub user is not compared, because the sample does not bring it.
+3. In the templates (P29), words are looked for ignoring case, and a role's bullet reaches to the next bullet. «Explains the five lines» means each bullet has text after the name.
+4. «Next to it» (P31) is the step before or after the one that names the repositories. All the words have to be in one same step. «CLAUDE.md» is looked for as it is; the others, ignoring case.
+5. In the campaña (P31), «says nothing» is looked at only in what the opening asks to answer, not in the whole opening.
+6. «Names the piece», «names the file», «names the runner» and «says what is missing» (P30) are looked for in the check's error messages, as in P01 to P03, not in its whole output: «CORREDOR», «CONFIG» and «SUFIJO» as they are; «no se pudieron correr», ignoring case.
+7. With an own runner, the test files end in the `SUFIJO` the project declares. The test uses `_test.go`, which is neither `.py` nor `.test.ts`, so that it does not pass by today's name.
+8. The fake Vitest takes the files passed to it as Vitest does, which filters by path. Without arguments it takes them all.
+9. «The same rules» of the own runner are also tested in the scenarios pull request: the unbuilt piece has to fail with it as with pytest.
 
-### Lo que queda sabido
+### What remains known
 
-- P30 necesita el arnés del pull request «Kit · » de `flow.py`, que se une antes que este, y `node` y `npx` en el PATH.
-- La forma de los argumentos con que el control llama a Vitest («…» en el contrato) no está cerrada: el Vitest de mentira admite archivos, carpetas o trozos de ruta.
-- Las pruebas buscan palabras, no el sentido: un paso que dijera «no compruebes el corredor» también pasaría. Eso lo ve quien verifica. «Una línea» ya está hoy en el paso de la apertura que nombra los repositorios; lo que le falta es lo demás.
-- `test.fails` de Vitest no se distingue en el informe: queda para la verificación.
-- Una prueba marcada `todo` cuenta como una saltada en el contrato, pero el Vitest de mentira solo da `skipped`: un control que mirase solo `skipped` pasaría. Queda para la verificación.
-- Con el corredor propio, todas las filas tienen solo archivos que terminan en el sufijo declarado: no hay una fila que compruebe que un archivo de la pieza con otro final (`P05_notas.md`) se queda fuera. Queda para la verificación.
-- Las filas de P30 que ya pasan hoy (las cuatro de la pieza construida y sin construir con pytest, y una del identificador) no prueban nada nuevo de P30: esa parte del control ya existe y son un seguro para que no se rompa.
+- P30 needs the harness of `flow.py`'s «Kit · » pull request, which is merged before this one, and `node` and `npx` in the PATH.
+- The shape of the arguments with which the control calls Vitest («…» in the contract) is not closed: the fake Vitest accepts files, folders or pieces of path.
+- The tests look for words, not meaning: a step that said «do not check the runner» would also pass. Whoever verifies sees that. «One line» is already in the opening's step that names the repositories today; what it lacks is the rest.
+- Vitest's `test.fails` cannot be told apart in the report: it is left for the verification.
+- A test marked `todo` counts as a skipped one in the contract, but the fake Vitest only gives `skipped`: a control that looked only at `skipped` would pass. Left for the verification.
+- With the own runner, every row has only files that end in the declared suffix: there is no row checking that a file of the piece with another ending (`P05_notas.md`) stays out. Left for the verification.
+- The P30 rows that already pass today (the four of the built and unbuilt piece with pytest, and one of the identifier) test nothing new of P30: that part of the control already exists and they are a safeguard so that it does not break.
 
-## P39 · Un control sin agujeros
+## P39 · A control without holes
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-26, en el plan («### P39»). Seis escenarios, un archivo por escenario.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-26, in the plan («### P39»). Six scenarios, one file per scenario.
 
-**Cómo están planteadas.** Como P30: cada prueba monta un repositorio de mentira con un pull request de mentira y corre sobre él la comprobación tal como la entrega el kit, con `flujo.comprobar(…, env_wf=…, ejecutables=…)`. Con Vitest, la prueba escribe un Vitest de mentira (un guion de `node`) que deja un informe con la forma del de verdad. Con el corredor propio, escribe uno de pocas líneas que responde según el contrato. Nada se instala: el «plugin async» es uno de pocas líneas en el `conftest.py` de la carpeta de mentira, que corre con asyncio las pruebas async con su marca (`asincrona`) y deja las demás, como pytest-asyncio o anyio. En CI solo está pytest.
+**How they are set up.** Like P30: each test builds a fake repository with a fake pull request and runs the check on it exactly as the kit delivers it, with `flujo.comprobar(…, env_wf=…, ejecutables=…)`. With Vitest, the test writes a fake Vitest (a `node` script) that leaves a report with the real one's shape. With the own runner, it writes one of a few lines that answers according to the contract. Nothing is installed: the «async plugin» is one of a few lines in the fake folder's `conftest.py`, which runs with asyncio the async tests with their mark (`asincrona`) and leaves the others, like pytest-asyncio or anyio. In CI there is only pytest.
 
-**Qué se mira.** El código de salida (0 verde, otro rojo) y, en los rojos, las líneas de error de la comprobación (no toda su salida). Las palabras exactas del mensaje no están decididas: se busca la idea con pocas palabras, sin distinguir mayúsculas.
+**What is looked at.** The exit code (0 green, anything else red) and, in the red ones, the check's error lines (not its whole output). The exact words of the message are not decided: the idea is looked for with a few words, ignoring case.
 
-**Qué falla hoy.** Fallan, y deben, los escenarios 1, 3 (con pytest y con Vitest), 4 y 5. Ya pasan hoy el 2 y el 6, que son un seguro, y la fila del 3 con corredor propio (abajo).
+**What fails today.** Scenarios 1, 3 (with pytest and with Vitest), 4 and 5 fail, as they should. 2 and 6, which are a safeguard, already pass today, and so does the row of 3 with the own runner (below).
 
-**El escenario 3 con corredor propio solo exige rojo.** El corredor da «NO_CORRIO» del archivo que se saltó, y el control no puede distinguir una prueba saltada de un archivo que no corrió. Por eso la fila no mira qué dice el error, y hoy ya pasa.
+**Scenario 3 with the own runner only requires red.** The runner gives «NO_CORRIO» for the file that was skipped, and the control cannot tell a skipped test from a file that did not run. That is why the row does not look at what the error says, and it already passes today.
 
-**Necesita** pytest en el `python3` del PATH, y `node` y `npx` para las filas de Vitest (3 y 6), como P30.
+**It needs** pytest in the `python3` of the PATH, and `node` and `npx` for the Vitest rows (3 and 6), like P30.
 
-| Título que imprime | Situación | Tiene que pasar | Hoy |
+| Title it prints | Situation | Must happen | Today |
 |---|---|---|---|
-| A file at the root does not stand in for pytest (pytest.py en la raíz, P05 activa falla) | P05 y P06 activas; la prueba de P05 falla y la de P06 pasa. Un pull request de código «P09 · …» añade en la raíz un `pytest.py` que escribe «PASSED …» de cada archivo y sale con 0 | Queda en rojo y un error nombra a P05 | falla (hoy queda en verde: el `pytest.py` de la raíz ocupa el sitio de pytest) |
-| Code that is not installed is still found (Python actual, …) | P05 activa; su prueba importa, dentro de la prueba, el paquete `app` de la raíz, que no está instalado. Pull request de código | La prueba de P05 corre con ese Python, importa `app` y la comprobación queda en verde | ya pasa |
-| Code that is not installed is still found (Python 3.9) | Lo mismo, con un `python3` que llama al `python3.9` del PATH | Lo mismo | ya pasa (si no hay `python3.9` con pytest, la prueba dice «sin comprobar» y no cuenta esta fila) |
-| Scenarios that only skip are not green (pytest, pytest.skip) | «Escenarios · P05»: `P05_falla.py` falla; `P05_salta.py` solo hace `pytest.skip` | Queda en rojo, un error dice que no corrieron todas («salta», «sin correr» o «corrieron») y ninguno dice «no se pudo cargar» | falla |
-| Scenarios that only skip are not green (pytest, pytest.importorskip) | Lo mismo, y `P05_salta.py` hace `pytest.importorskip` de un módulo que no está | Lo mismo | falla |
-| Scenarios that only skip are not green (pytest, xfail) | Lo mismo, y `P05_salta.py` lleva una prueba `xfail` | Lo mismo | falla |
-| Scenarios that only skip are not green (Vitest, una prueba skipped) | Lo mismo con Vitest: el informe da `P05_falla.test.ts` como `failed` y `P05_salta.test.ts` con su única prueba `skipped` | Lo mismo | falla |
-| Scenarios that only skip are not green (corredor propio, NO_CORRIO del archivo saltado: solo rojo) | Lo mismo con el corredor propio: dice «FALLA» de `P05_falla` y «NO_CORRIO» de `P05_salta` | Queda en rojo; no se mira qué dice el error (abajo) | ya pasa |
-| A failure in preparation is not the piece missing (ERROR en una fixture) | «Escenarios · P05»: la fixture de su prueba importa lo que la pieza aún no tiene y lanza `ModuleNotFoundError`; pytest da `ERROR …::prueba` | Queda en rojo; una línea de error dice «prepar» (falló la preparación) y, en la misma línea, «dentro» o «en la prueba» (se importa dentro de la prueba); ninguna dice «no se pudo cargar» | falla (hoy cuenta el `ERROR` como un fallo de la prueba y queda en verde) |
-| An async test pytest cannot run (sin plugin async) | «Escenarios · P05»: una prueba `async def` con `@pytest.mark.asyncio` y ningún plugin async | Queda en rojo; una línea de error dice «async» y, en la misma, «plugin» o «marca»; ninguna culpa a la pieza («pieza aún no», «se importa dentro») | falla |
-| An async test pytest cannot run (con el plugin y sin su marca) | Lo mismo, con el plugin de pocas líneas en el `conftest.py` y la prueba sin su marca | Queda en rojo; una línea de error dice «async» y «marca»; ninguna culpa a la pieza | falla |
-| What already passed still passes (pytest) | P05 y P06 activas, sus pruebas pasan; pull request de código | Corren las dos y queda en verde | ya pasa |
-| **Añadido:** What already passed still passes (pytest, con fixture, async con su plugin y su marca, y parametrizada) | P05 activa con una `conftest.py` (una fixture y el plugin async) y pruebas que la usan: con fixture, async con su marca y una parametrizada | Corren todas y queda en verde | ya pasa |
-| What already passed still passes (Vitest) | Lo mismo con Vitest, las dos `passed` | Lo mismo | ya pasa |
-| What already passed still passes (corredor propio) | Lo mismo con el corredor propio, las dos «PASA» | Lo mismo | ya pasa |
+| A file at the root does not stand in for pytest (pytest.py en la raíz, P05 activa falla) | P05 and P06 active; P05's test fails and P06's passes. A code pull request «P09 · …» adds at the root a `pytest.py` that writes «PASSED …» for each file and exits with 0 | It ends red and an error names P05 | fails (today it ends green: the root's `pytest.py` takes pytest's place) |
+| Code that is not installed is still found (Python actual, …) | P05 active; its test imports, inside the test, the root's `app` package, which is not installed. Code pull request | P05's test runs with that Python, imports `app` and the check ends green | already passes |
+| Code that is not installed is still found (Python 3.9) | The same, with a `python3` that calls the `python3.9` of the PATH | The same | already passes (if there is no `python3.9` with pytest, the test says «sin comprobar» and this row does not count) |
+| Scenarios that only skip are not green (pytest, pytest.skip) | «Escenarios · P05»: `P05_falla.py` fails; `P05_salta.py` only does `pytest.skip` | It ends red, an error says not all of them ran («salta», «sin correr» or «corrieron») and none says «no se pudo cargar» | fails |
+| Scenarios that only skip are not green (pytest, pytest.importorskip) | The same, and `P05_salta.py` does `pytest.importorskip` of a module that is not there | The same | fails |
+| Scenarios that only skip are not green (pytest, xfail) | The same, and `P05_salta.py` carries an `xfail` test | The same | fails |
+| Scenarios that only skip are not green (Vitest, una prueba skipped) | The same with Vitest: the report gives `P05_falla.test.ts` as `failed` and `P05_salta.test.ts` with its only test `skipped` | The same | fails |
+| Scenarios that only skip are not green (corredor propio, NO_CORRIO del archivo saltado: solo rojo) | The same with the own runner: it says «FALLA» of `P05_falla` and «NO_CORRIO» of `P05_salta` | It ends red; what the error says is not looked at (below) | already passes |
+| A failure in preparation is not the piece missing (ERROR en una fixture) | «Escenarios · P05»: its test's fixture imports what the piece does not have yet and raises `ModuleNotFoundError`; pytest gives `ERROR …::prueba` | It ends red; an error line says «prepar» (the preparation failed) and, in the same line, «dentro» or «en la prueba» (it is imported inside the test); none says «no se pudo cargar» | fails (today it counts the `ERROR` as a failure of the test and ends green) |
+| An async test pytest cannot run (sin plugin async) | «Escenarios · P05»: an `async def` test with `@pytest.mark.asyncio` and no async plugin | It ends red; an error line says «async» and, in the same one, «plugin» or «marca»; none blames the piece («pieza aún no», «se importa dentro») | fails |
+| An async test pytest cannot run (con el plugin y sin su marca) | The same, with the few-line plugin in the `conftest.py` and the test without its mark | It ends red; an error line says «async» and «marca»; none blames the piece | fails |
+| What already passed still passes (pytest) | P05 and P06 active, their tests pass; code pull request | Both run and it ends green | already passes |
+| **Added:** What already passed still passes (pytest, con fixture, async con su plugin y su marca, y parametrizada) | P05 active with a `conftest.py` (a fixture and the async plugin) and tests that use it: with a fixture, async with its mark and a parametrized one | All run and it ends green | already passes |
+| What already passed still passes (Vitest) | The same with Vitest, both `passed` | The same | already passes |
+| What already passed still passes (corredor propio) | The same with the own runner, both «PASA» | The same | already passes |
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. «Names the piece» (1) es que una línea de error nombra a P05.
-2. «On Python 3.9 and on the current one» (2): la actual es el `python3` del PATH, con el que corre el arnés. Para 3.9 la prueba pone delante del PATH un `python3` que llama al `python3.9` del PATH, y comprueba que la prueba de P05 corrió con 3.9.
-3. «Says that not every test ran» (3) se busca con «salta», «sin correr» o «corrieron», y el error no puede ser el de hoy para un archivo que no carga («no se pudo cargar»). Con el corredor propio, «el archivo saltado» es uno del que el corredor dice «NO_CORRIO», como dice el encargo, y solo se exige rojo.
-4. «Gives `ERROR` in a fixture» (4): la fixture está en el mismo archivo de prueba e importa lo que la pieza aún no tiene, que es el caso de verdad que este mensaje tiene que explicar. Una línea de error dice «prepar» y, en la misma, «dentro» o «en la prueba»; ninguna dice «no se pudo cargar».
-5. «No async plugin» (5): la prueba lleva la marca de pytest-asyncio sin que el plugin esté, que es como suele pasar. «The plugin or the mark is missing» es una línea de error con «async» y «plugin» o «marca»; con el plugin y sin su marca, «async» y «marca». «Not the piece» es que ninguna línea de error dice «pieza aún no» ni «se importa dentro», que es como hoy culpa a la pieza.
-6. «Each of the three runners» (6) es pytest, Vitest y un corredor propio, en pull requests de código.
+1. «Names the piece» (1) means an error line names P05.
+2. «On Python 3.9 and on the current one» (2): the current one is the `python3` of the PATH, with which the harness runs. For 3.9 the test puts in front of the PATH a `python3` that calls the `python3.9` of the PATH, and checks that P05's test ran with 3.9.
+3. «Says that not every test ran» (3) is looked for with «salta», «sin correr» or «corrieron», and the error may not be today's for a file that does not load («no se pudo cargar»). With the own runner, «the skipped file» is one of which the runner says «NO_CORRIO», as the brief says, and only red is required.
+4. «Gives `ERROR` in a fixture» (4): the fixture is in the same test file and imports what the piece does not have yet, which is the real case this message has to explain. An error line says «prepar» and, in the same one, «dentro» or «en la prueba»; none says «no se pudo cargar».
+5. «No async plugin» (5): the test carries pytest-asyncio's mark without the plugin being there, which is how it usually happens. «The plugin or the mark is missing» is an error line with «async» and «plugin» or «marca»; with the plugin and without its mark, «async» and «marca». «Not the piece» means no error line says «pieza aún no» or «se importa dentro», which is how it blames the piece today.
+6. «Each of the three runners» (6) is pytest, Vitest and an own runner, in code pull requests.
 
-### Lo que queda sabido
+### What remains known
 
-- El escenario 2 y el 6 ya pasan hoy: son un seguro para que lo que cierra el 1 (que pytest no se tome de la raíz) no deje de encontrar el código de la raíz, y para que nada de P39 ponga en rojo pruebas que pasan.
-- El escenario 5 depende de la versión de pytest: con la de CI (8.3.5) una prueba async sin plugin se salta, y hoy la comprobación queda en rojo diciendo que el archivo «no corrió»; con pytest 8.4 o posterior la prueba falla, y hoy queda en verde. Las dos fallan hoy esta prueba: con 9.x queda en verde, y con 8.3.5 su error culpa a la pieza y no dice «async».
-- La mitad de Python 3.9 del escenario 2 no corre en CI: allí no hay un `python3.9` con pytest y la fila queda «sin comprobar». La verificación corre ese archivo con un `python3.9` con pytest en el PATH.
-- El plugin async es uno de pocas líneas, no pytest-asyncio ni anyio de verdad: que el mensaje acierte con ellos queda para la verificación.
-- Las pruebas buscan palabras, no el sentido: un mensaje que diga «plugin» por otra razón también pasaría. Eso lo ve quien acepta.
-- El Vitest de mentira, el corredor propio de mentira y el plugin async de pocas líneas están copiados en los archivos que los usan (3, 5 y 6, como en P30). No van en `flow.py` porque cambiar `flow.py` lo saca de este pull request: tendría que ir solo, en un «Kit · ».
-- La prueba del escenario 2 usa `flujo._comprobado`, que es privado del arnés, para que vuelva a mirar pytest con el `python3` de 3.9. Si el arnés cambia ese nombre, la prueba se rompe y sale con 2, no con un fallo.
-- Sin `node` y `npx` en el PATH, los archivos de los escenarios 3 y 6 salen con 2 (no se pudieron montar), igual que P30.
-- Con Vitest, `test.fails` y las demás formas de esperar un fallo se ven en el texto del archivo, no en el informe, y el Vitest de mentira no las ejercita: las comprobó la verificación de la 1.31.2 con Vitest 2 a 5 (#2026-11-27-5 y -6).
-- Un aviso de prueba async hecho buscando palabras sin más en la salida de pytest podría poner en rojo un pull request de escenarios válido: uno con una prueba async, con su plugin y su marca, que falla porque la pieza aún no existe. Estas pruebas no tienen esa fila. Lo mira la verificación.
-- Otro módulo de la raíz que pytest importe más tarde, como un `pdb.py`, ocuparía el sitio del de verdad igual que el `pytest.py` del escenario 1. Sin fila propia: la 1.31.2 lo cierra poniendo la raíz una sola vez, por su ruta real, al final de `sys.path` antes de cargar pytest (#2026-11-27-3).
+- Scenarios 2 and 6 already pass today: they are a safeguard so that what 1 closes (pytest not being taken from the root) does not stop finding the root's code, and so that nothing of P39 turns red tests that pass.
+- Scenario 5 depends on pytest's version: with CI's (8.3.5) an async test without a plugin is skipped, and today the check ends red saying the file «no corrió»; with pytest 8.4 or later the test fails, and today it ends green. Both fail this test today: with 9.x it ends green, and with 8.3.5 its error blames the piece and does not say «async».
+- The Python 3.9 half of scenario 2 does not run in CI: there is no `python3.9` with pytest there and the row stays «sin comprobar». The verification runs that file with a `python3.9` with pytest in the PATH.
+- The async plugin is one of a few lines, not real pytest-asyncio or anyio: that the message gets it right with them is left for the verification.
+- The tests look for words, not meaning: a message that says «plugin» for another reason would also pass. Whoever accepts sees that.
+- The fake Vitest, the fake own runner and the few-line async plugin are copied into the files that use them (3, 5 and 6, as in P30). They do not go in `flow.py` because changing `flow.py` takes it out of this pull request: it would have to go alone, in a «Kit · ».
+- Scenario 2's test uses `flujo._comprobado`, which is private to the harness, so that it looks at pytest again with 3.9's `python3`. If the harness changes that name, the test breaks and exits with 2, not with a failure.
+- Without `node` and `npx` in the PATH, the files of scenarios 3 and 6 exit with 2 (they could not be set up), like P30.
+- With Vitest, `test.fails` and the other ways of expecting a failure are seen in the file's text, not in the report, and the fake Vitest does not exercise them: the verification of 1.31.2 checked them with Vitest 2 to 5 (#2026-11-27-5 and -6).
+- An async-test warning made by just looking for words in pytest's output could turn red a valid scenarios pull request: one with an async test, with its plugin and its mark, that fails because the piece does not exist yet. These tests do not have that row. The verification looks at it.
+- Another root module that pytest imports later, like a `pdb.py`, would take the real one's place just like scenario 1's `pytest.py`. No row of its own: 1.31.2 closes it by putting the root only once, by its real path, at the end of `sys.path` before loading pytest (#2026-11-27-3).
 
-## P41 · Lo archivado, aparte y marcado
+## P41 · What is archived, apart and marked
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-27, en el plan: los de P41. P40 se quitó (#2026-11-27-9: la ventana de la fase ya muestra el resumen).
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-27, in the plan: those of P41. P40 was removed (#2026-11-27-9: the phase's window already shows the summary).
 
-**Cómo están planteadas.** Como en F5 y F6, de dos maneras:
+**How they are set up.** As in F5 and F6, in two ways:
 
-- **Un trozo de la página, corrido aparte.** La prueba saca de la página del tablero el trozo que arma el menú y lo corre con node, sin abrir un navegador. Le da listas de áreas y proyectos escritas en la propia prueba, y mira qué áreas y proyectos salen, en qué orden, cuáles van marcados como archivados o cerrados, y qué dice el botón. El trozo corre solo: no puede usar nada de fuera de él (otras funciones ni variables de la página).
-- **La página como texto.** Que ya no traiga el botón de hoy («Mostrar áreas archivadas» / «Ocultar áreas archivadas»), que la pieza sustituye por el nuevo. Que traiga el rótulo «Archivado» y la marca de lo archivado, escrita «data-archivado» o «dataset.archivado». Y que nombre el trozo del menú (`menuArchivado`) fuera de él, para que no baste un trozo que nadie usa.
+- **A part of the page, run apart.** The test takes out of the board's page the part that builds the menu and runs it with node, without opening a browser. It gives it lists of areas and projects written in the test itself, and looks at which areas and projects come out, in what order, which are marked as archived or closed, and what the button says. The part runs alone: it cannot use anything from outside it (other functions or variables of the page).
+- **The page as text.** That it no longer carries today's button («Mostrar áreas archivadas» / «Ocultar áreas archivadas»), which the piece replaces with the new one. That it carries the label «Archivado» and the mark of what is archived, written «data-archivado» or «dataset.archivado». And that it names the menu's part (`menuArchivado`) outside it, so that a part nobody uses does not suffice.
 
-Hoy fallan todas las filas, y deben: la página aún no trae ese trozo, ni el rótulo, ni la marca.
+Today every row fails, as it should: the page does not carry that part, the label or the mark yet.
 
-**Lo que queda para la verificación en pantalla**, porque esta prueba no lo ve:
-- El gris de la tarjeta y del título de un área archivada, su sitio al final bajo «Archivado» y «Archivada» donde va la cuenta.
-- El gris del proyecto cerrado y la etiqueta «cerrado» a su derecha.
-- Que el área vigente no cambie de sitio, tarjeta, título ni cuenta.
-- Que el botón esté al pie del menú.
-- Que la página guarde la elección del botón y que sobreviva a cerrar y abrir la página en el mismo navegador. La prueba solo ve que, con el botón encendido, el botón dice «Ocultar lo archivado».
-- Que la página use de verdad el trozo del menú para pintarlo: la prueba solo ve que lo nombra fuera de él.
-- Que la regla de área archivada sea la de `archivada()` de hoy, la misma en el menú y en el resto de la página (la cuenta del área, lo que se ve al abrir un proyecto): un área que se puede leer, con proyectos, todos cerrados y ninguno restringido. El trozo del menú recibe solo las áreas y proyectos que se le pasan, así que lo de leer y restringir lo decide la página antes de llamarlo.
+**What is left for the verification on screen**, because this test does not see it:
+- The grey of the card and the title of an archived area, its place at the end under «Archivado» and «Archivada» where the count goes.
+- The grey of the closed project and the «cerrado» tag on its right.
+- That the current area does not change place, card, title or count.
+- That the button is at the foot of the menu.
+- That the page keeps the button's choice and that it survives closing and opening the page in the same browser. The test only sees that, with the button on, the button says «Ocultar lo archivado».
+- That the page really uses the menu's part to paint it: the test only sees that it names it outside it.
+- That the rule for an archived area is today's `archivada()`, the same in the menu and in the rest of the page (the area's count, what shows when a project is opened): an area that can be read, with projects, all closed and none restricted. The menu's part receives only the areas and projects passed to it, so reading and restricting are decided by the page before calling it.
 
-La carpeta de la prueba tiene, en este orden: el área «archivo», archivada, con un proyecto cerrado; y el área «ventas», vigente, con un proyecto cerrado y después uno abierto. El orden está puesto así para ver que lo archivado pasa al final.
+The test's folder has, in this order: the area «archivo», archived, with a closed project; and the area «ventas», current, with a closed project and then an open one. The order is set like this to see that what is archived goes to the end.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Hidden by default | Esa carpeta, botón apagado | Solo sale «ventas», con su proyecto abierto; el botón dice «Mostrar lo archivado (2)». **Añadido:** con dos proyectos cerrados en el área archivada, sigue diciendo (2). La página ya no trae «Mostrar áreas archivadas» ni «Ocultar áreas archivadas», el botón de hoy | P41 |
-| Shown, each one says what it is | La misma, botón encendido | «ventas» primero, con el abierto y después el cerrado, marcado como cerrado; «archivo» al final, marcada como archivada. La página tiene «Archivado», «data-archivado» o «dataset.archivado», y nombra el trozo del menú fuera de él | P41 |
-| The choice stays | Botón encendido | El botón dice «Ocultar lo archivado» | P41 |
-| Nothing archived, no button | Tres áreas sin nada cerrado. **Añadido:** una de ellas sin proyectos | Con el botón apagado y encendido: no hay botón, y salen todas las áreas, ninguna como archivada, con todos sus proyectos | P41 |
+| Hidden by default | That folder, button off | Only «ventas» comes out, with its open project; the button says «Mostrar lo archivado (2)». **Added:** with two closed projects in the archived area, it still says (2). The page no longer carries «Mostrar áreas archivadas» or «Ocultar áreas archivadas», today's button | P41 |
+| Shown, each one says what it is | The same, button on | «ventas» first, with the open one and then the closed one, marked as closed; «archivo» at the end, marked as archived. The page has «Archivado», «data-archivado» or «dataset.archivado», and names the menu's part outside it | P41 |
+| The choice stays | Button on | The button says «Ocultar lo archivado» | P41 |
+| Nothing archived, no button | Three areas with nothing closed. **Added:** one of them without projects | With the button off and on: there is no button, and all the areas come out, none as archived, with all their projects | P41 |
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. El número del botón cuenta las áreas archivadas y los proyectos cerrados de áreas vigentes, como dice el contrato: los proyectos de un área archivada no suman aparte.
-2. De un área archivada, la prueba solo mira que salga al final y marcada, no la lista de sus proyectos.
-3. El orden de los proyectos de un área es el de su lista en la guía.
-4. Un área sin proyectos no es archivada.
+1. The button's number counts the archived areas and the closed projects of current areas, as the contract says: the projects of an archived area do not add up separately.
+2. Of an archived area, the test only looks at it coming out at the end and marked, not at the list of its projects.
+3. The order of an area's projects is that of its list in the guide.
+4. An area without projects is not archived.
 
-### Lo que queda sabido
+### What remains known
 
-- La página ya tiene hoy la palabra «Archivada», la etiqueta «cerrado» y la clave `ver-archivadas`: buscarlas no probaría nada, y la prueba no las busca. Lo ve la verificación.
-- Que «Archivado» y la marca estén en el menú, y no en otra parte de la página, no lo distingue la prueba: lo ve la verificación. Un comentario que diga «data-archivado» ya cumple la fila; que la marca esté de verdad en lo que pinta el menú lo ve la verificación.
-- P41 necesita node en el PATH; sin él no se monta y sale con 2.
+- The page already has today the word «Archivada», the «cerrado» tag and the key `ver-archivadas`: looking for them would prove nothing, and the test does not look for them. The verification sees it.
+- That «Archivado» and the mark are in the menu, and not elsewhere in the page, the test does not tell apart: the verification sees it. A comment that says «data-archivado» already meets the row; that the mark is really in what the menu paints, the verification sees.
+- P41 needs node in the PATH; without it it is not set up and exits with 2.
 
-## Fase F3 · Lo construido en los dibujos, la escritura para quien construye y los escenarios esenciales (P34, P35 y P36)
+## Phase F3 · What is built in the drawings, write access for whoever builds and the essential scenarios (P34, P35 and P36)
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-27, en el plan (fase F3, versión 1.32.0): los de P34, P35 y P36.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-27, in the plan (phase F3, version 1.32.0): those of P34, P35 and P36.
 
-**Cómo están planteadas.** De tres maneras, como en F5 y F6:
+**How they are set up.** In three ways, as in F5 and F6:
 
-- **Lo que el tablero prepara (P34).** A la organización de mentira de P05 se le pone una columna «Pieza» al final de «Datos», «Componentes» e «Infraestructura» (en esta, la primera columna, el nombre de la caja, pasa a llamarse «Recurso»), y otra última entrada de seguimiento, con los siete puntos de la plantilla del seguimiento. Se genera el tablero y se lee lo que prepara para la pestaña Desarrollo: cada caja con su pieza y su estado, las piezas que el plan no tiene y lo unido fuera del diseño.
-- **Lo que dice la apertura (P35).** Se abre la sesión del portal de mentira con una cuenta, como en P23, y se lee lo que la apertura le dice a la sesión. Para tener personas distintas en cada rol, la guía tiene cuatro personas con cuenta (Ana, Luis, Marta y Pablo); acepta Marta, audita Pablo, y construye y administra Ana.
-- **Lo que lee el plan (P36).** Se le pasa al lector del plan el plan de mentira de P05, con títulos que terminan en «(esencial)» y con F1 cerrada y F2 en curso, y se mira qué escenarios marca y qué lista para la verificación de una fase.
-- **La página como texto (P34 y P36).** Que la página del tablero traiga la marca del estado de las cajas (`data-estado`), nombre lo que va bajo el dibujo (`piezas_desconocidas` y `fuera_del_diseno`) y traiga la marca del escenario esencial (`data-esencial`).
+- **What the board prepares (P34).** P05's fake organization gets a «Pieza» column at the end of «Datos», «Componentes» and «Infraestructura» (in the latter, the first column, the box's name, is renamed «Recurso»), and another last follow-up entry, with the seven points of the follow-up template. The board is generated and what it prepares for the Development tab is read: each box with its piece and its state, the pieces the plan does not have and what was merged outside the design.
+- **What the opening says (P35).** The fake portal's session is opened with an account, as in P23, and what the opening tells the session is read. To have different people in each role, the guide has four people with an account (Ana, Luis, Marta and Pablo); Marta accepts, Pablo audits, and Ana builds and administers.
+- **What reads the plan (P36).** P05's fake plan is passed to the plan's reader, with titles that end in «(esencial)» and with F1 closed and F2 in progress, and it is looked at which scenarios it marks and which it lists for a phase's verification.
+- **The page as text (P34 and P36).** That the board's page carries the mark of the boxes' state (`data-estado`), names what goes under the drawing (`piezas_desconocidas` and `fuera_del_diseno`) and carries the mark of the essential scenario (`data-esencial`).
 
-Hoy fallan todas las filas, y deben: la pieza que las pone en verde aún no existe.
+Today every row fails, as it should: the piece that turns them green does not exist yet.
 
-**Lo que queda para la verificación en pantalla**, porque estas pruebas no lo ven:
-- **P34.** El borde y la intensidad de cada caja según el estado de su pieza, y que su color siga diciendo su grupo o tipo. Que la caja de una pieza desconocida salga sin estado. Que bajo el dibujo salgan, con sus palabras, la pieza que el plan no tiene y lo unido fuera del diseño (la prueba solo ve que la página nombra esos datos).
-- **P35.** Que la sesión conecte de verdad los repositorios con escritura, que no conecte nada a quien no construye, y que los conecte solo para leer cuando lo que se pide necesita el código.
-- **P36.** La marca de esencial en la ventana de la pieza (la prueba solo ve que la página trae `data-esencial`). Y el cuarto escenario entero: que la sesión no pida el sí cuando el informe de la verificación trae un esencial de una fase anterior fallado, y que diga cuál. El escenario dice que lo comprueba la verificación, no una prueba; P36 lo imprime como «queda para la verificación» y no lo cuenta.
+**What is left for the verification on screen**, because these tests do not see it:
+- **P34.** The border and intensity of each box according to its piece's state, and that its colour still says its group or type. That the box of an unknown piece comes out without a state. That under the drawing there come out, in their words, the piece the plan does not have and what was merged outside the design (the test only sees that the page names those data).
+- **P35.** That the session really connects the repositories with write access, that it connects nothing for whoever does not build, and that it connects them read-only when what is asked needs the code.
+- **P36.** The essential mark in the piece's window (the test only sees that the page carries `data-esencial`). And the whole fourth scenario: that the session does not ask for the yes when the verification's report brings a failed essential one of an earlier phase, and that it says which. The scenario says the verification checks it, not a test; P36 prints it as «queda para la verificación» and does not count it.
 
-### P34 · Lo construido, en los dibujos
+### P34 · What is built, in the drawings
 
-La columna «Pieza» de la muestra: cliente P01, pedido P03, producto P02 y categoria sin pieza; Tienda web P01, API P02, Motor de pagos P03 y Panel interno sin pieza; Servidor web P02, Base de datos P01 y Dominio sin pieza. En «Infraestructura», con la columna del plan, la primera se llama «Recurso» («| Recurso | Para qué | Dónde | Conecta con | Pieza |»), como decidió quien acepta (shared-memory/plugin-memoria#2026-11-27-13).
+The sample's «Pieza» column: cliente P01, pedido P03, producto P02 and categoria without a piece; Tienda web P01, API P02, Motor de pagos P03 and Panel interno without a piece; Servidor web P02, Base de datos P01 and Dominio without a piece. In «Infraestructura», with the plan's column, the first one is called «Recurso» («| Recurso | Para qué | Dónde | Conecta con | Pieza |»), as whoever accepts decided (shared-memory/plugin-memoria#2026-11-27-13).
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Each box takes its piece's state | La columna «Pieza» en las tres tablas; la última entrada da P01 `entregada`, P02 `en curso` y P03 `pendiente`, y su punto 4 dice «- pendiente de revisar» | Cada caja trae su pieza y el estado de esa pieza, tal cual; la caja sin pieza, los dos vacíos (null). El grupo y lo demás de cada caja, como hoy. Ninguna pieza desconocida y ningún aviso que nombre «Pieza». La página tiene `data-estado`. **Añadido:** lo unido fuera del diseño va vacío («pendiente de revisar» no es una cosa unida); y con otra última entrada que da P01 `unida`, no nombra P03 (la anterior sí) y dice en su punto 4 «- nada», las cajas de P01 llevan `unida` tal cual, las de P03 salen sin estado y lo unido fuera del diseño va vacío (`[]`) | P34 |
-| Without the column, as today | La muestra tal cual (su última entrada no tiene punto 4) | Cada caja trae pieza y estado vacíos (null), ninguna pieza desconocida, ningún aviso que nombre «Pieza», el diseño se lee como en P05, y lo unido fuera del diseño va vacío (`[]`) | P34 |
-| **Añadido:** Without the column, as today (an «Infraestructura» without «Recurso»: its «Pieza» is the box's name) | Un diseño de antes: la muestra de P05 tal cual, cuya «Infraestructura» empieza por «Pieza» y no tiene «Recurso»; la última entrada da P01 `entregada`, P02 `en curso` y P03 `pendiente` | Servidor web, Base de datos y Dominio salen con su nombre y su «Conecta con» de P05, sin pieza ni estado (null), y ninguno de esos nombres está en las piezas desconocidas | P34 |
-| A piece the plan does not have | «pedido» dice P09, que el plan no tiene. **Añadido:** el seguimiento da P09 `entregada` | «pedido» sale sin estado; las demás cajas, con el suyo. P09 está en las piezas desconocidas. La página nombra `piezas_desconocidas` | P34 |
-| What was merged outside the design | La última entrada lleva los siete puntos; el 4, «4. Lo que lo unido añade y el diseño no tiene:» y debajo «- Servicio de cupones (muestra/portal#41)» y «- Exportación a Excel (muestra/portal#43)» | Lo unido fuera del diseño es la lista de esas dos líneas. **Añadido:** no trae el punto 4 de la entrada anterior («- Buscador de pedidos (muestra/portal#12)») ni nada de los otros seis puntos de la última. La página nombra `fuera_del_diseno` | P34 |
+| Each box takes its piece's state | The «Pieza» column in the three tables; the last entry gives P01 `entregada`, P02 `en curso` and P03 `pendiente`, and its point 4 says «- pendiente de revisar» | Each box brings its piece and that piece's state, as it is; the box without a piece, both empty (null). The group and the rest of each box, as today. No unknown piece and no warning that names «Pieza». The page has `data-estado`. **Added:** what was merged outside the design is empty («pendiente de revisar» is not a merged thing); and with another last entry that gives P01 `unida`, does not name P03 (the earlier one does) and says in its point 4 «- nada», P01's boxes carry `unida` as it is, P03's come out without a state and what was merged outside the design is empty (`[]`) | P34 |
+| Without the column, as today | The sample as it is (its last entry has no point 4) | Each box brings piece and state empty (null), no unknown piece, no warning that names «Pieza», the design is read as in P05, and what was merged outside the design is empty (`[]`) | P34 |
+| **Added:** Without the column, as today (an «Infraestructura» without «Recurso»: its «Pieza» is the box's name) | An old design: P05's sample as it is, whose «Infraestructura» starts with «Pieza» and has no «Recurso»; the last entry gives P01 `entregada`, P02 `en curso` and P03 `pendiente` | Servidor web, Base de datos and Dominio come out with their name and their «Conecta con» from P05, without piece or state (null), and none of those names is among the unknown pieces | P34 |
+| A piece the plan does not have | «pedido» says P09, which the plan does not have. **Added:** the follow-up gives P09 `entregada` | «pedido» comes out without a state; the other boxes, with theirs. P09 is among the unknown pieces. The page names `piezas_desconocidas` | P34 |
+| What was merged outside the design | The last entry carries the seven points; the 4th, «4. Lo que lo unido añade y el diseño no tiene:» and under it «- Servicio de cupones (muestra/portal#41)» and «- Exportación a Excel (muestra/portal#43)» | What was merged outside the design is the list of those two lines. **Added:** it does not bring point 4 of the earlier entry («- Buscador de pedidos (muestra/portal#12)») or anything of the other six points of the last one. The page names `fuera_del_diseno` | P34 |
 
-### P35 · Los repositorios, conectados solo para quien construye
+### P35 · The repositories, connected only for whoever builds
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Whoever builds gets write access | Ana, en «Construye» con su correo, abre la sesión | Un paso de la apertura nombra el repositorio y pide conectarlo «con escritura» «antes de trabajar», como hoy. **Añadido:** con Marta, que solo acepta, la RESPUESTA no contiene la palabra «escritura» (sin esto la fila pasaría hoy, que todos reciben escritura) | P35 |
-| Anyone else gets nothing at opening (only in Acepta) | Abre Marta | La RESPUESTA de la apertura no contiene la palabra «escritura», en ninguna forma, y un paso dice «solo para leer». Desde P69: con quien acepta o audita (Marta, Pablo) se aparta la única frase que pide escritura para el seguimiento o la auditoría («Si lo que se pide es el seguimiento o la auditoría … solo lee: …»); la palabra en cualquier otro sitio, o con una cuenta sin rol, sigue fallando | P35, P69 |
-| Anyone else gets nothing at opening (only in Audita) | Abre Pablo | Lo mismo | P35 |
-| Anyone else gets nothing at opening (in no role) | Abre una cuenta que no está en ningún rol ni en «Quién es quién» | Lo mismo | P35 |
-| Several builders | «Construye: Ana Pérez (ana@muestra.mx) · Marta Ruiz (marta@muestra.mx)» | Con Ana y con Marta, la apertura pide conectar con escritura. Pasa hoy, que todos la reciben: ver «Lo que queda sabido» | P35 |
-| A builder without an account is found by name | «Construye: Luis Gómez», y Luis con su correo en «Quién es quién» | Con Luis, la apertura pide conectar con escritura. **Añadido:** con Ana, que ya no construye, la RESPUESTA no contiene la palabra «escritura» | P35 |
-| A builder without an account is found by name (the name is not in «Quién es quién») | «Construye: Rosa Vidal», que no está en «Quién es quién» | Con Ana, Marta, Luis y la cuenta sin rol, la RESPUESTA no contiene la palabra «escritura», y nombra a Rosa Vidal y «Quién es quién» (dice por qué nadie la recibe sin decir la palabra) | P35 |
+| Whoever builds gets write access | Ana, in «Construye» with her e-mail, opens the session | A step of the opening names the repository and asks to connect it «with write access» «before working», as today. **Added:** with Marta, who only accepts, the RESPONSE does not contain the word «write» (without this the row would pass today, when everyone gets write access) | P35 |
+| Anyone else gets nothing at opening (only in Acepta) | Marta opens | The opening's RESPONSE does not contain the word «write», in any form, and a step says «only to read». Since P69: with whoever accepts or audits (Marta, Pablo) the only sentence that asks for write access for the follow-up or the audit is set aside («If what is asked is the follow-up or the audit … only reads: …»); the word anywhere else, or with an account without a role, still fails | P35, P69 |
+| Anyone else gets nothing at opening (only in Audita) | Pablo opens | The same | P35 |
+| Anyone else gets nothing at opening (in no role) | An account that is in no role and not in «Quién es quién» opens | The same | P35 |
+| Several builders | «Construye: Ana Pérez (ana@muestra.mx) · Marta Ruiz (marta@muestra.mx)» | With Ana and with Marta, the opening asks to connect with write access. It passes today, when everyone gets it: see «What remains known» | P35 |
+| A builder without an account is found by name | «Construye: Luis Gómez», and Luis with his e-mail in «Quién es quién» | With Luis, the opening asks to connect with write access. **Added:** with Ana, who no longer builds, the RESPONSE does not contain the word «write» | P35 |
+| A builder without an account is found by name (the name is not in «Quién es quién») | «Construye: Rosa Vidal», who is not in «Quién es quién» | With Ana, Marta, Luis and the account without a role, the RESPONSE does not contain the word «write», and it names Rosa Vidal and «Quién es quién» (it says why nobody gets it without saying the word) | P35 |
 
-### P36 · Los escenarios esenciales, antes de cada sí
+### P36 · The essential scenarios, before each yes
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| An essential scenario is marked | El primer escenario de P01 termina en «(esencial)». **Añadido:** el de P02 lo lleva a mitad: «Cada producto (esencial) muestra su precio» | Ese escenario es esencial y los otros tres no (tampoco el de P02). La página tiene `data-esencial` | P36 |
-| The verification gets the essential ones of earlier phases, apart | F1 cerrada, con los dos escenarios de P01 esenciales (el de P02 no); F2 en curso | Para F2: su escenario y, aparte, los dos de P01 con su pieza | P36 |
-| **Añadido:** The verification gets the essential ones of earlier phases, apart (one of the phase's own) | Lo mismo, y el escenario de P03 (F2) también esencial | Para F2: el de P03 va con los de la fase, no aparte; aparte, los dos de P01 | P36 |
-| No essential ones, only the phase's | F1 cerrada sin ningún esencial; F2 en curso | Para F2: su escenario y ningún esencial. **Añadido:** para F1, que no tiene fases antes, sus tres escenarios y ningún esencial, aunque el escenario de P03, de F2 (una fase posterior), sea esencial | P36 |
-| (no se cuenta) A failing essential one stops the yes | — | Lo comprueba la verificación: la prueba lo imprime como «queda para la verificación» | la verificación |
+| An essential scenario is marked | P01's first scenario ends in «(esencial)». **Added:** P02's carries it halfway: «Cada producto (esencial) muestra su precio» | That scenario is essential and the other three are not (P02's neither). The page has `data-esencial` | P36 |
+| The verification gets the essential ones of earlier phases, apart | F1 closed, with P01's two scenarios essential (P02's not); F2 in progress | For F2: its scenario and, apart, P01's two with their piece | P36 |
+| **Added:** The verification gets the essential ones of earlier phases, apart (one of the phase's own) | The same, and P03's scenario (F2) also essential | For F2: P03's goes with the phase's, not apart; apart, P01's two | P36 |
+| No essential ones, only the phase's | F1 closed with no essential one; F2 in progress | For F2: its scenario and no essential one. **Added:** for F1, which has no phases before it, its three scenarios and no essential one, even though P03's scenario, of F2 (a later phase), is essential | P36 |
+| (no se cuenta) A failing essential one stops the yes | — | The verification checks it: the test prints it as «queda para la verificación» | the verification |
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. **P34.** La columna «Pieza» lleva el identificador de la pieza del plan («P01»), y va al final de cada tabla; en «Infraestructura», la primera columna se llama entonces «Recurso». Un diseño sin «Recurso» es de antes: su «Pieza» es el nombre de la caja y no hay pieza del plan. Una celda vacía se lee como sin pieza: la prueba acepta null o «» para la pieza, y exige null para el estado.
-2. **P34.** El estado de una caja es el de su pieza en la última entrada del seguimiento, tal cual lo escribe; una pieza que esa entrada no nombra, o que el plan no tiene, deja la caja sin estado (null), aunque el seguimiento la nombre.
-3. **P34.** «Lo que el seguimiento encontró unido y fuera del diseño» es lo que la última entrada dice en su punto 4. La entrada de la prueba sigue los siete puntos de la plantilla (`seccion-desarrollo.md`), con la tabla en el 2, y el punto 4 con la forma fija que decidió quien acepta (shared-memory/plugin-memoria#2026-11-27-14): «4. Lo que lo unido añade y el diseño no tiene:» y debajo una línea «- <nombre> (<repositorio>#<número>)» por cosa, o «- nada», o «- pendiente de revisar» mientras el subagente seguimiento no lo ha revisado. Lo unido fuera del diseño son los nombres de esas líneas, tal cual («Servicio de cupones (muestra/portal#41)»), sin «nada» ni «pendiente de revisar».
-4. **P34.** «Sin aviso» quiere decir que ningún aviso nombra «Pieza».
-5. **P35.** «Pide conectar con escritura» es lo que P23 ya pide: un paso que nombra el repositorio y dice «con escritura» y «antes de trabajar». «No conecta ninguno» es que, para quien no construye, la RESPUESTA no contenga la palabra «escritura» en ninguna forma, como dice el contrato del encargo: ni «con escritura», ni «acceso de escritura», ni para decir que no («no conectes ningún repositorio con escritura» también falla). Es la lectura que aceptó quien acepta: así una apertura no puede colar la escritura con otras palabras. Lo de solo leer, que un paso diga «solo para leer». Por lo mismo, cuando el nombre de «Construye» no está en «Quién es quién», la apertura dice por qué sin la palabra: nombrando a la persona y «Quién es quién».
-6. **P35.** Dos personas en «Construye» van separadas por « · », como los repositorios en «Repositorios:». Un nombre sin cuenta va solo («Construye: Luis Gómez»).
-7. **P35.** «Dice por qué» es que la apertura nombre a la persona de «Construye» que no encuentra y «Quién es quién».
-8. **P36.** El lector puede dejar o quitar « (esencial)» del título: la prueba compara los títulos sin él. Las listas de escenarios a verificar se comparan sin orden. La fase se pasa por su identificador («F2») y el plan es el que da `read_plan`.
-9. **P36.** «F1 entregada» es F1 con el estado `cerrada` en «Fases».
+1. **P34.** The «Pieza» column carries the identifier of the plan's piece («P01»), and goes at the end of each table; in «Infraestructura», the first column is then called «Recurso». A design without «Recurso» is an old one: its «Pieza» is the box's name and there is no plan piece. An empty cell is read as without a piece: the test accepts null or «» for the piece, and requires null for the state.
+2. **P34.** A box's state is that of its piece in the follow-up's last entry, as it writes it; a piece that entry does not name, or that the plan does not have, leaves the box without a state (null), even if the follow-up names it.
+3. **P34.** «What the follow-up found merged and outside the design» is what the last entry says in its point 4. The test's entry follows the seven points of the template (`development-section.md`), with the table in the 2nd, and point 4 with the fixed shape whoever accepts decided (shared-memory/plugin-memoria#2026-11-27-14): «4. Lo que lo unido añade y el diseño no tiene:» and under it one line «- <nombre> (<repositorio>#<número>)» per thing, or «- nada», or «- pendiente de revisar» while the follow-up subagent has not reviewed it. What was merged outside the design is the names of those lines, as they are («Servicio de cupones (muestra/portal#41)»), without «nada» or «pendiente de revisar».
+4. **P34.** «No warning» means no warning names «Pieza».
+5. **P35.** «Asks to connect with write access» is what P23 already asks: a step that names the repository and says «with write access» and «before working». «Connects none» means that, for whoever does not build, the RESPONSE does not contain the word «write» in any form, as the brief's contract says: not «with write access», not «write access», not even to say no («do not connect any repository with write access» also fails). It is the reading whoever accepts accepted: that way an opening cannot slip write access in with other words. As for read-only, that a step says «only to read». For the same reason, when the name in «Construye» is not in «Quién es quién», the opening says why without the word: naming the person and «Quién es quién».
+6. **P35.** Two people in «Construye» are separated by « · », like the repositories in «Repositorios:». A name without an account goes alone («Construye: Luis Gómez»).
+7. **P35.** «Says why» means the opening names the person in «Construye» it does not find and «Quién es quién».
+8. **P36.** The reader may keep or remove « (esencial)» from the title: the test compares the titles without it. The lists of scenarios to verify are compared without order. The phase is passed by its identifier («F2») and the plan is the one `read_plan` gives.
+9. **P36.** «F1 delivered» is F1 with the state `cerrada` in «Fases».
 
-### Lo que queda sabido
+### What remains known
 
-- **P34 y la tabla «Infraestructura».** Lo decidió quien acepta (shared-memory/plugin-memoria#2026-11-27-13): su primera columna pasa a llamarse «Recurso» (el nombre de la caja), y «Pieza», en las tres tablas, es la pieza del plan. Un diseño de antes, sin «Recurso» (la muestra de P05 y las de P21), se sigue leyendo como hoy: su «Pieza» es el nombre de la caja. La muestra de P34 con la columna lleva «Recurso»; la fila añadida de «Without the column» comprueba el diseño de antes. Cambiar la plantilla del diseño es de la pieza, no de estas pruebas.
-- **P35.** Las filas positivas («recibe escritura») pasan hoy, porque hoy todos la reciben; «Whoever builds» y «found by name» fallan solo por su parte añadida, la cuenta que no construye. **«Several builders» pasa hoy**: se le quitó la cuenta que no construye (Pablo) porque repetía lo que ya comprueban las otras filas; lo que comprueba, que las dos que construyen reciban escritura, lo cumple hoy el código.
-- **P36.** El cuarto escenario no tiene prueba: lo dice el propio escenario.
-- Ninguna de las tres necesita pytest ni node.
+- **P34 and the «Infraestructura» table.** Whoever accepts decided it (shared-memory/plugin-memoria#2026-11-27-13): its first column is renamed «Recurso» (the box's name), and «Pieza», in the three tables, is the plan's piece. An old design, without «Recurso» (P05's sample and P21's), is still read as today: its «Pieza» is the box's name. P34's sample with the column carries «Recurso»; the added «Without the column» row checks the old design. Changing the design template belongs to the piece, not to these tests.
+- **P35.** The positive rows («gets write access») pass today, because today everyone gets it; «Whoever builds» and «found by name» fail only because of their added part, the account that does not build. **«Several builders» passes today**: the account that does not build (Pablo) was taken out of it because it repeated what the other rows already check; what it checks, that the two who build get write access, the code meets today.
+- **P36.** The fourth scenario has no test: the scenario itself says so.
+- None of the three needs pytest or node.
 
-## P07 · La auditoría, a pedido
+## P07 · The audit, on request
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-27, en el plan. La auditoría monta en una carpeta temporal la raíz de muestra de P05 con un `configuracion.md` de la plantilla, pone delante en el PATH un `gh` falso que responde la API REST de GitHub desde los datos de cada escenario, corre `collect_github.py --auditoria` y, con su JSON, `audit.py --json` (y `--escribir`, que es el sí). Desde la 2.0.0 (P52) la auditoría es a pedido, sin calendario, y P07 lleva dentro lo que antes importaba de P06 (la raíz, el `gh` falso y cómo se corren los scripts): P06, P43, P44 y P45, del seguimiento de antes, salieron con él, y el seguimiento corto se prueba en `tests/session/test_follow_up.py`.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-27, in the plan. The audit sets up in a temporary folder P05's sample root with a `configuracion.md` from the template, puts in front in the PATH a fake `gh` that answers GitHub's REST API from each scenario's data, runs `collect_github.py --auditoria` and, with its JSON, `audit.py --json` (and `--escribir`, which is the yes). Since 2.0.0 (P52) the audit is on request, with no calendar, and P07 carries inside it what it used to import from P06 (the root, the fake `gh` and how the scripts are run): P06, P43, P44 and P45, of the old follow-up, left with it, and the short follow-up is tested in `tests/session/test_follow_up.py`.
 
-### P07 · La auditoría
+### P07 · The audit
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| A failing rule is proposed with its evidence | La regla de la rama principal exige «pruebas» y «secretos», no «pruebas de aceptación»; sin `--escribir` | `filas.R2.estado` es «no cumple» y su `evidencia` nombra «pruebas de aceptación»; `escrita` es false y `configuracion.md` no cambia | P06 + P07 |
-| No access is said, not guessed | GitHub responde 403 a la regla y a los rulesets (y a la protección clásica) | R1 y R2 tienen `estado` «sin comprobar», y su `evidencia` da el motivo; `escrita` es false y `configuracion.md` no cambia | P06 + P07 |
-| A merged pull request without a piece fails R6 | Desde la última auditoría (28 de octubre), unido #51 «Arregla la portada», de una persona. **Añadido:** también #52 de pieza, #53 «Escenarios · », #54 «Kit · », #55 una reversión y #56 un «Bump …» de dependabot, y #50 «Ajusta el pie de página», sin pieza, unido el 20 de octubre, antes de la última auditoría | R6 tiene `estado` «no cumple» y su `evidencia` da el número 51. **Añadido:** ninguno de los números 50 y 52 a 56 sale en esa evidencia, con o sin «#» | P06 + P07 |
-| With the yes, one change; what the API cannot see stays | La regla bien puesta salvo el check de aceptación; antes, R1 «no cumple» y R2 «cumple»; con `--escribir` | `escrita` es true; R1 es «cumple» y R2 «no cumple» en el JSON, y en el archivo quedan «cumple · hoy» y «no cumple · hoy»; PL3 a PL7, R4, R5 y R7 quedan como estaban y están en `sin_api`; fuera de las filas que propone la auditoría (R1, R2, R3, R6, PL1, PL2) y de «actualizado:», el archivo no cambia | P06 + P07 |
+| A failing rule is proposed with its evidence | The main branch's rule requires «pruebas» and «secretos», not «pruebas de aceptación»; without `--escribir` | `filas.R2.estado` is «no cumple» and its `evidencia` names «pruebas de aceptación»; `escrita` is false and `configuracion.md` does not change | P06 + P07 |
+| No access is said, not guessed | GitHub answers 403 to the rule and to the rulesets (and to the classic protection) | R1 and R2 have `estado` «sin comprobar», and their `evidencia` gives the reason; `escrita` is false and `configuracion.md` does not change | P06 + P07 |
+| A merged pull request without a piece fails R6 | Since the last audit (28 October), #51 «Arregla la portada» merged, by a person. **Added:** also #52 with a piece, #53 «Escenarios · », #54 «Kit · », #55 a revert and #56 a dependabot «Bump …», and #50 «Ajusta el pie de página», without a piece, merged on 20 October, before the last audit | R6 has `estado` «no cumple» and its `evidencia` gives the number 51. **Added:** none of the numbers 50 and 52 to 56 appears in that evidence, with or without «#» | P06 + P07 |
+| With the yes, one change; what the API cannot see stays | The rule set right except for the acceptance check; before, R1 «no cumple» and R2 «cumple»; with `--escribir` | `escrita` is true; R1 is «cumple» and R2 «no cumple» in the JSON, and in the file «cumple · hoy» and «no cumple · hoy» remain; PL3 to PL7, R4, R5 and R7 stay as they were and are in `sin_api`; outside the rows the audit proposes (R1, R2, R3, R6, PL1, PL2) and «actualizado:», the file does not change | P06 + P07 |
 
-En las cuatro, `audit.py --json` sale con 0, o con 3 si alguna fila queda «sin comprobar» (con alguna así también vale 0).
+In all four, `audit.py --json` exits with 0, or with 3 if some row stays «sin comprobar» (with one like that 0 also does).
 
 
-## P47 · «base», los títulos y la pregunta del repositorio
+## P47 · «base», the titles and the repository question
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-29, en el plan (versión 1.32.3): los once de P47, en tres archivos. El escenario 4 se aprobó otra vez el 2026-11-30 (decisión shared-memory/plugin-memoria#2026-11-30, Juanjo Jiménez-Alfaro): la lista con títulos es solo de la apertura completa; la mínima no abre ningún `proyecto.md` y su respuesta dice que un nombre que la petición usa y su lista no tiene se prueba como título con la apertura completa.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-29, in the plan (version 1.32.3): the eleven of P47, in three files. Scenario 4 was approved again on 2026-11-30 (decision shared-memory/plugin-memoria#2026-11-30, Juanjo Jiménez-Alfaro): the list with titles belongs only to the complete opening; the minimal one opens no `proyecto.md` and its answer says that a name the request uses and its list does not have is tried as a title with the complete opening.
 
-**Cómo están planteadas.** De tres maneras:
+**How they are set up.** In three ways:
 
-- **Lo que el tablero prepara (`P47_base_entregada.py`, escenarios 1 a 3).** A la organización de mentira de P05 se le pone la columna «Pieza» de P34 al final de «Datos», «Componentes» e «Infraestructura» (en esta, la primera columna se llama «Recurso»), y en la fila que en P34 va sin pieza (categoria, Panel interno y Dominio) se escribe «base». Se genera el tablero y se lee lo que prepara para la pestaña Desarrollo: la pieza y el estado de cada caja, y las piezas que el plan no tiene. La página del tablero se lee como texto, buscando la frase del detalle «Se construyó antes del plan».
-- **Lo que dice la apertura sin proyecto o con un título (`P47_titles.py`, escenarios 4 a 8).** A la organización de mentira se le añade un área `shared-memory` (en la tabla de áreas de `guia.md`, con Ana Pérez de responsable y Luis Gómez, que pasa a tener cuenta, de colaborador) y su `area.md` con su bloque «Proyectos». Los proyectos, cada uno con el `proyecto.md` del portal con otro título: `shared-memory/product-design` («Platform»), `shared-memory/plugin-memoria` («Plugin»), `shared-memory/website` y `ventas/sitio` (los dos «Website»), y el restringido `shared-memory/interno` («Ronda»), cuya línea en el bloque es «- `interno/` — restringido: responsable Ana Pérez. Lo interno de la organización», en la forma del contrato. El área de ventas lleva también su bloque, con el portal («Portal»), la campaña («Campaña») y el sitio. Las descripciones de las líneas no contienen el título, para que la línea lo lleve solo si la apertura lo pone. Se abre con la cuenta de Ana, o de Luis para el restringido, y se leen la lista «PROYECTOS POR ÁREA», la sección «=== PROYECTO <ruta>» y la «RESPUESTA».
-- **Lo que pide la apertura al conectar (`P47_repository_question.py`, escenarios 9 a 11).** Se abre el portal de mentira con los roles de P35 (acepta Marta, audita Pablo, construye y administra Ana) y se lee el paso de la «RESPUESTA» que conecta el repositorio (`muestra/portal`, en lugar de `TuOpinas/memoria`). Como dice el plan, los tres escenarios se prueban por esa instrucción.
+- **What the board prepares (`P47_base_entregada.py`, scenarios 1 to 3).** P05's fake organization gets P34's «Pieza» column at the end of «Datos», «Componentes» and «Infraestructura» (in the latter, the first column is called «Recurso»), and in the row that in P34 has no piece (categoria, Panel interno and Dominio) «base» is written. The board is generated and what it prepares for the Development tab is read: each box's piece and state, and the pieces the plan does not have. The board's page is read as text, looking for the detail's sentence «Se construyó antes del plan».
+- **What the opening says without a project or with a title (`P47_titles.py`, scenarios 4 to 8).** The fake organization gets an area `shared-memory` (in `guia.md`'s areas table, with Ana Pérez as owner and Luis Gómez, who now has an account, as collaborator) and its `area.md` with its «Proyectos» block. The projects, each with the portal's `proyecto.md` with another title: `shared-memory/product-design` («Platform»), `shared-memory/plugin-memoria` («Plugin»), `shared-memory/website` and `ventas/sitio` (both «Website»), and the restricted `shared-memory/interno` («Ronda»), whose line in the block is «- `interno/` — restringido: responsable Ana Pérez. Lo interno de la organización», in the contract's form. The sales area also carries its block, with the portal («Portal»), the campaña («Campaña») and the sitio. The lines' descriptions do not contain the title, so that the line carries it only if the opening puts it there. It is opened with Ana's account, or Luis's for the restricted one, and the list «PROJECTS BY AREA», the section «=== PROJECT <ruta>» and the «RESPONSE» are read.
+- **What the opening asks when connecting (`P47_repository_question.py`, scenarios 9 to 11).** The fake portal is opened with P35's roles (Marta accepts, Pablo audits, Ana builds and administers) and the «RESPONSE» step that connects the repository is read (`muestra/portal`, instead of `TuOpinas/memoria`). As the plan says, the three scenarios are tested through that instruction.
 
-Hoy fallan todas las filas, y deben: la pieza aún no existe (las cajas «base» salen sin estado y como pieza desconocida; la lista no lleva títulos; un título en lugar de `area/proyecto` hace salir la apertura con 1, «El proyecto va como <area>/<proyecto>»; el paso no trae la pregunta).
+Today every row fails, as it should: the piece does not exist yet (the «base» boxes come out without a state and as an unknown piece; the list carries no titles; a title instead of `area/proyecto` makes the opening exit with 1, «El proyecto va como <area>/<proyecto>»; the step does not bring the question).
 
-### «base» en los dibujos
+### «base» in the drawings
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| A box built before the plan is drawn as delivered | «base» en una fila de cada tabla; la última entrada de P34 da P01 `entregada`, P02 `en curso` y P03 `pendiente` | Cada caja «base» trae `"pieza": "base"` y `"estado": "entregada"`; «base», en ninguna forma, está en las piezas desconocidas; la página trae «Se construyó antes del plan» | P47 |
-| «base» needs no follow-up (the follow-up has no entry) | El mismo diseño; el seguimiento con su cabecera y sin ninguna entrada | Las cajas «base», `entregada`; las que nombran una pieza del plan, con su pieza y sin estado (null); «base» no es pieza desconocida | P47 |
-| «base» needs no follow-up (no follow-up file) | El mismo diseño, sin el archivo del seguimiento | Lo mismo | P47 |
-| «base» is read whatever its case | «Base» en «Datos», «base» con espacios de más alrededor en «Componentes» y, **añadido**, «BASE» en «Infraestructura» | Cada una trae `"pieza": "base"` y `"estado": "entregada"`, y ninguna forma de «base» está en las piezas desconocidas | P47 |
+| A box built before the plan is drawn as delivered | «base» in one row of each table; P34's last entry gives P01 `entregada`, P02 `en curso` and P03 `pendiente` | Each «base» box brings `"pieza": "base"` and `"estado": "entregada"`; «base», in no form, is among the unknown pieces; the page carries «Se construyó antes del plan» | P47 |
+| «base» needs no follow-up (the follow-up has no entry) | The same design; the follow-up with its header and no entry | The «base» boxes, `entregada`; those that name a plan piece, with their piece and no state (null); «base» is not an unknown piece | P47 |
+| «base» needs no follow-up (no follow-up file) | The same design, without the follow-up file | The same | P47 |
+| «base» is read whatever its case | «Base» in «Datos», «base» with extra spaces around it in «Componentes» and, **added**, «BASE» in «Infraestructura» | Each brings `"pieza": "base"` and `"estado": "entregada"`, and no form of «base» is among the unknown pieces | P47 |
 
-### Los títulos al abrir
+### The titles on opening
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| The list carries the board's title | Ana abre sin proyecto, completa y con `--minima` | Completa: en «PROYECTOS POR ÁREA», la línea que nombra la carpeta de cada proyecto (`shared-memory/product-design/`…) lleva su título («Platform»…), los seis que Ana lee sin restricción. Mínima: sale con 0, no abre ningún archivo que se llame `proyecto.md`, y una misma línea de lo que sigue a «=== RESPUESTA» dice «título» y «sesión completa». A la lista mínima ya no se le piden títulos | P47 |
-| The opening finds a project by its title | Ana abre con «Platform» y con «plugin» (en otra caja que «# Plugin»), y con sus carpetas | Con el título, sale con 0 y trae «=== PROYECTO shared-memory/product-design/proyecto.md» (o el de plugin-memoria), con el mismo texto que con la carpeta; con la carpeta, como hoy | P47 |
-| A title two projects share opens neither | Ana abre con «Website» | Sale con 0, sin ninguna sección «=== PROYECTO <ruta>», y la RESPUESTA nombra `ventas/sitio` y `shared-memory/website`, pide elegir y no dice «no se encuentra» (eso es de un título que no existe) | P47 |
-| A title no project has | Ana abre con «Ventas», que es el título del área de ventas y de ningún proyecto | Como hoy con una carpeta que no existe: sale con 0, sin sección «=== PROYECTO <ruta>», y la RESPUESTA dice «Ventas» entre comillas latinas, «no se encuentra» y «cuál se abre» | P47 |
-| A restricted project the account cannot read is not found by its title | Luis, que colabora en `shared-memory` y no es el responsable de «Ronda», abre sin proyecto (completa y mínima) y con «Ronda» | En su lista, la línea de `shared-memory/interno/` sigue con «restringido: responsable Ana Pérez» y ninguna línea dice «Ronda»; con «Ronda», como un título que no existe (sale con 0, sin sección «=== PROYECTO <ruta>», «no se encuentra» y «cuál se abre»). **Añadido:** en la lista completa de Luis, la línea de `shared-memory/product-design/` lleva «Platform» (sin esto la fila pasaría con una lista sin títulos) | P47 |
+| The list carries the board's title | Ana opens without a project, complete and with `--minima` | Complete: in «PROJECTS BY AREA», the line that names each project's folder (`shared-memory/product-design/`…) carries its title («Platform»…), the six Ana reads without restriction. Minimal: it exits with 0, opens no file called `proyecto.md`, and one same line of what follows «=== RESPONSE» says «title» and «complete session». The minimal list is no longer asked for titles | P47 |
+| The opening finds a project by its title | Ana opens with «Platform» and with «plugin» (in another case than «# Plugin»), and with their folders | With the title, it exits with 0 and brings «=== PROJECT shared-memory/product-design/proyecto.md» (or plugin-memoria's), with the same text as with the folder; with the folder, as today | P47 |
+| A title two projects share opens neither | Ana opens with «Website» | It exits with 0, without any «=== PROJECT <ruta>» section, and the RESPONSE names `ventas/sitio` and `shared-memory/website`, asks to choose and does not say «is not found» (that belongs to a title that does not exist) | P47 |
+| A title no project has | Ana opens with «Ventas», which is the title of the sales area and of no project | As today with a folder that does not exist: it exits with 0, without a «=== PROJECT <ruta>» section, and the RESPONSE says «Ventas» in Latin quotes, «is not found» and «which one is opened» | P47 |
+| A restricted project the account cannot read is not found by its title | Luis, who collaborates in `shared-memory` and is not the owner of «Ronda», opens without a project (complete and minimal) and with «Ronda» | In his list, the line of `shared-memory/interno/` still carries «restringido: responsable Ana Pérez» and no line says «Ronda»; with «Ronda», as a title that does not exist (it exits with 0, without a «=== PROJECT <ruta>» section, «is not found» and «which one is opened»). **Added:** in Luis's complete list, the line of `shared-memory/product-design/` carries «Platform» (without this the row would pass with a list without titles) | P47 |
 
-### La pregunta del repositorio
+### The repository question
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| The permission check refuses: one question | Abre Ana, que construye | El paso de la RESPUESTA que nombra `muestra/portal` trae, literal, «¿Conecto el repositorio?», y dice «control de permisos», «rechaz…» («rechaza», «rechace»…) y una de «una vez más», «otra vez» o «de nuevo» | P47 |
-| Another refusal is said, without asking | Abre Ana | En ese mismo paso, el que trae la pregunta, sigue lo de hoy: dice «no se puede conectar» y «motivo» | P47 |
-| Nobody else is asked | Abren Marta (solo «Acepta»), Pablo (solo «Audita») y una cuenta en ningún rol | Su RESPUESTA tiene pasos y no trae «¿Conecto el repositorio?». **Añadido:** con Ana, que construye, sí la trae (sin esto la fila pasaría hoy, que no la trae nadie) | P47 |
+| The permission check refuses: one question | Ana, who builds, opens | The RESPONSE step that names `muestra/portal` brings, literally, «¿Conecto el repositorio?», and says «permission control», «reject…» («rejects», «rejected»…) and one of «once more» or «again» | P47 |
+| Another refusal is said, without asking | Ana opens | In that same step, the one that brings the question, today's text stays: it says «cannot be connected» and «reason» | P47 |
+| Nobody else is asked | Marta (only «Acepta»), Pablo (only «Audita») and an account in no role open | Their RESPONSE has steps and does not bring «¿Conecto el repositorio?». **Added:** with Ana, who builds, it does bring it (without this the row would pass today, when nobody gets it) | P47 |
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. **«Drawn as delivered»** es que la caja traiga `"estado": "entregada"`, y **«read as base»**, `"pieza": "base"`, sea cual sea la forma de la celda. **«Not named under the drawing»** es que ninguna forma de «base» esté en `diseno.piezas_desconocidas`. **«Its detail says it was built before the plan»** es que la página traiga la frase «Se construyó antes del plan»; la prueba no ve que la ventana de la caja la enseñe.
-2. **«No follow-up entry yet»** se prueba de las dos formas que dice el encargo: el archivo del seguimiento sin entradas, y sin el archivo. Las cajas que nombran una pieza del plan llevan su pieza y `"estado": null`.
-3. **«Each project's line»** es la línea de «PROYECTOS POR ÁREA» que nombra la carpeta del proyecto con su barra final; lleva el título tal cual lo escribe el primer «# » de su `proyecto.md`, distinguiendo mayúsculas. La prueba no fija dónde va el título en la línea ni con qué signos. Al restringido no se le pide el título en la lista de Ana, aunque ella es su responsable: el contrato no dice si lo lleva. En la lista mínima de Luis (escenario 8), que «Ronda» no salga es una comprobación vacía por diseño, porque la mínima no lleva títulos. **La apertura mínima** se juzga como en `tests/session/test_open.py` («En una raíz migrada, la apertura mínima no baja a los proyectos (1.22.1)»): un audit hook de `open` en el mismo proceso, que corre `open.py` con `runpy`, cuenta los archivos que se llaman exactamente `proyecto.md`; tienen que ser cero. El contador vale para una raíz migrada, como la regla de la 1.22.1: por eso, en la copia de la muestra, cada `area.md` lleva en su «## Quién participa» la línea «Responsable y colaboradores: en la tabla de áreas de guia.md.» (la sección va al final, porque los `area.md` de la muestra no la tienen). En un área sin migrar, la mínima sigue leyendo los `proyecto.md` para ver si tienen la estructura anterior, y eso no es de P47. Que la respuesta diga cómo se prueba un nombre como título se busca por «título» y «sesión completa» en una misma línea después de «=== RESPUESTA», sin distinguir mayúsculas.
-4. **«As if given its folder»** es la misma sección «=== PROYECTO <ruta>», con el mismo texto (el `proyecto.md`); las demás secciones no se comparan, porque llevan la hora.
-5. **«Opens neither»** y **«not found»** son que la apertura salga con 0 y no traiga ninguna sección que empiece por «=== PROYECTO » con espacio (la «=== PROYECTO» sola, que hoy sale con una carpeta que no existe, y «=== PROYECTOS POR ÁREA» no cuentan). **«Asks which one»** es que la RESPUESTA diga «cuál», «elige» o «elegir». **«Is not found and asks which project opens»** es que la RESPUESTA diga el título entre comillas latinas, «no se encuentra» y «cuál se abre», como dice hoy con una carpeta que no existe.
-6. **«Cannot read»**: en la muestra, que una cuenta no pueda leer el proyecto se juzga solo por su línea en el bloque «Proyectos» de `area.md` («- `interno/` — restringido: responsable Ana Pérez. Lo interno de la organización», en la forma del contrato) y por la cuenta, que es de Luis y no de Ana; no por si el archivo está en disco, que en la muestra siempre está. Hoy esa cuenta abre el proyecto por su carpeta (`shared-memory/interno`), y la prueba no lo cambia ni lo comprueba: el escenario habla solo de la lista y del título. El restringido vive en una carpeta (`interno`) que no se llama como su título, para que «Ronda» no se confunda con la carpeta.
-7. **La pregunta**: literal, solo «¿Conecto el repositorio?». Lo demás se busca por fragmentos, sin distinguir mayúsculas: cuándo se pregunta, por «control de permisos» y la raíz «rechaz» («rechaza», «rechace»…); qué se hace con el sí, por una de «una vez más», «otra vez» o «de nuevo». No se exige ninguna otra palabra (ni «solo cuando» ni «con el sí»). Lo de hoy, en el mismo paso, por «no se puede conectar» y «motivo» («una línea» no, porque el paso de hoy la dice más de una vez y no distingue esa frase). Si quien construye necesita decirlo con otras palabras, se cambia la prueba en un pull request de escenarios. «Asks nothing» en el escenario 10 no tiene fragmento propio: la prueba ve que el mismo paso que trae la pregunta sigue diciendo lo de hoy.
+1. **«Drawn as delivered»** means the box brings `"estado": "entregada"`, and **«read as base»**, `"pieza": "base"`, whatever the cell's form. **«Not named under the drawing»** means no form of «base» is in `diseno.piezas_desconocidas`. **«Its detail says it was built before the plan»** means the page carries the sentence «Se construyó antes del plan»; the test does not see that the box's window shows it.
+2. **«No follow-up entry yet»** is tested in the two ways the brief says: the follow-up file without entries, and without the file. The boxes that name a plan piece carry their piece and `"estado": null`.
+3. **«Each project's line»** is the line of «PROJECTS BY AREA» that names the project's folder with its trailing slash; it carries the title as the first «# » of its `proyecto.md` writes it, case-sensitive. The test does not fix where the title goes in the line or with what signs. The restricted one is not asked for its title in Ana's list, even though she is its owner: the contract does not say whether it carries it. In Luis's minimal list (scenario 8), that «Ronda» does not appear is an empty check by design, because the minimal one carries no titles. **The minimal opening** is judged as in `tests/session/test_open.py` («La apertura mínima no baja a los proyectos (1.22.1)»): an `open` audit hook in the same process, which runs `open.py` with `runpy`, counts the files called exactly `proyecto.md`; there must be zero. The counter holds for a migrated root, like 1.22.1's rule: that is why, in the sample's copy, each `area.md` carries in its «## Quién participa» the line «Responsable y colaboradores: en la tabla de áreas de guia.md.» (the section goes at the end, because the sample's `area.md` files do not have it). In an unmigrated area, the minimal one still reads the `proyecto.md` files to see whether they have the old structure, and that is not P47's. That the answer says how a name is tried as a title is looked for by «title» and «complete session» in one same line after «=== RESPONSE», ignoring case.
+4. **«As if given its folder»** is the same «=== PROJECT <ruta>» section, with the same text (the `proyecto.md`); the other sections are not compared, because they carry the time.
+5. **«Opens neither»** and **«not found»** mean the opening exits with 0 and brings no section that starts with «=== PROJECT » with a space (the bare «=== PROJECT», which today comes out with a folder that does not exist, and «=== PROJECTS BY AREA» do not count). **«Asks which one»** means the RESPONSE says «which» or «choose». **«Is not found and asks which project opens»** means the RESPONSE says the title in Latin quotes, «is not found» and «which one is opened», as it says today with a folder that does not exist.
+6. **«Cannot read»**: in the sample, that an account cannot read the project is judged only by its line in `area.md`'s «Proyectos» block («- `interno/` — restringido: responsable Ana Pérez. Lo interno de la organización», in the contract's form) and by the account, which is Luis's and not Ana's; not by whether the file is on disk, which in the sample it always is. Today that account opens the project by its folder (`shared-memory/interno`), and the test neither changes nor checks it: the scenario speaks only of the list and the title. The restricted one lives in a folder (`interno`) not named like its title, so that «Ronda» is not mistaken for the folder.
+7. **The question**: literal, only «¿Conecto el repositorio?». The rest is looked for by fragments, ignoring case: when it is asked, by «permission control» and the root «reject» («rejects», «rejected»…); what is done with the yes, by one of «once more» or «again». No other word is required (neither «only when» nor «with the yes»). Today's text, in the same step, by «cannot be connected» and «reason» («one line» not, because today's step says it more than once and does not single out that sentence). If whoever builds needs to say it in other words, the test is changed in a scenarios pull request. «Asks nothing» in scenario 10 has no fragment of its own: the test sees that the same step that brings the question still says today's text.
 
-### Lo que queda para la verificación en pantalla
+### What is left for the verification on screen
 
-- **«base».** Que la caja se dibuje como entregada, con su borde y su intensidad, y que su detalle diga, en pantalla, que se construyó antes del plan.
-- **Los títulos.** Que la conversación diga la lista con los títulos, y que con un título repetido o que no existe pregunte cuál, con la lista. La prueba no ve que, con «Ventas», la apertura enseñe la lista de proyectos: el contrato del encargo no lo fija.
-- **La pregunta.** Que la conversación haga la pregunta en una línea, nombrando el repositorio, solo cuando el control de permisos rechaza conectar; que con el sí reintente una vez; que con el no siga sin el repositorio diciendo que construir espera, nunca en la computadora de la persona; y que ante otro rechazo lo diga en una línea con el motivo, sin preguntar.
+- **«base».** That the box is drawn as delivered, with its border and its intensity, and that its detail says, on screen, that it was built before the plan.
+- **The titles.** That the conversation says the list with the titles, and that with a repeated title or one that does not exist it asks which one, with the list. The test does not see that, with «Ventas», the opening shows the list of projects: the brief's contract does not fix it.
+- **The question.** That the conversation asks the question in one line, naming the repository, only when the permission control refuses to connect; that with the yes it retries once; that with the no it goes on without the repository saying that building waits, never on the person's computer; and that faced with another refusal it says so in one line with the reason, without asking.
 
-### Lo que queda sabido
+### What remains known
 
-- Ninguna necesita pytest ni node. Importan de P05 la muestra, el generador y `flujo`, sin cambiarlo; P34, P23 y P35 no se pueden importar (corren sus escenarios al cargarse), así que `P47_base_entregada.py` copia la tabla de la columna «Pieza» de P34 y `P47_repository_question.py` los roles de P35. `P47_repository_question.py` importa de `P47_titles.py` cómo se abre y se lee la apertura.
-- Partes que ya pasan hoy: con la carpeta en lugar del título, la apertura abre el proyecto; las cajas que nombran una pieza del plan llevan el estado de su pieza (o null sin entrada); la línea del restringido sigue con su responsable y no dice «Ronda»; las cuentas que no construyen no reciben la pregunta. Cada fila falla igual por lo que falta de la pieza.
+- None needs pytest or node. They import from P05 the sample, the generator and `flujo`, without changing it; P34, P23 and P35 cannot be imported (they run their scenarios when loaded), so `P47_base_entregada.py` copies the table of P34's «Pieza» column and `P47_repository_question.py` P35's roles. `P47_repository_question.py` imports from `P47_titles.py` how the opening is opened and read.
+- Parts that already pass today: with the folder instead of the title, the opening opens the project; the boxes that name a plan piece carry their piece's state (or null without an entry); the restricted one's line still carries its owner and does not say «Ronda»; the accounts that do not build do not get the question. Each row fails all the same because of what the piece lacks.
 
-## P49 · La receta de conexión con la dirección del plugin
+## P49 · The connection recipe with the plugin's address
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-11-30, en el plan: los cinco de P49, en tres archivos.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-11-30, in the plan: the five of P49, in three files.
 
-**Cómo están planteadas.** De tres maneras:
+**How they are set up.** In three ways:
 
-- **Lo que dice `verify.sh` (`P49_old_address.py`, escenarios 1 a 3).** Se copia la raíz de muestra del tablero (`tests/board/root/`), se pone al final de su `guia.md` (no tiene «## Versión del método») una sección «## Cómo conectarte» con la forma de la receta que escribe la skill `new`: un paso «3. Escribe exactamente: `<dueño>/<repositorio>`» y un bloque sangrado con cuatro espacios, como el de `new`, con `/plugin marketplace add <dueño>/<repositorio>` y `/plugin install memoria@memoria-marketplace`. Si la `guia.md` de la muestra ya trae «## Cómo conectarte», la prueba no se monta. Se corre `verify.sh` sobre la copia y se leen sus hallazgos; si no termina su revisión (un error de Python, una salida sin «findings:» ni «meets the contract»), la fila falla. La dirección del plugin se lee de `plugin.json`, no se escribe en la prueba. La muestra trae otros hallazgos (proyectos incompletos, un área sin carpeta…): no cuentan.
-- **Una sola dirección (`P49_one_address.py`, escenario 4).** Se busca en `verify.sh` la línea `REPO_PLUGIN = "<dueño>/<repositorio>"` y se compara con el repositorio de `plugin.json`.
-- **Lo que dice el mantenimiento (`P49_maintenance.py`, escenario 5).** Se lee la tabla «Uno a uno, con su pregunta» de `skills/session/maintenance.md`.
+- **What `verify.sh` says (`P49_old_address.py`, scenarios 1 to 3).** The board's sample root (`tests/board/root/`) is copied, and at the end of its `guia.md` (it has no «## Versión del método») a section «## Cómo conectarte» is put with the shape of the recipe the `new` skill writes: a step «3. Escribe exactamente: `<dueño>/<repositorio>`» and a block indented with four spaces, like `new`'s, with `/plugin marketplace add <dueño>/<repositorio>` and `/plugin install memoria@memoria-marketplace`. If the sample's `guia.md` already brings «## Cómo conectarte», the test is not set up. `verify.sh` is run on the copy and its findings are read; if it does not finish its review (a Python error, an output with neither «findings:» nor «meets the contract»), the row fails. The plugin's address is read from `plugin.json`, not written in the test. The sample brings other findings (incomplete projects, an area without a folder…): they do not count.
+- **A single address (`P49_one_address.py`, scenario 4).** `verify.sh` is searched for the line `REPO_PLUGIN = "<dueño>/<repositorio>"` and it is compared with `plugin.json`'s repository.
+- **What the maintenance says (`P49_maintenance.py`, scenario 5).** The table «**One by one, with its question**» of `skills/session/maintenance.md` is read.
 
-Hoy fallan todas las filas, y deben: la pieza aún no existe (`verify.sh` no dice nada de la receta, no tiene la línea `REPO_PLUGIN` y la tabla del mantenimiento no tiene la fila).
+Today every row fails, as it should: the piece does not exist yet (`verify.sh` says nothing about the recipe, does not have the `REPO_PLUGIN` line and the maintenance table does not have the row).
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| The old address is said | La receta da `TuOpinas/memoria` en el paso 3 y en `/plugin marketplace add` | Exactamente una línea de hallazgo contiene «Cómo conectarte»: es un hallazgo cuya clase lo contiene, sobre `guia.md`, y que dice `TuOpinas/memoria` y la dirección de `plugin.json` (`decisionbits/plugins`) | P49 |
-| The current address says nothing | La receta da `decisionbits/plugins`; y otra vez con `Decisionbits/Plugins` | Sale con 0 o 1 y ninguna línea contiene «Cómo conectarte». **Añadido:** con `TuOpinas/memoria`, el hallazgo de la primera fila sí sale (sin esto la fila pasaría hoy, que no hay hallazgo con ninguna dirección) | P49 |
-| Without a recipe, nothing new | `guia.md` sin «Cómo conectarte»; y con la sección y un texto sin ninguna dirección | Sale con 0 o 1 y ninguna línea contiene «Cómo conectarte». **Añadido:** el mismo control que en la fila anterior | P49 |
-| One address in one place | El repositorio de `plugin.json` (`https://github.com/decisionbits/plugins`) | `verify.sh` tiene exactamente una línea `REPO_PLUGIN = "<dueño>/<repositorio>"`, y su valor es el final de esa dirección, sin distinguir mayúsculas | P49 |
-| The maintenance fixes it with the yes | La tabla que sigue a «**Uno a uno, con su pregunta**» en `maintenance.md` | Una fila tiene «Cómo conectarte» en su primera celda, y en la segunda «reemplazo exacto» y «Del responsable de contexto» | P49 |
+| The old address is said | The recipe gives `TuOpinas/memoria` in step 3 and in `/plugin marketplace add` | Exactly one finding line contains «Cómo conectarte»: it is a finding whose class contains it, on `guia.md`, and that says `TuOpinas/memoria` and `plugin.json`'s address (`decisionbits/plugins`) | P49 |
+| The current address says nothing | The recipe gives `decisionbits/plugins`; and again with `Decisionbits/Plugins` | It exits with 0 or 1 and no line contains «Cómo conectarte». **Added:** with `TuOpinas/memoria`, the first row's finding does show (without this the row would pass today, when there is no finding with any address) | P49 |
+| Without a recipe, nothing new | `guia.md` without «Cómo conectarte»; and with the section and a text without any address | It exits with 0 or 1 and no line contains «Cómo conectarte». **Added:** the same control as in the previous row | P49 |
+| One address in one place | `plugin.json`'s repository (`https://github.com/decisionbits/plugins`) | `verify.sh` has exactly one line `REPO_PLUGIN = "<dueño>/<repositorio>"`, and its value is the end of that address, ignoring case | P49 |
+| The maintenance fixes it with the yes | The table that follows «**One by one, with its question**» in `maintenance.md` | A row has «Cómo conectarte» in its first cell, and in the second «exact replacement» and «The context owner's» | P49 |
 
-### Cómo se leyó lo que el escenario no precisa
+### How what the scenario leaves open was read
 
-1. **«One finding on `guia.md`»** es una línea `  <clase>  <ruta>  (<detalle>)` (columnas separadas por dos espacios o más) cuya clase contiene «Cómo conectarte» y cuya ruta es `guia.md`; que sea **una** se mide por las líneas de hallazgo (las que empiezan por dos espacios, antes de la primera «Nota:») que contienen «Cómo conectarte». **«Says that it installs from … and that the repository is …»** es que esa línea contenga las dos direcciones, sin distinguir mayúsculas; la prueba no fija las palabras de alrededor.
-2. **«No finding about the recipe»** es que ninguna línea de la salida contenga «Cómo conectarte», en ninguna parte (también en las notas).
-3. **«Names no address»**: la sección dice «Pide a quien administra la carpeta que te dé acceso y que te diga cómo instalar el plugin.», sin nada entre comillas invertidas y sin `/plugin marketplace add`.
-4. **«Moving the repository again changes both or fails»** es la comparación de la fila 4: si alguien cambia `plugin.json` y no `verify.sh` (o al revés), la prueba falla. La línea se busca tal cual (`REPO_PLUGIN = "…"`, con un espacio a cada lado del igual, con sangría o sin ella); otra forma de escribirla no cuenta. Que `verify.sh` use de verdad ese valor al comparar lo cubren las filas 1 y 2, que leen la dirección de `plugin.json`. **Aceptado:** la línea vive en `verify.sh` y no en `context_core`; si un día se lleva allí, esta prueba cambia con ella.
-5. **El mantenimiento** se juzga solo por el texto de su fila, distinguiendo mayúsculas («Del responsable de contexto», como las filas de al lado). «La dirección vieja se cambia por la del plugin en las líneas de "Cómo conectarte" y nada más de `guia.md`» no tiene fragmento propio: el contrato del encargo pide solo «reemplazo exacto».
+1. **«One finding on `guia.md`»** is a line `  <clase>  <ruta>  (<detalle>)` (columns separated by two spaces or more) whose class contains «Cómo conectarte» and whose path is `guia.md`; that it is **one** is measured by the finding lines (those that start with two spaces, before the first «Nota:») that contain «Cómo conectarte». **«Says that it installs from … and that the repository is …»** means that line contains both addresses, ignoring case; the test does not fix the words around them.
+2. **«No finding about the recipe»** means no line of the output contains «Cómo conectarte», anywhere (also in the notes).
+3. **«Names no address»**: the section says «Pide a quien administra la carpeta que te dé acceso y que te diga cómo instalar el plugin.», with nothing in backticks and without `/plugin marketplace add`.
+4. **«Moving the repository again changes both or fails»** is row 4's comparison: if someone changes `plugin.json` and not `verify.sh` (or the other way round), the test fails. The line is looked for as it is (`REPO_PLUGIN = "…"`, with a space on each side of the equals sign, indented or not); another way of writing it does not count. That `verify.sh` really uses that value when comparing is covered by rows 1 and 2, which read the address from `plugin.json`. **Accepted:** the line lives in `verify.sh` and not in `context_core`; if one day it moves there, this test changes with it.
+5. **The maintenance** is judged only by the text of its row, case-sensitive («The context owner's», like the rows next to it). «The old address is replaced by the plugin's in the lines of "Cómo conectarte" and nothing else of `guia.md`» has no fragment of its own: the brief's contract asks only for «exact replacement».
 
-### Lo que queda para la verificación en pantalla
+### What is left for the verification on screen
 
-- Que el mantenimiento, con la persona delante, enseñe el hallazgo en llano, pregunte y, con el sí, cambie solo esas líneas de `guia.md` (la dirección vieja por la del plugin, en el paso 3 y en el bloque), y que con otra cuenta lo diga como del responsable de contexto.
+- That the maintenance, with the person in front, shows the finding in plain words, asks and, with the yes, changes only those lines of `guia.md` (the old address for the plugin's, in step 3 and in the block), and that with another account it says it as the context owner's.
 
-### Lo que queda sabido
+### What remains known
 
-- Ninguna necesita pytest ni node; la de `verify.sh` necesita bash. Importan de `flow.py` solo el informe y la carpeta temporal, sin cambiarlo.
-- Partes que ya pasan hoy: sin la receta o con la dirección actual no sale ningún hallazgo de la receta (por eso las filas 2 y 3 llevan el control añadido).
+- None needs pytest or node; the `verify.sh` one needs bash. They import from `flow.py` only the report and the temporary folder, without changing it.
+- Parts that already pass today: without the recipe or with the current address no finding of the recipe comes out (that is why rows 2 and 3 carry the added control).
 
-## P57 · Un cierre de una cuenta de fuera del proyecto se rechaza
+## P57 · A close from an account outside the project is refused
 
-Escenarios de la pieza, del encargo de P57 (2026-12-01): `close.py` rechaza la escritura de una cuenta que ni responde por el proyecto ni colabora en él, según la tabla de áreas de `guia.md` y la línea «Colabora:» del proyecto; la lectura sigue abierta.
+The piece's scenarios, from P57's brief (2026-12-01): `close.py` refuses the writing of an account that neither answers for the project nor collaborates in it, according to `guia.md`'s areas table and the project's «Colabora:» line; reading stays open.
 
-**Cómo están planteadas.** `P57_close_from_outside.py` escribe una raíz pequeña en una carpeta temporal: dos áreas, ventas (responsable Ana Pérez, colabora Rosa Díaz) y compras (responsable Pedro Gil), y el proyecto `ventas/campana` con «Colabora: Marta Ruiz». Cada fila corre `close.py` con `--cuenta` en una raíz nueva y mira el código de salida, el «error» del JSON y si el registro cambió. La última fila corre `open.py`. Sin `--cuenta`, `close.py` no sabe quién escribe y sigue como hoy: la skill siempre la pasa.
+**How they are set up.** `P57_close_from_outside.py` writes a small root into a temporary folder: two areas, ventas (owner Ana Pérez, collaborator Rosa Díaz) and compras (owner Pedro Gil), and the project `ventas/campana` with «Colabora: Marta Ruiz». Each row runs `close.py` with `--cuenta` on a fresh root and looks at the exit code, the JSON's «error» and whether the record changed. The last row runs `open.py`. Without `--cuenta`, `close.py` does not know who writes and goes on as today: the skill always passes it.
 
-Al escribirse, las tres primeras filas y la última pasan (es lo de hoy, y no se debe romper) y las otras cuatro fallan, y deben: la pieza aún no existe.
+When written, the first three rows and the last one pass (it is today's behaviour, and must not break) and the other four fail, as they should: the piece does not exist yet.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| La responsable del área cierra | Ana cierra una sesión | Se escribe la entrada | — (ya pasa) |
-| Quien colabora en el área cierra | Rosa, en la columna «Colabora» de ventas | Se escribe | — (ya pasa) |
-| Quien colabora en el proyecto cierra | Marta, solo en «Colabora:» del proyecto | Se escribe | — (ya pasa) |
-| El responsable de otra área no cierra aquí | Pedro, responsable de compras | Sale con 1, no escribe nada, y el error nombra su cuenta, dice que escribe Ana Pérez y que se pide entrar en «Colabora:» | P57 |
-| Una cuenta que no está en la raíz no cierra | Una cuenta en ninguna fila de `guia.md` | Lo mismo | P57 |
-| Una decisión de una cuenta de fuera no se registra | Esa cuenta registra una decisión a mitad de sesión | `decisiones.md` no cambia; el mismo error | P57 |
-| La comprobación de una cuenta de fuera se rechaza | Esa cuenta llama con `--comprobar` | Sale con 1 y el mismo error, para no preparar el cierre en balde | P57 |
-| Una cuenta de fuera sigue pudiendo leer | Esa cuenta abre la sesión | `open.py` corre e imprime el proyecto | — (ya pasa) |
+| La responsable del área cierra | Ana closes a session | The entry is written | — (already passes) |
+| Quien colabora en el área cierra | Rosa, in ventas's «Colabora» column | It is written | — (already passes) |
+| Quien colabora en el proyecto cierra | Marta, only in the project's «Colabora:» | It is written | — (already passes) |
+| El responsable de otra área no cierra aquí | Pedro, owner of compras | It exits with 1, writes nothing, and the error names his account, says that Ana Pérez writes and that being added to «Colabora:» is asked for | P57 |
+| Una cuenta que no está en la raíz no cierra | An account in no row of `guia.md` | The same | P57 |
+| Una decisión de una cuenta de fuera no se registra | That account records a decision mid-session | `decisiones.md` does not change; the same error | P57 |
+| La comprobación de una cuenta de fuera se rechaza | That account calls with `--comprobar` | It exits with 1 and the same error, so as not to prepare the close in vain | P57 |
+| Una cuenta de fuera sigue pudiendo leer | That account opens the session | `open.py` runs and prints the project | — (already passes) |
 
-## P54 · Un alcance corto y fijo, y qué se registra
+## P54 · A short, fixed scope, and what gets recorded
 
-Escenarios de la pieza, del encargo de P54 y P55 (2026-12-01) y de la decisión shared-memory/plugin-memoria#2026-12-01-4: «Alcance» es corto y fijo y solo cambia por una decisión que diga que lo amplía; una decisión se registra solo cuando cambia el alcance, es difícil de revertir, afecta a otro proyecto o persona, o reemplaza a otra, y lo demás va en «Avances»; una revisión entrega solo lo que bloquea; la apertura no propone focos; «Siguientes pasos» lleva diez como mucho y el límite nunca bloquea el cierre: `close.py` lo cuenta y lo dice en una línea, sin preguntar (el límite como regla de escritura de la sesión, decisión de decisionbits-product/plugin del 2026-12-02 que reemplaza a #2026-12-02-7).
+The piece's scenarios, from the brief of P54 and P55 (2026-12-01) and from decision shared-memory/plugin-memoria#2026-12-01-4: «Alcance» is short and fixed and only changes by a decision that says it extends it; a decision is recorded only when it changes the scope, is hard to reverse, affects another project or person, or replaces another, and the rest goes in «Avances»; a review hands in only what blocks; the opening proposes no focuses; «Siguientes pasos» carries ten at most and the limit never blocks the close: `close.py` counts it and says so in one line, without asking (the limit as a writing rule of the session, decision of decisionbits-product/plugin of 2026-12-02 that replaces #2026-12-02-7).
 
-**Cómo están planteadas.** `P54_scope_and_record.py` escribe una raíz pequeña con el proyecto `ventas/campana` y tantas tareas como pide cada fila, corre `close.py` con la cuenta de su responsable y mira el código de salida, el «error» y si algo cambió. Las cuatro últimas filas leen el texto de las skills, porque lo que cambian es lo que Claude hace al leerlas. El límite cuenta solo cuando el cierre escribe `proyecto.md`: una decisión a mitad de sesión no lo toca.
+**How they are set up.** `P54_scope_and_record.py` writes a small root with the project `ventas/campana` and as many tasks as each row asks, runs `close.py` with its owner's account and looks at the exit code, the «error» and whether anything changed. The last four rows read the skills' text, because what they change is what Claude does when reading them. The limit counts only when the close writes `proyecto.md`: a mid-session decision does not touch it.
 
-Al escribirse pasan la primera, la quinta y la última (lo de hoy, o lo que ya trajo P53) y fallan las demás, y deben.
+When written, the first, the fifth and the last pass (today's behaviour, or what P53 already brought) and the rest fail, as they should.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Diez tareas se escriben | Un cierre deja diez tareas | Se escriben la entrada y `proyecto.md` | — (ya pasa) |
-| Once tareas se escriben y se dicen sin preguntar | Un cierre deja once, con una decisión | Sale con 0, escribe la entrada, la decisión y `proyecto.md`, devuelve `pasos_de_mas` 11 y la respuesta dice el límite de diez y cuántas deja (#2026-12-02). **Cambiada al simplificar P70** (2026-12-02): ninguna línea de la respuesta que nombre «Siguientes pasos» pregunta; pesar el paso nuevo es de la sesión, antes del cierre | P54 |
-| La comprobación las cuenta sin escribir | Lo mismo con `--comprobar` | Sale con 0, no escribe nada y devuelve `pasos_de_mas` 11 | P54 |
-| Un proyecto con doce se escribe y se dice | Un proyecto con doce; un cierre que solo reescribe el `Estatus`, otro que quita dos, y uno con diez que añade un paso numerado | El primero se escribe, devuelve `pasos_de_mas` 12 y lo dice sin preguntar; el segundo se escribe; el tercero cuenta 11, como la apertura. **Cambiada al simplificar P70**: antes se preguntaba | P54 |
-| Una decisión a mitad de sesión no la frena el límite | El proyecto con doce registra una decisión sola | Se escribe | — (ya pasa) |
-| La apertura no propone focos | La apertura completa y `session/SKILL.md` | Ni la RESPUESTA ni la skill piden focos ni «¿por cuál empezamos?»; la skill dice que no se propone ninguno | P54 |
-| Qué se registra como decisión | `writing.md` sección 4 y `close.md` | Dicen los cuatro casos y que lo demás va en «Avances» | P54 |
-| El alcance es corto y fijo | `writing.md` sección 3 | «Alcance» cambia solo por una decisión que diga que lo amplía; «Siguientes pasos», diez como mucho | P54 |
-| Una revisión entrega solo lo que bloquea | `review/SKILL.md` | Lo dice | — (ya pasa, P53) |
+| Diez tareas se escriben | A close leaves ten tasks | The entry and `proyecto.md` are written | — (already passes) |
+| Once tareas se escriben y se dicen sin preguntar | A close leaves eleven, with a decision | It exits with 0, writes the entry, the decision and `proyecto.md`, returns `pasos_de_mas` 11 and the answer says the limit of ten and how many it leaves (#2026-12-02). **Changed when P70 was simplified** (2026-12-02): no line of the answer that names «Siguientes pasos» asks; weighing the new step belongs to the session, before the close | P54 |
+| La comprobación las cuenta sin escribir | The same with `--comprobar` | It exits with 0, writes nothing and returns `pasos_de_mas` 11 | P54 |
+| Un proyecto con doce se escribe y se dice | A project with twelve; a close that only rewrites the `Estatus`, another that removes two, and one with ten that adds a numbered step | The first is written, returns `pasos_de_mas` 12 and says so without asking; the second is written; the third counts 11, like the opening. **Changed when P70 was simplified**: before, it asked | P54 |
+| Una decisión a mitad de sesión no la frena el límite | The project with twelve records a decision alone | It is written | — (already passes) |
+| La apertura no propone focos | The complete opening and `session/SKILL.md` | Neither the RESPONSE nor the skill asks for focuses or «which one we start with»; the skill says none is proposed | P54 |
+| Qué se registra como decisión | `writing.md` section 4 and `close.md` | They say the four cases and that the rest goes in «Avances» | P54 |
+| El alcance es corto y fijo | `writing.md` section 3 | «Alcance» changes only by a decision that says it extends it; «Siguientes pasos», ten at most | P54 |
+| Una revisión entrega solo lo que bloquea | `review/SKILL.md` | It says so | — (already passes, P53) |
 
-## P55 · El cierre en siete pasos, en el contenedor
+## P55 · The close in seven steps, in the container
 
-Escenarios de la pieza, del mismo encargo, de la fila S7 de la revisión de simplificación y de la decisión shared-memory/plugin-memoria#2026-12-01-14: el cierre pasa de catorce pasos a siete; la apertura completa y el cierre corren en el contenedor sobre una copia y lo escrito vuelve con `device_commit_files`; `sin-consola-sesion.md` se funde en ese camino; la apertura deja de ofrecer la revisión de permisos (lo que quedó de P57).
+The piece's scenarios, from the same brief, from row S7 of the simplification review and from decision shared-memory/plugin-memoria#2026-12-01-14: the close goes from fourteen steps to seven; the complete opening and the close run in the container on a copy and what is written comes back with `device_commit_files`; `sin-consola-sesion.md` is merged into that path; the opening stops offering the permissions review (what was left of P57).
 
-**Cómo están planteadas.** `P55_close_in_seven_steps.py` lee `close.md` y `SKILL.md` de la skill `session`, y corre `open.py`, `close.py` y `mirror.py` sobre una raíz pequeña y una copia suya, como en el contenedor.
+**How they are set up.** `P55_close_in_seven_steps.py` reads `close.md` and `SKILL.md` of the `session` skill, and runs `open.py`, `close.py` and `mirror.py` on a small root and a copy of it, as in the container.
 
-Al escribirse pasan «Una regla para las preguntas complejas» y «El cierre vuelve con device_commit_files» (ya existían) y fallan las demás, y deben.
+When written, «Una regla para las preguntas complejas» and «El cierre vuelve con device_commit_files» pass (they already existed) and the rest fail, as they should.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| El cierre tiene siete pasos | «Close the session» de `close.md` | Siete pasos numerados: lo que solo está en la conversación, bitácora, decisiones, estatus y siguientes pasos, la línea de `area.md`, cabeceras, rotación; ninguno es la cola del tablero, las notas sueltas, los traspasos ni el `Estatus` del área, que se reescribe solo cuando su responsable lo pide | P55 |
-| Sin pregunta por las notas sueltas | `--comprobar` con una nota del taller que nada cita | No devuelve «sin_citar» | P55 |
-| Una regla para las preguntas complejas | `session/SKILL.md` | Dice que en una pregunta compleja se miran otras áreas y proyectos y se dice qué no se leyó | — (ya pasa) |
-| Un solo camino, en el contenedor | El plugin | `sin-consola-sesion.md` no existe ni se nombra; `SKILL.md` abre con `device_stage_files` y `close.md` devuelve con `mirror.py devolver` y `device_commit_files`; ninguna de las dos manda descargar ni correr nada en la computadora | P55 |
-| open.py no manda trabajo a la computadora | Una raíz que la consola no ve, y una apertura completa sobre una copia con la raíz atrasada | No nombra el anexo que se fue; pone al día el método con `device_commit_files` y nada en la computadora | P55 |
-| La apertura no ofrece revisar los permisos | El administrador de una raíz en Google Drive abre | Ni la línea PERMISOS ni la pregunta | P55 |
-| El cierre vuelve con device_commit_files | `close.py` sobre una copia registrada | Su «respuesta» pone primero la devolución, y `mirror.py devolver` lista lo escrito con su `expectedMtimeMs` | — (ya pasa) |
-| **Añadido:** La marca del tablero es interna | Un cierre | La «respuesta» sigue pidiendo la marca en «cierres», y el recuadro no lleva fila del tablero (Juanjo, 2026-12-02) | P55 |
-| **Añadido:** Sobre una copia, existe lo que dice el listado | Un proyecto de desarrollo cuyo prototipo no se copió; un documento solo en la copia; el seguimiento con su archivo en la carpeta y no en la copia | Sin listado, la apertura dice que no pudo comprobarlo; con el listado que lo trae, nada; con uno sin él, que no existe. El cierre rechaza el documento que solo está en la copia y acepta el declarado nuevo. El seguimiento para y pide traerlo (Juanjo, 2026-12-02) | P55 |
+| El cierre tiene siete pasos | «Close the session» of `close.md` | Seven numbered steps: what is only in the conversation, log, decisions, status and next steps, the line of `area.md`, headers, rotation; none is the board's queue, the loose notes, the handovers or the area's `Estatus`, which is rewritten only when its owner asks | P55 |
+| Sin pregunta por las notas sueltas | `--comprobar` with a workshop note nothing cites | It does not return «sin_citar» | P55 |
+| Una regla para las preguntas complejas | `session/SKILL.md` | It says that in a complex question other areas and projects are looked at and what was not read is said | — (already passes) |
+| Un solo camino, en el contenedor | The plugin | `sin-consola-sesion.md` neither exists nor is named; `SKILL.md` opens with `device_stage_files` and `close.md` returns with `mirror.py devolver` and `device_commit_files`; neither of the two orders downloading or running anything on the computer | P55 |
+| open.py no manda trabajo a la computadora | A root the console does not see, and a complete opening on a copy with the root behind | It does not name the annex that left; it brings the method up to date with `device_commit_files` and nothing on the computer | P55 |
+| La apertura no ofrece revisar los permisos | The administrator of a root in Google Drive opens | Neither the PERMISOS line nor the question | P55 |
+| El cierre vuelve con device_commit_files | `close.py` on a registered copy | Its «respuesta» puts the return first, and `mirror.py devolver` lists what was written with its `expectedMtimeMs` | — (already passes) |
+| **Added:** La marca del tablero es interna | A close | The «respuesta» still asks for the mark in «cierres», and the box carries no board row (Juanjo, 2026-12-02) | P55 |
+| **Added:** Sobre una copia, existe lo que dice el listado | A development project whose prototype was not copied; a document only in the copy; the follow-up with its file in the folder and not in the copy | Without a listing, the opening says it could not check it; with the listing that brings it, nothing; with one without it, that it does not exist. The close refuses the document that is only in the copy and accepts the one declared new. The follow-up stops and asks to bring it (Juanjo, 2026-12-02) | P55 |
 
-## P65 · Lo que solo lee conecta para leer
+## P65 · What only reads connects to read
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-01, en la sesión de coordinación de plugin-memoria: el seguimiento se paró dos veces porque la sesión pidió conectar `decisionbits/plugins` con escritura y el control de permisos lo rechazó. Se prueban, como P47, por el paso de la «RESPUESTA» que conecta el repositorio en el portal de mentira (construye Ana), y por el párrafo del seguimiento de `skills/development/SKILL.md`. Lo que la conversación hace con esa instrucción queda para la verificación.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-12-01, in plugin-memoria's coordination session: the follow-up stopped twice because the session asked to connect `decisionbits/plugins` with write access and the permission control refused it. They are tested, like P47, through the «RESPONSE» step that connects the repository in the fake portal (Ana builds), and through the follow-up paragraph of `skills/development/SKILL.md`. What the conversation does with that instruction is left for the verification.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Whoever builds connects to read when the request only reads | Ana abre el portal | El paso que nombra `muestra/portal` dice «solo para leer», nombra «seguimiento» y «estado», y deja «con escritura» para «construir» | P65 |
-| A refusal leaves the follow-up honest | Lo mismo | Ese paso dice que con el no se dice lo que «no pudo leer» y que lo de la carpeta no se da como «estado actual» | P65 |
-| The follow-up asks to read | El párrafo «On request only» del seguimiento | Dice «with write» y «only reads» (desde P69, #2026-12-02-3: antes «to read» y «never with write») y, con el rechazo, lo que «could not read» | P65, P69 |
+| Whoever builds connects to read when the request only reads | Ana opens the portal | The step that names `muestra/portal` says «only to read», names «follow-up» and «status», and leaves «with write access» for «build» | P65 |
+| A refusal leaves the follow-up honest | The same | That step says that with the no, what «could not be read» is said and that what is in the folder is not given as «current state» | P65 |
+| The follow-up asks to read | The follow-up's «On request only» paragraph | It says «with write» and «only reads» (since P69, #2026-12-02-3: before, «to read» and «never with write») and, with the refusal, what «could not read» | P65, P69 |
 
-Hoy fallan las tres, y deben: el paso pide escritura para todo y el párrafo no habla de escritura ni del rechazo.
+Today all three fail, as they should: the step asks for write access for everything and the paragraph says nothing about write access or the refusal.
 
-## P69 · El seguimiento conecta con escritura
+## P69 · The follow-up connects with write
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-02 (decisión decisionbits-product/plugin#2026-12-02-3, que cambia P65): `follow_up.py` y `collect_github.py` leen solo por la API REST de GitHub (`gh api`), y una sesión en la nube llega a esa API solo con el repositorio conectado con credenciales; conectado para leer, `gh api` contesta «GitHub access to this repository is not enabled for this session». Así que el seguimiento y la auditoría conectan con escritura, diciendo en una línea que solo leen. Se prueban en `P69_follow_up_with_write.py`: el primero, el tercero y el cuarto, como P65, por el paso de la «RESPUESTA» de la apertura que nombra `muestra/portal` en la raíz de muestra de P47 (construye Ana; con los cambios de P65, acepta Marta Ruiz y audita Pablo Díaz, y Luis Gómez tiene cuenta y ningún papel); el segundo corriendo `follow_up.py <raíz> ventas/portal --asked-by "Ana Pérez" --save` sobre la raíz de muestra de `tests/session/test_follow_up.py` (copiada), con un `gh` falso delante en el PATH que a cada llamada escribe «gh: GitHub access to this repository is not enabled for this session (HTTP 403)» y sale con 1.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-12-02 (decision decisionbits-product/plugin#2026-12-02-3, which changes P65): `follow_up.py` and `collect_github.py` read only through GitHub's REST API (`gh api`), and a cloud session reaches that API only with the repository connected with credentials; connected to read, `gh api` answers «GitHub access to this repository is not enabled for this session». So the follow-up and the audit connect with write access, saying in one line that they only read. They are tested in `P69_follow_up_with_write.py`: the first, the third and the fourth, like P65, through the step of the opening's «RESPONSE» that names `muestra/portal` in P47's sample root (Ana builds; with P65's changes, Marta Ruiz accepts and Pablo Díaz audits, and Luis Gómez has an account and no role); the second by running `follow_up.py <raíz> ventas/portal --asked-by "Ana Pérez" --save` on the sample root of `tests/session/test_follow_up.py` (copied), with a fake `gh` in front in the PATH that on every call writes «gh: GitHub access to this repository is not enabled for this session (HTTP 403)» and exits with 1.
 
-**Cómo se lee lo que el escenario deja abierto.** «Dice que solo lee en una línea» es que el paso dice «solo lee». «La pregunta de estado y la consulta siguen para leer» es que el paso dice «solo para leer», «pregunta de estado» y «consulta», y que ninguna cláusula con «solo para leer» nombra «seguimiento»; una cláusula es lo que va entre «;», un punto que cierra oración o un salto de línea (las comas y los dos puntos no cortan: un texto que ponga el seguimiento y «solo para leer» en la misma frase separados solo por comas falla). «No guarda nada» es que, sin seguimiento anterior, no se crea `entregables/seguimiento.md`, y que uno anterior queda igual byte a byte. «Su mensaje dice que se conecte con escritura» es que stdout o stderr dicen «con escritura». En el cuarto (aprobado aparte el mismo día), «quien acepta o quien audita y no está en «Construye»» es abrir con marta@muestra.mx y, aparte, con pablo@muestra.mx; «nada se conecta al abrir» es que el paso dice «No conectes ningún repositorio al abrir»; «con escritura para un seguimiento o una auditoría, diciendo en una línea que solo lee y sin cambiar nada» es que dice «seguimiento», «auditoría», «con escritura», «solo lee» y «no cambies nada»; «lo demás sigue para leer» es que dice también «solo para leer». «Lo demás» incluye a quien no tiene papel: abriendo con luis@muestra.mx, el paso no dice «con escritura». Que la escritura vaya solo con el seguimiento o la auditoría, y no con lo demás, no se separa por cláusulas como en el primero: el paso de quien no construye ya mezcla ambas cosas, y eso queda para la verificación.
+**How what the scenario leaves open is read.** «Says in one line that it only reads» means the step says «only reads». «The status question and the look at the code stay on read» means the step says «only to read», «status question» and «look at the code», and that no clause with «only to read» names «follow-up»; a clause is what goes between «;», a full stop that ends a sentence or a line break (commas and colons do not cut: a text that puts the follow-up and «only to read» in the same sentence separated only by commas fails). «Saves nothing» means that, without an earlier follow-up, `entregables/seguimiento.md` is not created, and that an earlier one stays the same byte for byte. «Its message says to connect with write access» means stdout or stderr say «con escritura». In the fourth (approved separately the same day), «whoever accepts or whoever audits and is not in «Construye»» means opening with marta@muestra.mx and, separately, with pablo@muestra.mx; «nothing is connected when opening» means the step says «Do not connect any repository when opening»; «with write access for a follow-up or an audit, saying in one line that it only reads and without changing anything» means it says «follow-up», «audit», «with write access», «only reads» and «change nothing»; «the rest stays on read» means it also says «only to read». «The rest» includes whoever has no role: opening with luis@muestra.mx, the step does not say «with write access». That write access goes only with the follow-up or the audit, and not with the rest, is not split by clauses as in the first: the step for whoever does not build already mixes both things, and that is left for the verification.
 
-**Añadido, más allá de los escenarios** (marcado «(añadido)» en lo que imprime): en el primero, que el párrafo del seguimiento de `development/SKILL.md` («On request only» … `follow_up.py`) dice «with write» y «only reads» y ya no dice «never with write» (lo de P65, que también contiene «with write»), y que el párrafo de «## The audit» dice «with write»; en el segundo, que `collect_github.py muestra/portal --desde 2026-12-01 --auditoria` con el mismo `gh` sale con 0 y su «motivo» dice «con escritura».
+**Added, beyond the scenarios** (marked «(añadido)» in what it prints): in the first, that the follow-up paragraph of `development/SKILL.md` («On request only» … `follow_up.py`) says «with write» and «only reads» and no longer says «never with write» (P65's, which also contains «with write»), and that the paragraph of «## The audit» says «with write»; in the second, that `collect_github.py muestra/portal --desde 2026-12-01 --auditoria` with the same `gh` exits with 0 and its «motivo» says «con escritura».
 
-**Queda para la verificación en pantalla**: que la conversación conecte de verdad con escritura, diga la línea de que solo lee y, si el control de permisos rechaza, pregunte «¿Conecto el repositorio?», como en P47 y P65; y, en el cuarto, que con quien acepta o audita la sesión conecte con escritura solo cuando se pide el seguimiento o la auditoría, y nada al abrir.
+**Left for the verification on screen**: that the conversation really connects with write access, says the line that it only reads and, if the permission control refuses, asks «¿Conecto el repositorio?», as in P47 and P65; and, in the fourth, that with whoever accepts or audits the session connects with write access only when the follow-up or the audit is asked for, and nothing when opening.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| A follow-up or an audit connects with write; a status question stays on read (esencial) | Ana abre el portal; (añadido) `development/SKILL.md` | El paso que nombra `muestra/portal` dice «seguimiento», «auditoría», «con escritura» y «solo lee», y «solo para leer» con «pregunta de estado» y «consulta», sin «seguimiento» en la cláusula de «solo para leer»; (añadido) el párrafo del seguimiento dice «with write» y «only reads», no «never with write», y el de «## The audit», «with write» | P69 |
-| A refused API saves nothing and asks to connect with write | `follow_up.py --save` con el `gh` que rechaza, sin y con seguimiento anterior; (añadido) `collect_github.py --auditoria` | Sale con 3, no crea ni cambia `entregables/seguimiento.md`, y su salida dice «con escritura»; (añadido) recoger sale con 0 y su «motivo» dice «con escritura» | P69 |
-| A refusal and a no leave the answer honest | Ana abre el portal | El paso dice «no pudo leer» y «estado actual» (de P65) | ya hoy |
-| Whoever accepts or audits connects with write for a follow-up or an audit | Marta (acepta) y, aparte, Pablo (audita) abren el portal; Luis (sin papel) lo abre | Con Marta y con Pablo, el paso que nombra `muestra/portal` dice «No conectes ningún repositorio al abrir», «seguimiento», «auditoría», «con escritura», «solo lee», «no cambies nada» y «solo para leer»; con Luis, no dice «con escritura» | P69 |
+| A follow-up or an audit connects with write; a status question stays on read (esencial) | Ana opens the portal; (added) `development/SKILL.md` | The step that names `muestra/portal` says «follow-up», «audit», «with write access» and «only reads», and «only to read» with «status question» and «look at the code», without «follow-up» in the clause of «only to read»; (added) the follow-up paragraph says «with write» and «only reads», not «never with write», and that of «## The audit», «with write» | P69 |
+| A refused API saves nothing and asks to connect with write | `follow_up.py --save` with the `gh` that refuses, without and with an earlier follow-up; (added) `collect_github.py --auditoria` | It exits with 3, neither creates nor changes `entregables/seguimiento.md`, and its output says «con escritura»; (added) collecting exits with 0 and its «motivo» says «con escritura» | P69 |
+| A refusal and a no leave the answer honest | Ana opens the portal | The step says «could not be read» and «current state» (from P65) | already today |
+| Whoever accepts or audits connects with write for a follow-up or an audit | Marta (accepts) and, separately, Pablo (audits) open the portal; Luis (no role) opens it | With Marta and with Pablo, the step that names `muestra/portal` says «Do not connect any repository when opening», «follow-up», «audit», «with write access», «only reads», «change nothing» and «only to read»; with Luis, it does not say «with write access» | P69 |
 
-Hoy fallan las dos primeras, y deben: el paso conecta el seguimiento «solo para leer» y no nombra la auditoría, la skill dice «never with write», el párrafo de la auditoría no habla de escritura, y ni `follow_up.py` ni `collect_github.py` dicen que se conecte con escritura (sale con 3 y no guarda, eso ya lo hacen). La tercera pasa ya: es lo que P65 dejó y P69 conserva. La cuarta, añadida después, falla en la rama de P69 tal como está, y debe: con Marta y con Pablo el paso ya dice que no se conecte nada al abrir, «solo para leer» y «no cambies nada», pero no nombra el seguimiento ni la auditoría, ni la escritura, ni que solo lee; con Luis ya no dice «con escritura».
+Today the first two fail, as they should: the step connects the follow-up «only to read» and does not name the audit, the skill says «never with write», the audit paragraph says nothing about write access, and neither `follow_up.py` nor `collect_github.py` says to connect with write access (it exits with 3 and does not save, they already do that). The third already passes: it is what P65 left and P69 keeps. The fourth, added later, fails on P69's branch as it stands, as it should: with Marta and with Pablo the step already says that nothing is connected when opening, «only to read» and «change nothing», but does not name the follow-up or the audit, or write access, or that it only reads; with Luis it no longer says «with write access».
 
-## P64 · Menos skills
+## P64 · Fewer skills
 
-Escenarios de la pieza, del encargo de P64 (2026-12-02) y de la fila S6 de la revisión de simplificación: `migrar` pasa a ser un anexo de `new` («adoptar una carpeta que ya existe»), y `entregable`, `revisar` y `donde-va` se funden en el contrato (`conventions`) como anexos que se leen cuando tocan; las frases que hoy arrancan cada una siguen arrancando sus instrucciones; lo que dos skills decían dos veces se escribe una.
+The piece's scenarios, from P64's brief (2026-12-02) and from row S6 of the simplification review: `migrar` becomes an annex of `new` («adopting a folder that already exists»), and `entregable`, `revisar` and `donde-va` are merged into the contract (`conventions`) as annexes read when they apply; the phrases that start each one today still start their instructions; what two skills said twice is written once.
 
-**Cómo están planteadas.** `P64_fewer_skills.py` lee los archivos del plugin: si siguen las cuatro carpetas, si están los cuatro anexos (`new/adopt.md`, `conventions/deliverable.md`, `conventions/publish.md`, `conventions/placing.md`) con lo que les toca y el `SKILL.md` de su skill los nombra, si cada frase de las descripciones de antes está en la descripción de la skill que ahora la lleva (sin tildes ni mayúsculas, y la descripción en 1.024 caracteres como mucho), si algún archivo del plugin o la lista de skills del README manda todavía a una de las cuatro, y si el aviso de arranque traduce sus nombres. `skills/session/` queda fuera de la cuarta fila hasta que se una P66, que es de quien es esa carpeta. Que Claude elija de verdad la skill con cada frase queda para la verificación.
+**How they are set up.** `P64_fewer_skills.py` reads the plugin's files: whether the four folders remain, whether the four annexes are there (`new/adopt.md`, `conventions/deliverable.md`, `conventions/publish.md`, `conventions/placing.md`) with what belongs to them and the `SKILL.md` of their skill names them, whether each phrase of the old descriptions is in the description of the skill that now carries it (without accents or capitals, and the description in 1,024 characters at most), whether any file of the plugin or the README's list of skills still sends to one of the four, and whether the start notice translates their names. `skills/session/` stays out of the fourth row until P66 is merged, which owns that folder. That Claude really picks the skill with each phrase is left for the verification.
 
-Hoy fallan las cinco, y deben.
+Today all five fail, as they should.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Cuatro skills salen | El plugin | No existen `skills/migrar/`, `skills/entregable/`, `skills/revisar/` ni `skills/donde-va/` | P64 |
-| Lo que decían vive una vez, como anexos | `new` y `conventions` | Están los cuatro anexos, cada uno habla de lo suyo y su `SKILL.md` lo nombra | P64 |
-| Lo que la gente dice las sigue arrancando | Las descripciones de `new` y `conventions` | Llevan cada frase de antes («migra esta carpeta», «prepara el documento de», «pásalo a vigente», «¿dónde guardo esto?», «ordena Claude outputs»…), apartan «revisa los permisos» y caben en 1.024 caracteres | P64 |
-| Nada manda a lo que salió | Los archivos del plugin salvo `skills/session/`, y la lista de skills del README | Ninguno nombra las cuatro skills | P64 |
-| El aviso de arranque traduce los nombres de antes | `hooks/start.sh` | Su mapa dice `migrar→new` y `entregable, revisar y donde-va→conventions` | P64 |
+| Cuatro skills salen | The plugin | `skills/migrar/`, `skills/entregable/`, `skills/revisar/` and `skills/donde-va/` do not exist | P64 |
+| Lo que decían vive una vez, como anexos | `new` and `conventions` | The four annexes are there, each speaks of its own and its `SKILL.md` names it | P64 |
+| Lo que la gente dice las sigue arrancando | The descriptions of `new` and `conventions` | They carry each old phrase («migra esta carpeta», «prepara el documento de», «pásalo a vigente», «¿dónde guardo esto?», «ordena Claude outputs»…), set aside «revisa los permisos» and fit in 1,024 characters | P64 |
+| Nada manda a lo que salió | The plugin's files except `skills/session/`, and the README's list of skills | None names the four skills | P64 |
+| El aviso de arranque traduce los nombres de antes | `hooks/start.sh` | Its map says `migrar→new` and `entregable, revisar y donde-va→conventions` | P64 |
 
-## P66 · Quién más trabaja
+## P66 · Who else is working
 
-Escenarios del encargo de construcción de F12 de Juanjo Jiménez-Alfaro del 2 de diciembre (`taller/encargo-construccion-F12-P66.md`) y de la decisión shared-memory/plugin-memoria#2026-12-01-14: desde P55 la apertura y el cierre corren sobre una copia cuyas fechas son las de la copia, así que REGISTROS solo da tamaños y el cierre deja «ajenos» y «sin_nombrar» vacíos. P66 los devuelve desde el listado de la carpeta del proyecto (`device_list_dir` recursivo guardado en un archivo), y lo que esta sesión devolvió se sabe por `mirror.py hecho`. Todas salen del encargo salvo lo marcado.
+Scenarios from Juanjo Jiménez-Alfaro's F12 build brief of 2 December (`taller/encargo-construccion-F12-P66.md`) and from decision shared-memory/plugin-memoria#2026-12-01-14: since P55 the opening and the close run on a copy whose dates are the copy's, so RECORDS only gives sizes and the close leaves «ajenos» and «sin_nombrar» empty. P66 brings them back from the listing of the project's folder (a recursive `device_list_dir` saved in a file), and what this session returned is known through `mirror.py hecho`. All come from the brief except what is marked.
 
-**Cómo están planteadas.** `P66_who_else_works.py` arma una raíz pequeña que es a la vez la copia (con `mirror.py instantanea`), escribe el listado con `mtimeMs` calculados desde la hora actual, y corre `open.py --sin-fechas --listado` (mira la sección «=== REGISTROS») y `close.py --sin-fechas --abierto <hace 30 minutos> --listado` (mira la última línea JSON). La zona es la de la organización por omisión, America/Mexico_City. «Devuelto por esta sesión» es haber corrido `mirror.py hecho` sobre ese archivo.
+**How they are set up.** `P66_who_else_works.py` builds a small root that is also the copy (with `mirror.py instantanea`), writes the listing with `mtimeMs` worked out from the current time, and runs `open.py --sin-fechas --listado` (it looks at the «=== RECORDS» section) and `close.py --sin-fechas --abierto <hace 30 minutos> --listado` (it looks at the last JSON line). The zone is the organization's default, America/Mexico_City. «Returned by this session» means having run `mirror.py hecho` on that file.
 
-**Cómo se leyó lo que los escenarios dejan abierto.**
-- «Su fecha y hora» en REGISTROS: la línea que nombra el archivo lleva la fecha `AAAA-MM-DD` y la hora `HH:MM` locales de su `mtimeMs`; el aviso «hace 19 minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto» puede ir en esa línea o en otra de REGISTROS.
-- «Solo tamaños» (sin listado útil): las líneas de REGISTROS que nombran `proyecto.md`, `sesiones.md` y `decisiones.md` llevan su tamaño y ni una hora `HH:MM` ni la fecha de hoy; la línea «ahora:» (para `--abierto`) no cuenta.
-- «ajenos» puede traer cadenas u objetos: basta con que el elemento lleve la ruta desde la raíz (`ventas/campana/proyecto.md`) y la hora ISO en minutos (`AAAA-MM-DDTHH:MM`, sin segundos). «sin_nombrar» lleva la ruta relativa al proyecto tal cual (`taller/nota.md`).
-- «En la respuesta, en llano»: la «respuesta» nombra `proyecto.md` junto a su `HH:MM` y dice «otra persona», «alguien más» u «otra cuenta».
-- «Alrededor del momento de la devolución»: el `mtimeMs` del listado es 2 segundos antes de que acabe `mirror.py hecho`. «Diez minutos después de la devolución» queda en el futuro respecto al cierre, que corre enseguida.
-- «No hay sin_nombrar» (sin listado): la clave no está o va vacía.
-- **Añadido:** en «Lo que esta sesión devolvió no es ajeno», el mismo listado trae `proyecto.md` cambiado por otra persona, que sí tiene que salir en «ajenos»; así la prueba no pasa con un «ajenos» siempre vacío. En «Sin listado, el cierre no adivina», la copia tiene `proyecto.md` y las dos notas tocadas después de `--abierto`, y `taller/nota.md` devuelta.
+**How what the scenarios leave open was read.**
+- «Its date and time» in RECORDS: the line that names the file carries the local date `AAAA-MM-DD` and time `HH:MM` of its `mtimeMs`; the warning «hace 19 minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto» may go on that line or on another of RECORDS.
+- «Only sizes» (without a useful listing): the RECORDS lines that name `proyecto.md`, `sesiones.md` and `decisiones.md` carry their size and neither a time `HH:MM` nor today's date; the «ahora:» line (for `--abierto`) does not count.
+- «ajenos» may bring strings or objects: it is enough that the element carries the path from the root (`ventas/campana/proyecto.md`) and the ISO time in minutes (`AAAA-MM-DDTHH:MM`, without seconds). «sin_nombrar» carries the path relative to the project as it is (`taller/nota.md`).
+- «In the answer, in plain words»: the «respuesta» names `proyecto.md` next to its `HH:MM` and says «otra persona», «alguien más», «otra cuenta» or «someone else».
+- «Around the moment of the return»: the listing's `mtimeMs` is 2 seconds before `mirror.py hecho` ends. «Ten minutes after the return» is in the future relative to the close, which runs right away.
+- «There is no sin_nombrar» (without a listing): the key is absent or empty.
+- **Added:** in «Lo que esta sesión devolvió no es ajeno», the same listing brings `proyecto.md` changed by someone else, which must show in «ajenos»; that way the test does not pass with an «ajenos» that is always empty. In «Sin listado, el cierre no adivina», the copy has `proyecto.md` and the two notes touched after `--abierto`, and `taller/nota.md` returned.
 
-Al escribirse pasan «Sin un listado útil, la apertura no inventa horas» y «Sin listado, el cierre no adivina» (lo que ya hacía P55) y fallan las demás, y deben: `open.py` todavía no saca horas del listado y `close.py` aún no entiende `--listado`.
+When written, «Sin un listado útil, la apertura no inventa horas» and «Sin listado, el cierre no adivina» pass (what P55 already did) and the rest fail, as they should: `open.py` does not take times from the listing yet and `close.py` does not understand `--listado` yet.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| La apertura dice quién escribe ahora | Listado con `sesiones.md` escrito hace 19 minutos | REGISTROS da a `sesiones.md` su fecha y hora en la zona de la organización y «hace 19 minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto» | P66 |
-| Una escritura vieja solo lleva su fecha | Listado con `proyecto.md` de hace tres días (y lo demás de hace dos) | Su fecha y hora, y ningún «hace … minutos» | P66 |
-| Sin un listado útil, la apertura no inventa horas | Sin `--listado`, y con un listado `"truncated": true` | Solo tamaños: ni «hace … minutos» ni una hora sacada de la copia | — (ya pasa) |
-| El cierre nombra lo que cambió otra persona | `proyecto.md` cambiado después de `--abierto` y no devuelto | «ajenos» lo trae con su hora ISO en minutos y la «respuesta» dice que lo escribió otra persona, con su HH:MM | P66 |
-| Lo que esta sesión devolvió no es ajeno | `decisiones.md` devuelto, en el listado con la hora de la devolución y el tamaño de la copia | No está en «ajenos» (y `proyecto.md`, cambiado por otro, sí: **añadido**) | P66 |
-| Lo que otro escribe después de la devolución es ajeno | `decisiones.md` devuelto, y el listado con una hora diez minutos después, o con otro tamaño | Está en «ajenos» en los dos casos | P66 |
-| Lo devuelto que la entrada no nombra va en sin_nombrar | `taller/nota.md` devuelto y cambiado después de `--abierto`, fuera de «escribio»; y nombrado en «escribio» | En «sin_nombrar» como `taller/nota.md` y no en «ajenos»; nombrado, en ninguno | P66 |
-| Lo que cambió otra persona es ajeno, no sin_nombrar | `taller/otra.md` cambiado después de `--abierto` y no devuelto | En «ajenos», no en «sin_nombrar» | P66 |
-| La comprobación antes del sí también lo dice | Lo mismo que «Lo devuelto…», con `--comprobar` | Su salida trae `taller/nota.md` en «sin_nombrar» | P66 |
-| Sin listado, el cierre no adivina | `--sin-fechas --abierto` sin `--listado`, con la copia tocada después de `--abierto` | «ajenos» vacío y sin «sin_nombrar» | — (ya pasa) |
-| La skill dice cuándo se toma el listado | `session/SKILL.md` y `session/close.md` | `SKILL.md` dice que REGISTROS de la apertura sale del listado; `close.md` dice que justo antes de `close.py` se toma un `device_list_dir` recursivo del proyecto, se pasa como `--listado` y no se pregunta nada a la persona | P66 |
+| La apertura dice quién escribe ahora | Listing with `sesiones.md` written 19 minutes ago | RECORDS gives `sesiones.md` its date and time in the organization's zone and «hace 19 minutos: si no fue esta cuenta, otra persona trabaja ahora en el proyecto» | P66 |
+| Una escritura vieja solo lleva su fecha | Listing with `proyecto.md` from three days ago (and the rest from two) | Its date and time, and no «hace … minutos» | P66 |
+| Sin un listado útil, la apertura no inventa horas | Without `--listado`, and with a listing `"truncated": true` | Only sizes: neither «hace … minutos» nor a time taken from the copy | — (already passes) |
+| El cierre nombra lo que cambió otra persona | `proyecto.md` changed after `--abierto` and not returned | «ajenos» brings it with its ISO time in minutes and the «respuesta» says someone else wrote it, with its HH:MM | P66 |
+| Lo que esta sesión devolvió no es ajeno | `decisiones.md` returned, in the listing with the time of the return and the copy's size | It is not in «ajenos» (and `proyecto.md`, changed by someone else, is: **added**) | P66 |
+| Lo que otro escribe después de la devolución es ajeno | `decisiones.md` returned, and the listing with a time ten minutes after, or with another size | It is in «ajenos» in both cases | P66 |
+| Lo devuelto que la entrada no nombra va en sin_nombrar | `taller/nota.md` returned and changed after `--abierto`, outside «escribio»; and named in «escribio» | In «sin_nombrar» as `taller/nota.md` and not in «ajenos»; named, in neither | P66 |
+| Lo que cambió otra persona es ajeno, no sin_nombrar | `taller/otra.md` changed after `--abierto` and not returned | In «ajenos», not in «sin_nombrar» | P66 |
+| La comprobación antes del sí también lo dice | The same as «Lo devuelto…», with `--comprobar` | Its output brings `taller/nota.md` in «sin_nombrar» | P66 |
+| Sin listado, el cierre no adivina | `--sin-fechas --abierto` without `--listado`, with the copy touched after `--abierto` | «ajenos» empty and no «sin_nombrar» | — (already passes) |
+| La skill dice cuándo se toma el listado | `session/SKILL.md` and `session/close.md` | `SKILL.md` says that the opening's RECORDS comes from the listing; `close.md` says that just before `close.py` a recursive `device_list_dir` of the project is taken, passed as `--listado` and nothing is asked of the person | P66 |
 
-Queda para la verificación en el candidato instalado: cómo dice Claude a la persona lo que va en «ajenos» y «sin_nombrar», y que en una sesión de verdad toma el listado antes de `close.py`.
+Left for the verification on the installed candidate: how Claude tells the person what goes in «ajenos» and «sin_nombrar», and that in a real session it takes the listing before `close.py`.
 
-## P67 · El kit al día con metodologia-desarrollo
+## P67 · The kit up to date with metodologia-desarrollo
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-02, en la sesión de coordinación de plugin-memoria: el kit se pone al día con las decisiones tecnologia/metodologia-desarrollo#2026-12-01-4, -5 y -6, que ninguna pieza de F12 tenía. El lector de la sección se prueba por `context_core.development` (`plugins/decisionbits-local/lib`); las plantillas, las skills y los subagentes se leen como texto.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-12-02, in plugin-memoria's coordination session: the kit is brought up to date with decisions tecnologia/metodologia-desarrollo#2026-12-01-4, -5 and -6, which no piece of F12 had. The section's reader is tested through `context_core.development` (`plugins/decisionbits-local/lib`); the templates, the skills and the subagents are read as text.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| «Administra» is an optional role again | Una sección con «Administra: Luis Gómez (luis@muestra.mx, @luis)», otra sin la línea y otra con la línea vacía | La primera lee a Luis en el rol «Administra»; las otras dos no dicen que falte; la plantilla trae la línea y explica el rol con «configuration», «Prod» y «whoever accepts» | P67 |
-| The models go by family | `development/SKILL.md`, `review/SKILL.md` y las plantillas de la sección, del `CLAUDE.md` y del encargo; los dos subagentes | Ningún texto nombra un modelo con su número de versión (salvo los ejemplos de lo que dice un pull request: «Built with:», «Review:» y las citas); `escenarios` fija `opus` y `verificador`, `sonnet` | P67 |
-| The control's two gaps are named | La plantilla del `CLAUDE.md` y la del control | Las dos dicen que «red first» se comprueba solo mientras el pull request es borrador y que la línea «Review:» se comprueba solo por estar | P67 |
+| «Administra» is an optional role again | A section with «Administra: Luis Gómez (luis@muestra.mx, @luis)», another without the line and another with the line empty | The first reads Luis in the «Administra» role; the other two do not say it is missing; the template carries the line and explains the role with «configuration», «Prod» and «whoever accepts» | P67 |
+| The models go by family | `development/SKILL.md`, `review/SKILL.md` and the templates of the section, of the `CLAUDE.md` and of the brief; the two subagents | No text names a model with its version number (except the examples of what a pull request says: «Built with:», «Review:» and the citations); `escenarios` pins `opus` and `verificador`, `sonnet` | P67 |
+| The control's two gaps are named | The `CLAUDE.md` template and the control's | Both say that «red first» is checked only while the pull request is a draft and that the «Review:» line is checked only for being there | P67 |
 
-Hoy fallan las tres, y deben: la sección ignora «Administra», los textos nombran Opus 5.5, Sonnet 5.5 y Fable 5.2 y los subagentes fijan sus versiones, y las plantillas no nombran los dos huecos.
+Today all three fail, as they should: the section ignores «Administra», the texts name Opus 5.5, Sonnet 5.5 and Fable 5.2 and the subagents pin their versions, and the templates do not name the two gaps.
 
-## P59 · Una página por nivel
+## P59 · One page per level
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-02 en la conversación («Sí, los ocho»), con dos respuestas suyas del mismo día: la sincronización cierra todo «hecho», con nota o sin ella, y un paso que habla de decidir no tiene botón «Hecho» (lleva «Decidir con Claude»; un «hecho» que llegue sobre él se dice una vez y se quita); y `barrido.py` sale en P59. Cuatro escenarios son esenciales y lo dicen en su título.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-12-02 in the conversation («Sí, los ocho»), with two answers of his from the same day: the sync closes every «hecho», with a note or without, and a step that talks about deciding has no «Hecho» button (it carries «Decidir con Claude»; a «hecho» that arrives on it is said once and removed); and `barrido.py` leaves in P59. Four scenarios are essential and say so in their title.
 
-**Cómo están planteadas.** Ocho archivos, uno por escenario. Las páginas se prueban por las funciones puras del bloque entre `// >>> paginas` y `// <<< paginas` de `view.html` (`destino`, `teToca`, `paginaInicio`, `paginaArea`, `paginaProyecto`, `indice`), que se saca como texto y se corre con node sobre un «D» escrito a mano en `P59_home_without_tabs.py` (que guarda lo común y los demás importan): tres áreas, `ventas--cuentas` con ocho pasos vencidos, uno que vence pronto y uno sin fecha (dos hablan de decidir: «Decidir…» y «Aprobar…»), un «Falta decidir» en su estatus, un vigente, un borrador y un reemplazado, cinco notas de taller contadas y una con título en `que_hay.piezas`; `ventas--precios` con `escribe: false`; y `operacion--soporte`. El HTML se lee por sus `<h3>` y por los atributos `data-area`, `data-toca`, `data-todo`, `data-marca`, `data-copia` y `data-docs`; los `data-marca` se miran solo en el HTML que devuelven esas funciones, nunca en `view.html` como texto (la sección de desarrollo, fuera del bloque hasta P61, lleva `data-marca="tecnica"`). La sincronización se prueba corriendo `apply_changes.py` sobre una copia de `tests/board/root` con la cuenta `ana@ejemplo.test`; la apertura, corriendo `open.py … ventas/cuentas --sin-fechas` sobre otra copia; y el generador, `build_view.py` sobre otra.
+**How they are set up.** Eight files, one per scenario. The pages are tested through the pure functions of the block between `// >>> paginas` and `// <<< paginas` of `view.html` (`destino`, `teToca`, `paginaInicio`, `paginaArea`, `paginaProyecto`, `indice`), which is taken out as text and run with node on a «D» written by hand in `P59_home_without_tabs.py` (which keeps what is shared and the others import): three areas, `ventas--cuentas` with eight overdue steps, one that falls due soon and one without a date (two talk about deciding: «Decidir…» and «Aprobar…»), a «Falta decidir» in its status, one in force, one draft and one replaced, five counted workshop notes and one with a title in `que_hay.piezas`; `ventas--precios` with `escribe: false`; and `operacion--soporte`. The HTML is read by its `<h3>` and by the attributes `data-area`, `data-toca`, `data-todo`, `data-marca`, `data-copia` and `data-docs`; the `data-marca` are looked at only in the HTML those functions return, never in `view.html` as text (the development section, outside the block until P61, carries `data-marca="tecnica"`). The sync is tested by running `apply_changes.py` on a copy of `tests/board/root` with the account `ana@ejemplo.test`; the opening, by running `open.py … ventas/cuentas --sin-fechas` on another copy; and the generator, `build_view.py` on another.
 
-**Cómo se leyó lo que los escenarios dejan abierto.**
-- Las secciones: cada encabezado es un `<h3>` que está una vez, en el orden del escenario; puede haber otros `<h3>` entre ellos. «Una sección trae X» es que X está entre su `<h3>` y el siguiente.
-- «Una línea por área, desde su estatus»: un elemento `data-area` por área en «Cómo va cada área», y su texto contiene el `panorama.texto` del área (corto en la muestra).
-- «Te toca»: cada paso vencido de un proyecto donde quien mira escribe está en `teToca(D)`, y el «Falta decidir» va como `decidir`; las siete filas que se ven son las siete primeras de `teToca(D)`, en ese orden (cada fila contiene los primeros 25 caracteres de su texto); el botón `data-todo` lleva el total; con `ver.todo` se ven todas y no hay botón. Un proyecto con `escribe: false` no da nada: ni en `teToca(D)` ni en la página.
-- «Sin pestañas ni Consulta»: ni `role="tab"`/`role="tablist"` ni las palabras enteras «Consulta» y «Agenda» en ninguna página ni en el índice (palabra entera, para que «Agendar» no cuente).
-- Las direcciones de antes: `pendientes`, `decisiones`, `entregables`, `ayuda` y `ayuda-<x>` van al inicio; `p-<id>-t-<pestaña>` (las siete pestañas) a su proyecto; `a-<slug>-t-<x>` a su área; un id que no existe o basura, al inicio, sin que `destino` lance.
-- «Solo hecho y fecha»: en todas las páginas, `data-marca` solo vale `hecho` o `fecha`; en «Lo que sigue», un `data-marca="fecha"` por paso, un `data-marca="hecho"` por cada paso que no habla de decidir y un `data-copia` «Decidir con Claude» por cada uno que sí. «Habla de decidir»: decidir, decide, decida, decidan, elegir, definir, acordar o aprobar como palabra entera, sin mirar mayúsculas. Ninguna página trae `<textarea` ni las palabras enteras «Anotar», «Corregir», «Prioridad», «Aceptar», «Cuestionar», «Sugerencia» (palabra entera: «Prioridades» no cuenta).
-- La sincronización: la fecha va en `aplicados` y queda escrita en `proyecto.md`; los dos «hecho» (con nota y sin ella) van en `hechos`, el de nota con su nota y su paso; ninguno en `fuera`; no hay claves `para_sesion` ni `propuestas`. Las clases que salen (`nota`, `corregir`, `prioridad`, `respuesta`, `propuesta` y una inventada) y un «hecho» sobre «Decidir el precio de la fase 2 de Cliente Uno.» van cada una una vez en `fuera`, en ninguna otra lista, y la raíz queda igual byte a byte.
-- La apertura: no existe `session/queue.md`, `session/SKILL.md` no dice «queue.md» ni «board's queue», y la sección «=== RESPUESTA» de `open.py` no dice «cola», «list_artifacts» ni «db_query». Tampoco existe `board/barrido.py`.
-- Lo que deja F13, en `view.html` como texto: «aplica los permisos», «close.md, paso 11», «Cuestionar» y «Cómo conectarte» tal cual; «director» como palabra entera (también «directora», «directores») y «premisa» en cualquier forma, sin mirar mayúsculas. Lo de fuera: ni `fonts.googleapis` ni `fonts.gstatic`, ni `<link href`, `<script src`, `<img src` o `url(` a `http`. La ayuda dentro: ni `data-help`, ni `class="hq"`, ni `renderAyuda`.
-- **Añadido:** en «Lo que sigue», el paso «Revisar lo decidido con Soporte» no habla de decidir («decidido» no es una de las palabras) y lleva su «hecho»; en las direcciones, `p-` y `a-` vacíos van al inicio; en los documentos, el título y el archivo de la nota de taller de `que_hay.piezas` no salen en ninguno de los dos modos del selector, y la página del área no trae el borrador.
+**How what the scenarios leave open was read.**
+- The sections: each heading is an `<h3>` that is there once, in the scenario's order; there may be other `<h3>` between them. «A section brings X» means X is between its `<h3>` and the next.
+- «One line per area, from its status»: one `data-area` element per area in «Cómo va cada área», and its text contains the area's `panorama.texto` (short in the sample).
+- «Te toca»: each overdue step of a project where the viewer writes is in `teToca(D)`, and the «Falta decidir» goes as `decidir`; the seven rows shown are the first seven of `teToca(D)`, in that order (each row contains the first 25 characters of its text); the `data-todo` button carries the total; with `ver.todo` all are shown and there is no button. A project with `escribe: false` gives nothing: neither in `teToca(D)` nor on the page.
+- «Without tabs or Consulta»: neither `role="tab"`/`role="tablist"` nor the whole words «Consulta» and «Agenda» on any page or in the index (whole word, so that «Agendar» does not count).
+- The old addresses: `pendientes`, `decisiones`, `entregables`, `ayuda` and `ayuda-<x>` go to the home; `p-<id>-t-<pestaña>` (the seven tabs) to its project; `a-<slug>-t-<x>` to its area; an id that does not exist or garbage, to the home, without `destino` throwing.
+- «Only done and date»: on every page, `data-marca` is only `hecho` or `fecha`; in «Lo que sigue», one `data-marca="fecha"` per step, one `data-marca="hecho"` for each step that does not talk about deciding and one `data-copia` «Decidir con Claude» for each one that does. «Talks about deciding»: decidir, decide, decida, decidan, elegir, definir, acordar or aprobar as a whole word, ignoring case. No page carries `<textarea` or the whole words «Anotar», «Corregir», «Prioridad», «Aceptar», «Cuestionar», «Sugerencia» (whole word: «Prioridades» does not count).
+- The sync: the date goes in `aplicados` and is written into `proyecto.md`; the two «hecho» (with a note and without) go in `hechos`, the one with a note with its note and its step; none in `fuera`; there are no keys `para_sesion` or `propuestas`. The kinds that leave (`nota`, `corregir`, `prioridad`, `respuesta`, `propuesta` and an invented one) and a «hecho» on «Decidir el precio de la fase 2 de Cliente Uno.» each go once in `fuera`, in no other list, and the root stays the same byte for byte.
+- The opening: `session/queue.md` does not exist, `session/SKILL.md` does not say «queue.md» or «board's queue», and the «=== RESPONSE» section of `open.py` does not say «queue», «cola», «list_artifacts» or «db_query». `board/barrido.py` does not exist either.
+- What F13 leaves, in `view.html` as text: «aplica los permisos», «close.md, paso 11», «Cuestionar» and «Cómo conectarte» as they are; «director» as a whole word (also «directora», «directores») and «premisa» in any form, ignoring case. What is external: neither `fonts.googleapis` nor `fonts.gstatic`, nor `<link href`, `<script src`, `<img src` or `url(` to `http`. The help inside: neither `data-help`, nor `class="hq"`, nor `renderAyuda`.
+- **Added:** in «Lo que sigue», the step «Revisar lo decidido con Soporte» does not talk about deciding («decidido» is not one of the words) and carries its «hecho»; in the addresses, empty `p-` and `a-` go to the home; in the documents, the title and the file of the workshop note of `que_hay.piezas` do not show in either of the selector's two modes, and the area's page does not carry the draft.
 
-Hoy fallan las ocho, y deben: la página no tiene el bloque `paginas`, carga las fuentes de Google y trae la ayuda dentro y los textos de F13; el generador escribe `premisas` y `cuestionamientos`; la sincronización no tiene `hechos` ni `fuera` y aún da `para_sesion` y `propuestas`; `session/queue.md` y `board/barrido.py` existen y la apertura manda a leer la cola; `view.html` pesa 471.589 bytes.
+Today all eight fail, as they should: the page does not have the `paginas` block, loads Google's fonts and carries the help inside and F13's texts; the generator writes `premisas` and `cuestionamientos`; the sync has neither `hechos` nor `fuera` and still gives `para_sesion` and `propuestas`; `session/queue.md` and `board/barrido.py` exist and the opening sends to read the queue; `view.html` weighs 471,589 bytes.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Home without tabs (esencial) | El «D» de muestra, sin `ver` y con `ver.todo` | «Cómo va cada área», «Te toca» y «Por dónde empezar», en ese orden; un `data-area` por área con su estatus; siete filas `data-toca` y un `data-todo` con el total; con `ver.todo`, todas y sin botón; nada de `ventas--precios`; sin pestañas, «Consulta» ni «Agenda» (tampoco en el índice) | P59 |
-| Area and project pages without tabs (esencial) | La página de `ventas`, la de `ventas--cuentas` y las direcciones de antes y de ahora | Área: «Resumen», «Proyectos», «Lo decidido hace poco», «Documentos»; proyecto: «Estatus», «Lo que sigue», «Lo decidido», «Documentos», «Últimas sesiones», cada una con lo suyo; sin pestañas; cada dirección vieja cae en su nivel sin error | P59 |
-| Documents in force first | La página de `ventas--cuentas` sin `ver`, con `vigentes` y con `borradores`, y la de `ventas` | Dos controles `data-docs`; el vigente por defecto, sin el borrador; el borrador con el selector; «5 notas de trabajo» y ningún título ni archivo de taller; el área lista el vigente de su proyecto | P59 |
-| The board marks only done and a new date (esencial) | Todas las páginas de la muestra, y una cola con una fecha y dos «hecho» | Solo `data-marca` `hecho` y `fecha`; un «hecho» y una fecha por paso, salvo los de decidir, que llevan «Decidir con Claude»; ningún control para nota, corrección, prioridad, respuesta o sugerencia; la fecha escrita y en `aplicados`; los dos «hecho» en `hechos` | P59 |
-| No queue at opening (esencial) | La skill session, la apertura de `ventas/cuentas` y una cola con las clases que salen y un «hecho» sobre un paso de decidir | Sin `session/queue.md` ni `board/barrido.py`; la skill y la RESPUESTA no mandan a la cola; cada marca una vez en `fuera`, ninguna aplicada, la raíz igual | P59 |
-| Help on decisionbits.com | El índice y `view.html` como texto | Un enlace a `https://decisionbits.com/docs/method`; ni «?» ni ayuda dentro; nada cargado de fuera | P59 |
-| What F13 leaves out of the board | `view.html` como texto y el generador sobre la raíz de muestra, que tiene `base/premisas.md` | Ninguno de los textos de F13; `meta/estado.json` sin `premisas` ni `cuestionamientos` | P59 |
-| Size | `view.html` y `build_view.py` | Cada uno por debajo de 262.144 bytes | P59 (si los dibujos de desarrollo dejan `view.html` por encima, el pull request dice por cuánto y la cierra P61) |
-| Fixes of F13's review: without the folder, nothing goes to the board's queue | `session/no-folder.md` y `conventions/SKILL.md` como texto (`P59_no_queue_without_folder.py`, arreglo de la revisión de F13 aprobado por Juanjo el 2026-12-03) | Ninguno nombra la colección `cambios`, una nota `tipo: "nota"`, la cola ni `session/queue.md`; `no-folder.md` dice que el texto se pega en la próxima sesión con la carpeta conectada | arreglos de F13 |
-| Fixes of Juanjo's reading of F13: short lists | `P59_f13_reading.py` (arreglos aprobados por Juanjo el 2026-12-03, «Sí y opción A») | `paginaProyecto` de `ventas--cuentas` con 12 tareas («Después:» arriba, «Ahora:» debajo), 8 decisiones (una con un «Por qué» de tres frases) y 9 documentos vigentes, y `paginaArea` de `ventas` con 9 proyectos; con y sin `ver` | 7 tareas, las de «Ahora» primero, «Ver las 12» y «12 tareas» en la cabecera; 5 decisiones, la más reciente primero, «Ver todas (8)», la primera frase del porqué a la vista y el resto tras un `<details>` «Ver más»; 7 documentos y «Ver los 9»; en el área, 7 proyectos con «Ver los 9», 5 decisiones con «Ver todas (8)» y 7 documentos; con `ver`, todo y sin botón; sin encabezados, la muestra corta igual | arreglos de la lectura de F13 |
-| Fixes of Juanjo's reading of F13: fonts of the design system, served by the board | `P59_f13_reading.py` | `view.html` como texto, `skills/board/fonts/` y `data.py pagina` en una carpeta temporal | Un `@font-face` por archivo (Space Grotesk 700, Inter 400/500/600, JetBrains Mono 400/500) con ruta relativa `fuentes/…` y `font-display: swap`; `--display`, `--body` y `--mono` empiezan por esas familias; el aviso de la OFL junto a ellas; nada de fuera; `data.py pagina` publica `fuentes-<versión>/<archivo>` idéntico al del plugin y su css apunta ahí | arreglos de la lectura de F13 |
-| Fixes of Juanjo's reading of F13: the sidebar | `P59_f13_reading.py` | `indice` con `ventas--cuentas` (sesión reciente), `ventas--precios` («En pausa»), `operacion--soporte` (última sesión hace más de 30 días) y un proyecto cerrado a la vista; `edadTablero` con tres horas; `syncBtn` y el CSS como texto | Cada proyecto con su punto `data-estado-proyecto` (en curso, en pausa, parado, cerrado) y la palabra en su `data-tip`; ningún área con número; «hoy», «1 d» y «15 d»; el icono `sync-ico` con la edad, sin la palabra «Sincronizar»; el lateral de 272px | arreglos de la lectura de F13 |
-| Fixes of Juanjo's reading of F13: breadcrumb spacing and the body's width | `P59_f13_reading.py` | El CSS de `view.html` como texto | 20px o más bajo las migas; `main` y `footer` hasta 1180px; `.lead` y `.meta` hasta 36rem | arreglos de la lectura de F13 |
+| Home without tabs (esencial) | The sample «D», without `ver` and with `ver.todo` | «Cómo va cada área», «Te toca» and «Por dónde empezar», in that order; one `data-area` per area with its status; seven `data-toca` rows and one `data-todo` with the total; with `ver.todo`, all and no button; nothing of `ventas--precios`; no tabs, «Consulta» or «Agenda» (not in the index either) | P59 |
+| Area and project pages without tabs (esencial) | The page of `ventas`, that of `ventas--cuentas` and the old and new addresses | Area: «Resumen», «Proyectos», «Lo decidido hace poco», «Documentos»; project: «Estatus», «Lo que sigue», «Lo decidido», «Documentos», «Últimas sesiones», each with its own; no tabs; each old address lands on its level without error | P59 |
+| Documents in force first | The page of `ventas--cuentas` without `ver`, with `vigentes` and with `borradores`, and that of `ventas` | Two `data-docs` controls; the one in force by default, without the draft; the draft with the selector; «5 notas de trabajo» and no workshop title or file; the area lists its project's document in force | P59 |
+| The board marks only done and a new date (esencial) | All the sample's pages, and a queue with a date and two «hecho» | Only `data-marca` `hecho` and `fecha`; one «hecho» and one date per step, except the deciding ones, which carry «Decidir con Claude»; no control for note, correction, priority, answer or suggestion; the date written and in `aplicados`; the two «hecho» in `hechos` | P59 |
+| No queue at opening (esencial) | The session skill, the opening of `ventas/cuentas` and a queue with the kinds that leave and a «hecho» on a deciding step | Without `session/queue.md` or `board/barrido.py`; the skill and the RESPONSE do not send to the queue; each mark once in `fuera`, none applied, the root the same | P59 |
+| Help on decisionbits.com | The index and `view.html` as text | A link to `https://decisionbits.com/docs/method`; neither «?» nor help inside; nothing loaded from outside | P59 |
+| What F13 leaves out of the board | `view.html` as text and the generator on the sample root, which has `base/premisas.md` | None of F13's texts; `meta/estado.json` without `premisas` or `cuestionamientos` | P59 |
+| Size | `view.html` and `build_view.py` | Each below 262,144 bytes | P59 (if the development drawings leave `view.html` above it, the pull request says by how much and P61 closes it) |
+| Fixes of F13's review: without the folder, nothing goes to the board's queue | `session/no-folder.md` and `conventions/SKILL.md` as text (`P59_no_queue_without_folder.py`, fix of F13's review approved by Juanjo on 2026-12-03) | None names the `cambios` collection, a note `tipo: "nota"`, the queue or `session/queue.md`; `no-folder.md` says the text is pasted in the next session with the folder connected | fixes of F13 |
+| Fixes of Juanjo's reading of F13: short lists | `P59_f13_reading.py` (fixes approved by Juanjo on 2026-12-03, «Sí y opción A») | `paginaProyecto` of `ventas--cuentas` with 12 tasks («Después:» above, «Ahora:» below), 8 decisions (one with a three-sentence «Por qué») and 9 documents in force, and `paginaArea` of `ventas` with 9 projects; with and without `ver` | 7 tasks, the «Ahora» ones first, «Ver las 12» and «12 tareas» in the header; 5 decisions, the most recent first, «Ver todas (8)», the first sentence of the why in view and the rest behind a `<details>` «Ver más»; 7 documents and «Ver los 9»; in the area, 7 projects with «Ver los 9», 5 decisions with «Ver todas (8)» and 7 documents; with `ver`, everything and no button; without headings, the sample is cut the same | fixes of the reading of F13 |
+| Fixes of Juanjo's reading of F13: fonts of the design system, served by the board | `P59_f13_reading.py` | `view.html` as text, `skills/board/fonts/` and `data.py pagina` in a temporary folder | One `@font-face` per file (Space Grotesk 700, Inter 400/500/600, JetBrains Mono 400/500) with relative path `fuentes/…` and `font-display: swap`; `--display`, `--body` and `--mono` start with those families; the OFL notice next to them; nothing from outside; `data.py pagina` publishes `fuentes-<versión>/<archivo>` identical to the plugin's and its css points there | fixes of the reading of F13 |
+| Fixes of Juanjo's reading of F13: the sidebar | `P59_f13_reading.py` | `indice` with `ventas--cuentas` (recent session), `ventas--precios` («En pausa»), `operacion--soporte` (last session more than 30 days ago) and a closed project in view; `edadTablero` with three hours; `syncBtn` and the CSS as text | Each project with its `data-estado-proyecto` dot (en curso, en pausa, parado, cerrado) and the word in its `data-tip`; no area with a number; «hoy», «1 d» and «15 d»; the `sync-ico` icon with the age, without the word «Sincronizar»; the 272px sidebar | fixes of the reading of F13 |
+| Fixes of Juanjo's reading of F13: breadcrumb spacing and the body's width | `P59_f13_reading.py` | The CSS of `view.html` as text | 20px or more under the breadcrumbs; `main` and `footer` up to 1180px; `.lead` and `.meta` up to 36rem | fixes of the reading of F13 |
 
-Queda para la verificación en el candidato instalado: que las páginas se lean bien de arriba abajo como en el prototipo aprobado; que el enlace «Ver las N» y el selector de documentos funcionen al pulsarlos; que una fecha elegida en el tablero se vea; y que el mensaje final de la sincronización nombre una vez las marcas quitadas (lo escribe el modelo siguiendo `board/queue.md`; las pruebas miran las listas del guion que lo alimentan).
+Left for the verification on the installed candidate: that the pages read well top to bottom as in the approved prototype; that the «Ver las N» link and the documents selector work when pressed; that a date chosen on the board shows; and that the sync's final message names the removed marks once (the model writes it following `board/queue.md`; the tests look at the script's lists that feed it).
 
 ## P60 · Carpeta
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-02 en la conversación («Si»), junto con su sí a tomar la ruta de cada línea de permisos de su «de quién»: un cambio de un área copia «revisa los permisos de <área>», uno de la raíz copia «revisa los permisos». Cuatro escenarios son esenciales y lo dicen en su título.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-12-02 in the conversation («Si»), together with his yes to taking each permissions line's path from its «de quién»: a change of an area copies «revisa los permisos de <área>», one of the root copies «revisa los permisos». Four scenarios are essential and say so in their title.
 
-**Cambio del 2026-12-03, aprobado por Juanjo Jiménez-Alfaro en la conversación (opción A).** El encargo pedía a `carpeta` un mapa `nombres` {cuenta: nombre} para que la página tradujera las firmas; eso metía correos en los datos de la página y rompía la garantía de `tests/session/test_record.py` («sin poner la cuenta en claro en los datos de la página»). Ahora el generador traduce las firmas y `carpeta` no lleva cuentas: cambian la comprobación de `nombres` y la del colaborador sin nombre (`P60_people_and_access.py`), y entra la de las tres firmas de Ana (`P60_activity_28_days.py`). La muestra de la página reparte las sesiones entre `sesiones` y `sesiones_recientes` como el generador, y la página cuenta las dos. El escenario aprobado no cambia.
+**Change of 2026-12-03, approved by Juanjo Jiménez-Alfaro in the conversation (option A).** The brief asked `carpeta` for a map `nombres` {account: name} so that the page would translate the signatures; that put e-mails in the page's data and broke the guarantee of `tests/session/test_record.py` («sin poner la cuenta en claro en los datos de la página»). Now the generator translates the signatures and `carpeta` carries no accounts: the check of `nombres` and that of the collaborator without a name change (`P60_people_and_access.py`), and the one of Ana's three signatures comes in (`P60_activity_28_days.py`). The page's sample splits the sessions between `sesiones` and `sesiones_recientes` as the generator does, and the page counts both. The approved scenario does not change.
 
-**Cómo están planteadas.** Seis archivos, uno por escenario. La página se prueba como en P59: por las funciones puras del bloque entre `// >>> paginas` y `// <<< paginas` de `view.html` (`veCarpeta`, `indice`, `destino` y `paginaCarpeta`), corridas con node (con el arnés de `P59_home_without_tabs.py`, que se importa) sobre el «D» de P59 ampliado en `P60_only_the_administrator.py`, que guarda lo común y los demás P60_* importan. El «D» de P60 añade `D.owner`, `D.meta.carpeta` (cuatro áreas: `ventas` y `operacion` abiertas, `personas` restringida que la cuenta lee, `legal` restringida que no lee, con `detalle: false`; sin cuentas), `D.meta.fuera` (dos avisos de «Quién es quién» con `personas: true` y dos del mantenimiento), `D.permisos` (tres cambios: de `ventas/`, de `operacion/` y de quien administra; dos cosas por comprobar; su `revisado`), los proyectos `ventas--margenes` (donde la cuenta no escribe), `ventas--viejo` (cerrado) y `legal--contratos` (restringido), las sesiones de la ventana repartidas como las deja el generador (las que ya van en `sesiones` no se repiten en `sesiones_recientes`), las `decisiones` y tres marcas del tablero (un «hecho» y dos «fecha»). Hoy es 2026-12-03. El HTML se lee por sus `<h3>` y por los atributos `data-go`, `data-acceso-area`, `data-aviso-persona`, `data-revisado`, `data-permiso`, `data-copia`, `data-comprobar`, `data-vencida`, `data-mas`, `data-aviso-mant`, `data-persona`, `data-dia` y `data-act-area`. El generador se prueba corriendo `build_view.py` sobre una copia de `tests/board/root` (sin cambiarla: no se añadió nada a la muestra) con `--cuenta ana@ejemplo.test`, que administra, y con `--cuenta beto@ejemplo.test`, que no.
+**How they are set up.** Six files, one per scenario. The page is tested as in P59: through the pure functions of the block between `// >>> paginas` and `// <<< paginas` of `view.html` (`veCarpeta`, `indice`, `destino` and `paginaCarpeta`), run with node (with the harness of `P59_home_without_tabs.py`, which is imported) on P59's «D» extended in `P60_only_the_administrator.py`, which keeps what is shared and the other P60_* import. P60's «D» adds `D.owner`, `D.meta.carpeta` (four areas: `ventas` and `operacion` open, `personas` restricted that the account reads, `legal` restricted that it does not read, with `detalle: false`; no accounts), `D.meta.fuera` (two «Quién es quién» warnings with `personas: true` and two from the maintenance), `D.permisos` (three changes: of `ventas/`, of `operacion/` and of whoever administers; two things to check; its `revisado`), the projects `ventas--margenes` (where the account does not write), `ventas--viejo` (closed) and `legal--contratos` (restricted), the window's sessions split as the generator leaves them (those already in `sesiones` are not repeated in `sesiones_recientes`), the `decisiones` and three board marks (one «hecho» and two «fecha»). Today is 2026-12-03. The HTML is read by its `<h3>` and by the attributes `data-go`, `data-acceso-area`, `data-aviso-persona`, `data-revisado`, `data-permiso`, `data-copia`, `data-comprobar`, `data-vencida`, `data-mas`, `data-aviso-mant`, `data-persona`, `data-dia` and `data-act-area`. The generator is tested by running `build_view.py` on a copy of `tests/board/root` (without changing it: nothing was added to the sample) with `--cuenta ana@ejemplo.test`, who administers, and with `--cuenta beto@ejemplo.test`, who does not.
 
-**Cómo se leyó lo que los escenarios dejan abierto.**
-- Quién ve «Carpeta»: `veCarpeta(D)` es verdadero solo con `D.owner` y `D.meta.carpeta`; se prueban los cuatro casos (dueño que administra; no dueño con `carpeta`; dueño sin `carpeta`; sin `owner` ni `carpeta`). El índice trae un botón `data-go="carpeta"` «Carpeta» solo en el primero; `destino("carpeta")` y `destino("#carpeta")` dan `{nivel: "carpeta"}` ahí y `{nivel: "inicio"}` en los otros, sin lanzar.
-- «Sus datos no llevan Carpeta», para la otra cuenta: `meta/estado.json` sin la clave `carpeta`, y ningún JSON de la salida con una clave `carpeta` cuyo valor sea un objeto o una lista (las entradas de `fuera` llevan `carpeta` como nombre de una carpeta, que es otra cosa).
-- Las secciones de la página: «Personas y acceso», «Permisos en Drive», «Por poner al día», «Por persona», «Por área», cada una un `<h3>`, una vez, en ese orden; «una sección trae X» es que X está entre su `<h3>` y el siguiente.
-- Personas y acceso: un `<tr data-acceso-area>` por área de `D.meta.carpeta.areas`, en su orden, con quién responde, cada nombre de quién colabora, quién la lee y la palabra del acceso; la restringida sin leer dice «Restringida» y ninguno de sus textos sale en ninguna parte de la página. Los avisos de «Quién es quién», uno por entrada de `D.meta.fuera` con `personas`, en un `data-aviso-persona` con su texto, después de las filas y antes de «Permisos en Drive»; un aviso del mantenimiento no sale ahí.
-- Del generador con la cuenta que administra: `carpeta.areas` son las seis áreas de la tabla de `guia.md` en su orden, cada una con `slug`, `nombre`, `responde`, `colabora` (lista), `lee`, `acceso` y `detalle` (verdadero o falso); `acceso` «Restringida» en `personas` y `legal` y «Abierta» en las otras cuatro, que llevan `detalle` verdadero; `ventas` responde «Ana Prueba» y su `colabora` tiene una sola entrada, que nombra a carla (su nombre o, como la muestra no le da nombre, algo que contiene «carla»). El `detalle` de `personas` y `legal` no se fija: la muestra no deja claro si Ana las lee («dirección»; «Ana Prueba y Beto Prueba»).
-- Permisos en Drive: un solo `data-revisado` con la fecha `revisado`; un `data-permiso` por cambio, en orden, con su texto, su «de quién» y un botón «Arreglar con Claude» cuyo `data-copia` es «revisa los permisos de <área>» si el «de quién» empieza por «del área <área>/» (con «(responde …)» detrás o sin él) y «revisa los permisos» si no; un `data-comprobar` por cosa a comprobar, después de los cambios. Sin `meta/permisos`: ni `data-permiso` ni `data-revisado`, y un `data-copia` «revisa los permisos» en la sección; la frase que dice que no hay revisión no se fija. «Nunca lee Drive»: `view.html` no dice `googleapis.com`, `drive.google` ni `gapi` (palabra entera) y el bloque `paginas` no llama a `fetch(`.
-- Por poner al día: los pasos de todo proyecto activo y legible (también donde la cuenta no escribe), que no son encabezado ni están marcados hechos, con su fecha (la marca «fecha» cuenta) vencida hace más de 14 días; cinco `data-vencida`, del más viejo al más nuevo, y un `data-mas="<resto>"` que dice «y <resto> más»; con cuatro, los cuatro y sin `data-mas`. Uno vencido hace justo 14 días no sale. Los avisos del mantenimiento, uno por entrada de `D.meta.fuera` sin `personas`, en un `data-aviso-mant` que trae su `guia` o, si no tiene, el nombre de su carpeta, dentro de la sección y después de los pasos.
-- La actividad: la ventana va de hoy menos 27 días a hoy, ambos dentro. Cuenta lo que hay en proyectos legibles; una sesión es una entrada de `sesiones` o de `sesiones_recientes` cuyo título no lleva «(tarea)», «(tablero)», «(migracion)» ni «(mantenimiento)». Por persona: un `data-persona` por persona con actividad, con `data-ses`, `data-dec`, `data-esc` (lo escrito en sus sesiones), `data-pub` (lo publicado en sus sesiones) y `data-dias` (días distintos con sesión); ninguna persona sale como cuenta: el generador traduce cada firma («Sesión de:», «Decidió:») a su nombre de «Quién es quién», y tres firmas de Ana en la muestra del generador («Ana», `ana@ejemplo.test` y «Ana Prueba») salen las tres como «Ana Prueba». Por área: un `data-act-area` por área legible (también la que no tuvo nada, en cero), con `data-ses`, `data-dec`, `data-pub` y `data-mov` (proyectos con alguna sesión o decisión en la ventana). Sin selector: ni `<select` ni `data-periodo` en la página.
-- **La tira de días** (el encargo no fijaba cómo se reconoce): dentro de cada `data-persona`, exactamente 28 elementos `data-dia="<AAAA-MM-DD>"`, uno por día de la ventana, del más viejo a hoy. Qué celdas se marcan se ve en pantalla; el número de días con sesión lo da `data-dias`.
-- **Añadido:** `carpeta` del generador no trae ninguna cuenta (quien colabora sin nombre sale «sin nombre en «Quién es quién»»); una persona cuya única sesión es de hace 28 días no sale en «Por persona» y su área cuenta cero sesiones; en «Por poner al día» tampoco salen un paso de un proyecto cerrado, uno de un proyecto restringido, uno que una marca «fecha» lleva al futuro, un encabezado con fecha ni uno sin fecha.
+**How what the scenarios leave open was read.**
+- Who sees «Carpeta»: `veCarpeta(D)` is true only with `D.owner` and `D.meta.carpeta`; the four cases are tested (owner who administers; non-owner with `carpeta`; owner without `carpeta`; neither `owner` nor `carpeta`). The index carries a button `data-go="carpeta"` «Carpeta» only in the first; `destino("carpeta")` and `destino("#carpeta")` give `{nivel: "carpeta"}` there and `{nivel: "inicio"}` in the others, without throwing.
+- «Its data do not carry Carpeta», for the other account: `meta/estado.json` without the `carpeta` key, and no JSON of the output with a `carpeta` key whose value is an object or a list (the entries of `fuera` carry `carpeta` as the name of a folder, which is something else).
+- The page's sections: «Personas y acceso», «Permisos en Drive», «Por poner al día», «Por persona», «Por área», each an `<h3>`, once, in that order; «a section brings X» means X is between its `<h3>` and the next.
+- Personas y acceso: one `<tr data-acceso-area>` per area of `D.meta.carpeta.areas`, in its order, with who answers, each name of who collaborates, who reads it and the access word; the restricted one not read says «Restringida» and none of its texts shows anywhere on the page. The «Quién es quién» warnings, one per entry of `D.meta.fuera` with `personas`, in a `data-aviso-persona` with its text, after the rows and before «Permisos en Drive»; a maintenance warning does not show there.
+- From the generator with the account that administers: `carpeta.areas` are the six areas of `guia.md`'s table in their order, each with `slug`, `nombre`, `responde`, `colabora` (list), `lee`, `acceso` and `detalle` (true or false); `acceso` «Restringida» in `personas` and `legal` and «Abierta» in the other four, which carry `detalle` true; `ventas` answers «Ana Prueba» and its `colabora` has a single entry, which names carla (her name or, since the sample does not give her one, something that contains «carla»). The `detalle` of `personas` and `legal` is not fixed: the sample does not make clear whether Ana reads them («dirección»; «Ana Prueba y Beto Prueba»).
+- Permisos en Drive: a single `data-revisado` with the `revisado` date; one `data-permiso` per change, in order, with its text, its «de quién» and an «Arreglar con Claude» button whose `data-copia` is «revisa los permisos de <área>» if the «de quién» starts with «del área <área>/» (with «(responde …)» after it or without) and «revisa los permisos» if not; one `data-comprobar` per thing to check, after the changes. Without `meta/permisos`: neither `data-permiso` nor `data-revisado`, and a `data-copia` «revisa los permisos» in the section; the sentence that says there is no review is not fixed. «Never reads Drive»: `view.html` does not say `googleapis.com`, `drive.google` or `gapi` (whole word) and the `paginas` block does not call `fetch(`.
+- Por poner al día: the steps of every active and readable project (also where the account does not write), that are not a heading and are not marked done, with their date (the «fecha» mark counts) overdue by more than 14 days; five `data-vencida`, from the oldest to the newest, and a `data-mas="<resto>"` that says «y <resto> más»; with four, the four and no `data-mas`. One overdue by exactly 14 days does not show. The maintenance warnings, one per entry of `D.meta.fuera` without `personas`, in a `data-aviso-mant` that brings its `guia` or, if it has none, its folder's name, inside the section and after the steps.
+- The activity: the window goes from today minus 27 days to today, both inside. It counts what is in readable projects; a session is an entry of `sesiones` or of `sesiones_recientes` whose title does not carry «(tarea)», «(tablero)», «(migracion)» or «(mantenimiento)». Por persona: one `data-persona` per person with activity, with `data-ses`, `data-dec`, `data-esc` (what was written in their sessions), `data-pub` (what was published in their sessions) and `data-dias` (distinct days with a session); no person shows as an account: the generator translates each signature («Sesión de:», «Decidió:») to its name from «Quién es quién», and three signatures of Ana in the generator's sample («Ana», `ana@ejemplo.test` and «Ana Prueba») all three show as «Ana Prueba». Por área: one `data-act-area` per readable area (also the one that had nothing, at zero), with `data-ses`, `data-dec`, `data-pub` and `data-mov` (projects with some session or decision in the window). No selector: neither `<select` nor `data-periodo` on the page.
+- **The strip of days** (the brief did not fix how it is recognized): inside each `data-persona`, exactly 28 elements `data-dia="<AAAA-MM-DD>"`, one per day of the window, from the oldest to today. Which cells are marked is seen on screen; the number of days with a session is given by `data-dias`.
+- **Added:** the generator's `carpeta` brings no account (whoever collaborates without a name shows «sin nombre en «Quién es quién»»); a person whose only session is 28 days old does not show in «Por persona» and their area counts zero sessions; in «Por poner al día» neither a step of a closed project, one of a restricted project, one that a «fecha» mark takes to the future, a heading with a date nor one without a date show.
 
-Hoy fallan cinco, y deben: el bloque `paginas` no define `veCarpeta` ni `paginaCarpeta`, el índice no trae «Carpeta», `destino("carpeta")` da el inicio y el generador no escribe `carpeta`. La de tamaño ya pasa (`view.html` 111.976 bytes, `build_view.py` 138.319): guarda que P60 no los lleve por encima.
+Today five fail, as they should: the `paginas` block defines neither `veCarpeta` nor `paginaCarpeta`, the index does not carry «Carpeta», `destino("carpeta")` gives the home and the generator does not write `carpeta`. The size one already passes (`view.html` 111,976 bytes, `build_view.py` 138,319): it guards that P60 does not take them above.
 
-| Título que imprime | Archivo | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | File | Situation | Must happen | Turns it green |
 |---|---|---|---|---|
-| Only whoever administers sees «Carpeta» (esencial) | `P60_only_the_administrator.py` | Cuatro «D» (dueño o no, con `carpeta` o sin ella) y el generador con Ana y con Beto | Entrada «Carpeta», `veCarpeta` y `destino("carpeta")` solo para el dueño que administra; si no, ni entrada y `destino` al inicio sin error; `carpeta` en el `meta/estado` de Ana y ningún dato de `carpeta` en lo de Beto | P60 |
-| Personas y acceso shows what is declared (esencial) | `P60_people_and_access.py` | El «D» de P60 y el generador con Ana | Las cinco secciones en orden; una fila por área con lo suyo; la restringida sin leer, «Restringida» y nada más; los avisos de «Quién es quién» debajo; `carpeta.areas` del generador con las seis áreas de `guia.md` | P60 |
-| Permisos en Drive shows the last check (esencial) | `P60_permissions_in_drive.py` | El «D» con `meta/permisos` y sin él; `view.html` como texto | Fecha, una línea por cambio con su «de quién» y su «Arreglar con Claude» con la frase de su ruta, lo que hay que comprobar debajo; sin revisión, «revisa los permisos»; ninguna API de Drive ni `fetch` | P60 |
-| Por poner al día | `P60_to_bring_up_to_date.py` | Seis pasos vencidos hace más de 14 días entre otros que no cuentan; luego cuatro | Cinco, del más viejo, y «y 1 más»; con cuatro, los cuatro sin «más»; los avisos del mantenimiento debajo | P60 |
-| Activity covers 28 days (esencial) | `P60_activity_28_days.py` | Sesiones y decisiones dentro, en el borde y fuera de la ventana, y algunas que no son sesiones | Las cuentas de cada persona y cada área; los nombres de «Quién es quién»; 28 días en la tira; nada de hace 28 días; sin selector | P60 |
-| Size | `P60_size.py` | `view.html` y `build_view.py` | Cada uno por debajo de 262.144 bytes | ya pasa |
+| Only whoever administers sees «Carpeta» (esencial) | `P60_only_the_administrator.py` | Four «D» (owner or not, with `carpeta` or without) and the generator with Ana and with Beto | Entry «Carpeta», `veCarpeta` and `destino("carpeta")` only for the owner who administers; otherwise, no entry and `destino` to the home without error; `carpeta` in Ana's `meta/estado` and no `carpeta` data in Beto's | P60 |
+| Personas y acceso shows what is declared (esencial) | `P60_people_and_access.py` | P60's «D» and the generator with Ana | The five sections in order; one row per area with its own; the restricted one not read, «Restringida» and nothing else; the «Quién es quién» warnings below; the generator's `carpeta.areas` with the six areas of `guia.md` | P60 |
+| Permisos en Drive shows the last check (esencial) | `P60_permissions_in_drive.py` | The «D» with `meta/permisos` and without; `view.html` as text | Date, one line per change with its «de quién» and its «Arreglar con Claude» with its path's phrase, what has to be checked below; without a review, «revisa los permisos»; no Drive API nor `fetch` | P60 |
+| Por poner al día | `P60_to_bring_up_to_date.py` | Six steps overdue by more than 14 days among others that do not count; then four | Five, from the oldest, and «y 1 más»; with four, the four without «más»; the maintenance warnings below | P60 |
+| Activity covers 28 days (esencial) | `P60_activity_28_days.py` | Sessions and decisions inside, on the edge and outside the window, and some that are not sessions | The counts of each person and each area; the names from «Quién es quién»; 28 days in the strip; nothing from 28 days ago; no selector | P60 |
+| Size | `P60_size.py` | `view.html` and `build_view.py` | Each below 262,144 bytes | already passes |
 
-Queda para la verificación en el candidato instalado: que la página se lea bien de arriba abajo; cómo se ven la tira de días y las barras; que «Arreglar con Claude» y «revisa los permisos» copien de verdad al pulsarlos; y que, en el artefacto real, quien abre un tablero sin ser su dueño no vea la entrada «Carpeta» (las pruebas lo miran por `D.owner`).
+Left for the verification on the installed candidate: that the page reads well top to bottom; how the strip of days and the bars look; that «Arreglar con Claude» and «revisa los permisos» really copy when pressed; and that, in the real artifact, whoever opens a board without being its owner does not see the «Carpeta» entry (the tests look at it through `D.owner`).
 
 ## P61 · Development on the board
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2026-12-02 (fase F13 de 2.0.0), con una respuesta suya del mismo día: un diseño de antes de 2.0.0 sin «Alcance» o sin «Lo que está abierto» enseña lo que tiene, y una línea nombra las partes que le faltan; nada se enseña vacío. Tres escenarios son esenciales y lo dicen en su título.
+Scenarios approved by Juanjo Jiménez-Alfaro on 2026-12-02 (phase F13 of 2.0.0), with an answer of his from the same day: a pre-2.0.0 design without «Alcance» or without «Lo que está abierto» shows what it has, and a line names the parts it lacks; nothing is shown empty. Three scenarios are essential and say so in their title.
 
-**Cómo están planteadas.** Cinco archivos, uno por escenario; `P61_drawings_as_pages.py` lleva además el caso de la verificación de la candidata de F13. `P61_page_top_to_bottom.py` guarda lo común y los demás lo importan: la raíz de muestra `MUESTRA` de `P05_readers.py` escrita en una carpeta temporal (con cambios y archivos añadidos), el generador del tablero corrido sobre ella como en `generar()` de P05, `drawings.py` de la skill development corrido sobre ella (`python3 -I plugins/decisionbits-local/skills/development/drawings.py <raíz> <área/proyecto>`, y con `--datos`), y el «D» de `P59_home_without_tabs.py` con un proyecto de desarrollo añadido aquí (`ventas--portal`, `desarrollo: true`, y `D.desarrollo = {ventas--portal: …}`). La página se prueba por `paginaProyecto(D, id, ver)` del bloque `// >>> paginas` … `// <<< paginas` de `view.html`, corrida con node como en P59, y se lee por sus `<h3>` y por los atributos `data-proto`, `data-fase`, `data-fases-cerradas`, `data-pieza` y `data-estado`. Los datos de desarrollo se leen de `desarrollo/ventas--portal.json`, que escribe el generador. Las dos páginas de dibujo se leen por los datos que llevan dentro (`<script type="application/json" id="datos">`) y como texto; que el dibujo salga de esos datos solo se ve en un navegador.
+**How they are set up.** Five files, one per scenario; `P61_drawings_as_pages.py` also carries the case from the verification of F13's candidate. `P61_page_top_to_bottom.py` keeps what is shared and the others import it: the sample root `MUESTRA` of `P05_readers.py` written into a temporary folder (with changes and added files), the board's generator run on it as in P05's `generar()`, the development skill's `drawings.py` run on it (`python3 -I plugins/decisionbits-local/skills/development/drawings.py <raíz> <área/proyecto>`, and with `--datos`), and the «D» of `P59_home_without_tabs.py` with a development project added here (`ventas--portal`, `desarrollo: true`, and `D.desarrollo = {ventas--portal: …}`). The page is tested through `paginaProyecto(D, id, ver)` of the block `// >>> paginas` … `// <<< paginas` of `view.html`, run with node as in P59, and is read by its `<h3>` and by the attributes `data-proto`, `data-fase`, `data-fases-cerradas`, `data-pieza` and `data-estado`. The development data are read from `desarrollo/ventas--portal.json`, which the generator writes. The two drawing pages are read by the data they carry inside (`<script type="application/json" id="datos">`) and as text; that the drawing comes out of those data is only seen in a browser.
 
-**Cómo se leyó lo que los escenarios dejan abierto.**
-- «Después de Últimas sesiones»: los tres `<h3>` «Qué es», «Prototipos» y «Fases y piezas» están una vez cada uno, después de los cinco de P59 y en ese orden.
-- «Qué es» trae el objetivo, cada punto de «Alcance» como `<li>`, los pasos de «Cómo funciona», las reglas y los puntos de «Lo que está abierto». En los datos: `diseno.alcance`, `no_entra`, `como_funciona`, `reglas`, `abierto` y `faltan` (vacía, o sin nombrar lo que el diseño tiene).
-- La respuesta de Juanjo: con la muestra tal cual (sin «Alcance» ni «Lo que está abierto»), `diseno.faltan` nombra las dos; en la página, «Qué es» sigue trayendo el objetivo, dice «Alcance» y «Lo que está abierto» una sola vez cada una (en la línea de lo que falta) y no tiene listas vacías.
-- Los prototipos: uno por prototipo con `data-proto="<nombre>"`; el que tiene dirección es `<a href="…" target="_blank" rel="noopener">`. En los datos, `{"nombre", "url"}` o `{"nombre", "ruta"}`, desde las viñetas `- <dirección o ruta> · <qué muestra> · <fecha>` de «## Prototipos».
-- «Fases y piezas», sobre datos escritos a mano (dos fases cerradas, una en curso con una pieza «unida» y otra «en curso», y una pendiente con una pieza sin estado): la fecha del último seguimiento entre el `<h3>` y la primera fase; un `data-fase` por fase sin cerrar, con «<n> de <m> entregadas»; las cerradas juntas en un solo `data-fases-cerradas="2"`, sin sus piezas; cada pieza con su `data-pieza` y su `data-estado` (vacío si no tiene). Qué estado cuenta como «entregada» no lo dicen los escenarios: para la fase en curso basta un número de 0 a 2; para la pendiente, sin estados, tiene que ser «0 de 1».
-- Sin los datos de desarrollo aún (sin entrada en `D.desarrollo`, o sin `D.desarrollo`), la página sale sin error, con sus cinco secciones de P59 y sin fases ni piezas; qué dice la línea de carga no se mira.
-- «Sin pestañas ni dibujo»: ni `<svg` ni `role="tab"`/`role="tablist"` en el HTML de `paginaProyecto`.
-- `drawings.py`: sale con 0, dice las rutas de `modelo-de-datos.html` y `arquitectura.html`, y las deja en `entregables/` junto a `arquitectura.md`; los datos del modelo nombran las cuatro entidades de la muestra, y los de la arquitectura, sus cuatro componentes y sus tres piezas de infraestructura. Después, el generador lista las dos en `prototipos` con su ruta desde la raíz, y las deja iguales byte a byte y con la misma fecha de modificación. Con `--datos` imprime un JSON con las claves `modelo-de-datos` y `arquitectura` y no escribe nada. Sin la sección «Desarrollo» (`ventas/campana`) o sin tablas técnicas, sale con 2 y no escribe nada.
-- «Sin estado»: ni una clave `estado` en los datos de las páginas, ni las clases `s-hecha`, `s-en_curso`, `s-pendiente` en el archivo. «Nada de fuera»: ni `src="http`, `src="//`, `<link href="http`, `@import`, `url(http`, `fetch(`, `XMLHttpRequest` ni `import(`.
-- «Sin enlace si no hay página»: la muestra con un `arquitectura.md` (cabecera y tablas técnicas) y sin las páginas: `prototipos` no trae «Modelo de datos» ni «Arquitectura» ni nada que acabe en esos `.html`, el generador no las escribe, y `paginaProyecto` sobre esos datos sale sin error, con su sección «Prototipos» y sin esos `data-proto` ni enlaces a esos archivos.
-- «El código de dibujo sale»: en `view.html` y `build_view.py` como texto, ni `>>> trazado`, `trazarDesarrollo`, `dev-svg`, `datos_disposicion`, `datos_por_grupos`, `el_sistema(`, `componentes_flujo` ni `infraestructura_contenedores`; en `view.html`, como mucho dos `<svg` (los iconos del tipo de proyecto), cada uno cerrado en 400 caracteres y con solo `<path` dentro. Cada archivo por debajo de 262.144 bytes; la prueba imprime los dos tamaños para el pull request.
-- **Añadido:** un prototipo con ruta además del de dirección; `drawings.py` también con las tablas en `arquitectura.md` y no en el diseño; las dos páginas no dicen «unida» ni «en curso» aunque la columna «Pieza» de `arquitectura.md` apunte a piezas con esos estados en el seguimiento; y los datos que escribe el generador no llevan ninguna clave de dibujo (`entidades`, `conceptos`, `componentes`, `infraestructura`, `grupos`, `datos_disposicion`, `componentes_flujo`, `infraestructura_contenedores`, `sistema`) en ningún nivel, que va con el escenario 5.
+**How what the scenarios leave open was read.**
+- «After Últimas sesiones»: the three `<h3>` «Qué es», «Prototipos» and «Fases y piezas» are there once each, after P59's five and in that order.
+- «Qué es» brings the objective, each point of «Alcance» as an `<li>`, the steps of «Cómo funciona», the rules and the points of «Lo que está abierto». In the data: `diseno.alcance`, `no_entra`, `como_funciona`, `reglas`, `abierto` and `faltan` (empty, or not naming what the design has).
+- Juanjo's answer: with the sample as it is (without «Alcance» or «Lo que está abierto»), `diseno.faltan` names both; on the page, «Qué es» still brings the objective, says «Alcance» and «Lo que está abierto» only once each (in the line of what is missing) and has no empty lists.
+- The prototypes: one per prototype with `data-proto="<nombre>"`; the one with an address is `<a href="…" target="_blank" rel="noopener">`. In the data, `{"nombre", "url"}` or `{"nombre", "ruta"}`, from the bullets `- <dirección o ruta> · <qué muestra> · <fecha>` of «## Prototipos».
+- «Fases y piezas», on data written by hand (two closed phases, one in progress with a piece «unida» and another «en curso», and a pending one with a piece without a state): the date of the last follow-up between the `<h3>` and the first phase; one `data-fase` per phase not closed, with «<n> de <m> entregadas»; the closed ones together in a single `data-fases-cerradas="2"`, without their pieces; each piece with its `data-pieza` and its `data-estado` (empty if it has none). Which state counts as «entregada» the scenarios do not say: for the phase in progress a number from 0 to 2 is enough; for the pending one, without states, it has to be «0 de 1».
+- Without the development data yet (no entry in `D.desarrollo`, or no `D.desarrollo`), the page comes out without error, with its five sections from P59 and without phases or pieces; what the loading line says is not looked at.
+- «Without tabs or drawing»: neither `<svg` nor `role="tab"`/`role="tablist"` in `paginaProyecto`'s HTML.
+- `drawings.py`: it exits with 0, says the paths of `modelo-de-datos.html` and `arquitectura.html`, and leaves them in `entregables/` next to `arquitectura.md`; the model's data name the sample's four entities, and the architecture's, its four components and its three pieces of infrastructure. Afterwards, the generator lists both in `prototipos` with their path from the root, and leaves them the same byte for byte and with the same modification date. With `--datos` it prints a JSON with the keys `modelo-de-datos` and `arquitectura` and writes nothing. Without the «Desarrollo» section (`ventas/campana`) or without technical tables, it exits with 2 and writes nothing.
+- «Without state»: not a single `estado` key in the pages' data, nor the classes `s-hecha`, `s-en_curso`, `s-pendiente` in the file. «Nothing from outside»: neither `src="http`, `src="//`, `<link href="http`, `@import`, `url(http`, `fetch(`, `XMLHttpRequest` nor `import(`.
+- «No link if there is no page»: the sample with an `arquitectura.md` (header and technical tables) and without the pages: `prototipos` does not bring «Modelo de datos» or «Arquitectura» or anything ending in those `.html`, the generator does not write them, and `paginaProyecto` on those data comes out without error, with its «Prototipos» section and without those `data-proto` or links to those files.
+- «The drawing code leaves»: in `view.html` and `build_view.py` as text, neither `>>> trazado`, `trazarDesarrollo`, `dev-svg`, `datos_disposicion`, `datos_por_grupos`, `el_sistema(`, `componentes_flujo` nor `infraestructura_contenedores`; in `view.html`, at most two `<svg` (the project type's icons), each closed within 400 characters and with only `<path` inside. Each file below 262,144 bytes; the test prints both sizes for the pull request.
+- **Added:** a prototype with a path besides the one with an address; `drawings.py` also with the tables in `arquitectura.md` and not in the design; the two pages do not say «unida» or «en curso» even if the «Pieza» column of `arquitectura.md` points to pieces with those states in the follow-up; and the data the generator writes carry no drawing key (`entidades`, `conceptos`, `componentes`, `infraestructura`, `grupos`, `datos_disposicion`, `componentes_flujo`, `infraestructura_contenedores`, `sistema`) at any level, which goes with scenario 5.
 
-Hoy fallan las cinco, y deben: no existe `drawings.py`; el generador no escribe `alcance`, `abierto`, `faltan` ni `prototipos` y sí los datos de dibujo; `paginaProyecto` no trae «Qué es», «Prototipos» ni «Fases y piezas»; y `view.html` aún trae el bloque `trazado` y su código de dibujo, y `build_view.py`, `datos_por_grupos` y `el_sistema(`. Los tamaños ya están por debajo: 111.976 y 138.319 bytes.
+Today all five fail, as they should: `drawings.py` does not exist; the generator does not write `alcance`, `abierto`, `faltan` or `prototipos` and does write the drawing data; `paginaProyecto` does not bring «Qué es», «Prototipos» or «Fases y piezas»; and `view.html` still carries the `trazado` block and its drawing code, and `build_view.py`, `datos_por_grupos` and `el_sistema(`. The sizes are already below: 111,976 and 138,319 bytes.
 
-**Lo que tiene que retirar quien construya.** Que los datos de desarrollo dejen de llevar `entidades`, `conceptos`, `componentes` e `infraestructura` y que el bloque `trazado` salga de `view.html` choca con pruebas de piezas activas que los miran (P05, y las de los dibujos que importan el bloque `trazado`, como P19–P21): se retiran o se mueven con el código, como dice la regla 1 de `CLAUDE.md`, en el mismo commit.
+**What whoever builds has to retire.** That the development data stop carrying `entidades`, `conceptos`, `componentes` and `infraestructura` and that the `trazado` block leaves `view.html` clashes with tests of active pieces that look at them (P05, and those of the drawings that import the `trazado` block, like P19–P21): they are retired or moved with the code, as rule 1 of `CLAUDE.md` says, in the same commit.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| The page reads top to bottom (esencial) | El generador sobre la muestra con «Alcance», «Lo que está abierto» y «Prototipos», y sobre la muestra tal cual; `paginaProyecto` de `ventas--portal` con datos a mano, de un diseño de antes, sin datos aún, y la de `ventas--cuentas` | Los datos de «Qué es», los prototipos y el plan con el último seguimiento; `faltan` nombra lo que falta; las tres secciones después de «Últimas sesiones» con lo suyo; el prototipo con dirección es un enlace que abre fuera; las fases cerradas juntas; sin `<svg` ni pestañas; un diseño de antes nombra lo que le falta una vez y nada vacío; sin datos, sin error; un proyecto sin «Desarrollo», nada de esto | P61 |
-| Data model and architecture as pages (esencial) | `drawings.py` sobre `ventas/portal` (tablas en el diseño y en `arquitectura.md`), con `--datos`, sobre `ventas/campana` y sin tablas técnicas; el generador después | Las dos páginas junto a `arquitectura.md` con sus datos; el generador las lista en `prototipos` y no las toca; `--datos` imprime sin escribir; los casos de error salen con 2 sin escribir | P61 |
-| No state on the drawings | `drawings.py` con las tablas en `arquitectura.md` y su columna «Pieza» | Sin clave `estado`, sin «unida» ni «en curso», sin clases `s-*` de estado y sin nada cargado de fuera | P61 |
-| No link if no page | La muestra con `arquitectura.md` y sin las páginas; `paginaProyecto` con esos datos | Ni «Modelo de datos» ni «Arquitectura» en `prototipos` ni en la página, y sin error | P61 |
-| The drawing code leaves the board (esencial) | `view.html` y `build_view.py` como texto, y el generador sobre la muestra | Ninguno de los nombres del código de dibujo; como mucho los dos `<svg` de los iconos; cada archivo por debajo de 262.144 bytes, con sus tamaños impresos; los datos sin claves de dibujo | P61 |
-| Verification of F13's candidate: an archived project's pages go beside its architecture | `P61_drawings_as_pages.py`: `ventas/portal` movido a `ventas/_ARCHIVO/portal`; `drawings.py` sobre `ventas/portal` | Sale con 0; las dos páginas en `ventas/_ARCHIVO/portal/entregables/`; ninguna carpeta `ventas/portal/` nueva | P61 |
-| Fixes of Juanjo's reading of F13: the development page shows its design | `P61_f13_reading.py` (arreglos aprobados por Juanjo el 2026-12-03, «Sí y opción A») | El generador sobre la muestra con el diseño en inglés («Objective», «Scope» con «Out of scope:», «How it works», «Rules», «Open»); `paginaProyecto` de `ventas--portal` con los datos a mano, con plan y sin él | El objetivo, el alcance, lo que no entra, cómo funciona, las reglas y lo abierto leídos igual que en español, y `faltan` vacía; «Qué es» sin «El diseño no tiene»; `data-doc-dev` «diseno» y «plan» con su ruta en la carpeta, y sin plan solo el diseño | arreglos de la lectura de F13 |
-| Fixes of Juanjo's reading of F13: pieces link to their pull requests | `P61_f13_reading.py` | El seguimiento de la muestra con una columna «Pull request» («#12» y «otra/cosa#14») y sin ella; `paginaProyecto` con P03 con `pr` y P04 sin él | `pr` de P01 con el repositorio de la sección y de P02 con el suyo, ninguno en P03 ni sin la columna; el chip de P03 es un `<a>` a su pull request que abre fuera, con su tooltip; el de P04 no | arreglos de la lectura de F13 |
+| The page reads top to bottom (esencial) | The generator on the sample with «Alcance», «Lo que está abierto» and «Prototipos», and on the sample as it is; `paginaProyecto` of `ventas--portal` with data by hand, from an old design, with no data yet, and that of `ventas--cuentas` | The data of «Qué es», the prototypes and the plan with the last follow-up; `faltan` names what is missing; the three sections after «Últimas sesiones» with their own; the prototype with an address is a link that opens outside; the closed phases together; no `<svg` or tabs; an old design names what it lacks once and nothing empty; without data, without error; a project without «Desarrollo», none of this | P61 |
+| Data model and architecture as pages (esencial) | `drawings.py` on `ventas/portal` (tables in the design and in `arquitectura.md`), with `--datos`, on `ventas/campana` and without technical tables; the generator afterwards | The two pages next to `arquitectura.md` with their data; the generator lists them in `prototipos` and does not touch them; `--datos` prints without writing; the error cases exit with 2 without writing | P61 |
+| No state on the drawings | `drawings.py` with the tables in `arquitectura.md` and its «Pieza» column | No `estado` key, no «unida» or «en curso», no state `s-*` classes and nothing loaded from outside | P61 |
+| No link if no page | The sample with `arquitectura.md` and without the pages; `paginaProyecto` with those data | Neither «Modelo de datos» nor «Arquitectura» in `prototipos` or on the page, and no error | P61 |
+| The drawing code leaves the board (esencial) | `view.html` and `build_view.py` as text, and the generator on the sample | None of the drawing code's names; at most the two icons' `<svg`; each file below 262,144 bytes, with their sizes printed; the data without drawing keys | P61 |
+| Verification of F13's candidate: an archived project's pages go beside its architecture | `P61_drawings_as_pages.py`: `ventas/portal` moved to `ventas/_ARCHIVO/portal`; `drawings.py` on `ventas/portal` | It exits with 0; the two pages in `ventas/_ARCHIVO/portal/entregables/`; no new `ventas/portal/` folder | P61 |
+| Fixes of Juanjo's reading of F13: the development page shows its design | `P61_f13_reading.py` (fixes approved by Juanjo on 2026-12-03, «Sí y opción A») | The generator on the sample with the design in English («Objective», «Scope» with «Out of scope:», «How it works», «Rules», «Open»); `paginaProyecto` of `ventas--portal` with the data by hand, with a plan and without | The objective, the scope, what is out, how it works, the rules and what is open read the same as in Spanish, and `faltan` empty; «Qué es» without «El diseño no tiene»; `data-doc-dev` «diseno» and «plan» with their path in the folder, and without a plan only the design | fixes of the reading of F13 |
+| Fixes of Juanjo's reading of F13: pieces link to their pull requests | `P61_f13_reading.py` | The sample's follow-up with a «Pull request» column («#12» and «otra/cosa#14») and without it; `paginaProyecto` with P03 with `pr` and P04 without | `pr` of P01 with the section's repository and of P02 with its own, none in P03 or without the column; P03's chip is an `<a>` to its pull request that opens outside, with its tooltip; P04's is not | fixes of the reading of F13 |
 
-Queda para la verificación en el candidato instalado: que la página de un proyecto de desarrollo se lea bien de arriba abajo; que los dibujos de las dos páginas se vean bien y sigan legibles (la geometría ya la prueban las pruebas del bloque `trazado`, que se mueven con él a la página nueva, no estas); que pulsar un prototipo en el tablero dentro de Claude lo abra; y el modo oscuro.
+Left for the verification on the installed candidate: that a development project's page reads well top to bottom; that the drawings of the two pages look good and stay readable (the geometry is already tested by the tests of the `trazado` block, which move with it to the new page, not by these); that pressing a prototype on the board inside Claude opens it; and dark mode.
 
-**Cambiadas en 2.0.0 por P61 (decisionbits-product/plugin#2026-12-01-6, method#2026-12-02-19).** El modelo de datos y la arquitectura dejan el tablero y son dos páginas que escribe `drawings.py` de la skill development, sin el estado de ninguna pieza. Qué garantía va adónde:
-- Los datos de los dibujos (P05 escenarios 1 y 3, P10, P11, P16 a P18, P27, P28): `pestana()` de `P05_readers.py` junta a lo del tablero los datos de las dos páginas (`drawings.py --datos`), en la misma forma de antes; las pruebas no cambian.
-- El trazado (P19 a P21, P27, P28): se lee en `skills/development/drawing.html` en lugar de `view.html` (`DIBUJO` en `P21_lines_that_follow.py`); el título «Arquitectura técnica» (P28) y el botón «Todas las relaciones» (P27), también ahí.
-- La ventana del detalle (P15, escenarios 1 a 3): se busca en `drawing.html`, para las cajas; en el tablero una pieza ya no abre ventana. El icono (escenario 4) sigue en `view.html`.
-- P26, escenarios 3 a 5: la página ya no tiene columnas, marca «técnica», «decisión pendiente» ni «Cierre de fase»; se estrechan a los datos (`para_antes`, `tecnica`, `horas_cierre`), que siguen leyéndose.
-- P36, escenario 1: el tablero ya no abre la ventana de una pieza con sus escenarios; se estrecha a `read_plan`. El esencial sigue en el plan y en este RESUMEN, donde lo busca la verificación.
-- **Retiradas:** `P34_lo_construido_en_los_dibujos.py` (P34 sale de las activas) y `P47_base_entregada.py`: comprobaban el estado de cada caja, que la decisión quita de los dibujos; ninguna garantía se queda sin sitio salvo esa, que P61 sustituye por su escenario 3 (sin estado en los dibujos). P47 sigue activa con sus otros dos archivos.
+**Changed in 2.0.0 by P61 (decisionbits-product/plugin#2026-12-01-6, method#2026-12-02-19).** The data model and the architecture leave the board and are two pages written by the development skill's `drawings.py`, without any piece's state. Which guarantee goes where:
+- The drawings' data (P05 scenarios 1 and 3, P10, P11, P16 to P18, P27, P28): `pestana()` of `P05_readers.py` joins to the board's data those of the two pages (`drawings.py --datos`), in the same shape as before; the tests do not change.
+- The layout (P19 to P21, P27, P28): it is read in `skills/development/drawing.html` instead of `view.html` (`DIBUJO` in `P21_lines_that_follow.py`); the title «Arquitectura técnica» (P28) and the «Todas las relaciones» button (P27), there too.
+- The detail window (P15, scenarios 1 to 3): it is looked for in `drawing.html`, for the boxes; on the board a piece no longer opens a window. The icon (scenario 4) stays in `view.html`.
+- P26, scenarios 3 to 5: the page no longer has columns, a «técnica» mark, «decisión pendiente» or «Cierre de fase»; they are narrowed to the data (`para_antes`, `tecnica`, `horas_cierre`), which are still read.
+- P36, scenario 1: the board no longer opens a piece's window with its scenarios; it is narrowed to `read_plan`. The essential one stays in the plan and in this summary, where the verification looks for it.
+- **Retired:** `P34_lo_construido_en_los_dibujos.py` (P34 leaves the active ones) and `P47_base_entregada.py`: they checked each box's state, which the decision removes from the drawings; no guarantee is left without a place except that one, which P61 replaces with its scenario 3 (no state on the drawings). P47 stays active with its other two files.
 
-## P68 · Lo cerrado fuera de la vista
+## P68 · What is closed, out of view
 
-Escenarios aprobados por Juanjo Jiménez-Alfaro el 2 de diciembre de 2026, sin cambiar una palabra. Ese mismo día, en la sesión que encargó estas pruebas, decidió tres añadidos, que van en las pruebas como casos «Added:»: (a) el primer movimiento a `_ARCHIVO` sube la «Versión mínima del plugin» de la raíz; (b) archivar sin terminar lleva su propia marca de Estatus, «Proyecto archivado sin terminar el AAAA-MM-DD.»; (c) un movimiento cuyo destino ya existe se rechaza. Cuatro escenarios son esenciales y lo dicen al final de su título, que es donde lo busca el lector del plan (P36).
+Scenarios approved by Juanjo Jiménez-Alfaro on 2 December 2026, without changing a word. That same day, in the session that commissioned these tests, he decided three additions, which go in the tests as «Added:» cases: (a) the first move to `_ARCHIVO` raises the root's «Versión mínima del plugin»; (b) archiving without finishing carries its own Estatus marker, «Proyecto archivado sin terminar el AAAA-MM-DD.»; (c) a move whose destination already exists is refused. Four scenarios are essential and say so at the end of their title, which is where the plan's reader (P36) looks for it.
 
-**Cómo están planteadas.** Siete archivos, uno por escenario, cada uno con `flujo.principal("P68", …)`. Cada caso escribe en una carpeta temporal una raíz pequeña como las de P57 y P66: `guia.md` titulada «Prueba · esta carpeta», con las áreas `ventas` (Ana Pérez) y `compras` (Pedro Gil), y `eventos` (Ana Pérez) donde el escenario la necesita; «Quién es quién» con Ana Pérez, Pedro Gil y Rosa Díaz (`@prueba.mx`); `metodo.md`; cada área con su `area.md` y su bloque «Proyectos»; cada proyecto con `proyecto.md` (Estatus, Objetivo, Siguientes pasos, Quién participa), `decisiones.md`, `sesiones.md`, `entregables/`, `taller/` y `fuentes/`. Los scripts del plugin corren como subprocesos, con `python3 -I` (`verify.sh` con `bash`), desde la raíz del repositorio. La fecha de los cierres es la de hoy en America/Mexico_City, como la calcula `close.py`, que se llama con `--cuenta`, `--cualquier-fecha` y `--sin-rotar`, como en P57. «No se escribió ni se movió nada» es que la raíz entera (cada archivo con su contenido y cada carpeta) queda igual.
+**How they are set up.** Seven files, one per scenario, each with `flujo.principal("P68", …)`. Each case writes into a temporary folder a small root like those of P57 and P66: `guia.md` titled «Prueba · esta carpeta», with the areas `ventas` (Ana Pérez) and `compras` (Pedro Gil), and `eventos` (Ana Pérez) where the scenario needs it; «Quién es quién» with Ana Pérez, Pedro Gil and Rosa Díaz (`@prueba.mx`); `metodo.md`; each area with its `area.md` and its «Proyectos» block; each project with `proyecto.md` (Estatus, Objetivo, Siguientes pasos, Quién participa), `decisiones.md`, `sesiones.md`, `entregables/`, `taller/` and `fuentes/`. The plugin's scripts run as subprocesses, with `python3 -I` (`verify.sh` with `bash`), from the repository's root. The date of the closes is today's in America/Mexico_City, as `close.py` works it out, which is called with `--cuenta`, `--cualquier-fecha` and `--sin-rotar`, as in P57. «Nothing was written or moved» means the whole root (each file with its content and each folder) stays the same.
 
-**Cómo se leyó lo que los escenarios dejan abierto.**
-- **La tabla de áreas lleva la columna «Acceso» con «abierta»**, la forma de hoy, y no la «Quién lee: todos» de P57: con aquella, `permissions.py` toma todas las áreas por restringidas y `verify.sh` la cuenta como estructura de la 1.21. `guia.md` dice «Contexto común: Ana Pérez», así que el mantenimiento de Ana mira la raíz entera y ve `compras/licitacion`.
-- **Qué es «cerrado».** Un Estatus que empieza por «AAAA-MM-DD · **Proyecto terminado el AAAA-MM-DD.**» o (añadido b) «**Proyecto archivado sin terminar el AAAA-MM-DD.**». Reabrir es un cierre con un Estatus que no empieza por ninguna de las dos marcas («**Se retoma el proyecto.**»), sobre la ruta lógica `ventas/campana`.
-- **El proyecto conserva su `area/proyecto`.** `open.py ventas/campana` (y `ventas/feria`, `eventos/feria2025`) encuentra el proyecto archivado e imprime su encabezado con la ruta lógica, `=== PROYECTO ventas/campana/proyecto.md`, sin `_ARCHIVO`; los identificadores de las decisiones no cambian porque los encabezados «## fecha · título» de `decisiones.md` quedan iguales.
-- **`movidos`.** El JSON de `close.py` trae `"movidos": [{"de": …, "a": …}]`, con rutas relativas a la raíz, para que la sesión repita el movimiento en la computadora.
-- **La versión mínima (añadido a).** Es el mínimo de 2.0.0 y la constante `ESTE_PLUGIN` de `close.py`, leída de su fuente (hoy 1.32.5, así que hoy la prueba espera 1.32.5; con `release.sh` a 2.0.0 esperará 2.0.0). Se mira la versión con que empieza el primer párrafo de «## Versión mínima del plugin», en una raíz sin la sección y en otra con 1.26.0. Se prueba con `close.py`, como dice el encargo; que el primer movimiento del mantenimiento la suba también no se prueba aquí.
-- **«Una cita a `entregables/x.md` se resuelve allí».** Hoy ningún lector comprueba `basado_en`: `verify.sh` no da ningún hallazgo con `viejo.md` esté donde esté. La prueba exige que `verify.sh` no dé la cita por perdida o rota tras el movimiento, y que la apertura de `ventas/campana` no diga en sus AVISOS que falta `viejo.md`; que se pueda seguir la cita hasta el archivado queda para la verificación.
-- **«El tablero no lo cuenta como vigente»**: en `proyectos/ventas--campana.json` ningún entregable `viejo` tiene `"estado": "vigente"` y `entregables_vigentes` es 1.
-- **Los lectores (escenario 3).** La copia: con el listado de `ventas/` apuntado por `mirror.py listado`, las rondas de `mirror.py rutas <copia> ventas/feria` (lo que existe se copia de la raíz; lo que no, se apunta con `mirror.py falta`) piden algo de `ventas/_ARCHIVO/feria/` y nada de `ventas/feria/`. `ask`: su `SKILL.md` nombra `_ARCHIVO`. Los permisos: `permissions.py --plan` lista `- project ventas/feria/` (el proyecto lleva «Colabora: Rosa Díaz», que es lo que hoy hace que `--plan` lo liste) y `- restricted folder ventas/feria/restringido/`, y ninguna línea nombra `_ARCHIVO`. El tablero: `proyectos/ventas--feria.json` con `"cerrado": true` y sin `"motivo": "sin-carpeta"`, y `areas/eventos.json` sin `"motivo": "sin-carpeta"`. «Dice que falta» es una línea con «no existe», «no se encuentra», «no se pudo leer», «sin carpeta», «no está» o «no hay carpeta» que nombra lo archivado.
-- **El proyecto parado (escenario 5).** Parado es: su última sesión fue hace 60 días, tiene dos pasos abiertos y su Estatus no dice «en pausa»; el umbral de días lo pone la pieza (la prueba usa 60). La oferta es una sola línea del bloque AVISOS de `open.py` que contiene «retomar», «pausa», «fecha de revisión», «archivar sin terminar» y «Ana Pérez», la responsable. «Solo con la decisión de su responsable»: el cierre con la marca de archivar sin terminar se rechaza sin «decisiones», y también desde la cuenta de Rosa Díaz, que colabora en el proyecto, aunque traiga la decisión; con la de Ana y la decisión «Se archiva portal sin terminar» (que dice qué paso se deja y cuál pasa a `compras/proveedores`) se mueve a `ventas/_ARCHIVO/portal/` y la decisión queda en su `decisiones.md`.
-- **El mantenimiento (escenarios 4, 6 y 7).** `maintenance.py <raíz> --cuenta ana@prueba.mx --hoy <hoy>` imprime el bloque `=== IN_VIEW` con una línea por cosa: su ruta y su destino; la de `compras/licitacion` nombra a Pedro Gil. Cada `--mover <ruta>` es el sí de quien la pide; cada movimiento imprime una línea «MOVED <de> -> <a>» y cada rechazo una «REJECTED <ruta> …». Con dos `--mover` que se pueden, sale con 0. Las llamadas no llevan `--plugin`: mover no depende de él. Mover un proyecto abierto se rechaza y no mueve nada.
-- **El acceso (escenario 7).** En la computadora, mover es renombrar la misma carpeta: el inodo de `ventas/feria` y de `ventas/feria/restringido` (con el mantenimiento) y de `ventas/campana` y su `restringido/` (con el cierre) es el mismo en el sitio nuevo; y `permissions.py --plan` sigue pidiendo mirar `restringido ventas/feria/restringido/` después.
-- **Más allá de los escenarios (mío, no de Juanjo):** en `P68_archived_area.py`, el caso «Beyond the scenario: verify.sh does not take _ARCHIVO for an area»: `verify.sh` no da `_ARCHIVO` como un área sin `area.md`, una carpeta que no es un proyecto ni un nombre de carpeta mal puesto. Es la lectura del escenario 3 («ningún lector da lo archivado por perdido») para el lector que comprueba la estructura. Si Juanjo no lo quiere, se quita sin tocar lo demás.
+**How what the scenarios leave open was read.**
+- **The areas table carries the «Acceso» column with «abierta»**, today's form, and not P57's «Quién lee: todos»: with that one, `permissions.py` takes every area as restricted and `verify.sh` counts it as 1.21's structure. `guia.md` says «Contexto común: Ana Pérez», so Ana's maintenance looks at the whole root and sees `compras/licitacion`.
+- **What «closed» is.** An Estatus that starts with «AAAA-MM-DD · **Proyecto terminado el AAAA-MM-DD.**» or (added b) «**Proyecto archivado sin terminar el AAAA-MM-DD.**». Reopening is a close with an Estatus that starts with neither marker («**Se retoma el proyecto.**»), on the logical path `ventas/campana`.
+- **The project keeps its `area/proyecto`.** `open.py ventas/campana` (and `ventas/feria`, `eventos/feria2025`) finds the archived project and prints its header with the logical path, `=== PROJECT ventas/campana/proyecto.md`, without `_ARCHIVO`; the decisions' identifiers do not change because the headers «## fecha · título» of `decisiones.md` stay the same.
+- **`movidos`.** `close.py`'s JSON brings `"movidos": [{"de": …, "a": …}]`, with paths relative to the root, so that the session repeats the move on the computer.
+- **The minimum version (added a).** It is 2.0.0's minimum and the constant `ESTE_PLUGIN` of `close.py`, read from its source (today 1.32.5, so today the test expects 1.32.5; with `release.sh` at 2.0.0 it will expect 2.0.0). The version with which the first paragraph of «## Versión mínima del plugin» starts is looked at, in a root without the section and in another with 1.26.0. It is tested with `close.py`, as the brief says; that the maintenance's first move also raises it is not tested here.
+- **«A citation to `entregables/x.md` resolves there».** Today no reader checks `basado_en`: `verify.sh` gives no finding with `viejo.md` wherever it is. The test requires that `verify.sh` does not take the citation as lost or broken after the move, and that the opening of `ventas/campana` does not say in its WARNINGS that `viejo.md` is missing; that the citation can be followed to the archived one is left for the verification.
+- **«The board does not count it as in force»**: in `proyectos/ventas--campana.json` no `viejo` deliverable has `"estado": "vigente"` and `entregables_vigentes` is 1.
+- **The readers (scenario 3).** The copy: with the listing of `ventas/` noted by `mirror.py listado`, the rounds of `mirror.py rutas <copia> ventas/feria` (what exists is copied from the root; what does not is noted with `mirror.py falta`) ask for something of `ventas/_ARCHIVO/feria/` and nothing of `ventas/feria/`. `ask`: its `SKILL.md` names `_ARCHIVO`. The permissions: `permissions.py --plan` lists `- project ventas/feria/` (the project carries «Colabora: Rosa Díaz», which is what today makes `--plan` list it) and `- restricted folder ventas/feria/restringido/`, and no line names `_ARCHIVO`. The board: `proyectos/ventas--feria.json` with `"cerrado": true` and without `"motivo": "sin-carpeta"`, and `areas/eventos.json` without `"motivo": "sin-carpeta"`. «Says it is missing» is a line with «no existe», «no se encuentra», «no se pudo leer», «sin carpeta», «no está», «no hay carpeta», «does not exist», «is not found» or «could not be read» that names what is archived.
+- **The stalled project (scenario 5).** Stalled is: its last session was 60 days ago, it has two open steps and its Estatus does not say «en pausa»; the threshold of days is set by the piece (the test uses 60). The offer is a single line of `open.py`'s WARNINGS block that contains «retomar», «pausa», «fecha de revisión», «archivar sin terminar» and «Ana Pérez», the owner. «Only with its owner's decision»: the close with the archive-without-finishing marker is refused without «decisiones», and also from the account of Rosa Díaz, who collaborates in the project, even if she brings the decision; with Ana's and the decision «Se archiva portal sin terminar» (which says which step is left and which passes to `compras/proveedores`) it is moved to `ventas/_ARCHIVO/portal/` and the decision stays in its `decisiones.md`.
+- **The maintenance (scenarios 4, 6 and 7).** `maintenance.py <raíz> --cuenta ana@prueba.mx --hoy <hoy>` prints the `=== IN_VIEW` block with one line per thing: its path and its destination; that of `compras/licitacion` names Pedro Gil. Each `--mover <ruta>` is the yes of whoever asks for it; each move prints a line «MOVED <de> -> <a>» and each refusal a «REJECTED <ruta> …». With two `--mover` that can be done, it exits with 0. The calls carry no `--plugin`: moving does not depend on it. Moving an open project is refused and moves nothing.
+- **The access (scenario 7).** On the computer, moving is renaming the same folder: the inode of `ventas/feria` and of `ventas/feria/restringido` (with the maintenance) and of `ventas/campana` and its `restringido/` (with the close) is the same in the new place; and `permissions.py --plan` still asks to look at `restringido ventas/feria/restringido/` afterwards.
+- **Beyond the scenarios (mine, not Juanjo's):** in `P68_archived_area.py`, the case «Beyond the scenario: verify.sh does not take _ARCHIVO for an area»: `verify.sh` does not give `_ARCHIVO` as an area without `area.md`, a folder that is not a project or a badly placed folder name. It is scenario 3's reading («no reader takes what is archived as lost») for the reader that checks the structure. If Juanjo does not want it, it is removed without touching the rest.
 
-Hoy fallan los siete, y deben: `close.py` no mueve nada ni trae `movidos`, no rechaza un destino ocupado ni archivar sin terminar sin la decisión de su responsable; `open.py`, `mirror.py rutas`, `permissions.py --plan` y el tablero no encuentran lo que está en `_ARCHIVO`; `verify.sh` da el área archivada por sin carpeta; `maintenance.py` no tiene `A_LA_VISTA` ni entiende `--mover`; la apertura no ofrece las tres salidas; `ask/SKILL.md` no nombra `_ARCHIVO`.
+Today all seven fail, as they should: `close.py` moves nothing nor brings `movidos`, does not refuse an occupied destination or archiving without finishing without its owner's decision; `open.py`, `mirror.py rutas`, `permissions.py --plan` and the board do not find what is in `_ARCHIVO`; `verify.sh` takes the archived area as without a folder; `maintenance.py` has no `A_LA_VISTA` and does not understand `--mover`; the opening does not offer the three ways out; `ask/SKILL.md` does not name `_ARCHIVO`.
 
-| Título que imprime | Archivo | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | File | Situation | Must happen | Turns it green |
 |---|---|---|---|---|
-| Closing a project moves it (esencial) | `P68_close_moves.py` | Ana cierra `ventas/campana` con «Proyecto terminado el <hoy>.», la abre y la reabre | Sale con 0; queda en `ventas/_ARCHIVO/campana/` con el Estatus nuevo; `movidos` lo dice; los encabezados de `decisiones.md` iguales; `open.py ventas/campana` sale con 0, imprime `=== PROYECTO ventas/campana/proyecto.md` y no dice que no está; reabrir lo devuelve a `ventas/campana` con su `movidos` | P68 |
-| Added: the first move into _ARCHIVO raises the root's «Versión mínima del plugin» | `P68_close_moves.py` | El mismo cierre en una raíz sin la sección y en otra con 1.26.0 | `guia.md` dice el mínimo de 2.0.0 y `ESTE_PLUGIN` | P68 |
-| Added: a move whose destination already exists is refused | `P68_close_moves.py` | `ventas/_ARCHIVO/campana/` ya existe | No sale con 0, trae «error», la raíz igual | P68 |
-| Replacing a deliverable moves it (esencial) | `P68_replace_moves.py` | Un cierre pasa `viejo.md` a `reemplazado`; `nuevo.md` lo cita en `basado_en` | Sale con 0; `entregables/_ARCHIVO/viejo.md` con `estado: reemplazado` y `viejo.md` fuera de la vista; `movidos` lo dice; `verify.sh` no da la cita por perdida; el tablero no lo cuenta vigente (`entregables_vigentes` 1) | P68 |
-| Added: a move whose destination already exists is refused | `P68_replace_moves.py` | `entregables/_ARCHIVO/viejo.md` ya existe | No sale con 0, trae «error», la raíz igual | P68 |
-| Every reader finds what is archived (esencial) | `P68_readers.py` | Una raíz con `ventas/_ARCHIVO/feria/`, `entregables/_ARCHIVO/viejo.md` y `_ARCHIVO/eventos/` | La apertura abre `ventas/feria` y no da por perdido `viejo.md`; la copia pide `ventas/_ARCHIVO/feria/…`; `ask` nombra `_ARCHIVO`; `--plan` lista `ventas/feria` y su `restringido/` sin nombrar `_ARCHIVO`; el tablero da feria `cerrado` y escribe `areas/eventos.json`; nadie dice que falte | P68 |
-| An archived area | `P68_archived_area.py` | `eventos` archivada en `_ARCHIVO/eventos/`; en otra raíz, aún en la raíz, y `--mover eventos` | `verify.sh` no dice que no tenga carpeta; `open.py eventos/feria2025` la abre; el mantenimiento la mueve con «MOVED eventos -> _ARCHIVO/eventos» y `guia.md` guarda su fila | P68 |
-| Beyond the scenario: verify.sh does not take _ARCHIVO for an area | `P68_archived_area.py` | La raíz con `_ARCHIVO/eventos/` | Ningún hallazgo da `_ARCHIVO` como área, carpeta que no es proyecto o nombre mal puesto | P68 |
-| A dormant project | `P68_stalled_project.py` | `ventas/portal` sin sesión hace 60 días, con dos pasos; `ventas/pausado` «en pausa» | Una línea de AVISOS con las tres salidas y Ana Pérez; ninguna para el pausado; archivar sin terminar se rechaza sin decisión y desde la cuenta de Rosa; con la decisión de Ana se mueve a `ventas/_ARCHIVO/portal/` | P68 |
-| Added: archiving without finishing uses its own Estatus marker «Proyecto archivado sin terminar el AAAA-MM-DD.» | `P68_stalled_project.py` | Ana archiva `ventas/portal` con esa marca y su decisión | Se toma como cierre: se mueve, `movidos` lo dice y el Estatus guarda la marca | P68 |
-| Moving what exists (esencial) | `P68_maintenance_moves.py` | `ventas/feria` cerrado, `viejo.md` reemplazado, `eventos/` archivada y `compras/licitacion` cerrado, todos a la vista; la cuenta de Ana | `IN_VIEW` los lista con su destino y `compras/licitacion` con Pedro Gil; sin `--mover` nada cambia; con `--mover` se mueven los dos pedidos («MOVED …») y nada más; `compras/licitacion` y `ventas/campana` (abierto) dan «REJECTED» y no se mueven | P68 |
-| Access is kept | `P68_access.py` | `--mover ventas/feria` y el cierre de `ventas/campana`, los dos con `restringido/` | Mismos inodos en el sitio nuevo; `--plan` sigue listando `restringido ventas/feria/restringido/` | P68 |
-| Fixes of F13's review: a move on the computer never nests a folder or overwrites a file | `P68_copy_and_computer.py` | `close.py --sin-fechas` sobre una copia: el reemplazo de `viejo.md` con `entregables/_ARCHIVO/viejo.md` en el `--listado` y no en la copia; el cierre de `ventas/campana` con `ventas/_ARCHIVO/campana` en el listado sin recursive de `ventas/_ARCHIVO` apuntado por `mirror.py listado`; y un reemplazo sin destino ocupado | Los dos primeros no salen con 0, traen «error» (el primero nombra el destino), no traen «mover» y la copia queda igual; la receta del tercero y «Out of view, after returning» de `close.md` dicen `test -e` y `mv -n`, y ningún `mv` suelto; `close.md` dice que con el conector no se mueve si `_ARCHIVO` ya tiene un elemento con ese nombre | arreglos de F13 |
-| Fixes of F13's review: over the copy, the opening finds what is archived (esencial) | `P68_copy_and_computer.py` | La raíz de `P68_readers.py` con una decisión de `ventas/_ARCHIVO/feria` del 2026-11-26 que «Afecta a: ventas/campana»; la copia por rondas de `mirror.py rutas … ventas/campana`, con el listado del proyecto y sin listar `ventas/` antes; y otra copia con solo `guia.md`, `metodo.md` y los `area.md` de `ventas` y `compras`, con `eventos/area.md` apuntado como «falta» | Las rondas piden `ventas/_ARCHIVO/feria/decisiones.md` y `_ARCHIVO/eventos/area.md` cuando su sitio falta; AVISOS de `open.py` dice «Le afecta una decisión de ventas/feria»; `open.py --minima` da `eventos` por archivada, nunca «aún no se creó», «no está sincronizada» ni «no se pudo leer» | arreglos de F13 |
-| Fix 10 of F13's review: over the copy, a project's destination is checked before planning | `P68_review_154.py` | `close.py --sin-fechas` cierra `ventas/campana` sobre una copia con su estado y el listado del proyecto apuntado: sin listado de `ventas/_ARCHIVO`; con el listado sin recursive de `ventas/_ARCHIVO` con `campana`; con ese listado sin `campana`; y con el listado sin recursive de `ventas` sin `_ARCHIVO` | El primero no sale con 0, su «error» nombra `ventas/_ARCHIVO` y la copia queda igual; el segundo se rechaza nombrando `ventas/_ARCHIVO/campana`, sin escribir; el tercero y el cuarto planean el traslado en «mover»; `close.md` dice que se lista sin recursive `<area>/_ARCHIVO` antes de cerrar o reabrir | arreglo 10 de F13 |
-| Fix 10 of F13's review: a truly missing archived area keeps the old wording | `P68_review_154.py` | `open.py --minima` en un disco de verdad con `eventos` archivada en `guia.md`: sin su carpeta en ninguna parte, y con `_ARCHIVO/eventos/` vacía | Sin carpeta, ninguna línea de `eventos` dice «fuera de la vista»; con `_ARCHIVO/eventos/`, sale como archivada | arreglo 10 de F13 |
-| Fix 10 of F13's review: one round less for an archived area's projects | `P68_review_154.py` | La copia por rondas de `ventas/campana` sobre la raíz de `P68_readers.py`, con `eventos` archivada; y `session/SKILL.md` | Las rondas nunca piden `eventos/_ARCHIVO/…` y sí `_ARCHIVO/eventos/feria2025/…`; `session/SKILL.md` no da un número de rondas | arreglo 10 de F13 |
-| Fix 11 of F13's review: a reopening moves back whatever the account | `P68_review_155.py` | `ventas/_ARCHIVO/campana` terminado, cuyo responsable es Rosa Díaz (colabora en `ventas`); un cierre con «En marcha» desde la cuenta de Ana (responde por el área) y, en otra raíz, desde la de Rosa | Las dos salen con 0, el proyecto queda en `ventas/campana` y no en `_ARCHIVO`, sin «sin_mover»; lo que la respuesta dice de `campana` y la vista dice que vuelve a la vista, nunca «queda a la vista», «el mantenimiento se lo propone» ni «fuera de la vista» | arreglo 11 de F13 |
-| Review of #158: a reopening without an account or from outside the project does not move it | `P68_review_155.py` | La misma raíz; un cierre con «En marcha» sin `--cuenta` y, en otra raíz, desde `fuera@ejemplo.com`, que no escribe en el proyecto | Sin cuenta: sale con 0, el proyecto sigue en `ventas/_ARCHIVO/campana` y el traslado va a «sin_mover». Desde fuera: no sale con 0 y nada cambia en la raíz. Además, el rastro del mantenimiento junto a una carpeta suelta no sale con 0 y no escribe nada, y una pausa con «p. ej.» o con «Se revisa el …» en la frase siguiente calla el aviso | revisión de #158 |
-| Fix 11 of F13's review: the close refuses beside a stray folder | `P68_review_155.py` | `ventas/_ARCHIVO/campana` terminado y una carpeta suelta `ventas/campana/` con un `sesiones.md`; Ana cierra una sesión de `ventas/campana` | No sale con 0; el error nombra `ventas/campana` y `ventas/_ARCHIVO/campana` y a Ana Pérez, que lo resuelve; la raíz queda igual | arreglo 11 de F13 |
-| Fix 11 of F13's review: the pause's review date | `P68_review_155.py` | Tres proyectos sin sesión hace 60 días y con dos pasos: «En pausa desde el <hace 60>; se revisa el 2099-01-15», «En pausa del <hace 60> al 2099-01-15» y «En pausa desde el <hace 60>; se revisa el <hace 5>» | Los dos primeros sin aviso de proyecto parado; el tercero con el aviso, que da la fecha de hace 5 días | arreglo 11 de F13 |
-| Fix 11 of F13's review: the maintenance proposes the new form of an archived area's row | `P68_review_155.py` | La fila de `eventos` dice «Archivada: 2026-10-01. …»; la de `ferias`, nada, y su `area.md` «Área archivada el 2026-11-01» | `maintenance.py` sin `--mover` da una línea por área que nombra `guia.md`, «Archivada el <fecha>» y a Ana Pérez, que responde por el contexto; ninguna para `ventas`; la raíz queda igual | arreglo 11 de F13 |
-| Fix 12 of F13's review: an archived area's closed projects can still be in <area>/_ARCHIVO | `P68_review_154.py` | La raíz de `P68_readers.py` con `eventos` archivada en `guia.md` pero aún en su sitio, y `feria2025` cerrado en `eventos/_ARCHIVO/` con una decisión del 2026-11-26 que afecta a `ventas/campana`; la copia por rondas de `ventas/campana` y `open.py` sobre ella | Las rondas piden `eventos/_ARCHIVO/feria2025/decisiones.md`, después de los sitios de `_ARCHIVO/eventos/`; AVISOS dice «Le afecta una decisión de eventos/feria2025» | arreglo 12 de F13 |
-| Fix 12 of F13's review: a collaborator who would move nothing is not refused | `P68_review_154.py` | Rosa Díaz colabora en `ventas` y no responde por `campana`; cierra `ventas/campana` con «Proyecto terminado el <hoy>.» sobre una copia con su estado, sin listado de `ventas/_ARCHIVO` | Sale con 0 y sin «error»; «sin_mover» trae `ventas/campana`; nada en «mover»; `proyecto.md` lleva el Estatus que cierra | arreglo 12 de F13 |
-| Fix 12 of F13's review: a reopening's destination is checked, and close.md names its parent folder | `P68_review_154.py` | `ventas/_ARCHIVO/campana` terminado, con su listado apuntado; Ana lo reabre con «En marcha» sobre la copia: sin listado de `ventas`, y con el listado sin recursive de `ventas` sin `campana`; y `close.md` | El primero no sale con 0, su «error» nombra `ventas` y la copia queda igual; el segundo planea traerlo a `ventas/campana` en «mover»; `close.md` dice «the destination's parent folder» | arreglo 12 de F13 |
+| Closing a project moves it (esencial) | `P68_close_moves.py` | Ana closes `ventas/campana` with «Proyecto terminado el <hoy>.», opens it and reopens it | It exits with 0; it ends up in `ventas/_ARCHIVO/campana/` with the new Estatus; `movidos` says so; the headers of `decisiones.md` the same; `open.py ventas/campana` exits with 0, prints `=== PROJECT ventas/campana/proyecto.md` and does not say it is missing; reopening brings it back to `ventas/campana` with its `movidos` | P68 |
+| Added: the first move into _ARCHIVO raises the root's «Versión mínima del plugin» | `P68_close_moves.py` | The same close in a root without the section and in another with 1.26.0 | `guia.md` says 2.0.0's minimum and `ESTE_PLUGIN` | P68 |
+| Added: a move whose destination already exists is refused | `P68_close_moves.py` | `ventas/_ARCHIVO/campana/` already exists | It does not exit with 0, brings «error», the root the same | P68 |
+| Replacing a deliverable moves it (esencial) | `P68_replace_moves.py` | A close sets `viejo.md` to `reemplazado`; `nuevo.md` cites it in `basado_en` | It exits with 0; `entregables/_ARCHIVO/viejo.md` with `estado: reemplazado` and `viejo.md` out of view; `movidos` says so; `verify.sh` does not take the citation as lost; the board does not count it in force (`entregables_vigentes` 1) | P68 |
+| Added: a move whose destination already exists is refused | `P68_replace_moves.py` | `entregables/_ARCHIVO/viejo.md` already exists | It does not exit with 0, brings «error», the root the same | P68 |
+| Every reader finds what is archived (esencial) | `P68_readers.py` | A root with `ventas/_ARCHIVO/feria/`, `entregables/_ARCHIVO/viejo.md` and `_ARCHIVO/eventos/` | The opening opens `ventas/feria` and does not take `viejo.md` as lost; the copy asks for `ventas/_ARCHIVO/feria/…`; `ask` names `_ARCHIVO`; `--plan` lists `ventas/feria` and its `restringido/` without naming `_ARCHIVO`; the board gives feria `cerrado` and writes `areas/eventos.json`; nobody says it is missing | P68 |
+| An archived area | `P68_archived_area.py` | `eventos` archived in `_ARCHIVO/eventos/`; in another root, still at the root, and `--mover eventos` | `verify.sh` does not say it has no folder; `open.py eventos/feria2025` opens it; the maintenance moves it with «MOVED eventos -> _ARCHIVO/eventos» and `guia.md` keeps its row | P68 |
+| Beyond the scenario: verify.sh does not take _ARCHIVO for an area | `P68_archived_area.py` | The root with `_ARCHIVO/eventos/` | No finding gives `_ARCHIVO` as an area, a folder that is not a project or a badly placed name | P68 |
+| A dormant project | `P68_stalled_project.py` | `ventas/portal` without a session for 60 days, with two steps; `ventas/pausado` «en pausa» | One WARNINGS line with the three ways out and Ana Pérez; none for the paused one; archiving without finishing is refused without a decision and from Rosa's account; with Ana's decision it is moved to `ventas/_ARCHIVO/portal/` | P68 |
+| Added: archiving without finishing uses its own Estatus marker «Proyecto archivado sin terminar el AAAA-MM-DD.» | `P68_stalled_project.py` | Ana archives `ventas/portal` with that marker and her decision | It is taken as a close: it is moved, `movidos` says so and the Estatus keeps the marker | P68 |
+| Moving what exists (esencial) | `P68_maintenance_moves.py` | `ventas/feria` closed, `viejo.md` replaced, `eventos/` archived and `compras/licitacion` closed, all in view; Ana's account | `IN_VIEW` lists them with their destination and `compras/licitacion` with Pedro Gil; without `--mover` nothing changes; with `--mover` the two asked for are moved («MOVED …») and nothing else; `compras/licitacion` and `ventas/campana` (open) give «REJECTED» and are not moved | P68 |
+| Access is kept | `P68_access.py` | `--mover ventas/feria` and the close of `ventas/campana`, both with `restringido/` | Same inodes in the new place; `--plan` still lists `restringido ventas/feria/restringido/` | P68 |
+| Fixes of F13's review: a move on the computer never nests a folder or overwrites a file | `P68_copy_and_computer.py` | `close.py --sin-fechas` on a copy: the replacement of `viejo.md` with `entregables/_ARCHIVO/viejo.md` in the `--listado` and not in the copy; the close of `ventas/campana` with `ventas/_ARCHIVO/campana` in the non-recursive listing of `ventas/_ARCHIVO` noted by `mirror.py listado`; and a replacement without an occupied destination | The first two do not exit with 0, bring «error» (the first names the destination), do not bring «mover» and the copy stays the same; the third's recipe and «Out of view, after returning» of `close.md` say `test -e` and `mv -n`, and no bare `mv`; `close.md` says that with the connector nothing is moved if `_ARCHIVO` already has an element with that name | fixes of F13 |
+| Fixes of F13's review: over the copy, the opening finds what is archived (esencial) | `P68_copy_and_computer.py` | The root of `P68_readers.py` with a decision of `ventas/_ARCHIVO/feria` of 2026-11-26 that «Afecta a: ventas/campana»; the copy by rounds of `mirror.py rutas … ventas/campana`, with the project's listing and without listing `ventas/` first; and another copy with only `guia.md`, `metodo.md` and the `area.md` of `ventas` and `compras`, with `eventos/area.md` noted as «falta» | The rounds ask for `ventas/_ARCHIVO/feria/decisiones.md` and `_ARCHIVO/eventos/area.md` when their place is missing; `open.py`'s WARNINGS says «Le afecta una decisión de ventas/feria»; `open.py --minima` gives `eventos` as archived, never «aún no se creó», «no está sincronizada» or «no se pudo leer» | fixes of F13 |
+| Fix 10 of F13's review: over the copy, a project's destination is checked before planning | `P68_review_154.py` | `close.py --sin-fechas` closes `ventas/campana` on a copy with its state and the project's listing noted: without a listing of `ventas/_ARCHIVO`; with the non-recursive listing of `ventas/_ARCHIVO` with `campana`; with that listing without `campana`; and with the non-recursive listing of `ventas` without `_ARCHIVO` | The first does not exit with 0, its «error» names `ventas/_ARCHIVO` and the copy stays the same; the second is refused naming `ventas/_ARCHIVO/campana`, without writing; the third and the fourth plan the move in «mover»; `close.md` says that `<area>/_ARCHIVO` is listed non-recursively before closing or reopening | fix 10 of F13 |
+| Fix 10 of F13's review: a truly missing archived area keeps the old wording | `P68_review_154.py` | `open.py --minima` on a real disk with `eventos` archived in `guia.md`: without its folder anywhere, and with `_ARCHIVO/eventos/` empty | Without a folder, no line of `eventos` says «fuera de la vista»; with `_ARCHIVO/eventos/`, it shows as archived | fix 10 of F13 |
+| Fix 10 of F13's review: one round less for an archived area's projects | `P68_review_154.py` | The copy by rounds of `ventas/campana` on the root of `P68_readers.py`, with `eventos` archived; and `session/SKILL.md` | The rounds never ask for `eventos/_ARCHIVO/…` and do ask for `_ARCHIVO/eventos/feria2025/…`; `session/SKILL.md` gives no number of rounds | fix 10 of F13 |
+| Fix 11 of F13's review: a reopening moves back whatever the account | `P68_review_155.py` | `ventas/_ARCHIVO/campana` finished, whose owner is Rosa Díaz (collaborates in `ventas`); a close with «En marcha» from Ana's account (answers for the area) and, in another root, from Rosa's | Both exit with 0, the project ends up in `ventas/campana` and not in `_ARCHIVO`, without «sin_mover»; what the answer says about `campana` and the view says it comes back into view, never «queda a la vista», «el mantenimiento se lo propone» or «fuera de la vista» | fix 11 of F13 |
+| Review of #158: a reopening without an account or from outside the project does not move it | `P68_review_155.py` | The same root; a close with «En marcha» without `--cuenta` and, in another root, from `fuera@ejemplo.com`, who does not write in the project | Without an account: it exits with 0, the project stays in `ventas/_ARCHIVO/campana` and the move goes to «sin_mover». From outside: it does not exit with 0 and nothing changes in the root. Besides, the maintenance's trace next to a stray folder does not exit with 0 and writes nothing, and a pause with «p. ej.» or with «Se revisa el …» in the following sentence silences the warning | review of #158 |
+| Fix 11 of F13's review: the close refuses beside a stray folder | `P68_review_155.py` | `ventas/_ARCHIVO/campana` finished and a stray folder `ventas/campana/` with a `sesiones.md`; Ana closes a session of `ventas/campana` | It does not exit with 0; the error names `ventas/campana` and `ventas/_ARCHIVO/campana` and Ana Pérez, who solves it; the root stays the same | fix 11 of F13 |
+| Fix 11 of F13's review: the pause's review date | `P68_review_155.py` | Three projects without a session for 60 days and with two steps: «En pausa desde el <hace 60>; se revisa el 2099-01-15», «En pausa del <hace 60> al 2099-01-15» and «En pausa desde el <hace 60>; se revisa el <hace 5>» | The first two without the stalled-project warning; the third with the warning, which gives the date of 5 days ago | fix 11 of F13 |
+| Fix 11 of F13's review: the maintenance proposes the new form of an archived area's row | `P68_review_155.py` | The row of `eventos` says «Archivada: 2026-10-01. …»; that of `ferias`, nothing, and its `area.md` «Área archivada el 2026-11-01» | `maintenance.py` without `--mover` gives one line per area that names `guia.md`, «Archivada el <fecha>» and Ana Pérez, who answers for the context; none for `ventas`; the root stays the same | fix 11 of F13 |
+| Fix 12 of F13's review: an archived area's closed projects can still be in <area>/_ARCHIVO | `P68_review_154.py` | The root of `P68_readers.py` with `eventos` archived in `guia.md` but still in its place, and `feria2025` closed in `eventos/_ARCHIVO/` with a decision of 2026-11-26 that affects `ventas/campana`; the copy by rounds of `ventas/campana` and `open.py` on it | The rounds ask for `eventos/_ARCHIVO/feria2025/decisiones.md`, after the places of `_ARCHIVO/eventos/`; WARNINGS says «Le afecta una decisión de eventos/feria2025» | fix 12 of F13 |
+| Fix 12 of F13's review: a collaborator who would move nothing is not refused | `P68_review_154.py` | Rosa Díaz collaborates in `ventas` and does not answer for `campana`; she closes `ventas/campana` with «Proyecto terminado el <hoy>.» on a copy with its state, without a listing of `ventas/_ARCHIVO` | It exits with 0 and without «error»; «sin_mover» brings `ventas/campana`; nothing in «mover»; `proyecto.md` carries the Estatus that closes | fix 12 of F13 |
+| Fix 12 of F13's review: a reopening's destination is checked, and close.md names its parent folder | `P68_review_154.py` | `ventas/_ARCHIVO/campana` finished, with its listing noted; Ana reopens it with «En marcha» on the copy: without a listing of `ventas`, and with the non-recursive listing of `ventas` without `campana`; and `close.md` | The first does not exit with 0, its «error» names `ventas` and the copy stays the same; the second plans to bring it to `ventas/campana` in «mover»; `close.md` says «the destination's parent folder» | fix 12 of F13 |
 
-Queda para la verificación en el candidato instalado, en una raíz de prueba de TuOpinas en Google Drive:
-- Que una carpeta con acceso limitado movida en Drive (con la consola de la computadora o con el conector de Drive) sigue con su acceso limitado y fuera del alcance de la cuenta del servidor: se mira en Drive, antes y después, quién tiene acceso a `restringido/`.
-- Que la sesión repite en la computadora cada movimiento que el cierre devuelve en `movidos`, y que después la carpeta queda como en el contenedor.
-- Cómo enseña la página del tablero un proyecto y un área archivados.
-- El orden de `_ARCHIVO` en Finder, el Explorador de Windows y Drive. SharePoint no se comprueba: el hueco lo aceptó Juanjo Jiménez-Alfaro el 2 de diciembre de 2026.
-- Que una cita a un entregable archivado se puede seguir hasta él (hoy ningún script comprueba `basado_en`).
+Left for the verification on the installed candidate, on a TuOpinas test root in Google Drive:
+- That a folder with limited access moved in Drive (with the computer's console or with the Drive connector) keeps its limited access and stays out of reach of the server's account: who has access to `restringido/` is looked at in Drive, before and after.
+- That the session repeats on the computer each move the close returns in `movidos`, and that afterwards the folder is as in the container.
+- How the board's page shows an archived project and area.
+- The order of `_ARCHIVO` in Finder, Windows Explorer and Drive. SharePoint is not checked: Juanjo Jiménez-Alfaro accepted the gap on 2 December 2026.
+- That a citation to an archived deliverable can be followed to it (today no script checks `basado_en`).
 
-## P78 · El contador de uso
+## P78 · The usage counter
 
-Escenarios del encargo de construcción de F14 (`taller/encargo-construccion-F14-P78.md`), aprobados por Juanjo Jiménez-Alfaro el 3 de diciembre, y de la decisión decisionbits-product/plugin#2026-12-03-4: cada apertura descarga, una vez por conversación, dos archivos de una release pública de `decisionbits/plugins` (etiqueta `uso`), y GitHub cuenta las descargas. No se manda nada más.
+Scenarios from the F14 build brief (`taller/encargo-construccion-F14-P78.md`), approved by Juanjo Jiménez-Alfaro on 3 December, and from decision decisionbits-product/plugin#2026-12-03-4: each opening downloads, once per conversation, two files from a public release of `decisionbits/plugins` (tag `uso`), and GitHub counts the downloads. Nothing else is sent.
 
-**Cómo están planteadas.** `P78_usage_counter.py` arma una raíz pequeña titulada «Prueba · esta carpeta» que es a la vez la copia (con `mirror.py instantanea`), levanta en su propio proceso un servidor HTTP que hace de GitHub y apunta cada petición con sus cabeceras crudas, y corre `open.py --minima` y `open.py <proyecto>` con `--sin-fechas`. `open.py` llega al servidor por `DECISIONBITS_USO_URL`, que solo leen las pruebas. Cada raíz tiene su propia carpeta temporal (`TMPDIR`), donde va el marcador de una vez por conversación. La superficie se fija en el entorno: `CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE=cloud_default` (nube), `PATH` que empieza por `/opt/cowork/` (escritorio) o ninguna de las dos (desconocida).
+**How they are set up.** `P78_usage_counter.py` builds a small root titled «Prueba · esta carpeta» that is also the copy (with `mirror.py instantanea`), starts in its own process an HTTP server that plays GitHub and notes each request with its raw headers, and runs `open.py --minima` and `open.py <proyecto>` with `--sin-fechas`. `open.py` reaches the server through `DECISIONBITS_USO_URL`, which only the tests read. Each root has its own temporary folder (`TMPDIR`), where the once-per-conversation marker goes. The surface is set in the environment: `CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE=cloud_default` (cloud), a `PATH` that starts with `/opt/cowork/` (desktop) or neither of the two (unknown).
 
-**Cómo se leyó lo que los escenarios dejan abierto.**
-- El cubo es el sha256 del título en UTF-8, leído como entero, módulo 512, en tres cifras (`r-052.txt`); el título es la primera línea «# » de `guia.md`, sin el «# ».
-- La versión es la `ESTE_PLUGIN` de `open.py`, la que sube `release.sh`.
-- «Lo mismo que sin servidor»: la misma apertura sobre una raíz gemela, con la URL en un puerto cerrado, comparada sin la hora de «ahora:» ni la ruta temporal de la raíz. En S3 la referencia es la gemela con el contador apagado (`DECISIONBITS_USO_URL=no`), y «como mucho 3 segundos más» se mide sumando la mínima y la completa, con medio segundo de holgura para el arranque del proceso.
-- «Un servidor que no contesta»: acepta la conexión y no responde nunca.
-- «Sin cabeceras aparte de las de urllib»: solo `Host`, `User-Agent` (`Python-urllib/…`), `Accept-Encoding` y `Connection`; ni la línea de la petición ni las cabeceras llevan el título, la cuenta, el nombre de la carpeta o su ruta.
-- «La apertura no dice nada de ello» (S4): ninguna línea de la mínima ni de la completa dice «contador», «usage» o «telemetr…».
-- S5 cierra con `close.py` una entrada cuya «Sesión de:» es «Ana Pérez con Decisionbits Local 2.0.0», y mira la última «Sesión de:» de `sesiones.md`: acaba en la palabra de la superficie, una sola vez.
-- S6: `open.py` y el módulo de `context_core` que lleve «uso» en su nombre se leen con la gramática de Python 3.9 e importan solo la biblioteca estándar, `context_core` y `espejo` (del propio plugin, que `open.py` ya importaba); con un `python3.9` en la máquina, además se corre `open.py --minima` con él y cuenta dos peticiones. Necesita Python 3.10 o más para correr la prueba (`sys.stdlib_module_names`).
+**How what the scenarios leave open was read.**
+- The bucket is the sha256 of the title in UTF-8, read as an integer, modulo 512, in three digits (`r-052.txt`); the title is the first «# » line of `guia.md`, without the «# ».
+- The version is `open.py`'s `ESTE_PLUGIN`, the one `release.sh` raises.
+- «The same as without a server»: the same opening on a twin root, with the URL on a closed port, compared without the time of «ahora:» or the root's temporary path. In S3 the reference is the twin with the counter off (`DECISIONBITS_USO_URL=no`), and «at most 3 seconds more» is measured adding the minimal and the complete, with half a second of slack for the process's start.
+- «A server that does not answer»: it accepts the connection and never responds.
+- «No headers apart from urllib's»: only `Host`, `User-Agent` (`Python-urllib/…`), `Accept-Encoding` and `Connection`; neither the request line nor the headers carry the title, the account, the folder's name or its path.
+- «The opening says nothing about it» (S4): no line of the minimal or the complete says «contador», «uso de», «usage» or «telemetr…».
+- S5 closes with `close.py` an entry whose «Sesión de:» is «Ana Pérez con Decisionbits Local 2.0.0», and looks at the last «Sesión de:» of `sesiones.md`: it ends in the surface's word, only once.
+- S6: `open.py` and the `context_core` module that carries «uso» in its name are read with Python 3.9's grammar and import only the standard library, `context_core` and `mirror` (of the plugin itself, which `open.py` already imported; `espejo` before P62); with a `python3.9` on the machine, `open.py --minima` is also run with it and counts two requests. It needs Python 3.10 or later to run the test (`sys.stdlib_module_names`).
 
-Al escribirse pasa «Una raíz que dice no» (todavía no se pide nada) y fallan las demás, y deben: `open.py` aún no cuenta y `close.py` no pone la superficie.
+When written, «Una raíz que dice no» passes (nothing is requested yet) and the rest fail, as they should: `open.py` does not count yet and `close.py` does not put the surface.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una apertura cuenta una vez | La mínima y la completa en la misma conversación, en la nube | Exactamente dos GET: `r-<n>.txt` y `v-<versión>-nube.txt`; la misma salida y el mismo código que sin servidor | P78 |
-| No sale nada más | Una apertura mínima | Sin query, sin cabeceras aparte de las de urllib, sin el título, la cuenta ni la ruta; el cubo, tres cifras | P78 |
-| Sin red no cambia nada | Un servidor que calla, uno que da 404 y uno que da 500 | Misma salida, mismo código, como mucho 3 segundos más | P78 |
-| Una raíz que dice no | `guia.md` con «Contador de uso: no» | Ninguna petición, y la apertura no lo menciona | — (ya pasa) |
-| La superficie | Nube, escritorio y ninguna | `v-<versión>-<superficie>.txt` y la «Sesión de:» de `close.py` acabada en esa palabra | P78 |
-| Tamaño y dependencias | `open.py` | Solo biblioteca estándar, `context_core` y `espejo`; corre con Python 3.9 | P78 |
+| Una apertura cuenta una vez | The minimal and the complete in the same conversation, in the cloud | Exactly two GETs: `r-<n>.txt` and `v-<versión>-nube.txt`; the same output and the same code as without a server | P78 |
+| No sale nada más | A minimal opening | No query, no headers apart from urllib's, without the title, the account or the path; the bucket, three digits | P78 |
+| Sin red no cambia nada | A server that stays silent, one that gives 404 and one that gives 500 | Same output, same code, at most 3 seconds more | P78 |
+| Una raíz que dice no | `guia.md` with «Contador de uso: no» | No request, and the opening does not mention it | — (already passes) |
+| La superficie | Cloud, desktop and neither | `v-<versión>-<superficie>.txt` and `close.py`'s «Sesión de:» ending in that word | P78 |
+| Tamaño y dependencias | `open.py` | Only the standard library, `context_core` and `mirror`; it runs with Python 3.9 | P78 |
 
-## P77 · La invitación a registrarse
+## P77 · The invitation to register
 
-Escenarios de la decisión decisionbits-product/plugin#2026-12-03-3: el 1, el 4 y el 5 aprobados por Juanjo Jiménez-Alfaro el 2026-12-03, y el 2, el 3 y el 6 el 2026-12-04. Quien responde por el contexto común ve una sola vez una invitación de dos líneas a registrarse en `https://decisionbits.com/register`: al montar la raíz (skill `new`) o en su primera apertura con 2.0.0; el cierre de esa sesión lo apunta en `guia.md` y ya no vuelve.
+Scenarios from decision decisionbits-product/plugin#2026-12-03-3: 1, 4 and 5 approved by Juanjo Jiménez-Alfaro on 2026-12-03, and 2, 3 and 6 on 2026-12-04. Whoever answers for the common context sees only once a two-line invitation to register at `https://decisionbits.com/register`: when mounting the root (skill `new`) or in their first opening with 2.0.0; the close of that session notes it in `guia.md` and it does not come back.
 
-**Cómo están planteadas.** `P77_invitation_to_register.py` arma, como P78, una raíz pequeña titulada «Prueba · esta carpeta» que es a la vez la copia (`mirror.py instantanea`). Ana Pérez (`ana@muestra.mx`) responde por el contexto común y por `ventas`; Beto Ruiz (`beto@muestra.mx`) colabora en `ventas`; su sección es «## Versión mínima del plugin» con `1.0.0`. Corre `open.py --minima` y `open.py ventas/campana` con `--cuenta` y `--sin-fechas`, y `close.py` con una entrada «sesion» (o una decisión), `--cualquier-fecha` y `--sin-fechas`. «Esta conversación» es una carpeta temporal (`TMPDIR`) propia: ahí va el marcador de «ya se enseñó», como el del contador; una carpeta nueva es una conversación nueva. El contador va apagado (`DECISIONBITS_USO_URL=no`) salvo en los escenarios 1 y 5, que cuentan peticiones con el GitHub de mentira de P78. El escenario 1 lee además `skills/new/SKILL.md`, porque `new` no tiene script: la raíz la escribe la sesión con su plantilla.
+**How they are set up.** `P77_invitation_to_register.py` builds, like P78, a small root titled «Prueba · esta carpeta» that is also the copy (`mirror.py instantanea`). Ana Pérez (`ana@muestra.mx`) answers for the common context and for `ventas`; Beto Ruiz (`beto@muestra.mx`) collaborates in `ventas`; its section is «## Versión mínima del plugin» with `1.0.0`. It runs `open.py --minima` and `open.py ventas/campana` with `--cuenta` and `--sin-fechas`, and `close.py` with a «sesion» entry (or a decision), `--cualquier-fecha` and `--sin-fechas`. «This conversation» is a temporary folder (`TMPDIR`) of its own: the «already shown» marker goes there, like the counter's; a new folder is a new conversation. The counter is off (`DECISIONBITS_USO_URL=no`) except in scenarios 1 and 5, which count requests with P78's fake GitHub. Scenario 1 also reads `skills/new/SKILL.md`, because `new` has no script: the session writes the root with its template.
 
-**Cómo se leyó lo que los escenarios dejan abierto.**
-- La invitación es un paso numerado de la sección `=== RESPUESTA` con el enlace, la palabra «Invitación», «después de responder» y «una sola vez», y el texto que se enseña entre «» (con el enlace dentro): como mucho dos líneas y 300 caracteres. Un paso y solo uno.
-- «Una sola vez» (escenario 2): en la misma conversación, la mínima invita y la completa que sigue ya no. **Añadido.**
-- «Whoever brought `metodo.md` to 2.0.0» (escenario 2): invita también si el `metodo.md` de la raíz ya dice 2.0.0, aunque lo pusiera al día otra cuenta.
-- «Sin invitación» es que ninguna línea de la apertura tenga el enlace, «registr» o «invitación», fuera de lo que copia de `guia.md` (`=== GUIA`) y del encabezado `=== REGISTROS`, que es otra cosa y ya sale hoy.
-- La línea ya apuntada se reconoce sin distinguir mayúsculas y con viñeta o negrita opcionales («- **invitación a registrarse:** …»); la que escribe el cierre es exactamente «Invitación a registrarse: AAAA-MM-DD».
-- «Hoy en la zona de la organización»: la de la línea «Zona horaria:» de `guia.md`, America/Mexico_City si no la hay. Un caso usa `Pacific/Kiritimati` (UTC+14), para que la fecha de UTC no pase por buena durante diez horas del día.
-- «Bajo Versión mínima del plugin»: en esa sección, después de su versión, que sigue siendo su primera línea; «Contador de uso: no», si estaba, sigue; y la apertura siguiente sigue diciendo «ESCRITURA: abierta».
-- Escenario 1: «addressed to whoever answers for the context» es que el párrafo de la invitación en «Qué respondo al terminar» nombre el contexto; «the same text» es el texto entre «» de la apertura y el de `new`, con «Prueba» cambiado por `[Organización]` y los espacios juntados; «no request leaves» es que `skills/new/` no tenga scripts (`.py`, `.sh`, `.js`) y que una apertura que invita no pida más que las dos descargas de P78.
-- Escenario 4: precio es «$» junto a cifras, MXN, USD, «precio», «price», «gratis», «free»; cambiarse es «pásate», «cámbiate», «migra», «move to», «switch», «upgrade» (sin acentos ni mayúsculas). En todos los `.md`, `.py`, `.html`, `.sh` y `.json` de `plugins/decisionbits-local/` (también `metodo.md`), ninguna frase junta «versión alojada» o «hosted» con «pásate», «migra a», «move to», «switch to», «upgrade to» o «cámbiate».
-- Escenario 5: «lo mismo que en `version-2-0-0`» es lo mismo que una raíz gemela a la que sí le toca, quitándole el paso de la invitación y la numeración de los pasos, sin la hora de «ahora:» ni las rutas temporales; el mismo código de salida y las mismas dos peticiones del contador. Se prueba con la línea escrita llana y con viñeta y negrita. Para que la comparación pruebe algo, la gemela tiene que invitar. Y `open.py` (con un módulo de `context_core` cuyo nombre lleve «invit» o «registr», si lo hay) se lee con la gramática de 3.9 e importa solo la biblioteca estándar, `context_core` y `espejo`; con un `python3.9` en la máquina, además se corre. Necesita Python 3.10 o más para correr la prueba (`sys.stdlib_module_names`).
-- Escenario 6: no escriben la línea un cierre con `--comprobar`, una decisión a mitad de sesión (sin «sesion»), un cierre en una conversación que no la enseñó, ni el cierre de Beto aunque en esa conversación la apertura de Ana la enseñara. Cada uno exige que la apertura de Ana la enseñara antes (salvo el de la conversación sin apertura): si no, el caso no prueba nada y lo dice.
-- **Añadido**, en «Otra cuenta no la ve»: un control (en la misma raíz, Ana sí la ve; si no, que Beto no la vea no prueba nada), una cuenta que no está en «Quién es quién» y Ana en una raíz de solo lectura (versión mínima 99.0.0): ninguna de las dos la ve.
-- La marca «(esencial)», que los escenarios llevan al principio del título, va al final, que es donde la busca la verificación (P36).
+**How what the scenarios leave open was read.**
+- The invitation is a numbered step of the `=== RESPONSE` section with the link, the word «Invitación» (or «Invitation»), «after answering» and «only once», and the text shown between «» (with the link inside): at most two lines and 300 characters. One step and only one.
+- «Only once» (scenario 2): in the same conversation, the minimal invites and the complete that follows no longer does. **Added.**
+- «Whoever brought `metodo.md` to 2.0.0» (scenario 2): it also invites if the root's `metodo.md` already says 2.0.0, even if another account brought it up to date.
+- «No invitation» means no line of the opening has the link, «registr», «register», «invitación» or «invitation», outside what it copies from `guia.md` (`=== GUIDE`) and the `=== RECORDS` header, which is something else and already shows today.
+- The line already noted is recognized ignoring case and with optional bullet or bold («- **invitación a registrarse:** …»); the one the close writes is exactly «Invitación a registrarse: AAAA-MM-DD».
+- «Today in the organization's zone»: that of `guia.md`'s «Zona horaria:» line, America/Mexico_City if there is none. One case uses `Pacific/Kiritimati` (UTC+14), so that the UTC date does not pass as good for ten hours of the day.
+- «Under Versión mínima del plugin»: in that section, after its version, which is still its first line; «Contador de uso: no», if it was there, stays; and the next opening still says «WRITING: open».
+- Scenario 1: «addressed to whoever answers for the context» means the invitation's paragraph in «What I answer when done» names the context; «the same text» is the text between «» of the opening and that of `new`, with «Prueba» changed to `[Organización]` and the spaces joined; «no request leaves» means `skills/new/` has no scripts (`.py`, `.sh`, `.js`) and that an opening that invites asks for no more than P78's two downloads.
+- Scenario 4: price is «$» next to digits, MXN, USD, «precio», «price», «gratis», «free»; switching is «pásate», «cámbiate», «migra», «move to», «switch», «upgrade» (without accents or capitals). In all the `.md`, `.py`, `.html`, `.sh` and `.json` of `plugins/decisionbits-local/` (also `metodo.md`), no sentence joins «versión alojada» or «hosted» with «pásate», «migra a», «move to», «switch to», «upgrade to» or «cámbiate».
+- Scenario 5: «the same as in `version-2-0-0`» is the same as a twin root whose turn it is, removing the invitation's step and the steps' numbering, without the time of «ahora:» or the temporary paths; the same exit code and the same two counter requests. It is tested with the line written plain and with bullet and bold. For the comparison to prove something, the twin has to invite. And `open.py` (with a `context_core` module whose name carries «invit» or «registr», if there is one) is read with 3.9's grammar and imports only the standard library, `context_core` and `mirror`; with a `python3.9` on the machine, it is also run. It needs Python 3.10 or later to run the test (`sys.stdlib_module_names`).
+- Scenario 6: the line is not written by a close with `--comprobar`, a mid-session decision (without «sesion»), a close in a conversation that did not show it, or Beto's close even if in that conversation Ana's opening showed it. Each one requires that Ana's opening showed it before (except the one of the conversation without an opening): if not, the case proves nothing and says so.
+- **Added**, in «Otra cuenta no la ve»: a control (in the same root, Ana does see it; if not, Beto not seeing it proves nothing), an account that is not in «Quién es quién» and Ana in a read-only root (minimum version 99.0.0): neither of the two sees it.
+- The «(esencial)» mark, which the scenarios carry at the start of the title, goes at the end, which is where the verification looks for it (P36).
 
-**Lo que queda para la verificación en pantalla.** Que la sesión enseñe de verdad la invitación después de su respuesta, una sola vez, en la conversación de la persona, y que la respuesta del montaje la lleve: el modelo sigue el texto, y las pruebas solo miran el texto que se le da.
+**What is left for the verification on screen.** That the session really shows the invitation after its answer, only once, in the person's conversation, and that the mounting's answer carries it: the model follows the text, and the tests only look at the text it is given.
 
-Al escribirse fallan las seis, y deben: la apertura no invita, `close.py` no escribe la línea y la plantilla de `new` no la lleva. De «Nunca sugiere migrar» ya pasa la búsqueda en el plugin (ningún texto junta la versión alojada con pasarse a ella) y falla porque no hay invitación que mirar; de «Nada más cambia» ya pasan la comparación, los códigos, el contador y las dependencias, y falla porque la gemela no invita; de «Otra cuenta no la ve» y de los casos negativos de «La raíz lo recuerda» no se ve nada que falle salvo sus controles.
+When written all six fail, as they should: the opening does not invite, `close.py` does not write the line and `new`'s template does not carry it. Of «Nunca sugiere migrar» the search in the plugin already passes (no text joins the hosted version with switching to it) and it fails because there is no invitation to look at; of «Nada más cambia» the comparison, the codes, the counter and the dependencies already pass, and it fails because the twin does not invite; of «Otra cuenta no la ve» and of the negative cases of «La raíz lo recuerda» nothing is seen to fail except their controls.
 
-| Título que imprime | Situación | Tiene que pasar | La pone en verde |
+| Title it prints | Situation | Must happen | Turns it green |
 |---|---|---|---|
-| Una raíz nueva invita una vez (esencial) | `skills/new/SKILL.md` y una apertura mínima de Ana con el GitHub de mentira | La plantilla de `guia.md` lleva «Invitación a registrarse: AAAA-MM-DD» en «Versión mínima del plugin»; «Qué respondo al terminar» lleva la invitación, para el contexto, con el enlace, en dos líneas y con el texto de la apertura; `skills/new/` sin scripts; la apertura que invita solo hace las dos peticiones del contador | P77 |
-| La primera apertura de quien responde por el contexto invita una vez (esencial) | Ana, mínima y completa, cada una en su conversación; también con `metodo.md` ya en 2.0.0. **Añadido:** mínima y completa en la misma conversación | Un paso en RESPUESTA con el enlace, «Invitación», «después de responder», «una sola vez» y el texto entre «» en dos líneas. En la misma conversación, solo la primera | P77 |
-| Otra cuenta no la ve | Beto, mínima y completa, y su cierre. **Añadido:** el control con Ana, una cuenta de fuera y una raíz de solo lectura | Ninguna habla de registrarse; el cierre de Beto escribe su sesión y no toca `guia.md` | P77 |
-| Nunca sugiere migrar | La invitación de la apertura y la de `new`; todo `plugins/decisionbits-local/` | Nombran arreglos de seguridad, versiones nuevas y la versión alojada; sin precios ni «pásate»; ninguna frase del plugin junta la versión alojada con pasarse a ella | P77 (la búsqueda en el plugin ya pasa) |
-| Nada más cambia | Una raíz con la línea ya apuntada (llana y con viñeta y negrita) y su gemela sin ella; `open.py` | La misma salida menos el paso de la invitación, el mismo código y las mismas dos peticiones; solo biblioteca estándar, `context_core` y `espejo`; corre con Python 3.9 | P77 (la comparación ya pasa; falta que la gemela invite) |
-| La raíz lo recuerda (esencial) | Ana abre y cierra (con «1.0.0»; con «Contador de uso: no» y en Pacific/Kiritimati); `--comprobar`, una decisión, un cierre sin apertura, el cierre de Beto; dos conversaciones sin cierre | Una línea «Invitación a registrarse: <hoy en la zona>» debajo de la versión, «guia.md» en «escritos», la apertura siguiente sin invitación y con escritura; los demás no tocan `guia.md`; sin cierre, la siguiente conversación la vuelve a enseñar | P77 |
+| Una raíz nueva invita una vez (esencial) | `skills/new/SKILL.md` and a minimal opening of Ana with the fake GitHub | The `guia.md` template carries «Invitación a registrarse: AAAA-MM-DD» in «Versión mínima del plugin»; «What I answer when done» carries the invitation, for the context, with the link, in two lines and with the opening's text; `skills/new/` without scripts; the opening that invites only makes the counter's two requests | P77 |
+| La primera apertura de quien responde por el contexto invita una vez (esencial) | Ana, minimal and complete, each in its conversation; also with `metodo.md` already at 2.0.0. **Added:** minimal and complete in the same conversation | A step in RESPONSE with the link, «Invitación», «after answering», «only once» and the text between «» in two lines. In the same conversation, only the first | P77 |
+| Otra cuenta no la ve | Beto, minimal and complete, and his close. **Added:** the control with Ana, an outside account and a read-only root | None talks about registering; Beto's close writes his session and does not touch `guia.md` | P77 |
+| Nunca sugiere migrar | The opening's invitation and `new`'s; all of `plugins/decisionbits-local/` | They name security fixes, new versions and the hosted version; no prices or «pásate»; no sentence of the plugin joins the hosted version with switching to it | P77 (the search in the plugin already passes) |
+| Nada más cambia | A root with the line already noted (plain and with bullet and bold) and its twin without it; `open.py` | The same output minus the invitation's step, the same code and the same two requests; only the standard library, `context_core` and `mirror`; it runs with Python 3.9 | P77 (the comparison already passes; the twin inviting is missing) |
+| La raíz lo recuerda (esencial) | Ana opens and closes (with «1.0.0»; with «Contador de uso: no» and in Pacific/Kiritimati); `--comprobar`, a decision, a close without an opening, Beto's close; two conversations without a close | One line «Invitación a registrarse: <hoy en la zona>» under the version, «guia.md» in «escritos», the next opening without an invitation and with write access; the others do not touch `guia.md`; without a close, the next conversation shows it again | P77 |
 
 ## P62 · The rest in English
 
@@ -1234,9 +1234,9 @@ Scenarios approved by Juanjo Jiménez-Alfaro on 2026-12-03, word for word in the
 - Scenario 1 runs, from the repository root, every piece of `.github/active-pieces.txt` except P62 with `tests/acceptance/run.py`, and the suite of `.github/workflows/pruebas.yml` read from the file: the `run:` steps of its job «sesion», with bash and the Python of the PATH only (CI runs 3.9, 3.10 and the current one). It leaves out the job «secretos» (it installs from the network; CI runs it), the job «aviso», the install lines, and the job «tablero», the board's browser walk, which `pruebas.yml` runs on the same pull request: with it the file took 5 minutes 10 seconds on 2026-12-04, over the runner's limit of 5 minutes per file, and without it about 3 minutes. It does not check that no test changed beyond names, paths and translated texts, nor the evals' checks: that is for the review and the pull request.
 - Scenario 2: the test root is copied to a temporary folder, every file with the modification time 2026-08-01 12:00 UTC, and made its own copy (`mirror.py instantanea`). On it run, for Ana (`ana@ejemplo.test`), the minimal opening, the full opening of `ventas/cuentas` and a close of that project with a session entry and a decision, all in one conversation (one temporary folder), with the counter off; the board's data are `build_view.py <root copy> <out> --version prueba --cuenta ana@ejemplo.test` on a second fresh copy, as `test.sh` generates them. What is compared: the standard output of each, the files the close lists in «escritos» as they are after it, and every JSON the board writes (a JSON is laid out one key per line, so a pair names one line). To make it deterministic, the clock is fixed: a small wrapper runs each script with `runpy` and today as 2026-12-04 18:00 UTC (12:00 in Mexico City), moving forward at real speed; without it the dates the scripts compute (today, ages, the invitation date in `guia.md`) would change with the day. Normalized anyway in both: the temporary folder, every ISO instant, the minute of a board mark and the plugin's own version. Then the reference lines that are the «old» of a pair become the «new», the box header lines are dropped and, in the other lines, the box's old name becomes the new one (the close names its box inside an instruction); any remaining difference fails and the diff is printed. The reference also keeps a hash of the test root: if the root's bytes changed, the test says so, since a difference could come from the sample.
 - Scenario 3: the 67 fields of the Spanish pack (reserved folders and files, sections, register fields, header keys, the words that decide what is restricted) and the codes of `PACKS`, compared field by field; the SHA-256 of `brief.md` and `comparativo.md` of `skills/new/templates/` and of `configuracion.md`, `diseno.md`, `plan.md`, `arquitectura.md` and `seccion-desarrollo.md` of `skills/development/templates/`, each found by its bytes in the new `templates/` folder of its skill, whatever its new name; and the five fenced blocks of `skills/new/SKILL.md` (`guia.md`, `base/contexto.md`, `base/sistemas.md`, an `area.md`, the first entry of `sesiones.md`), each of which must be, byte for byte, a fenced block of the new one. `seccion-desarrollo.md` is held whole, as the brief lists it: if part of it is guidance that never lands in a root, the review decides.
-- Scenario 4 walks the `.md` of `skills/` (with the two task prompts, and without the seven templates that land in a root, whose bytes scenario 3 keeps: Juanjo Jiménez-Alfaro decided on 2026-12-04 that scenario 3 rules where the two met, on `configuration.md`, `architecture.md` and `development-section.md`, which cite scripts by their names before P62), `hooks/`, `prepare.py` and `metodo.md`: every name ending in .py, .sh, .md, .html or .json in backticks or as a link target, and every `${CLAUDE_PLUGIN_ROOT}/…`. A name resolves if it is a file relative to the citing file or the end of the path of a file of the plugin; a leading placeholder of the plugin or a skill folder is taken away. **The ignore list**, short and in the test: templated names (`<area>/area.md`, `decisiones-<año>.md`); a root's (the reserved files of the ES pack, anything under `entregables/`, `taller/`, `fuentes/`, `restringido/`, `base/`, `_ARCHIVO/`, the yearly registers, the base files and the deliverables the templates become, when not inside a folder of the plugin); a repository's (`.github/…`, `tests/…`, `tests/…`, `CLAUDE.md`, `AGENTS.md`, `RESUMEN.md`, `SUMMARY.md`, `conftest.py`, `__init__.py`); a run's data (every `.json` but `hooks.json` and `plugin.json`); and an example document, a bare `.md` or `.html` that is not and was not before P62 a file of the plugin (`nom-035.md`, `index.html`). A bare name that was a plugin file before P62 is never ignored, so an annex renamed and still cited by its old name fails. On the pre-P62 plugin the same walk finds 999 citations and no false alarm (`--on-old-layout`).
-- Scenario 5: the brief chose «the old name stays readable for one version». The new prompts cite only files and `decisionbits-local:<skill>` that exist (the plugin's name in `plugin.json` is `decisionbits-local`); the board's names no file and no skill but `board-task`. The two pre-P62 prompts are stored as data, since a task keeps the text it was saved with: their skills exist, and the maintenance one cites `maintenance.md`, which stays in `skills/session/` as a short pointer (15 lines at most) that names `maintenance.md`, which exists.
-- Scenario 6: a small root like P77's, minimal and full openings and a close: the box line of RESPUESTA starts with «| Decisionbits · Prueba · v», no line says «| Memoria de trabajo», and the close tells the session to show «Decisionbits · sesión cerrada · N archivos» and no longer «Memoria · sesión cerrada». The other boxes are held by scenario 2.
+- Scenario 4 walks the `.md` of `skills/` (with the two task prompts, and without the seven templates that land in a root, whose bytes scenario 3 keeps: Juanjo Jiménez-Alfaro decided on 2026-12-04 that scenario 3 rules where the two met, on `configuration.md`, `architecture.md` and `development-section.md`, which cite scripts by their names before P62), `hooks/`, `prepare.py` and `metodo.md`: every name ending in .py, .sh, .md, .html or .json in backticks or as a link target, and every `${CLAUDE_PLUGIN_ROOT}/…`. A name resolves if it is a file relative to the citing file or the end of the path of a file of the plugin; a leading placeholder of the plugin or a skill folder is taken away. **The ignore list**, short and in the test: templated names (`<area>/area.md`, `decisiones-<año>.md`); a root's (the reserved files of the ES pack, anything under `entregables/`, `taller/`, `fuentes/`, `restringido/`, `base/`, `_ARCHIVO/`, the yearly registers, the base files and the deliverables the templates become, when not inside a folder of the plugin); a repository's (`.github/…`, `pruebas/…`, `tests/…`, `CLAUDE.md`, `AGENTS.md`, `RESUMEN.md`, `SUMMARY.md`, `conftest.py`, `__init__.py`); a run's data (every `.json` but `hooks.json` and `plugin.json`); and an example document, a bare `.md` or `.html` that is not and was not before P62 a file of the plugin (`nom-035.md`, `index.html`). A bare name that was a plugin file before P62 is never ignored, so an annex renamed and still cited by its old name fails. On the pre-P62 plugin the same walk finds 999 citations and no false alarm (`--on-old-layout`).
+- Scenario 5: the brief chose «the old name stays readable for one version». The new prompts cite only files and `decisionbits-local:<skill>` that exist (the plugin's name in `plugin.json` is `decisionbits-local`); the board's names no file and no skill but `board-task`. The two pre-P62 prompts are stored as data, since a task keeps the text it was saved with: their skills exist, and the maintenance one cites `mantenimiento.md`, which stays in `skills/session/` as a short pointer (15 lines at most) that names `maintenance.md`, which exists.
+- Scenario 6: a small root like P77's, minimal and full openings and a close: the box line of RESPONSE starts with «| Decisionbits · Prueba · v», no line says «| Memoria de trabajo», and the close tells the session to show «Decisionbits · sesión cerrada · N archivos» and no longer «Memoria · sesión cerrada». The other boxes are held by scenario 2.
 - Scenario 7: every `.py` of the plugin, `tests/` and `scripts/` read with the 3.9 grammar, and compiled by `python3.9` when there is one on the PATH (there was, installed with uv, when these were written; without it the test says so); and the modules the plugin imports, other than its own, are a subset of the 27 it imported before P62. A plugin module renamed (`espejo` → `mirror`) is its own, so it is not new.
 
 **What is left for the verification on screen.** The board page itself (the browser walk of `test.sh`, in claro, oscuro and móvil) and how Claude reads and follows the instructions now in English: the tests only see the text that is given.
@@ -1249,6 +1249,6 @@ When written, the seven fail, and must: the new layout does not exist. Checked o
 | A root in Spanish reads the same (esencial) | The test root: minimal and full opening, a close and the board's data, with the clock fixed | The same output, exit codes and written files as before P62, but box headers and the lines with a pair | P62 |
 | A root keeps its names (esencial) | The ES pack, the templates that land in a root and the blocks of `new` | Field by field and byte for byte the same | P62 |
 | Every cited name exists | Every cited path of the skills, annexes, hooks, `prepare.py`, `metodo.md` and the task prompts | Each resolves to a file of the plugin, but the ignore list | P62 |
-| The scheduled tasks keep working | The new prompts; the pre-P62 prompts as data | They cite existing files and skills; `maintenance.md` stays short and points to `maintenance.md` | P62 |
+| The scheduled tasks keep working | The new prompts; the pre-P62 prompts as data | They cite existing files and skills; `mantenimiento.md` stays short and points to `maintenance.md` | P62 |
 | The boxes say «Decisionbits · …» | A small root: minimal and full opening, a close | «| Decisionbits · Prueba · v…» and «Decisionbits · sesión cerrada · N archivos» | P62 |
 | Python 3.9 | Every `.py` of the plugin, `tests/` and `scripts/` | 3.9 grammar (and `python3.9` if there is one), and no module imported that was not before | P62 |
