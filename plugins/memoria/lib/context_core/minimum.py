@@ -153,8 +153,8 @@ def invited(guia: str) -> bool:
 
 def with_invitation_line(guia: str, date: str, lang: Pack = ES) -> str:
     """guia.md with «Invitación a registrarse: <date>» on a line of its own at the end of «Versión mínima del plugin»,
-    after its version and after a «Contador de uso:» line, never right under the heading (the version is read from the
-    section's first paragraph); without the section, at the end of guia.md. Unchanged when the line is already there."""
+    after its version and after a «Contador de uso:» line (right under the heading only when the section has no body and
+    its version is in the title); without the section, at the end of guia.md. Unchanged when the line is already there."""
     if invited(guia):
         return guia
     line = f"{INVITATION_LABEL}: {date}"
@@ -183,8 +183,10 @@ def _invitation_marker(root) -> str:
 
 def mark_invitation_shown(root, account: str) -> None:
     """This conversation's opening asked to show the invitation to `account`. Never raises."""
+    import os
     try:
-        with open(_invitation_marker(root), "w", encoding="utf-8") as f:
+        fd = os.open(_invitation_marker(root), os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write((account or "").strip().lower())
     except OSError:
         pass

@@ -944,7 +944,7 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
     # temporal, de menos de 12 horas), y otra vez en la siguiente hasta que el cierre de la sesión que la enseñó la apunte
     if es_resp and PUEDE_ESCRIBIR and not invitada(guia) and invitacion_mostrada_a(RAIZ, 12 * 3600) != CUENTA:
         marcar_invitacion(RAIZ, CUENTA)
-        pasos.append("Al final, después de responder y una sola vez en esta conversación (si ya salió, no se repite), esta invitación en un párrafo "
+        pasos.append("Al final, después de responder y una sola vez en esta conversación (si ya salió, no se repite; con la pregunta de Claude outputs, antes de ella), esta invitación en un párrafo "
                      f"aparte, para quien responde por el contexto, tal cual y sin añadirle nada ni preguntar: «{invitacion(ORGANIZACION)}» "
                      "Al cerrar la sesión, cerrar.py lo apunta en guia.md y no vuelve a salir.")
     if sueltos and PUEDE_ESCRIBIR:

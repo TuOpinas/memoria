@@ -89,7 +89,7 @@ etiqueta de las que no son sesiones en su cabecera se rechaza, y una clave que n
 mal escrito no se pierde en silencio.
 
 La invitación a registrarse (2.0.0, P77): un cierre con «sesion» y --cuenta, cuando una apertura de esta conversación (el
-marcador de la carpeta temporal) le enseñó la invitación a esa cuenta, que es la de quien responde por el contexto, y
+marcador de la carpeta temporal, de menos de 12 horas, como en abrir.py) le enseñó la invitación a esa cuenta, que es la de quien responde por el contexto, y
 guia.md aún no la apunta, escribe en guia.md la línea «Invitación a registrarse: AAAA-MM-DD» con la fecha de hoy en la
 zona de la organización, al final de la sección «Versión mínima del plugin» (sin ella, al final de guia.md), y nada más.
 guia.md va entonces en «escritos», y se registra antes de esta llamada como los archivos del proyecto.
@@ -1235,7 +1235,7 @@ def main(argv):
     # la invitación a registrarse (2.0.0, P77): si una apertura de esta conversación se la enseñó a esta cuenta, que es la de
     # quien responde por el contexto (la apertura solo se la enseña a esa), el cierre lo apunta en guia.md, bajo «Versión
     # mínima del plugin», con la fecha de hoy en la zona de la organización; solo esa línea, y solo al cerrar
-    if ses and cuenta and invitacion_mostrada_a(raiz) == cuenta and not invitada(_guia):
+    if ses and cuenta and invitacion_mostrada_a(raiz, 12 * 3600) == cuenta and not invitada(_guia):
         c.cambiar(raiz / "guia.md", lambda t, sm: (lambda n: (n, n != t))(con_invitacion(t, c.hoy)))
     c.guardar_estado()
     s["escritos"] = list(dict.fromkeys(s["escritos"]))   # un archivo, una vez, aunque lo escriban la rotación y la entrada
