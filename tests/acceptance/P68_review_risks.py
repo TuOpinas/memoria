@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""P68 · Fixes of F13's review: the risks and improvements (arreglos 4 a 8 de la revisión de F13, aprobados por Juanjo
-Jiménez-Alfaro el 3 de diciembre de 2026, en taller/encargo-arreglos-revision-F13.md).
+"""P68 · Fixes of F13's review: the risks and improvements (fixes 4 to 8 of F13's review, approved by Juanjo
+Jiménez-Alfaro on December 3, 2026, in taller/encargo-arreglos-revision-F13.md).
 
 - An area is archived only with every project closed or moved. The maintenance lists an archived area with an open
   project as waiting, naming it, and does not move it; closing a session on a project inside an archived area does not
@@ -13,234 +13,234 @@ Jiménez-Alfaro el 3 de diciembre de 2026, en taller/encargo-arreglos-revision-F
 - The same responsible decides in both places. A closed project is moved by its project's responsible, in the
   maintenance and in the close; a deliverable by its area's.
 
-Por close.py, open.py, maintenance.py y verify.sh (plugins/decisionbits-local/), como subprocesos con «python3 -I», sobre
-raíces pequeñas escritas aquí, con las piezas de P68_close_moves.py. Cómo se lee cada caso está en RESUMEN.md, sección P68.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P68_review_risks.py (0 pasa, 1 falla, 2 no se montó).
+Through close.py, open.py, maintenance.py and verify.sh (plugins/decisionbits-local/), as subprocesses with «python3 -I»,
+on small roots written here, with the parts of P68_close_moves.py. How each case is read is in RESUMEN.md, section P68.
+Usage, from the repository root: python3 -I tests/acceptance/P68_review_risks.py (0 passes, 1 fails, 2 not set up).
 """
 import pathlib, re, sys
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
-AQUI = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI))
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 import flow  # noqa: E402
-from P68_close_moves import (CERRAR, ABRIR, MANTENIMIENTO, VERIFICAR, ANA, ROSA, CABECERA, VENTAS, COMPRAS,  # noqa: E402
-                              EVENTOS, hoy, guia, area_md, paquete, raiz_nueva, foto, distinto, corre, cerrar, sesion,
-                              bloque, corto, version, minima)
+from P68_close_moves import (CLOSE, OPEN, MAINTENANCE, VERIFY, ANA, ROSA, HEADER, SALES, PURCHASING,  # noqa: E402
+                              EVENTS, today, guide, area_md, package, new_root, snapshot, differs, run, close, session_entry,
+                              block, short, version, minimal)
 
-TRAZA = re.compile(r"Traceback|ValueError|Error:", re.I)
-
-
-def mantenimiento(raiz, cuenta=ANA, *extra):
-    return corre(MANTENIMIENTO, raiz, "--cuenta", cuenta, "--hoy", hoy(), *extra)
+TRACE = re.compile(r"Traceback|ValueError|Error:", re.I)
 
 
-def lineas_con(texto, *trozos):
-    return [l for l in (texto or "").splitlines() if all(t in l for t in trozos)]
+def maintenance(root, account=ANA, *extra):
+    return run(MAINTENANCE, root, "--cuenta", account, "--hoy", today(), *extra)
 
 
-# ---------- 4 · un área se archiva solo con todo cerrado ----------
-def area_con_abierto():
-    a = {"guia.md": guia((VENTAS, COMPRAS, EVENTOS)), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
+def lines_with(text, *pieces):
+    return [l for l in (text or "").splitlines() if all(t in l for t in pieces)]
+
+
+# ---------- 4 · an area is archived only with everything closed ----------
+def area_with_open():
+    a = {"guia.md": guide((SALES, PURCHASING, EVENTS)), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
          "ventas/area.md": area_md("Ventas", []), "compras/area.md": area_md("Compras", []),
          "eventos/area.md": area_md("Eventos", [("feria2025", "la feria de 2025"), ("expo", "la expo de primavera")],
-                                    estatus="Área archivada el 2026-11-01. Ya no se organizan eventos propios.")}
-    a.update(paquete("eventos/feria2025", "Feria", estatus="2025-12-20 · **Proyecto terminado el 2025-12-20.**"))
-    a.update(paquete("eventos/expo", "Expo"))
+                                    status="Área archivada el 2026-11-01. Ya no se organizan eventos propios.")}
+    a.update(package("eventos/feria2025", "Feria", status="2025-12-20 · **Proyecto terminado el 2025-12-20.**"))
+    a.update(package("eventos/expo", "Expo"))
     return a
 
 
-def area_espera(p):
-    raiz = raiz_nueva(area_con_abierto(), MANTENIMIENTO)
-    rc, out = mantenimiento(raiz)
-    vista = bloque(out, "IN_VIEW")
-    if not vista:
-        p.append(f"maintenance.py no imprime IN_VIEW (salió con {rc}): {corto(out)}")
-    if lineas_con(vista, "archived area", "eventos ->", "you move it"):
-        p.append("IN_VIEW da eventos por movible con eventos/expo abierto: «%s»" % lineas_con(vista, "eventos ->")[0][:200])
-    if not [l for l in vista.splitlines() if "eventos" in l and "expo" in l and re.search(r"wait|open", l, re.I)]:
-        p.append(f"IN_VIEW no dice que eventos espera a su proyecto abierto, expo: «{vista.strip()[:300]}»")
-    antes = foto(raiz)
-    rc, out = mantenimiento(raiz, ANA, "--mover", "eventos")
+def area_waits(p):
+    root = new_root(area_with_open(), MAINTENANCE)
+    rc, out = maintenance(root)
+    view = block(out, "IN_VIEW")
+    if not view:
+        p.append(f"maintenance.py does not print IN_VIEW (it exited with {rc}): {short(out)}")
+    if lines_with(view, "archived area", "eventos ->", "you move it"):
+        p.append("IN_VIEW gives eventos as movable with eventos/expo open: «%s»" % lines_with(view, "eventos ->")[0][:200])
+    if not [l for l in view.splitlines() if "eventos" in l and "expo" in l and re.search(r"wait|open", l, re.I)]:
+        p.append(f"IN_VIEW does not say that eventos waits for its open project, expo: «{view.strip()[:300]}»")
+    before = snapshot(root)
+    rc, out = maintenance(root, ANA, "--mover", "eventos")
     if rc == 0:
-        p.append("--mover eventos, con eventos/expo abierto, salió con 0")
+        p.append("--mover eventos, with eventos/expo open, exited with 0")
     if not re.search(r"^REJECTED eventos\b", out or "", re.M):
-        p.append(f"--mover eventos no imprime «REJECTED eventos»: {corto(out)}")
-    cambios = [c for c in distinto(antes, foto(raiz)) if c.startswith(("eventos", "_ARCHIVO"))]
-    if cambios:
-        p.append(f"--mover eventos con un proyecto abierto movió algo: {', '.join(cambios[:4])}")
+        p.append(f"--mover eventos does not print «REJECTED eventos»: {short(out)}")
+    changes = [c for c in differs(before, snapshot(root)) if c.startswith(("eventos", "_ARCHIVO"))]
+    if changes:
+        p.append(f"--mover eventos with an open project moved something: {', '.join(changes[:4])}")
 
 
-def cerrar_en_area_archivada(p):
-    a = area_con_abierto()
+def close_in_archived_area(p):
+    a = area_with_open()
     a = {(k.replace("eventos/", "_ARCHIVO/eventos/", 1) if k.startswith("eventos/") else k): v for k, v in a.items()}
-    raiz = raiz_nueva(a, CERRAR)
-    h = hoy()
-    rc, out, j = cerrar(raiz, "eventos/expo", {"sesion": sesion(h, "la expo"),
+    root = new_root(a, CLOSE)
+    h = today()
+    rc, out, j = close(root, "eventos/expo", {"sesion": session_entry(h, "la expo"),
                                                "proyecto": {"estatus": f"{h} · **En marcha.** Se sigue."}})
-    if rc != 0 or TRAZA.search(out or "") and not j:
-        p.append(f"cerrar una sesión de eventos/expo, dentro de _ARCHIVO/eventos, salió con {rc}: {corto(out)}")
+    if rc != 0 or TRACE.search(out or "") and not j:
+        p.append(f"closing a session of eventos/expo, inside _ARCHIVO/eventos, exited with {rc}: {short(out)}")
     if j.get("error"):
-        p.append(f"cerrar una sesión de eventos/expo trae «error»: {str(j['error'])[:200]}")
-    s = raiz / "_ARCHIVO/eventos/expo/sesiones.md"
+        p.append(f"closing a session of eventos/expo carries «error»: {str(j['error'])[:200]}")
+    s = root / "_ARCHIVO/eventos/expo/sesiones.md"
     if not s.is_file() or "Tema: la expo." not in s.read_text(encoding="utf-8"):
-        p.append("la entrada de la sesión no quedó en _ARCHIVO/eventos/expo/sesiones.md")
+        p.append("the session's entry did not end up in _ARCHIVO/eventos/expo/sesiones.md")
     if j.get("movidos") or j.get("mover"):
-        p.append(f"una sesión que no cierra el proyecto movió algo: {j.get('movidos') or j.get('mover')!r}")
+        p.append(f"a session that does not close the project moved something: {j.get('movidos') or j.get('mover')!r}")
 
 
-# ---------- 5 · una carpeta suelta nunca tapa la archivada en silencio ----------
-def suelta():
-    a = {"guia.md": guia(), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
+# ---------- 5 · a stray folder never shadows the archived one in silence ----------
+def loose():
+    a = {"guia.md": guide(), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
          "ventas/area.md": area_md("Ventas", [("campana", "la campaña de fin de año")]),
          "compras/area.md": area_md("Compras", [])}
-    a.update(paquete("ventas/_ARCHIVO/campana", "Campaña", estatus="2026-11-20 · **Proyecto terminado el 2026-11-20.**"))
-    # la suelta: lo que devolvió una sesión después de que otra movió el proyecto
-    a["ventas/campana/sesiones.md"] = CABECERA + "# Sesiones\n\n## 2026-11-25\nTema: tarde.\nAvances: nada.\nSesión de: Ana Pérez\n"
+    a.update(package("ventas/_ARCHIVO/campana", "Campaña", status="2026-11-20 · **Proyecto terminado el 2026-11-20.**"))
+    # the stray one: what a session returned after another one moved the project
+    a["ventas/campana/sesiones.md"] = HEADER + "# Sesiones\n\n## 2026-11-25\nTema: tarde.\nAvances: nada.\nSesión de: Ana Pérez\n"
     return a
 
 
-def dice_las_dos(texto):
-    return [l for l in (texto or "").splitlines() if "ventas/_ARCHIVO/campana" in l
+def says_both(text):
+    return [l for l in (text or "").splitlines() if "ventas/_ARCHIVO/campana" in l
             and re.search(r"(?<![_A-Z/])ventas/campana(?!\w)", l.replace("ventas/_ARCHIVO/campana", ""))]
 
 
-def suelta_se_dice(p):
-    raiz = raiz_nueva(suelta(), ABRIR, MANTENIMIENTO, VERIFICAR)
-    rc, out = corre(ABRIR, raiz, "ventas/campana", "--cuenta", ANA, "--sin-fechas")
-    if not dice_las_dos(bloque(out, "WARNINGS")):
-        p.append(f"AVISOS de open.py ventas/campana no nombra ventas/campana y ventas/_ARCHIVO/campana en una línea "
-                 f"(salió con {rc}): «{bloque(out, 'WARNINGS').strip()[:300]}»")
-    rc, out = mantenimiento(raiz)
-    if not dice_las_dos(out):
-        p.append(f"maintenance.py no nombra ventas/campana y ventas/_ARCHIVO/campana en una línea: {corto(out)}")
-    rc, out = corre(VERIFICAR, raiz, programa="bash")
-    if not dice_las_dos(out):
-        p.append(f"verify.sh no señala campana en su sitio y en _ARCHIVO/ a la vez: {corto(out)}")
+def loose_is_said(p):
+    root = new_root(loose(), OPEN, MAINTENANCE, VERIFY)
+    rc, out = run(OPEN, root, "ventas/campana", "--cuenta", ANA, "--sin-fechas")
+    if not says_both(block(out, "WARNINGS")):
+        p.append(f"WARNINGS of open.py ventas/campana does not name ventas/campana and ventas/_ARCHIVO/campana in one line "
+                 f"(it exited with {rc}): «{block(out, 'WARNINGS').strip()[:300]}»")
+    rc, out = maintenance(root)
+    if not says_both(out):
+        p.append(f"maintenance.py does not name ventas/campana and ventas/_ARCHIVO/campana in one line: {short(out)}")
+    rc, out = run(VERIFY, root, program="bash")
+    if not says_both(out):
+        p.append(f"verify.sh does not point out campana in its place and in _ARCHIVO/ at once: {short(out)}")
 
 
-# ---------- 6 · una pausa tiene su fecha de revisión ----------
-PASOS = "- Paso A: diseñar las pantallas.\n- Paso B: elegir el proveedor del portal.\n"
+# ---------- 6 · a pause has its review date ----------
+STEPS = "- Paso A: diseñar las pantallas.\n- Paso B: elegir el proveedor del portal.\n"
 
 
-def pausas():
-    hace = hoy(60)
-    a = {"guia.md": guia(), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
+def pauses():
+    ago = today(60)
+    a = {"guia.md": guide(), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
          "ventas/area.md": area_md("Ventas", [("vencida", "el catálogo"), ("sinfecha", "el folleto"), ("viva", "el cartel")]),
          "compras/area.md": area_md("Compras", [])}
-    a.update(paquete("ventas/vencida", "Catálogo", pasos=PASOS, fecha=hace,
-                     estatus=f"{hace} · **Proyecto en pausa** hasta el {hoy(5)}, fecha de revisión."))
-    a.update(paquete("ventas/sinfecha", "Folleto", pasos=PASOS, fecha=hace, estatus=f"{hace} · **Proyecto en pausa.**"))
-    a.update(paquete("ventas/viva", "Cartel", pasos=PASOS, fecha=hace,
-                     estatus=f"{hace} · **Proyecto en pausa** hasta el 2099-01-01, fecha de revisión."))
+    a.update(package("ventas/vencida", "Catálogo", steps=STEPS, date=ago,
+                     status=f"{ago} · **Proyecto en pausa** hasta el {today(5)}, fecha de revisión."))
+    a.update(package("ventas/sinfecha", "Folleto", steps=STEPS, date=ago, status=f"{ago} · **Proyecto en pausa.**"))
+    a.update(package("ventas/viva", "Cartel", steps=STEPS, date=ago,
+                     status=f"{ago} · **Proyecto en pausa** hasta el 2099-01-01, fecha de revisión."))
     return a
 
 
-def pausa_con_fecha(p):
-    raiz = raiz_nueva(pausas(), ABRIR)
-    for proyecto, que, prueba in (
-            ("ventas/vencida", f"la fecha de revisión ({hoy(5)}) ya pasó", lambda l: hoy(5) in l),
-            ("ventas/sinfecha", "la pausa no tiene fecha de revisión",
+def pause_with_date(p):
+    root = new_root(pauses(), OPEN)
+    for project, what, trial in (
+            ("ventas/vencida", f"the review date ({today(5)}) already passed", lambda l: today(5) in l),
+            ("ventas/sinfecha", "the pause has no review date",
              lambda l: re.search(r"sin fecha de revisi[oó]n|no tiene fecha de revisi[oó]n|no lleva fecha", l, re.I))):
-        rc, out = corre(ABRIR, raiz, proyecto, "--cuenta", ANA, "--sin-fechas")
-        av = [l for l in bloque(out, "WARNINGS").splitlines() if "parado" in l.lower()]
+        rc, out = run(OPEN, root, project, "--cuenta", ANA, "--sin-fechas")
+        av = [l for l in block(out, "WARNINGS").splitlines() if "parado" in l.lower()]
         if not av:
-            p.append(f"{proyecto} ({que}): AVISOS no trae el aviso de proyecto parado (salió con {rc})")
-        elif not any(prueba(l) for l in av):
-            p.append(f"{proyecto}: el aviso no dice que {que}: «{av[0][:220]}»")
-    rc, out = corre(ABRIR, raiz, "ventas/viva", "--cuenta", ANA, "--sin-fechas")
-    if any("parado" in l.lower() for l in bloque(out, "WARNINGS").splitlines()):
-        p.append("ventas/viva, en pausa hasta el 2099-01-01, recibe el aviso de proyecto parado")
+            p.append(f"{project} ({what}): WARNINGS does not carry the stopped-project warning (it exited with {rc})")
+        elif not any(trial(l) for l in av):
+            p.append(f"{project}: the warning does not say that {what}: «{av[0][:220]}»")
+    rc, out = run(OPEN, root, "ventas/viva", "--cuenta", ANA, "--sin-fechas")
+    if any("parado" in l.lower() for l in block(out, "WARNINGS").splitlines()):
+        p.append("ventas/viva, paused until 2099-01-01, gets the stopped-project warning")
 
 
-# ---------- 7 · archivar un entregable agrupado sube la mínima ----------
-def agrupado_sube(p):
-    viejo = "ventas/campana/entregables/planes/viejo.md"
-    a = {"guia.md": guia(), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
+# ---------- 7 · archiving a grouped deliverable raises the minimum ----------
+def grouped_rises(p):
+    old = "ventas/campana/entregables/planes/viejo.md"
+    a = {"guia.md": guide(), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
          "ventas/area.md": area_md("Ventas", [("campana", "la campaña")]), "compras/area.md": area_md("Compras", [])}
-    a.update(paquete("ventas/campana", "Campaña"))
-    a[viejo] = CABECERA + "# El plan viejo\n\nTexto.\n"
-    raiz = raiz_nueva(a, CERRAR)
-    m = re.search(r'^ESTE_PLUGIN\s*=\s*"(\d+\.\d+\.\d+)"', CERRAR.read_text(encoding="utf-8"), re.M)
+    a.update(package("ventas/campana", "Campaña"))
+    a[old] = HEADER + "# El plan viejo\n\nTexto.\n"
+    root = new_root(a, CLOSE)
+    m = re.search(r'^ESTE_PLUGIN\s*=\s*"(\d+\.\d+\.\d+)"', CLOSE.read_text(encoding="utf-8"), re.M)
     if not m:
-        raise flow.Montaje("close.py no tiene la línea ESTE_PLUGIN")
-    esperada = min((2, 0, 0), version(m.group(1)))
-    rc, out, j = cerrar(raiz, "ventas/campana", {
-        "otros": [{"ruta": viejo,
+        raise flow.Montaje("close.py does not have the line ESTE_PLUGIN")
+    expected = min((2, 0, 0), version(m.group(1)))
+    rc, out, j = close(root, "ventas/campana", {
+        "otros": [{"ruta": old,
                    "reemplazos": [{"de": "estado: vigente", "a": "estado: reemplazado\nreemplazado_por: entregables/nuevo.md"}]}],
-        "sesion": sesion(hoy(), "el plan nuevo")})
-    destino = raiz / "ventas/campana/entregables/_ARCHIVO/planes/viejo.md"
-    if rc != 0 or not destino.is_file():
-        p.append(f"el reemplazo de entregables/planes/viejo.md no lo movió a entregables/_ARCHIVO/planes/ (salió con {rc}): {corto(out)}")
-    v = minima(raiz)
-    if v != esperada:
-        p.append(f"tras archivar un entregable agrupado, guia.md no dice «Versión mínima del plugin» "
-                 f"{'.'.join(map(str, esperada))}: dice {'.'.join(map(str, v)) if v else 'nada'}")
+        "sesion": session_entry(today(), "el plan nuevo")})
+    target = root / "ventas/campana/entregables/_ARCHIVO/planes/viejo.md"
+    if rc != 0 or not target.is_file():
+        p.append(f"the replacement of entregables/planes/viejo.md did not move it to entregables/_ARCHIVO/planes/ (it exited with {rc}): {short(out)}")
+    v = minimal(root)
+    if v != expected:
+        p.append(f"after archiving a grouped deliverable, guia.md does not say «Versión mínima del plugin» "
+                 f"{'.'.join(map(str, expected))}: it says {'.'.join(map(str, v)) if v else 'nothing'}")
 
 
-# ---------- 8 · el mismo responsable decide en los dos sitios ----------
-def de_rosa():
-    g = guia().replace("| ventas | Las ventas | Ana Pérez | — |", "| ventas | Las ventas | Ana Pérez | Rosa Díaz |")
+# ---------- 8 · the same responsible decides in both places ----------
+def from_rosa():
+    g = guide().replace("| ventas | Las ventas | Ana Pérez | — |", "| ventas | Las ventas | Ana Pérez | Rosa Díaz |")
     a = {"guia.md": g, "metodo.md": "# Método de trabajo · versión 1.0.0\n",
          "ventas/area.md": area_md("Ventas", [("portal", "el portal"), ("campana", "la campaña")]),
          "compras/area.md": area_md("Compras", [])}
-    a.update(paquete("ventas/portal", "Portal", responsable="Rosa Díaz",
-                     estatus="2026-11-20 · **Proyecto terminado el 2026-11-20.**"))
-    a.update(paquete("ventas/campana", "Campaña", responsable="Rosa Díaz"))
-    a["ventas/campana/entregables/viejo.md"] = CABECERA + "# El plan viejo\n\nTexto.\n"
+    a.update(package("ventas/portal", "Portal", owner="Rosa Díaz",
+                     status="2026-11-20 · **Proyecto terminado el 2026-11-20.**"))
+    a.update(package("ventas/campana", "Campaña", owner="Rosa Díaz"))
+    a["ventas/campana/entregables/viejo.md"] = HEADER + "# El plan viejo\n\nTexto.\n"
     return a
 
 
-def mismo_responsable(p):
-    raiz = raiz_nueva(de_rosa(), MANTENIMIENTO, CERRAR)
-    if "Rosa Díaz |" not in (raiz / "guia.md").read_text(encoding="utf-8"):
-        raise flow.Montaje("la fila de ventas no lleva a Rosa Díaz en Colabora")
-    # el mantenimiento: el proyecto cerrado de Rosa lo mueve Rosa, no Ana
-    rc, out = mantenimiento(raiz)
-    l = lineas_con(bloque(out, "IN_VIEW"), "ventas/portal ->")
+def same_owner(p):
+    root = new_root(from_rosa(), MAINTENANCE, CLOSE)
+    if "Rosa Díaz |" not in (root / "guia.md").read_text(encoding="utf-8"):
+        raise flow.Montaje("the row of ventas does not carry Rosa Díaz in Colabora")
+    # the maintenance: Rosa's closed project is moved by Rosa, not Ana
+    rc, out = maintenance(root)
+    l = lines_with(block(out, "IN_VIEW"), "ventas/portal ->")
     if not l or "Rosa Díaz" not in l[0]:
-        p.append(f"IN_VIEW (cuenta de Ana) no dice que ventas/portal lo mueve Rosa Díaz: «{l[0][:200] if l else 'sin línea'}»")
-    rc, out = mantenimiento(raiz, ANA, "--mover", "ventas/portal")
-    if (raiz / "ventas/_ARCHIVO/portal").exists() or not re.search(r"^REJECTED ventas/portal\b", out or "", re.M):
-        p.append(f"Ana, responsable del área y no del proyecto, movió ventas/portal o no se rechazó: {corto(out)}")
-    rc, out = mantenimiento(raiz, ROSA, "--mover", "ventas/portal")
-    if not (raiz / "ventas/_ARCHIVO/portal").is_dir():
-        p.append(f"Rosa, responsable del proyecto, no movió ventas/portal (salió con {rc}): {corto(out)}")
-    # el cierre: el entregable lo mueve quien responde por el área (Ana), no Rosa
-    rc, out, j = cerrar(raiz, "ventas/campana", {
+        p.append(f"IN_VIEW (Ana's account) does not say that Rosa Díaz moves ventas/portal: «{l[0][:200] if l else 'no line'}»")
+    rc, out = maintenance(root, ANA, "--mover", "ventas/portal")
+    if (root / "ventas/_ARCHIVO/portal").exists() or not re.search(r"^REJECTED ventas/portal\b", out or "", re.M):
+        p.append(f"Ana, responsible for the area and not for the project, moved ventas/portal or was not refused: {short(out)}")
+    rc, out = maintenance(root, ROSA, "--mover", "ventas/portal")
+    if not (root / "ventas/_ARCHIVO/portal").is_dir():
+        p.append(f"Rosa, responsible for the project, did not move ventas/portal (it exited with {rc}): {short(out)}")
+    # the close: the deliverable is moved by whoever answers for the area (Ana), not Rosa
+    rc, out, j = close(root, "ventas/campana", {
         "otros": [{"ruta": "ventas/campana/entregables/viejo.md",
                    "reemplazos": [{"de": "estado: vigente", "a": "estado: reemplazado\nreemplazado_por: entregables/nuevo.md"}]}],
-        "sesion": sesion(hoy(), "el plan nuevo", "Rosa Díaz")}, ROSA)
+        "sesion": session_entry(today(), "el plan nuevo", "Rosa Díaz")}, ROSA)
     if rc != 0:
-        p.append(f"el reemplazo de Rosa salió con {rc}: {corto(out)}")
-    if (raiz / "ventas/campana/entregables/_ARCHIVO/viejo.md").exists() or j.get("movidos"):
-        p.append("el reemplazo de Rosa, que no responde por el área, movió viejo.md a _ARCHIVO")
+        p.append(f"Rosa's replacement exited with {rc}: {short(out)}")
+    if (root / "ventas/campana/entregables/_ARCHIVO/viejo.md").exists() or j.get("movidos"):
+        p.append("the replacement by Rosa, who does not answer for the area, moved viejo.md to _ARCHIVO")
     if "Ana Pérez" not in (out or ""):
-        p.append("el cierre de Rosa no dice que viejo.md queda a la vista hasta que lo mueva Ana Pérez")
-    # y el cierre del proyecto de Rosa desde la cuenta de Ana, que no responde por él: se escribe y no se mueve
-    raiz = raiz_nueva(de_rosa(), CERRAR)
-    h = hoy()
-    rc, out, j = cerrar(raiz, "ventas/campana", {"sesion": sesion(h, "el cierre"),
+        p.append("Rosa's close does not say that viejo.md stays in view until Ana Pérez moves it")
+    # and the close of Rosa's project from Ana's account, who does not answer for it: it is written and not moved
+    root = new_root(from_rosa(), CLOSE)
+    h = today()
+    rc, out, j = close(root, "ventas/campana", {"sesion": session_entry(h, "el cierre"),
                                                  "proyecto": {"estatus": f"{h} · **Proyecto terminado el {h}.**"}}, ANA)
     if rc != 0:
-        p.append(f"el cierre de Ana de ventas/campana salió con {rc}: {corto(out)}")
-    if (raiz / "ventas/_ARCHIVO/campana").exists():
-        p.append("Ana cerró ventas/campana, cuyo responsable es Rosa Díaz, y el proyecto se movió a _ARCHIVO")
+        p.append(f"Ana's close of ventas/campana exited with {rc}: {short(out)}")
+    if (root / "ventas/_ARCHIVO/campana").exists():
+        p.append("Ana closed ventas/campana, whose responsible is Rosa Díaz, and the project was moved to _ARCHIVO")
     elif "Rosa Díaz" not in (out or ""):
-        p.append(f"el cierre de Ana no dice que ventas/campana queda a la vista hasta que lo mueva Rosa Díaz: {corto(out)}")
+        p.append(f"Ana's close does not say that ventas/campana stays in view until Rosa Díaz moves it: {short(out)}")
 
 
-def escenarios(inf):
-    for titulo, f in (
-            ("Fixes of F13's review: an area is archived only with every project closed or moved", (area_espera, cerrar_en_area_archivada)),
-            ("Fixes of F13's review: a stray folder never shadows the archived one in silence", (suelta_se_dice,)),
-            ("Fixes of F13's review: a pause has its review date", (pausa_con_fecha,)),
-            ("Fixes of F13's review: archiving a grouped deliverable raises the minimum version", (agrupado_sube,)),
-            ("Fixes of F13's review: the same responsible decides in both places", (mismo_responsable,))):
+def scenarios(inf):
+    for title, f in (
+            ("Fixes of F13's review: an area is archived only with every project closed or moved", (area_waits, close_in_archived_area)),
+            ("Fixes of F13's review: a stray folder never shadows the archived one in silence", (loose_is_said,)),
+            ("Fixes of F13's review: a pause has its review date", (pause_with_date,)),
+            ("Fixes of F13's review: archiving a grouped deliverable raises the minimum version", (grouped_rises,)),
+            ("Fixes of F13's review: the same responsible decides in both places", (same_owner,))):
         p = []
         for g in f:
             g(p)
-        inf.escenario(titulo, p)
+        inf.escenario(title, p)
 
 
 if __name__ == "__main__":
-    flow.principal("P68", escenarios)
+    flow.principal("P68", scenarios)

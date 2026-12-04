@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P64 · Fewer skills (escenarios de la pieza, del encargo de P64 y de la fila S6 de la revisión de simplificación).
+"""P64 · Fewer skills (the piece's scenarios, from P64's brief and from row S6 of the simplification review).
 
 - Four skills leave. Dado the plugin, Entonces `skills/migrar/`, `skills/entregable/`, `skills/revisar/` and
   `skills/donde-va/` no longer exist.
@@ -14,136 +14,136 @@
 - The start notice maps the old names. Dado `hooks/start.sh`, Entonces its map of old names says that `migrar` is now
   `new` and `entregable`, `revisar` and `donde-va` are `conventions`.
 
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P64_fewer_skills.py (0 pasa, 1 falla, 2 no se montó).
+Usage, from the repository root: python3 -I tests/acceptance/P64_fewer_skills.py (0 passes, 1 fails, 2 not set up).
 """
 import pathlib, re, sys, unicodedata
 
 sys.dont_write_bytecode = True
-AQUI = pathlib.Path(__file__).resolve().parent
-REPO = AQUI.parents[1]
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[1]
 PLUGIN = REPO / "plugins" / "decisionbits-local"
 SKILLS = PLUGIN / "skills"
-SALEN = ("migrar", "entregable", "revisar", "donde-va")
-ANEXOS = {
+LEAVING = ("migrar", "entregable", "revisar", "donde-va")
+ANNEXES = {
     "new/adopt.md": ("migrar", ("manifest", "ADR", "origin")),
     "conventions/deliverable.md": ("entregable", ("basado_en", "aportacion", "borrador")),
     "conventions/publish.md": ("revisar", ("vigente", "blocking", "sweep")),
     "conventions/placing.md": ("donde-va", ("fuentes/", "taller/", "Claude outputs")),
 }
-FRASES = {
+PHRASES = {
     "new": ("migra esta carpeta", "trae esto al metodo", "adopta lo que hay en", "convierte estos documentos a la estructura"),
     "conventions": ("prepara el documento de", "necesito un documento con", "documenta lo que decidimos sobre",
                     "actualiza el entregable", "revisa", "esto esta listo", "que esta desactualizado", "pasalo a vigente",
                     "ya lo aprobo", "donde guardo esto", "ordena claude outputs"),
 }
-# Cómo se nombra una skill desde otro archivo: «skill revisar», «`donde-va`», «migrar/SKILL.md», «memoria:entregable».
-NOMBRA = re.compile(r"(?:skills?\s+`?(?:%(n)s)`?(?![\w-])|`(?:%(n)s)`|(?<![\w-])(?:%(n)s)/SKILL|(?:memoria|decisionbits-local):(?:%(n)s)(?![\w-]))"
-                    % {"n": "|".join(re.escape(s) for s in SALEN)}, re.I)
+# How a skill is named from another file: «skill revisar», «`donde-va`», «migrar/SKILL.md», «memoria:entregable».
+NAMES_ONE = re.compile(r"(?:skills?\s+`?(?:%(n)s)`?(?![\w-])|`(?:%(n)s)`|(?<![\w-])(?:%(n)s)/SKILL|(?:memoria|decisionbits-local):(?:%(n)s)(?![\w-]))"
+                       % {"n": "|".join(re.escape(s) for s in LEAVING)}, re.I)
 
 
-class Montaje(Exception):
+class SetupFailed(Exception):
     pass
 
 
-def llano(t):
+def plain(t):
     t = unicodedata.normalize("NFKD", t)
     return re.sub(r"\s+", " ", "".join(c for c in t if not unicodedata.combining(c))).lower()
 
 
-def descripcion(skill):
+def description(skill):
     f = SKILLS / skill / "SKILL.md"
     if not f.is_file():
-        raise Montaje(f"no está {f}")
+        raise SetupFailed(f"{f} is missing")
     m = re.search(r"^description:\s*(.+)$", f.read_text(encoding="utf-8"), re.M)
     return m.group(1).strip() if m else ""
 
 
-def salen(p):
-    for s in SALEN:
+def leaving(p):
+    for s in LEAVING:
         if (SKILLS / s).exists():
-            p.append(f"skills/{s}/ sigue existiendo")
+            p.append(f"skills/{s}/ still exists")
 
 
-def anexos(p):
-    for rel, (de, marcas) in ANEXOS.items():
+def annexes(p):
+    for rel, (source, marks) in ANNEXES.items():
         f = SKILLS / rel
         if not f.is_file():
-            p.append(f"falta skills/{rel} (lo que decía {de})")
+            p.append(f"skills/{rel} is missing (what {source} said)")
             continue
         t = f.read_text(encoding="utf-8")
-        for m in marcas:
+        for m in marks:
             if m.lower() not in t.lower():
-                p.append(f"skills/{rel} no habla de «{m}»")
+                p.append(f"skills/{rel} does not speak of «{m}»")
         skill = rel.split("/")[0]
         if pathlib.Path(rel).name not in (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8"):
-            p.append(f"skills/{skill}/SKILL.md no nombra su anexo {pathlib.Path(rel).name}")
+            p.append(f"skills/{skill}/SKILL.md does not name its annex {pathlib.Path(rel).name}")
 
 
-def frases(p):
-    for skill, fs in FRASES.items():
-        d = descripcion(skill)
+def phrases(p):
+    for skill, fs in PHRASES.items():
+        d = description(skill)
         if len(d) > 1024:
-            p.append(f"la descripción de {skill} tiene {len(d)} caracteres, más de 1024")
+            p.append(f"the description of {skill} has {len(d)} characters, more than 1024")
         for x in fs:
-            if x not in llano(d):
-                p.append(f"la descripción de {skill} no lleva «{x}»")
-    if "permisos" not in llano(descripcion("conventions")):
-        p.append("la descripción de conventions no aparta «revisa los permisos», que es de session")
+            if x not in plain(d):
+                p.append(f"the description of {skill} does not carry «{x}»")
+    if "permisos" not in plain(description("conventions")):
+        p.append("the description of conventions does not set aside «revisa los permisos», which is session's")
 
 
-def nadie_los_nombra(p):
-    def fuera(f):
+def nobody_names_them(p):
+    def outside(f):
         rel = f.relative_to(PLUGIN).parts
-        return rel[0] == "lib" or (rel[0] == "skills" and len(rel) > 2 and rel[1] in SALEN)
-    mirar = [f for f in PLUGIN.rglob("*") if f.is_file() and f.suffix in (".md", ".sh", ".py", ".html", ".json")
-             and not fuera(f)]
-    for f in mirar:
-        for i, linea in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-            if NOMBRA.search(linea):
-                p.append(f"{f.relative_to(REPO)}:{i} nombra una skill que ya no existe")
+        return rel[0] == "lib" or (rel[0] == "skills" and len(rel) > 2 and rel[1] in LEAVING)
+    to_look = [f for f in PLUGIN.rglob("*") if f.is_file() and f.suffix in (".md", ".sh", ".py", ".html", ".json")
+               and not outside(f)]
+    for f in to_look:
+        for i, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if NAMES_ONE.search(line):
+                p.append(f"{f.relative_to(REPO)}:{i} names a skill that no longer exists")
     readme = (REPO / "README.md").read_text(encoding="utf-8")
-    for linea in readme.splitlines():
-        if linea.startswith("| `") and NOMBRA.search(linea):
-            p.append(f"README.md lista todavía {linea.split('|')[1].strip()} como skill")
+    for line in readme.splitlines():
+        if line.startswith("| `") and NAMES_ONE.search(line):
+            p.append(f"README.md still lists {line.split('|')[1].strip()} as a skill")
 
 
-def mapa_de_nombres(p):
+def map_of_names(p):
     t = (PLUGIN / "hooks" / "start.sh").read_text(encoding="utf-8")
     m = re.search(r'^SOY="(.*)"$', t, re.M)
-    soy = llano(m.group(1)) if m else ""
+    soy = plain(m.group(1)) if m else ""
     if "migrar→new" not in soy:
-        p.append("el aviso de arranque no dice migrar→new")
+        p.append("the start notice does not say migrar→new")
     if not re.search(r"entregable, revisar and donde-va→conventions", soy):
-        p.append("el aviso de arranque no dice entregable, revisar y donde-va→conventions")
+        p.append("the start notice does not say entregable, revisar and donde-va→conventions")
 
 
-CASOS = [
-    ("Cuatro skills salen", salen),
-    ("Lo que decían vive una vez, como anexos", anexos),
-    ("Lo que la gente dice las sigue arrancando", frases),
-    ("Nada manda a lo que salió", nadie_los_nombra),
-    ("El aviso de arranque traduce los nombres de antes", mapa_de_nombres),
+CASES = [
+    ("Four skills leave", leaving),
+    ("What they said lives once, as annexes", annexes),
+    ("What people say still starts them", phrases),
+    ("Nothing points to what left", nobody_names_them),
+    ("The start notice maps the old names", map_of_names),
 ]
 
 
 def main():
-    fallos = 0
+    failures = 0
     try:
-        for titulo, caso in CASOS:
-            problemas = []
-            caso(problemas)
-            print(("PASA  " if not problemas else "FALLA ") + titulo)
-            for x in problemas[:12]:
+        for title, case in CASES:
+            problems = []
+            case(problems)
+            print(("PASA  " if not problems else "FALLA ") + title)
+            for x in problems[:12]:
                 print("      " + x)
-            if len(problemas) > 12:
-                print(f"      … y {len(problemas) - 12} más")
-            fallos += bool(problemas)
-    except Montaje as ex:
+            if len(problems) > 12:
+                print(f"      … and {len(problems) - 12} more")
+            failures += bool(problems)
+    except SetupFailed as ex:
         print(f"No se montó: {ex}")
         print("RESULTADO: no corrió")
         return 2
-    print("RESULTADO: " + ("pasa" if not fallos else "falla"))
-    return 1 if fallos else 0
+    print("RESULTADO: " + ("pasa" if not failures else "falla"))
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

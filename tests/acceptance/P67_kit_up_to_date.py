@@ -15,19 +15,19 @@ Jiménez-Alfaro, 2026-12-02, in the coordinating session of plugin-memoria).
 
 The reader is the public interface of context_core.development (plugins/decisionbits-local/lib); the templates, the skills and
 the agents are read as text.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P67_kit_up_to_date.py (0 pasa, 1 falla, 2 no se montó).
+Usage, from the repository root: python3 -I tests/acceptance/P67_kit_up_to_date.py (0 passes, 1 fails, 2 not set up).
 """
 import pathlib, re, sys
 
 sys.dont_write_bytecode = True
-AQUI = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI))
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 from P05_readers import flow  # noqa: E402
 
-REPO = AQUI.parents[1]
+REPO = HERE.parents[1]
 PLUGIN = REPO / "plugins" / "decisionbits-local"
-PLANTILLAS = PLUGIN / "skills" / "development" / "templates"
-SECCION = """# Portal
+TEMPLATES = PLUGIN / "skills" / "development" / "templates"
+SECTION = """# Portal
 
 ## Desarrollo
 Repositorios: muestra/portal
@@ -42,67 +42,67 @@ Construye: Ana Pérez (ana@muestra.mx, @ana)
 {administra}"""
 # what names a pinned model by its version, in the kit's texts
 VERSION = re.compile(r"\b(Opus|Sonnet|Fable|Haiku) \d+(\.\d+)?\b")
-TEXTOS = [PLUGIN / "skills" / "development" / "SKILL.md", PLANTILLAS / "development-section.md",
-          PLANTILLAS / "claude-md.md", PLANTILLAS / "build-brief.md", PLUGIN / "skills" / "review" / "SKILL.md"]
+TEXTS = [PLUGIN / "skills" / "development" / "SKILL.md", TEMPLATES / "development-section.md",
+          TEMPLATES / "claude-md.md", TEMPLATES / "build-brief.md", PLUGIN / "skills" / "review" / "SKILL.md"]
 # an example of what a pull request says («Built with: Opus 5.5», «Review: Opus 5.5, …») is not a pin
-EJEMPLO = re.compile(r"Built with: |Construyó: |^Review: |«Review: |^> ")
-AGENTES = {"scenarios.md": "opus", "verifier.md": "sonnet"}
+EXAMPLE = re.compile(r"Built with: |Construyó: |^Review: |«Review: |^> ")
+AGENTS = {"scenarios.md": "opus", "verifier.md": "sonnet"}
 
 
-def leer(p):
+def read(p):
     return p.read_text(encoding="utf-8")
 
 
-def escenarios(inf):
-    problemas = []
+def scenarios(inf):
+    problems = []
     sys.path.insert(0, str(PLUGIN / "lib"))
     try:
         from context_core.development import development_section, missing_pieces
     except Exception as e:   # noqa: BLE001
-        problemas.append(f"no se pudo importar context_core.development: {e}")
+        problems.append(f"could not import context_core.development: {e}")
     else:
-        con = development_section(SECCION.format(administra="\nAdministra: Luis Gómez (luis@muestra.mx, @luis)\n"),
+        with_line = development_section(SECTION.format(administra="\nAdministra: Luis Gómez (luis@muestra.mx, @luis)\n"),
                                   "ventas/portal")
-        gente = [p.email for p in (con.roles.get("Administra") or [])]
-        if gente != ["luis@muestra.mx"]:
-            problemas.append(f"«Administra» no se lee como rol: roles = {sorted(con.roles)}, Administra = {gente}")
-        for nombre, texto in (("sin la línea", SECCION.format(administra="")),
-                              ("vacía", SECCION.format(administra="\nAdministra: \n"))):
-            falta = [m.key for m in missing_pieces(development_section(texto, "ventas/portal"), lambda _p: True)]
-            if "Administra" in falta:
-                problemas.append(f"con «Administra» {nombre}, la sección dice que falta: {falta}")
-    plantilla = leer(PLANTILLAS / "development-section.md")
-    if not re.search(r"^Administra: ", plantilla, re.M):
-        problemas.append("la plantilla de la sección no trae la línea «Administra:»")
-    rol = next((l for l in plantilla.splitlines() if l.startswith("- **Administra:**")), "")
+        people = [p.email for p in (with_line.roles.get("Administra") or [])]
+        if people != ["luis@muestra.mx"]:
+            problems.append(f"«Administra» is not read as a role: roles = {sorted(with_line.roles)}, Administra = {people}")
+        for name, text in (("without the line", SECTION.format(administra="")),
+                        ("empty", SECTION.format(administra="\nAdministra: \n"))):
+            missing = [m.key for m in missing_pieces(development_section(text, "ventas/portal"), lambda _p: True)]
+            if "Administra" in missing:
+                problems.append(f"with «Administra» {name}, the section says it is missing: {missing}")
+    template = read(TEMPLATES / "development-section.md")
+    if not re.search(r"^Administra: ", template, re.M):
+        problems.append("the section's template does not carry the line «Administra:»")
+    role = next((l for l in template.splitlines() if l.startswith("- **Administra:**")), "")
     for f in ("configuration", "Prod", "whoever accepts"):
-        if f not in rol:
-            problemas.append(f"la plantilla no explica el rol «Administra» con «{f}»: {rol[:300]!r}")
-    if "ignored" in plantilla and "«Administra»" in plantilla.split("ignored")[0].rsplit("\n", 1)[-1]:
-        problemas.append("la plantilla todavía dice que «Administra» se ignora")
-    inf.escenario("«Administra» is an optional role again", problemas)
+        if f not in role:
+            problems.append(f"the template does not explain the role «Administra» with «{f}»: {role[:300]!r}")
+    if "ignored" in template and "«Administra»" in template.split("ignored")[0].rsplit("\n", 1)[-1]:
+        problems.append("the template still says that «Administra» is ignored")
+    inf.escenario("«Administra» is an optional role again", problems)
 
-    problemas = []
-    for p in TEXTOS:
-        for n, linea in enumerate(leer(p).splitlines(), 1):
-            if EJEMPLO.search(linea):
+    problems = []
+    for p in TEXTS:
+        for n, line in enumerate(read(p).splitlines(), 1):
+            if EXAMPLE.search(line):
                 continue
-            for m in VERSION.finditer(linea):
-                problemas.append(f"{p.relative_to(REPO)}:{n} nombra «{m.group(0)}»: {linea.strip()[:200]}")
-    for agente, familia in AGENTES.items():
-        m = re.search(r"^model:\s*(\S+)", leer(PLUGIN / "agents" / agente), re.M)
-        if not m or m.group(1) != familia:
-            problemas.append(f"agents/{agente} fija «{m.group(1) if m else '(nada)'}», no la familia «{familia}»")
-    inf.escenario("The models go by family", problemas)
+            for m in VERSION.finditer(line):
+                problems.append(f"{p.relative_to(REPO)}:{n} names «{m.group(0)}»: {line.strip()[:200]}")
+    for agent, family in AGENTS.items():
+        m = re.search(r"^model:\s*(\S+)", read(PLUGIN / "agents" / agent), re.M)
+        if not m or m.group(1) != family:
+            problems.append(f"agents/{agent} pins «{m.group(1) if m else '(nothing)'}», not the family «{family}»")
+    inf.escenario("The models go by family", problems)
 
-    problemas = []
-    for p in (PLANTILLAS / "claude-md.md", PLANTILLAS / "acceptance-tests.yml"):
-        t = re.sub(r"\s+", " ", leer(p).replace("#", " "))
+    problems = []
+    for p in (TEMPLATES / "claude-md.md", TEMPLATES / "acceptance-tests.yml"):
+        t = re.sub(r"\s+", " ", read(p).replace("#", " "))
         if not re.search(r"«red first» is checked only while the pull request is a draft", t):
-            problemas.append(f"{p.name} no dice que «red first» solo se comprueba mientras es borrador")
+            problems.append(f"{p.name} does not say that «red first» is checked only while it is a draft")
         if not re.search(r"«Review:» line is checked (only )?for being there", t):
-            problemas.append(f"{p.name} no dice que la línea «Review:» solo se comprueba por estar")
-    inf.escenario("The control's two gaps are named", problemas)
+            problems.append(f"{p.name} does not say that the «Review:» line is checked only for being there")
+    inf.escenario("The control's two gaps are named", problems)
 
 
-flow.principal("P67", escenarios)
+flow.principal("P67", scenarios)

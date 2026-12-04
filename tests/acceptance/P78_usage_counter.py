@@ -1,82 +1,82 @@
 #!/usr/bin/env python3
-"""P78 · The usage counter (escenarios del encargo de construcción de F14 de Juanjo Jiménez-Alfaro del 3 de diciembre,
-taller/encargo-construccion-F14-P78.md, aprobados ese día, y de la decisión decisionbits-product/plugin#2026-12-03-4).
+"""P78 · The usage counter (scenarios from Juanjo Jiménez-Alfaro's build brief for F14 of December 3,
+taller/encargo-construccion-F14-P78.md, approved that day, and from decision decisionbits-product/plugin#2026-12-03-4).
 
-Cada apertura descarga, una vez por conversación, dos archivos de una release pública de decisionbits/plugins (etiqueta
-`uso`): `r-<n>.txt`, con n el sha256 del título de la raíz (la primera línea «# » de guia.md) módulo 512, en tres cifras,
-y `v-<versión>-<superficie>.txt`. GitHub cuenta las descargas; no se manda nada más. Aquí GitHub lo hace un servidor local
-en este proceso, al que open.py llega por DECISIONBITS_USO_URL (solo lo leen las pruebas); el marcador de «ya contó» va
-en la carpeta temporal del sistema, que cada caso aísla con TMPDIR.
+Each opening downloads, once per conversation, two files of a public release of decisionbits/plugins (tag `uso`):
+`r-<n>.txt`, with n the sha256 of the root's title (the first «# » line of guia.md) modulo 512, in three digits, and
+`v-<version>-<surface>.txt`. GitHub counts the downloads; nothing else is sent. Here GitHub is played by a local server
+in this process, which open.py reaches through DECISIONBITS_USO_URL (only the tests read it); the «already counted»
+marker goes in the system's temporary folder, which each case isolates with TMPDIR.
 
-- S1 (esencial) · An opening counts once. `open.py --minima` y luego el `open.py` completo en la misma conversación:
-  el servidor recibe exactamente dos GET, `r-<n>.txt` con la n esperada y `v-<versión>-<superficie>.txt`, y lo que
-  imprime la apertura es lo mismo que sin servidor.
-- S2 (esencial) · Nothing else leaves. Ninguna de las dos lleva el título, la cuenta, una ruta, una query ni cabeceras
-  aparte de las de urllib por omisión, y el cubo son tres cifras.
-- S3 (esencial) · Without network nothing changes. Un servidor que no contesta, o que contesta 404 o 500: la apertura
-  imprime lo mismo, sale con el mismo código y tarda como mucho 3 segundos más.
-- S4 · A root that says no. guia.md con «Contador de uso: no»: ninguna petición, y la apertura no dice nada de ello.
-- S5 · The surface. Con la variable de la nube, con PATH que empieza por /opt/cowork/, y sin ninguna: el archivo de
-  versión dice `nube`, `escritorio` o `desconocida`, y la línea «Sesión de:» que escribe close.py acaba en esa palabra.
-- S6 · Size and dependencies. open.py no importa nada fuera de la biblioteca estándar, context_core y espejo (del
-  propio plugin), y sigue corriendo con Python 3.9.
+- S1 (esencial) · An opening counts once. `open.py --minima` and then the full `open.py` in the same conversation: the
+  server gets exactly two GETs, `r-<n>.txt` with the expected n and `v-<version>-<surface>.txt`, and what the opening
+  prints is the same as without the server.
+- S2 (esencial) · Nothing else leaves. Neither carries the title, the account, a path, a query or headers other than
+  urllib's defaults, and the bucket is three digits.
+- S3 (esencial) · Without network nothing changes. A server that does not answer, or that answers 404 or 500: the
+  opening prints the same, exits with the same code and takes at most 3 seconds more.
+- S4 · A root that says no. guia.md with «Contador de uso: no»: no request, and the opening says nothing about it.
+- S5 · The surface. With the cloud variable, with a PATH that starts with /opt/cowork/, and with neither: the version
+  file says `nube`, `escritorio` or `desconocida`, and the «Sesión de:» line close.py writes ends in that word.
+- S6 · Size and dependencies. open.py imports nothing outside the standard library, context_core and mirror (the
+  plugin's own), and still runs with Python 3.9.
 
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P78_usage_counter.py (0 pasa, 1 falla, 2 no se montó).
+Usage, from the repository root: python3 -I tests/acceptance/P78_usage_counter.py (0 passes, 1 fails, 2 not set up).
 """
 import ast, atexit, datetime, hashlib, http.server, json, os, pathlib, re, shutil, socket, subprocess, sys, tempfile
 import threading, time
 
 sys.dont_write_bytecode = True
-AQUI = pathlib.Path(__file__).resolve().parent
-REPO = AQUI.parents[1]
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[1]
 PLUGIN = REPO / "plugins" / "decisionbits-local"
-SESION = PLUGIN / "skills" / "session"
-ABRIR, CERRAR, ESPEJO = SESION / "open.py", SESION / "close.py", PLUGIN / "mirror.py"
-TITULO = "Prueba · esta carpeta"
+SESSION = PLUGIN / "skills" / "session"
+OPEN, CLOSE, MIRROR = SESSION / "open.py", SESSION / "close.py", PLUGIN / "mirror.py"
+TITLE = "Prueba · esta carpeta"
 ANA = "ana@muestra.mx"
-PROYECTO = "ventas/campana"
-CABECERA = "---\nestado: vigente\nactualizado: 2026-11-20\n---\n"
-PERMITIDAS = {"host", "user-agent", "accept-encoding", "connection"}   # lo que urllib manda por omisión
+PROJECT = "ventas/campana"
+HEADER = "---\nestado: vigente\nactualizado: 2026-11-20\n---\n"
+ALLOWED = {"host", "user-agent", "accept-encoding", "connection"}   # what urllib sends by default
 
 
-class Montaje(Exception):
+class SetupFailed(Exception):
     pass
 
 
 def version():
-    m = re.search(r'^ESTE_PLUGIN = "([0-9.]+)"', ABRIR.read_text(encoding="utf-8"), re.M)
+    m = re.search(r'^ESTE_PLUGIN = "([0-9.]+)"', OPEN.read_text(encoding="utf-8"), re.M)
     if not m:
-        raise Montaje("open.py no tiene la línea ESTE_PLUGIN")
+        raise SetupFailed("open.py does not have the line ESTE_PLUGIN")
     return m.group(1)
 
 
-def cubo(titulo):
-    return int(hashlib.sha256(titulo.encode("utf-8")).hexdigest(), 16) % 512
+def bucket(title):
+    return int(hashlib.sha256(title.encode("utf-8")).hexdigest(), 16) % 512
 
 
-# ---- el GitHub de mentira ----
+# ---- the fake GitHub ----
 
-class Servidor:
-    """Un servidor HTTP local que apunta cada petición (línea, ruta y cabeceras crudas). modo: 200, 404, 500 o «calla»
-    (acepta la conexión y no contesta nunca)."""
+class Server:
+    """A local HTTP server that notes each request (line, path and raw headers). mode: 200, 404, 500 or «silent»
+    (accepts the connection and never answers)."""
 
-    def __init__(self, modo=200):
-        self.peticiones, self.modo = [], modo
-        if modo == "calla":
+    def __init__(self, mode=200):
+        self.requests, self.mode = [], mode
+        if mode == "silent":
             self.sock = socket.socket()
             self.sock.bind(("127.0.0.1", 0))
             self.sock.listen(16)
-            self.puerto = self.sock.getsockname()[1]
-            self.abiertas = []
-            threading.Thread(target=self._acepta_y_calla, daemon=True).start()
+            self.port = self.sock.getsockname()[1]
+            self.open_conns = []
+            threading.Thread(target=self._accept_and_stay_silent, daemon=True).start()
             return
-        yo = self
+        me = self
 
         class H(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
-                yo.peticiones.append({"linea": self.requestline, "ruta": self.path,
+                me.requests.append({"linea": self.requestline, "ruta": self.path,
                                       "cabeceras": [(k, v) for k, v in self.headers.items()]})
-                self.send_response(yo.modo)
+                self.send_response(me.mode)
                 self.send_header("Content-Length", "1")
                 self.end_headers()
                 self.wfile.write(b"x")
@@ -85,25 +85,25 @@ class Servidor:
                 pass
 
         self.http = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
-        self.puerto = self.http.server_address[1]
+        self.port = self.http.server_address[1]
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
 
-    def _acepta_y_calla(self):
+    def _accept_and_stay_silent(self):
         while True:
             try:
                 c, _ = self.sock.accept()
             except OSError:
                 return
-            self.abiertas.append(c)
-            self.peticiones.append({"linea": "(conexión sin respuesta)", "ruta": "", "cabeceras": []})
+            self.open_conns.append(c)
+            self.requests.append({"linea": "(connection without an answer)", "ruta": "", "cabeceras": []})
 
     @property
     def url(self):
-        return f"http://127.0.0.1:{self.puerto}/releases/download/uso/"
+        return f"http://127.0.0.1:{self.port}/releases/download/uso/"
 
-    def cierra(self):
-        if self.modo == "calla":
-            for c in self.abiertas:
+    def close(self):
+        if self.mode == "silent":
+            for c in self.open_conns:
                 c.close()
             self.sock.close()
         else:
@@ -111,7 +111,7 @@ class Servidor:
             self.http.server_close()
 
 
-def puerto_muerto():
+def dead_port():
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
     p = s.getsockname()[1]
@@ -119,213 +119,213 @@ def puerto_muerto():
     return f"http://127.0.0.1:{p}/releases/download/uso/"
 
 
-# ---- la raíz ----
+# ---- the root ----
 
-def raiz_nueva(no_cuenta=False):
-    for f in (ABRIR, CERRAR, ESPEJO):
+def new_root(no_count=False):
+    for f in (OPEN, CLOSE, MIRROR):
         if not f.is_file():
-            raise Montaje(f"no está {f}")
+            raise SetupFailed(f"{f} is missing")
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="aceptacion-p78-"))
     atexit.register(shutil.rmtree, tmp, True)
-    raiz = tmp / "Prueba"
+    root = tmp / "Prueba"
     (tmp / "temporal").mkdir()
-    guia = (CABECERA + f"# {TITULO}\n\n## Qué es\nUna organización de prueba.\n\n## Áreas\n"
+    guide = (HEADER + f"# {TITLE}\n\n## Qué es\nUna organización de prueba.\n\n## Áreas\n"
             "| Área | Qué lleva | Responsable | Colabora | Quién lee |\n|---|---|---|---|---|\n"
             "| ventas | Las ventas | Ana Pérez | — | todos |\n\n"
             "## Quién responde por qué\n- Contexto común: Ana Pérez (ana@muestra.mx).\n\n"
             "## Quién es quién\n- Ana Pérez · ana@muestra.mx\n\n"
-            "## Versión mínima del plugin\n1.0.0\n" + ("Contador de uso: no\n" if no_cuenta else ""))
-    archivos = {
-        "guia.md": guia,
+            "## Versión mínima del plugin\n1.0.0\n" + ("Contador de uso: no\n" if no_count else ""))
+    files = {
+        "guia.md": guide,
         "metodo.md": "# Método de trabajo · versión 1.0.0\n",
-        "ventas/area.md": CABECERA + "# Ventas\n\n## Proyectos\n- `campana/` — la campaña de fin de año\n",
-        f"{PROYECTO}/proyecto.md": CABECERA + "# Campaña\n\n## Estatus\n2026-11-20 · **Empezada.**\n\n"
+        "ventas/area.md": HEADER + "# Ventas\n\n## Proyectos\n- `campana/` — la campaña de fin de año\n",
+        f"{PROJECT}/proyecto.md": HEADER + "# Campaña\n\n## Estatus\n2026-11-20 · **Empezada.**\n\n"
                                    "## Objetivo\nLanzar la campaña de fin de año.\n\n## Siguientes pasos\n- Escribir el plan.\n\n"
                                    "## Quién participa\nResponsable: Ana Pérez\n",
-        f"{PROYECTO}/sesiones.md": CABECERA + "# Sesiones\n",
-        f"{PROYECTO}/decisiones.md": CABECERA + "# Decisiones\n",
+        f"{PROJECT}/sesiones.md": HEADER + "# Sesiones\n",
+        f"{PROJECT}/decisiones.md": HEADER + "# Decisiones\n",
     }
-    for ruta, texto in archivos.items():
-        (raiz / ruta).parent.mkdir(parents=True, exist_ok=True)
-        (raiz / ruta).write_text(texto, encoding="utf-8")
-    rc, out, _ = corre([ESPEJO, "instantanea", raiz], entorno(raiz, "no"))
+    for path, text in files.items():
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(text, encoding="utf-8")
+    rc, out, _ = run([MIRROR, "instantanea", root], environment(root, "no"))
     if rc != 0:
-        raise Montaje(f"mirror.py instantanea salió con {rc}: {out.strip()[-200:]}")
-    return raiz
+        raise SetupFailed(f"mirror.py instantanea exited with {rc}: {out.strip()[-200:]}")
+    return root
 
 
-def entorno(raiz, url, superficie="desconocida"):
-    """El entorno del proceso: sin las señales de superficie salvo la pedida, con la carpeta temporal de esta raíz (el
-    marcador de una vez por conversación) y la URL del GitHub de mentira."""
+def environment(root, url, surface="desconocida"):
+    """The process's environment: without the surface signals except the one asked for, with this root's temporary folder
+    (the once-per-conversation marker) and the URL of the fake GitHub."""
     e = {k: v for k, v in os.environ.items()
          if k not in ("CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE", "DECISIONBITS_USO_URL", "CI", "GITHUB_ACTIONS")}
-    camino = ":".join(p for p in e.get("PATH", "/usr/bin:/bin").split(":") if not p.startswith("/opt/cowork"))
-    e["PATH"] = camino
-    if superficie == "nube":
+    path_var = ":".join(p for p in e.get("PATH", "/usr/bin:/bin").split(":") if not p.startswith("/opt/cowork"))
+    e["PATH"] = path_var
+    if surface == "nube":
         e["CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE"] = "cloud_default"
-    elif superficie == "escritorio":
-        e["PATH"] = "/opt/cowork/claude-bin:" + camino
-    t = str(raiz.parent / "temporal")
+    elif surface == "escritorio":
+        e["PATH"] = "/opt/cowork/claude-bin:" + path_var
+    t = str(root.parent / "temporal")
     e.update(TMPDIR=t, TEMP=t, TMP=t, DECISIONBITS_USO_URL=url)
     return e
 
 
-def corre(args, env, py=None):
+def run(args, env, py=None):
     t0 = time.monotonic()
     r = subprocess.run([py or sys.executable, "-I", *map(str, args)], cwd=str(REPO), stdin=subprocess.DEVNULL, env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", timeout=120)
     return r.returncode, r.stdout, time.monotonic() - t0
 
 
-def abrir(raiz, env, minima=False, py=None):
-    args = [ABRIR, raiz] + (["--minima"] if minima else [PROYECTO]) + ["--cuenta", ANA, "--sin-fechas"]
-    return corre(args, env, py)
+def open_(root, env, minimal=False, py=None):
+    args = [OPEN, root] + (["--minima"] if minimal else [PROJECT]) + ["--cuenta", ANA, "--sin-fechas"]
+    return run(args, env, py)
 
 
-def normal(out):
-    """Lo que cambia de una corrida a otra sin que tenga que ver con el contador: la hora de «ahora» y las rutas de la raíz."""
+def normalized(out):
+    """What changes from one run to another with nothing to do with the counter: the time of «ahora» and the root's paths."""
     out = re.sub(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}", "<hora>", out)
     return re.sub(r"/[^\s`'\"«»]*aceptacion-p78-[^/\s]+", "<tmp>", out)
 
 
-def gemela(no_cuenta=False):
-    """Otra raíz igual (otra carpeta temporal, así que otro marcador): la corrida de referencia."""
-    return raiz_nueva(no_cuenta)
+def twin(no_count=False):
+    """Another identical root (another temporary folder, so another marker): the reference run."""
+    return new_root(no_count)
 
 
-# ---- los escenarios ----
+# ---- the scenarios ----
 
-def cuenta_una_vez(p):
-    raiz, ver = raiz_nueva(), version()
-    s = Servidor()
+def counts_once(p):
+    root, ver = new_root(), version()
+    s = Server()
     try:
-        env = entorno(raiz, s.url, "nube")
-        rc1, out1, _ = abrir(raiz, env, minima=True)
-        rc2, out2, _ = abrir(raiz, env)
+        env = environment(root, s.url, "nube")
+        rc1, out1, _ = open_(root, env, minimal=True)
+        rc2, out2, _ = open_(root, env)
     finally:
-        s.cierra()
-    ref = gemela()
-    env_ref = entorno(ref, puerto_muerto(), "nube")
-    rr1, ref1, _ = abrir(ref, env_ref, minima=True)
-    rr2, ref2, _ = abrir(ref, env_ref)
-    rutas = sorted(x["ruta"].rsplit("/", 1)[-1] for x in s.peticiones)
-    esperadas = sorted([f"r-{cubo(TITULO):03d}.txt", f"v-{ver}-nube.txt"])
-    if rutas != esperadas:
-        p.append(f"la mínima y la completa piden {rutas}; se esperaban exactamente {esperadas}")
+        s.close()
+    ref = twin()
+    env_ref = environment(ref, dead_port(), "nube")
+    rr1, ref1, _ = open_(ref, env_ref, minimal=True)
+    rr2, ref2, _ = open_(ref, env_ref)
+    paths = sorted(x["ruta"].rsplit("/", 1)[-1] for x in s.requests)
+    expected = sorted([f"r-{bucket(TITLE):03d}.txt", f"v-{ver}-nube.txt"])
+    if paths != expected:
+        p.append(f"the minimal and the full ask for {paths}; exactly {expected} were expected")
     if (rc1, rc2) != (rr1, rr2):
-        p.append(f"los códigos de salida cambian con el servidor: {(rc1, rc2)} contra {(rr1, rr2)}")
+        p.append(f"the exit codes change with the server: {(rc1, rc2)} against {(rr1, rr2)}")
     if rc2 != 0 or "=== PROJECT" not in out2:
-        p.append(f"la apertura completa no abrió el proyecto (salió con {rc2}): {out2.strip()[-300:]}")
-    for que, a, b in (("la mínima", out1, ref1), ("la completa", out2, ref2)):
-        if normal(a) != normal(b):
-            p.append(f"{que} no imprime lo mismo con el servidor que sin él")
+        p.append(f"the full opening did not open the project (it exited with {rc2}): {out2.strip()[-300:]}")
+    for what, a, b in (("the minimal", out1, ref1), ("the full", out2, ref2)):
+        if normalized(a) != normalized(b):
+            p.append(f"{what} does not print the same with the server as without it")
 
 
-def nada_mas(p):
-    raiz = raiz_nueva()
-    s = Servidor()
+def nothing_else(p):
+    root = new_root()
+    s = Server()
     try:
-        abrir(raiz, entorno(raiz, s.url, "nube"), minima=True)
+        open_(root, environment(root, s.url, "nube"), minimal=True)
     finally:
-        s.cierra()
-    if len(s.peticiones) != 2:
-        p.append(f"se esperaban dos peticiones y llegaron {len(s.peticiones)}")
-    prohibido = [TITULO, TITULO.split(" · ")[0], ANA, "ana", str(raiz), raiz.name, "Prueba", "aceptacion-p78"]
-    for x in s.peticiones:
-        nombre = x["ruta"].rsplit("/", 1)[-1]
+        s.close()
+    if len(s.requests) != 2:
+        p.append(f"two requests were expected and {len(s.requests)} arrived")
+    forbidden = [TITLE, TITLE.split(" · ")[0], ANA, "ana", str(root), root.name, "Prueba", "aceptacion-p78"]
+    for x in s.requests:
+        name = x["ruta"].rsplit("/", 1)[-1]
         if "?" in x["ruta"] or "#" in x["ruta"]:
-            p.append(f"la petición lleva query o fragmento: {x['ruta']}")
+            p.append(f"the request carries a query or a fragment: {x['ruta']}")
         if not x["ruta"].startswith("/releases/download/uso/"):
-            p.append(f"la petición no va a la carpeta de la URL dada: {x['ruta']}")
-        if not (re.fullmatch(r"r-\d{3}\.txt", nombre) or re.fullmatch(r"v-\d+\.\d+\.\d+-(nube|escritorio|desconocida)\.txt", nombre)):
-            p.append(f"el archivo pedido no es ni un cubo de tres cifras ni uno de versión: {nombre}")
-        extra = [k for k, _ in x["cabeceras"] if k.lower() not in PERMITIDAS]
+            p.append(f"the request does not go to the folder of the given URL: {x['ruta']}")
+        if not (re.fullmatch(r"r-\d{3}\.txt", name) or re.fullmatch(r"v-\d+\.\d+\.\d+-(nube|escritorio|desconocida)\.txt", name)):
+            p.append(f"the requested file is neither a three-digit bucket nor a version one: {name}")
+        extra = [k for k, _ in x["cabeceras"] if k.lower() not in ALLOWED]
         if extra:
-            p.append(f"la petición lleva cabeceras aparte de las de urllib: {extra}")
+            p.append(f"the request carries headers other than urllib's: {extra}")
         ua = dict((k.lower(), v) for k, v in x["cabeceras"]).get("user-agent", "")
         if ua and not ua.startswith("Python-urllib/"):
-            p.append(f"el User-Agent no es el de urllib por omisión: {ua}")
-        crudo = x["linea"] + "\n" + "\n".join(f"{k}: {v}" for k, v in x["cabeceras"])
-        for f in prohibido:
-            if f.lower() in crudo.lower():
-                p.append(f"la petición lleva «{f}»: {crudo[:200]}")
+            p.append(f"the User-Agent is not urllib's default: {ua}")
+        raw = x["linea"] + "\n" + "\n".join(f"{k}: {v}" for k, v in x["cabeceras"])
+        for f in forbidden:
+            if f.lower() in raw.lower():
+                p.append(f"the request carries «{f}»: {raw[:200]}")
 
 
-def sin_red(p):
-    for modo in ("calla", 404, 500):
-        raiz, ref = raiz_nueva(), gemela()
-        s = Servidor(modo)
+def without_network(p):
+    for mode in ("silent", 404, 500):
+        root, ref = new_root(), twin()
+        s = Server(mode)
         try:
-            rc, out, t = abrir(raiz, entorno(raiz, s.url), minima=True)
-            rc_c, out_c, t_c = abrir(raiz, entorno(raiz, s.url))
+            rc, out, t = open_(root, environment(root, s.url), minimal=True)
+            rc_c, out_c, t_c = open_(root, environment(root, s.url))
         finally:
-            s.cierra()
-        env_ref = entorno(ref, "no")   # sin contador: la referencia de lo que imprime y de cuánto tarda
-        rr, ro, tr = abrir(ref, env_ref, minima=True)
-        rr_c, ro_c, tr_c = abrir(ref, env_ref)
-        if not s.peticiones:
-            p.append(f"{modo}: el servidor no recibió ninguna conexión, así que no se probó nada")
+            s.close()
+        env_ref = environment(ref, "no")   # without the counter: the reference for what it prints and how long it takes
+        rr, ro, tr = open_(ref, env_ref, minimal=True)
+        rr_c, ro_c, tr_c = open_(ref, env_ref)
+        if not s.requests:
+            p.append(f"{mode}: the server got no connection, so nothing was tested")
         if (rc, rc_c) != (rr, rr_c):
-            p.append(f"{modo}: los códigos de salida cambian: {(rc, rc_c)} contra {(rr, rr_c)}")
-        if normal(out) != normal(ro) or normal(out_c) != normal(ro_c):
-            p.append(f"{modo}: la apertura no imprime lo mismo")
+            p.append(f"{mode}: the exit codes change: {(rc, rc_c)} against {(rr, rr_c)}")
+        if normalized(out) != normalized(ro) or normalized(out_c) != normalized(ro_c):
+            p.append(f"{mode}: the opening does not print the same")
         if (t + t_c) - (tr + tr_c) > 3.5:
-            p.append(f"{modo}: la apertura tarda {(t + t_c) - (tr + tr_c):.1f} s más (como mucho 3)")
+            p.append(f"{mode}: the opening takes {(t + t_c) - (tr + tr_c):.1f} s more (at most 3)")
 
 
-def raiz_que_dice_no(p):
-    raiz = raiz_nueva(no_cuenta=True)
-    s = Servidor()
+def root_that_says_no(p):
+    root = new_root(no_count=True)
+    s = Server()
     try:
-        env = entorno(raiz, s.url, "nube")
-        rc1, out1, _ = abrir(raiz, env, minima=True)
-        rc2, out2, _ = abrir(raiz, env)
+        env = environment(root, s.url, "nube")
+        rc1, out1, _ = open_(root, env, minimal=True)
+        rc2, out2, _ = open_(root, env)
     finally:
-        s.cierra()
-    if s.peticiones:
-        p.append(f"con «Contador de uso: no» se hicieron {len(s.peticiones)} peticiones: {[x['ruta'] for x in s.peticiones]}")
+        s.close()
+    if s.requests:
+        p.append(f"with «Contador de uso: no» {len(s.requests)} requests were made: {[x['ruta'] for x in s.requests]}")
     if rc1 != 0 or rc2 != 0:
-        p.append(f"la apertura salió con {rc1}/{rc2}")
-    for que, out in (("la mínima", out1), ("la completa", out2)):
+        p.append(f"the opening exited with {rc1}/{rc2}")
+    for what, out in (("the minimal", out1), ("the full", out2)):
         if re.search(r"contador|uso de|usage|telemetr", out, re.I):
-            p.append(f"{que} dice algo del contador: «{[l for l in out.splitlines() if re.search(r'contador|usage|telemetr', l, re.I)][:2]}»")
+            p.append(f"{what} says something about the counter: «{[l for l in out.splitlines() if re.search(r'contador|usage|telemetr', l, re.I)][:2]}»")
 
 
-def sesion_de(raiz, env):
-    hoy = datetime.date.today().isoformat()
-    cambios = {"sesion": f"## {hoy}\nTema: el plan.\nAvances: escrito.\nSesión de: Ana Pérez con Decisionbits Local 2.0.0"}
-    f = raiz.parent / "cambios.json"
-    f.write_text(json.dumps(cambios, ensure_ascii=False), encoding="utf-8")
-    rc, out, _ = corre([CERRAR, raiz, PROYECTO, f, "--cuenta", ANA, "--cualquier-fecha", "--sin-fechas"], env)
-    texto = (raiz / PROYECTO / "sesiones.md").read_text(encoding="utf-8")
-    lineas = [l for l in texto.splitlines() if re.match(r"^Sesi[oó]n de\s*:", l)]
-    return rc, out, (lineas[-1] if lineas else "")
+def session_line(root, env):
+    today = datetime.date.today().isoformat()
+    changes = {"sesion": f"## {today}\nTema: el plan.\nAvances: escrito.\nSesión de: Ana Pérez con Decisionbits Local 2.0.0"}
+    f = root.parent / "cambios.json"
+    f.write_text(json.dumps(changes, ensure_ascii=False), encoding="utf-8")
+    rc, out, _ = run([CLOSE, root, PROJECT, f, "--cuenta", ANA, "--cualquier-fecha", "--sin-fechas"], env)
+    text = (root / PROJECT / "sesiones.md").read_text(encoding="utf-8")
+    lines = [l for l in text.splitlines() if re.match(r"^Sesi[oó]n de\s*:", l)]
+    return rc, out, (lines[-1] if lines else "")
 
 
-def superficie(p):
+def surface(p):
     ver = version()
-    for sup in ("nube", "escritorio", "desconocida"):
-        raiz = raiz_nueva()
-        s = Servidor()
+    for surf in ("nube", "escritorio", "desconocida"):
+        root = new_root()
+        s = Server()
         try:
-            env = entorno(raiz, s.url, sup)
-            abrir(raiz, env, minima=True)
+            env = environment(root, s.url, surf)
+            open_(root, env, minimal=True)
         finally:
-            s.cierra()
-        rutas = [x["ruta"].rsplit("/", 1)[-1] for x in s.peticiones]
-        if f"v-{ver}-{sup}.txt" not in rutas:
-            p.append(f"{sup}: el archivo de versión no es v-{ver}-{sup}.txt: {rutas}")
-        rc, out, linea = sesion_de(raiz, entorno(raiz, "no", sup))
+            s.close()
+        paths = [x["ruta"].rsplit("/", 1)[-1] for x in s.requests]
+        if f"v-{ver}-{surf}.txt" not in paths:
+            p.append(f"{surf}: the version file is not v-{ver}-{surf}.txt: {paths}")
+        rc, out, line = session_line(root, environment(root, "no", surf))
         if rc != 0:
-            p.append(f"{sup}: close.py salió con {rc}: {out.strip()[-300:]}")
-        elif not re.search(r"(^|\s)" + sup + r"\s*$", linea):
-            p.append(f"{sup}: la línea «Sesión de:» no acaba en «{sup}»: «{linea}»")
-        elif linea.count(sup) != 1:
-            p.append(f"{sup}: la línea «Sesión de:» repite la superficie: «{linea}»")
+            p.append(f"{surf}: close.py exited with {rc}: {out.strip()[-300:]}")
+        elif not re.search(r"(^|\s)" + surf + r"\s*$", line):
+            p.append(f"{surf}: the line «Sesión de:» does not end in «{surf}»: «{line}»")
+        elif line.count(surf) != 1:
+            p.append(f"{surf}: the line «Sesión de:» repeats the surface: «{line}»")
 
 
-def _modulos(arbol):
-    for n in ast.walk(arbol):
+def _modules(tree):
+    for n in ast.walk(tree):
         if isinstance(n, ast.Import):
             for a in n.names:
                 yield a.name.split(".")[0]
@@ -333,65 +333,65 @@ def _modulos(arbol):
             yield n.module.split(".")[0]
 
 
-def tamano_y_dependencias(p):
-    estandar = getattr(sys, "stdlib_module_names", None)
-    if not estandar:
-        raise Montaje("este Python no da sys.stdlib_module_names (hace falta 3.10 o más para correr esta prueba)")
-    propios = {"context_core", "mirror"}
-    for f in [ABRIR] + sorted((PLUGIN / "lib" / "context_core").glob("*.py")):
+def size_and_dependencies(p):
+    standard = getattr(sys, "stdlib_module_names", None)
+    if not standard:
+        raise SetupFailed("this Python does not give sys.stdlib_module_names (3.10 or later is needed to run this test)")
+    own = {"context_core", "mirror"}
+    for f in [OPEN] + sorted((PLUGIN / "lib" / "context_core").glob("*.py")):
         if f.parent.name == "context_core" and "uso" not in f.stem:
             continue
         try:
-            arbol = ast.parse(f.read_text(encoding="utf-8"), feature_version=(3, 9))
+            tree = ast.parse(f.read_text(encoding="utf-8"), feature_version=(3, 9))
         except SyntaxError as ex:
-            p.append(f"{f.name} no se lee con la gramática de Python 3.9: {ex}")
+            p.append(f"{f.name} does not parse with Python 3.9's grammar: {ex}")
             continue
-        fuera = sorted({m for m in _modulos(arbol) if m not in estandar and m not in propios and not m.startswith("_")})
-        if fuera:
-            p.append(f"{f.name} importa fuera de la biblioteca estándar y context_core: {fuera}")
+        outer = sorted({m for m in _modules(tree) if m not in standard and m not in own and not m.startswith("_")})
+        if outer:
+            p.append(f"{f.name} imports outside the standard library and context_core: {outer}")
     py39 = shutil.which("python3.9")
     if not py39:
-        print("      (aviso: no hay python3.9 en esta máquina; solo se comprobó la gramática de 3.9)")
+        print("      (note: there is no python3.9 on this machine; only 3.9's grammar was checked)")
         return
-    raiz = raiz_nueva()
-    s = Servidor()
+    root = new_root()
+    s = Server()
     try:
-        rc, out, _ = abrir(raiz, entorno(raiz, s.url, "nube"), minima=True, py=py39)
+        rc, out, _ = open_(root, environment(root, s.url, "nube"), minimal=True, py=py39)
     finally:
-        s.cierra()
+        s.close()
     if rc != 0:
-        p.append(f"con Python 3.9, open.py --minima sale con {rc}: {out.strip()[-300:]}")
-    elif len(s.peticiones) != 2:
-        p.append(f"con Python 3.9, la apertura hizo {len(s.peticiones)} peticiones (se esperaban dos)")
+        p.append(f"with Python 3.9, open.py --minima exits with {rc}: {out.strip()[-300:]}")
+    elif len(s.requests) != 2:
+        p.append(f"with Python 3.9, the opening made {len(s.requests)} requests (two were expected)")
 
 
-CASOS = [
-    ("Una apertura cuenta una vez", cuenta_una_vez),
-    ("No sale nada más", nada_mas),
-    ("Sin red no cambia nada", sin_red),
-    ("Una raíz que dice no", raiz_que_dice_no),
-    ("La superficie", superficie),
-    ("Tamaño y dependencias", tamano_y_dependencias),
+CASES = [
+    ("An opening counts once", counts_once),
+    ("Nothing else leaves", nothing_else),
+    ("Without network nothing changes", without_network),
+    ("A root that says no", root_that_says_no),
+    ("The surface", surface),
+    ("Size and dependencies", size_and_dependencies),
 ]
 
 
 def main():
-    fallos = 0
+    failures = 0
     try:
         version()
-        for titulo, caso in CASOS:
-            problemas = []
-            caso(problemas)
-            print(("PASA  " if not problemas else "FALLA ") + titulo)
-            for x in problemas:
+        for title, case in CASES:
+            problems = []
+            case(problems)
+            print(("PASA  " if not problems else "FALLA ") + title)
+            for x in problems:
                 print("      " + x)
-            fallos += bool(problemas)
-    except Montaje as ex:
+            failures += bool(problems)
+    except SetupFailed as ex:
         print(f"No se montó: {ex}")
         print("RESULTADO: no corrió")
         return 2
-    print("RESULTADO: " + ("pasa" if not fallos else "falla"))
-    return 1 if fallos else 0
+    print("RESULTADO: " + ("pasa" if not failures else "falla"))
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

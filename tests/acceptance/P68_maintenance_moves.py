@@ -1,124 +1,124 @@
 #!/usr/bin/env python3
-"""P68 · Closed out of view (escenarios aprobados por Juanjo Jiménez-Alfaro el 2 de diciembre de 2026).
+"""P68 · Closed out of view (scenarios approved by Juanjo Jiménez-Alfaro on December 2, 2026).
 
 - Moving what exists (esencial). One pass of the maintenance lists what is closed, archived or replaced and still in
   view, and moves each one only with its responsible's yes. It moves nothing of an area whose responsible is another
   account.
 
-Por maintenance.py (el bloque `=== IN_VIEW` y `--mover`, que es el sí), como subproceso, sobre una raíz pequeña escrita
-aquí en una carpeta temporal con cuatro cosas aún a la vista: el proyecto cerrado `ventas/feria`, el entregable
-reemplazado `ventas/campana/entregables/viejo.md`, el área archivada `eventos/` (de Ana Pérez) y el proyecto cerrado
-`compras/licitacion` (del área de Pedro Gil). Corre con la cuenta de Ana Pérez. Cómo se lee está en RESUMEN.md, sección P68.
-Uso, desde la raíz del repositorio: python3 -I tests/acceptance/P68_maintenance_moves.py (0 pasa, 1 falla, 2 no se montó).
+Through maintenance.py (the block `=== IN_VIEW` and `--mover`, which is the yes), as a subprocess, on a small root written
+here in a temporary folder with four things still in view: the closed project `ventas/feria`, the replaced deliverable
+`ventas/campana/entregables/viejo.md`, the archived area `eventos/` (Ana Pérez's) and the closed project
+`compras/licitacion` (of Pedro Gil's area). Runs with Ana Pérez's account. How it is read is in RESUMEN.md, section P68.
+Usage, from the repository root: python3 -I tests/acceptance/P68_maintenance_moves.py (0 passes, 1 fails, 2 not set up).
 """
 import atexit, datetime, itertools, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 
-sys.dont_write_bytecode = True   # no deja __pycache__ en la carpeta
-AQUI = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI))
-import flow  # noqa: E402  (solo Informe, Montaje y principal)
+sys.dont_write_bytecode = True   # leaves no __pycache__ in the folder
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import flow  # noqa: E402  (only Informe, Montaje and principal)
 
-REPO = AQUI.parents[1]
+REPO = HERE.parents[1]
 PLUGIN = REPO / "plugins" / "decisionbits-local"
-SESION = PLUGIN / "skills" / "session"
-CERRAR, ABRIR, MANTENIMIENTO, PERMISOS = (SESION / n for n in ("close.py", "open.py", "maintenance.py", "permissions.py"))
-ESPEJO, VERIFICAR = PLUGIN / "mirror.py", PLUGIN / "verify.sh"
-GENERADOR = PLUGIN / "skills" / "board" / "build_view.py"
+SESSION = PLUGIN / "skills" / "session"
+CLOSE, OPEN, MAINTENANCE, PERMISSIONS = (SESSION / n for n in ("close.py", "open.py", "maintenance.py", "permissions.py"))
+MIRROR, VERIFY = PLUGIN / "mirror.py", PLUGIN / "verify.sh"
+GENERATOR = PLUGIN / "skills" / "board" / "build_view.py"
 ANA, PEDRO, ROSA = "ana@prueba.mx", "pedro@prueba.mx", "rosa@prueba.mx"
-CABECERA = "---\nestado: vigente\nactualizado: 2026-11-20\n---\n"
-# lo que dice un lector cuando no encuentra algo
-NO_ESTA = re.compile(r"no existe|no se encuentra|no se pudo leer|sin carpeta|no está|no hay carpeta|does not exist|is not found|could not be read", re.I)
+HEADER = "---\nestado: vigente\nactualizado: 2026-11-20\n---\n"
+# what a reader says when it does not find something
+NOT_THERE = re.compile(r"no existe|no se encuentra|no se pudo leer|sin carpeta|no está|no hay carpeta|does not exist|is not found|could not be read", re.I)
 _n = itertools.count(1)
 
-VENTAS = ("ventas", "Las ventas", "Ana Pérez")
-COMPRAS = ("compras", "Las compras", "Pedro Gil")
-EVENTOS = ("eventos", "Archivada el 2026-11-01. Los eventos de la casa", "Ana Pérez")
+SALES = ("ventas", "Las ventas", "Ana Pérez")
+PURCHASING = ("compras", "Las compras", "Pedro Gil")
+EVENTS = ("eventos", "Archivada el 2026-11-01. Los eventos de la casa", "Ana Pérez")
 
 
-# ---------- la raíz de muestra (la de P57 y P66, con la tabla de áreas de hoy: columna «Acceso») ----------
-def hoy(menos=0):
-    """El día de hoy (o de hace «menos» días) en la zona de la organización, como lo calcula close.py."""
+# ---------- the sample root (P57's and P66's, with today's table of areas: column «Acceso») ----------
+def today(minus=0):
+    """Today (or «minus» days ago) in the organization's zone, as close.py computes it."""
     try:
         from zoneinfo import ZoneInfo
         d = datetime.datetime.now(ZoneInfo("America/Mexico_City")).date()
-    except Exception as ex:   # sin zoneinfo o sin tzdata no se puede calcular la fecha del cierre
-        raise flow.Montaje(f"no se carga la zona America/Mexico_City: {ex}")
-    return (d - datetime.timedelta(days=menos)).isoformat()
+    except Exception as ex:   # without zoneinfo or tzdata the close's date cannot be computed
+        raise flow.Montaje(f"the zone America/Mexico_City does not load: {ex}")
+    return (d - datetime.timedelta(days=minus)).isoformat()
 
 
-def guia(areas=(VENTAS, COMPRAS), extra=""):
-    filas = "".join(f"| {a} | {q} | {r} | — | abierta |\n" for a, q, r in areas)
-    return (CABECERA + "# Prueba · esta carpeta\n\n## Qué es\nUna organización de prueba.\n\n## Áreas\n"
-            "| Área | Qué lleva | Responsable | Colabora | Acceso |\n|---|---|---|---|---|\n" + filas +
+def guide(areas=(SALES, PURCHASING), extra=""):
+    rows = "".join(f"| {a} | {q} | {r} | — | abierta |\n" for a, q, r in areas)
+    return (HEADER + "# Prueba · esta carpeta\n\n## Qué es\nUna organización de prueba.\n\n## Áreas\n"
+            "| Área | Qué lleva | Responsable | Colabora | Acceso |\n|---|---|---|---|---|\n" + rows +
             "\n## Quién responde por qué\n- Contexto común: Ana Pérez (ana@prueba.mx).\n\n"
             "## Quién es quién\n- Ana Pérez · ana@prueba.mx\n- Pedro Gil · pedro@prueba.mx\n- Rosa Díaz · rosa@prueba.mx\n"
             + extra)
 
 
-def area_md(titulo, proyectos, estatus="2026-11-20 · **En marcha.**"):
-    lineas = "".join(f"- `{p}/` — {d}\n" for p, d in proyectos)
-    return CABECERA + f"# {titulo}\n\n## Estatus\n{estatus}\n\n## Proyectos\n{lineas}"
+def area_md(title, projects, status="2026-11-20 · **En marcha.**"):
+    lines = "".join(f"- `{p}/` — {d}\n" for p, d in projects)
+    return HEADER + f"# {title}\n\n## Estatus\n{status}\n\n## Proyectos\n{lines}"
 
 
-def paquete(ruta, titulo, estatus="2026-11-20 · **Empezado.**", pasos="- Escribir el plan.\n", responsable="Ana Pérez",
-            colabora=None, fecha="2026-11-20"):
-    """Un proyecto entero: proyecto.md, decisiones.md, sesiones.md y sus carpetas (las claves que acaban en «/»)."""
-    cab = CABECERA.replace("2026-11-20", fecha)
-    quien = f"Responsable: {responsable}\n" + (f"Colabora: {colabora}\n" if colabora else "")
+def package(path, title, status="2026-11-20 · **Empezado.**", steps="- Escribir el plan.\n", owner="Ana Pérez",
+            collaborates=None, date="2026-11-20"):
+    """A whole project: proyecto.md, decisiones.md, sesiones.md and its folders (the keys that end in «/»)."""
+    hdr = HEADER.replace("2026-11-20", date)
+    who = f"Responsable: {owner}\n" + (f"Colabora: {collaborates}\n" if collaborates else "")
     return {
-        f"{ruta}/proyecto.md": cab + f"# {titulo}\n\n## Estatus\n{estatus}\n\n## Objetivo\nHacer {titulo.lower()}.\n\n"
-                               f"## Siguientes pasos\n{pasos}\n## Quién participa\n{quien}",
-        f"{ruta}/decisiones.md": cab + f"# Decisiones\n\n## {fecha} · Se hace {titulo.lower()}\nDecidió: {responsable}\n"
+        f"{path}/proyecto.md": hdr + f"# {title}\n\n## Estatus\n{status}\n\n## Objetivo\nHacer {title.lower()}.\n\n"
+                               f"## Siguientes pasos\n{steps}\n## Quién participa\n{who}",
+        f"{path}/decisiones.md": hdr + f"# Decisiones\n\n## {date} · Se hace {title.lower()}\nDecidió: {owner}\n"
                                  "Por qué: hace falta.\n",
-        f"{ruta}/sesiones.md": cab + f"# Sesiones\n\n## {fecha}\nTema: arranque.\nAvances: empezado.\n"
-                               f"Sesión de: {responsable} · plugin 2.0.0\n",
-        f"{ruta}/entregables/": None, f"{ruta}/taller/": None, f"{ruta}/fuentes/": None,
+        f"{path}/sesiones.md": hdr + f"# Sesiones\n\n## {date}\nTema: arranque.\nAvances: empezado.\n"
+                               f"Sesión de: {owner} · plugin 2.0.0\n",
+        f"{path}/entregables/": None, f"{path}/taller/": None, f"{path}/fuentes/": None,
     }
 
 
-def raiz_nueva(archivos, *scripts):
-    """Escribe la raíz en una carpeta temporal nueva. «scripts»: los que el caso corre, que tienen que estar."""
+def new_root(files, *scripts):
+    """Writes the root in a new temporary folder. «scripts»: the ones the case runs, which must be there."""
     for f in scripts:
         if not f.is_file():
-            raise flow.Montaje(f"no está {f.relative_to(REPO)}")
+            raise flow.Montaje(f"{f.relative_to(REPO)} is missing")
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="aceptacion-p68-"))
     atexit.register(shutil.rmtree, tmp, True)
-    raiz = tmp / "raiz"
-    raiz.mkdir()
-    for ruta, texto in archivos.items():
-        p = raiz / ruta
-        if ruta.endswith("/"):
+    root = tmp / "raiz"
+    root.mkdir()
+    for path, text in files.items():
+        p = root / path
+        if path.endswith("/"):
             p.mkdir(parents=True, exist_ok=True)
         else:
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(texto, encoding="utf-8")
-    return raiz
+            p.write_text(text, encoding="utf-8")
+    return root
 
 
-def foto(raiz):
-    """Cada archivo y carpeta de la raíz con su contenido: para ver que no se escribió ni movió nada."""
-    return {p.relative_to(raiz).as_posix() + ("/" if p.is_dir() else ""): (None if p.is_dir() else p.read_bytes())
-            for p in sorted(raiz.rglob("*"))}
+def snapshot(root):
+    """Each file and folder of the root with its content: to see that nothing was written or moved."""
+    return {p.relative_to(root).as_posix() + ("/" if p.is_dir() else ""): (None if p.is_dir() else p.read_bytes())
+            for p in sorted(root.rglob("*"))}
 
 
-def distinto(antes, despues):
-    """Las rutas que aparecieron, desaparecieron o cambiaron de contenido entre dos fotos."""
-    return sorted(k for k in set(antes) | set(despues) if k not in antes or k not in despues or antes[k] != despues[k])
+def differs(before, after):
+    """The paths that appeared, disappeared or changed content between two snapshots."""
+    return sorted(k for k in set(before) | set(after) if k not in before or k not in after or before[k] != after[k])
 
 
-# ---------- correr los scripts ----------
-def corre(*args, programa=None):
-    """Corre un script del plugin con «python3 -I» (o con «bash» si programa="bash") desde la raíz del repositorio."""
-    cmd = ["bash", *map(str, args)] if programa == "bash" else [sys.executable, "-I", *map(str, args)]
+# ---------- running the scripts ----------
+def run(*args, program=None):
+    """Runs a script of the plugin with «python3 -I» (or with «bash» if program="bash") from the repository root."""
+    cmd = ["bash", *map(str, args)] if program == "bash" else [sys.executable, "-I", *map(str, args)]
     try:
         r = subprocess.run(cmd, cwd=str(REPO), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, text=True, errors="replace", timeout=180)
     except subprocess.TimeoutExpired:
-        return None, "pasó de 180 segundos"
+        return None, "took more than 180 seconds"
     return r.returncode, r.stdout
 
 
-def ultimo_json(out):
+def last_json(out):
     try:
         j = json.loads((out or "").strip().splitlines()[-1])
         return j if isinstance(j, dict) else {}
@@ -126,59 +126,59 @@ def ultimo_json(out):
         return {}
 
 
-def cerrar(raiz, proyecto, cambios, cuenta=ANA):
-    f = raiz.parent / f"cambios-{next(_n)}.json"
-    f.write_text(json.dumps(cambios, ensure_ascii=False), encoding="utf-8")
-    rc, out = corre(CERRAR, raiz, proyecto, f, "--cuenta", cuenta, "--cualquier-fecha", "--sin-rotar")
-    return rc, out, ultimo_json(out)
+def close(root, project, changes, account=ANA):
+    f = root.parent / f"cambios-{next(_n)}.json"
+    f.write_text(json.dumps(changes, ensure_ascii=False), encoding="utf-8")
+    rc, out = run(CLOSE, root, project, f, "--cuenta", account, "--cualquier-fecha", "--sin-rotar")
+    return rc, out, last_json(out)
 
 
-def sesion(h, tema="el cierre", quien="Ana Pérez"):
-    return f"## {h}\nTema: {tema}.\nAvances: hecho.\nSesión de: {quien} · plugin 2.0.0"
+def session_entry(h, topic="el cierre", who="Ana Pérez"):
+    return f"## {h}\nTema: {topic}.\nAvances: hecho.\nSesión de: {who} · plugin 2.0.0"
 
 
-def movido(j, de, a):
-    return any(isinstance(m, dict) and m.get("de") == de and m.get("a") == a for m in (j.get("movidos") or []))
+def moved(j, src, a):
+    return any(isinstance(m, dict) and m.get("de") == src and m.get("a") == a for m in (j.get("movidos") or []))
 
 
-def encabezados(p):
+def headings(p):
     return re.findall(r"^## \d{4}-\d{2}-\d{2} · .*$", p.read_text(encoding="utf-8"), re.M) if p.is_file() else None
 
 
-def bloque(out, nombre):
-    """El bloque «=== NOMBRE …» de una salida, hasta el siguiente «=== »."""
-    m = re.search(r"^=== " + re.escape(nombre) + r".*?(?=^=== |\Z)", out or "", re.M | re.S)
+def block(out, name):
+    """The block «=== NAME …» of an output, up to the next «=== »."""
+    m = re.search(r"^=== " + re.escape(name) + r".*?(?=^=== |\Z)", out or "", re.M | re.S)
     return m.group(0) if m else ""
 
 
-def corto(out):
-    """Lo último que dijo un script: del JSON de close.py, su «error» o lo que escribió y movió."""
-    j = ultimo_json(out or "")
+def short(out):
+    """The last thing a script said: from close.py's JSON, its «error» or what it wrote and moved."""
+    j = last_json(out or "")
     if j:
         return (f"error «{str(j['error'])[:300]}»" if j.get("error")
-                else f"escritos {j.get('escritos')!r}, movidos {j.get('movidos')!r}")
+                else f"written {j.get('escritos')!r}, moved {j.get('movidos')!r}")
     return " | ".join(l for l in (out or "").strip().splitlines()[-3:])[:400]
 
 
-# ---------- los casos ----------
-# lo que está a la vista y adónde va
-A_LA_VISTA = [("ventas/feria", "ventas/_ARCHIVO/feria"),
-              ("ventas/campana/entregables/viejo.md", "ventas/campana/entregables/_ARCHIVO/viejo.md"),
-              ("eventos", "_ARCHIVO/eventos"),
-              ("compras/licitacion", "compras/_ARCHIVO/licitacion")]
+# ---------- the cases ----------
+# what is in view and where it goes
+IN_VIEW = [("ventas/feria", "ventas/_ARCHIVO/feria"),
+           ("ventas/campana/entregables/viejo.md", "ventas/campana/entregables/_ARCHIVO/viejo.md"),
+           ("eventos", "_ARCHIVO/eventos"),
+           ("compras/licitacion", "compras/_ARCHIVO/licitacion")]
 
 
-def muestra():
-    a = {"guia.md": guia((VENTAS, COMPRAS, EVENTOS)), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
+def sample():
+    a = {"guia.md": guide((SALES, PURCHASING, EVENTS)), "metodo.md": "# Método de trabajo · versión 1.0.0\n",
          "ventas/area.md": area_md("Ventas", [("campana", "la campaña de fin de año"), ("feria", "la feria de octubre")]),
          "compras/area.md": area_md("Compras", [("licitacion", "la licitación de papelería")]),
          "eventos/area.md": area_md("Eventos", [("feria2025", "la feria de 2025")],
-                                    estatus="Área archivada el 2026-11-01. Ya no se organizan eventos propios.")}
-    a.update(paquete("ventas/campana", "Campaña"))
-    a.update(paquete("ventas/feria", "Feria", estatus="2026-10-01 · **Proyecto terminado el 2026-10-01.** Se hizo la feria."))
-    a.update(paquete("eventos/feria2025", "Feria 2025", estatus="2026-10-15 · **Proyecto terminado el 2026-10-15.** Se hizo."))
-    a.update(paquete("compras/licitacion", "Licitación", responsable="Pedro Gil",
-                     estatus="2026-10-20 · **Proyecto terminado el 2026-10-20.** Se adjudicó."))
+                                    status="Área archivada el 2026-11-01. Ya no se organizan eventos propios.")}
+    a.update(package("ventas/campana", "Campaña"))
+    a.update(package("ventas/feria", "Feria", status="2026-10-01 · **Proyecto terminado el 2026-10-01.** Se hizo la feria."))
+    a.update(package("eventos/feria2025", "Feria 2025", status="2026-10-15 · **Proyecto terminado el 2026-10-15.** Se hizo."))
+    a.update(package("compras/licitacion", "Licitación", owner="Pedro Gil",
+                     status="2026-10-20 · **Proyecto terminado el 2026-10-20.** Se adjudicó."))
     a["ventas/campana/entregables/viejo.md"] = (
         "---\nestado: reemplazado\nreemplazado_por: entregables/nuevo.md\nactualizado: 2026-11-25\n"
         "aportacion: el plan de la campaña, primera versión\nbasado_en: []\n---\n# Plan de la campaña\n\nLa primera versión.\n")
@@ -188,82 +188,82 @@ def muestra():
     return a
 
 
-def mant(raiz, *mover):
-    args = [MANTENIMIENTO, raiz, "--cuenta", ANA, "--hoy", hoy()]
-    for m in mover:
+def mant(root, *move):
+    args = [MAINTENANCE, root, "--cuenta", ANA, "--hoy", today()]
+    for m in move:
         args += ["--mover", m]
-    return corre(*args)
+    return run(*args)
 
 
-def lista(p):
-    raiz = raiz_nueva(muestra(), MANTENIMIENTO)
-    antes = foto(raiz)
-    rc, out = mant(raiz)
+def the_list(p):
+    root = new_root(sample(), MAINTENANCE)
+    before = snapshot(root)
+    rc, out = mant(root)
     if rc != 0:
-        p.append(f"maintenance.py salió con {rc}: {corto(out)}")
-    b = bloque(out, "IN_VIEW")
+        p.append(f"maintenance.py exited with {rc}: {short(out)}")
+    b = block(out, "IN_VIEW")
     if not b:
-        p.append("maintenance.py no imprime el bloque «=== IN_VIEW»")
+        p.append("maintenance.py does not print the block «=== IN_VIEW»")
     else:
-        lineas = b.splitlines()[1:]
-        for de, a in A_LA_VISTA:
-            suyas = [l for l in lineas if re.search(r"(^|[\s`(])" + re.escape(de) + r"(?![\w.-])", l) and a in l]
-            if not suyas:
-                p.append(f"IN_VIEW no lista {de} con su destino {a}")
-            elif de == "compras/licitacion" and "Pedro Gil" not in suyas[0]:
-                p.append(f"IN_VIEW no dice que compras/licitacion es de Pedro Gil (no se mueve desde esta cuenta): "
-                         f"«{suyas[0].strip()[:200]}»")
-    cambios = distinto(antes, foto(raiz))
-    if cambios:
-        p.append(f"sin --mover se movió o escribió algo: {', '.join(cambios[:6])}")
+        lines = b.splitlines()[1:]
+        for src, a in IN_VIEW:
+            theirs = [l for l in lines if re.search(r"(^|[\s`(])" + re.escape(src) + r"(?![\w.-])", l) and a in l]
+            if not theirs:
+                p.append(f"IN_VIEW does not list {src} with its target {a}")
+            elif src == "compras/licitacion" and "Pedro Gil" not in theirs[0]:
+                p.append(f"IN_VIEW does not say that compras/licitacion is Pedro Gil's (it is not moved from this account): "
+                         f"«{theirs[0].strip()[:200]}»")
+    changes = differs(before, snapshot(root))
+    if changes:
+        p.append(f"without --mover something was moved or written: {', '.join(changes[:6])}")
 
 
-def mueve_con_el_si(p):
-    raiz = raiz_nueva(muestra(), MANTENIMIENTO)
-    rc, out = mant(raiz, "ventas/feria", "ventas/campana/entregables/viejo.md")
+def moves_with_the_yes(p):
+    root = new_root(sample(), MAINTENANCE)
+    rc, out = mant(root, "ventas/feria", "ventas/campana/entregables/viejo.md")
     if rc != 0:
-        p.append(f"--mover ventas/feria --mover …/viejo.md salió con {rc}: {corto(out)}")
-    lineas = (out or "").splitlines()
-    for de, a in A_LA_VISTA[:2]:
-        if f"MOVED {de} -> {a}" not in lineas and not any(l.startswith(f"MOVED {de} -> {a}") for l in lineas):
-            p.append(f"no imprime «MOVED {de} -> {a}»")
-        if (raiz / de).exists() or not (raiz / a).exists():
-            p.append(f"{de} no quedó en {a}")
-    for de, a in A_LA_VISTA[2:]:
-        if not (raiz / de).exists() or (raiz / a).exists():
-            p.append(f"se movió {de}, que nadie pidió mover")
+        p.append(f"--mover ventas/feria --mover …/viejo.md exited with {rc}: {short(out)}")
+    lines = (out or "").splitlines()
+    for src, a in IN_VIEW[:2]:
+        if f"MOVED {src} -> {a}" not in lines and not any(l.startswith(f"MOVED {src} -> {a}") for l in lines):
+            p.append(f"it does not print «MOVED {src} -> {a}»")
+        if (root / src).exists() or not (root / a).exists():
+            p.append(f"{src} did not end up in {a}")
+    for src, a in IN_VIEW[2:]:
+        if not (root / src).exists() or (root / a).exists():
+            p.append(f"{src} was moved, which nobody asked to move")
 
 
-def rechaza(p):
-    raiz = raiz_nueva(muestra(), MANTENIMIENTO)
-    antes = foto(raiz)
-    rc, out = mant(raiz, "compras/licitacion")
+def refuses(p):
+    root = new_root(sample(), MAINTENANCE)
+    before = snapshot(root)
+    rc, out = mant(root, "compras/licitacion")
     if not any(l.startswith("REJECTED compras/licitacion") for l in (out or "").splitlines()):
-        p.append(f"--mover compras/licitacion desde la cuenta de Ana no imprime «REJECTED compras/licitacion»: {corto(out)}")
+        p.append(f"--mover compras/licitacion from Ana's account does not print «REJECTED compras/licitacion»: {short(out)}")
     if rc == 0:
-        p.append("--mover compras/licitacion desde la cuenta de Ana salió con 0")
-    if not (raiz / "compras" / "licitacion" / "proyecto.md").is_file():
-        p.append("compras/licitacion, del área de Pedro Gil, ya no está en su sitio")
-    cambios = distinto(antes, foto(raiz))
-    if cambios:
-        p.append(f"--mover compras/licitacion movió o escribió algo: {', '.join(cambios[:6])}")
-    raiz = raiz_nueva(muestra(), MANTENIMIENTO)
-    antes = foto(raiz)
-    rc, out = mant(raiz, "ventas/campana")
+        p.append("--mover compras/licitacion from Ana's account exited with 0")
+    if not (root / "compras" / "licitacion" / "proyecto.md").is_file():
+        p.append("compras/licitacion, of Pedro Gil's area, is no longer in its place")
+    changes = differs(before, snapshot(root))
+    if changes:
+        p.append(f"--mover compras/licitacion moved or wrote something: {', '.join(changes[:6])}")
+    root = new_root(sample(), MAINTENANCE)
+    before = snapshot(root)
+    rc, out = mant(root, "ventas/campana")
     if not any(l.startswith("REJECTED ventas/campana") for l in (out or "").splitlines()):
-        p.append(f"--mover ventas/campana (abierto) no imprime «REJECTED ventas/campana»: {corto(out)}")
-    cambios = distinto(antes, foto(raiz))
-    if cambios:
-        p.append(f"--mover ventas/campana (abierto) movió o escribió algo: {', '.join(cambios[:6])}")
+        p.append(f"--mover ventas/campana (open) does not print «REJECTED ventas/campana»: {short(out)}")
+    changes = differs(before, snapshot(root))
+    if changes:
+        p.append(f"--mover ventas/campana (open) moved or wrote something: {', '.join(changes[:6])}")
 
 
-def escenarios(inf):
+def scenarios(inf):
     p = []
-    lista(p)
-    mueve_con_el_si(p)
-    rechaza(p)
+    the_list(p)
+    moves_with_the_yes(p)
+    refuses(p)
     inf.escenario("Moving what exists (esencial)", p)
 
 
 if __name__ == "__main__":
-    flow.principal("P68", escenarios)
+    flow.principal("P68", scenarios)
