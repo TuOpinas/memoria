@@ -43,7 +43,9 @@ def escenarios(inf):
         contiene(problemas, "la página del área ventas", a, "Resumen", PANORAMAS["ventas"])
         contiene(problemas, "la página del área ventas", a, "Proyectos", "Cuentas")
         contiene(problemas, "la página del área ventas", a, "Lo decidido hace poco", DECISION)
-    for ver in ([], [{"todo": False, "docs": "vigentes"}]):
+    # con «ver» se abre la lista entera de «Lo que sigue»: sin él, la página enseña 7 tareas y «Ver las 10» (arreglos de la
+    # lectura de F13), y el paso noveno, «Preparar el contrato…», queda tras el botón
+    for ver in ([], [{"todo": False, "docs": "vigentes", "pasos": True}]):
         p = html_de("paginaProyecto", [D, "ventas--cuentas"] + ver, problemas)
         if p is None:
             break
@@ -51,7 +53,7 @@ def escenarios(inf):
         orden(problemas, que, p, H_PROYECTO)
         sin_pestanas(problemas, que, p)
         contiene(problemas, que, p, "Estatus", ESTATUS)
-        contiene(problemas, que, p, "Lo que sigue", "Preparar el contrato de Cliente Uno")
+        contiene(problemas, que, p, "Lo que sigue", "Preparar el contrato de Cliente Uno" if ver else f"Ver las {len(PASOS_CUENTAS)}")
         contiene(problemas, que, p, "Lo decidido", DECISION)
         contiene(problemas, que, p, "Documentos", VIGENTE)
         contiene(problemas, que, p, "Últimas sesiones", SESION_TITULO)

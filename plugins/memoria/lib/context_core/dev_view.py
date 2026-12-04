@@ -12,7 +12,7 @@ from .development import (key, _sections, _nfc, _clean, SEPARATOR, DevSection, D
                           ARCHITECTURE, URL)
 
 __all__ = ["read_design", "read_proposal", "drawing_pages", "DRAWING_PAGES", "read_plan", "read_follow_up", "design_detail_path", "development_view", "vista_desarrollo",
-           "drawings_view", "datos_por_grupos", "el_sistema", "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending",
+           "drawings_view", "follow_up_pulls", "datos_por_grupos", "el_sistema", "scenarios_to_verify", "escenarios_a_verificar", "essential_title", "read_outside_design", "point4_pending",
            "phase_notes"]
 
 
@@ -196,7 +196,10 @@ _TECHNICAL = {key(x) for x in ("Datos", "Conceptos", "Componentes", "Infraestruc
 # The data model and the architecture are pages of their own, written beside the architecture by the development
 # skill's `dibujos.py` (decisionbits-product/plugin#2026-12-01-6); the board links them like a prototype when they exist.
 DRAWING_PAGES = (("modelo-de-datos.html", "Modelo de datos"), ("arquitectura.html", "Arquitectura"))
-_PROPOSAL_PARTS = (("Alcance", "alcance"), ("Lo que está abierto", "abierto"))
+# the sections «Qué es» reads, with the English names a design may carry (fixes of Juanjo's reading of F13)
+_PROPOSAL_PARTS = (("Alcance", "alcance", ("Scope",)),
+                   ("Lo que está abierto", "abierto", ("Open", "Open questions", "What is open")))
+_OUT_OF_SCOPE = re.compile(r"^\s*\**\s*(?:No entra|Out of scope)\s*\**\s*:\s*\**\s*(.+?)\s*$", re.M)
 _ITEM = re.compile(r"^\s*(?:\d+[.)]|[-*])\s+(.+)$", re.M)
 
 
@@ -249,16 +252,20 @@ def read_proposal(text: str) -> tuple:
     secs = _sections(text)
     out = {"objetivo": base["objetivo"], "alcance": [], "no_entra": "", "como_funciona": base["como_funciona"],
            "reglas": base["reglas"], "abierto": [], "faltan": []}
-    for name, field in _PROPOSAL_PARTS:
-        k = key(name)
-        if k not in secs:
+    for name, field, aliases in _PROPOSAL_PARTS:
+        k = next((x for x in (key(n) for n in (name,) + aliases) if x in secs), None)
+        if k is None:
             out["faltan"].append(name)
             continue
         body = secs[k][1]
         out[field] = [_clean(m.group(1)) for m in _ITEM.finditer(body) if not m.group(1).strip().startswith("[")]
         if field == "alcance":
-            m = re.search(r"^\s*\**\s*No entra\s*\**\s*:\s*\**\s*(.+?)\s*$", body, re.M)
+            m = _OUT_OF_SCOPE.search(body)
             out["no_entra"] = _clean(m.group(1)) if m and not m.group(1).startswith("[") else ""
+            if not out["no_entra"]:
+                # «Out of scope» (or «No entra») as a section of its own, its bullets in one line
+                o = next((secs[x][1] for x in (key("No entra"), key("Out of scope")) if x in secs), "")
+                out["no_entra"] = " · ".join(_clean(m.group(1)) for m in _ITEM.finditer(o)) or _paragraph(o)
     return out, warnings
 
 
@@ -281,7 +288,7 @@ def read_design(text: str, detail_text=None, detail_path: str = "", technical: b
 
     out = {"objetivo": "", "como_funciona": [], "reglas": [], "entidades": [], "conceptos": [], "componentes": [],
            "infraestructura": [], "datos_disposicion": None, "componentes_flujo": None, "infraestructura_contenedores": None}
-    body = section("Objetivo", "diseno")
+    body = section("Objetivo", "diseno", (key("Objective"), key("Goal")))
     if body is not None:
         out["objetivo"] = _paragraph(body)
     body = section("Cómo funciona", "diseno", _HOW)
@@ -289,9 +296,11 @@ def read_design(text: str, detail_text=None, detail_path: str = "", technical: b
         out["como_funciona"] = [m.group(1).strip() for m in re.finditer(r"^\s*(?:\d+[.)]|[-*])\s+(.+)$", body, re.M)]
         if not out["como_funciona"]:
             warn("diseno")("«Cómo funciona» no tiene pasos: van como lista numerada")
-    body = section("Reglas", "diseno")
+    body = section("Reglas", "diseno", (key("Rules"),))
     if body is not None:
         t, rows = _table(body.split("\n"))
+        if key("Rule") in {key(x) for x in t}:   # a table in English: «Rule | Exception»
+            t = ["Regla" if key(x) == key("Rule") else "Excepción" if key(x) == key("Exception") else x for x in t]
         c = _columns(t, ["Regla", "Excepción"], "Reglas", warn("diseno"))
         out["reglas"] = [{"regla": _cell(r, c["Regla"]), "excepcion": _cell(r, c["Excepción"])} for r in rows]
     for name, part, cols, fields in (
@@ -690,6 +699,40 @@ def read_follow_up(text: str) -> tuple:
     return date, states
 
 
+_PULL = re.compile(r"^(?:([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+))?#(\d+)$")
+_PULL_URL = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/\d+/?$", re.I)
+
+
+def follow_up_pulls(text: str, repositories=()) -> dict:
+    """{piece: address of its pull request} from the newest entry's «Pull request» (or «PR») column, when the follow-up
+    recorded one (fixes of Juanjo's reading of F13). A cell is a GitHub link, «organización/repositorio#n», or «#n», which
+    is read against the section's first repository; anything else is left out."""
+    date, body = _newest_entry(text or "")
+    if not date:
+        return {}
+    lines, out = body.split("\n"), {}
+    while lines:
+        t, rows = _table(lines)
+        if not t:
+            break
+        c = {key(x): n for n, x in enumerate(t)}
+        col = c.get(key("Pull request"), c.get(key("PR")))
+        if key("Pieza") in c and key("Estado") in c:
+            for r in rows if col is not None else []:
+                pid, cell = _split_id(_cell(r, c[key("Pieza")]))[0], _clean(_cell(r, col)).strip("<> `")
+                m = re.search(r"\(([^)\s]+)\)", cell) if cell.startswith("[") else None   # a Markdown link
+                cell = m.group(1) if m else cell
+                g = _PULL.match(cell)
+                if _PULL_URL.match(cell):
+                    out[pid] = cell.rstrip("/")
+                elif g and (g.group(1) or repositories):
+                    out[pid] = f"https://github.com/{g.group(1) or repositories[0]}/pull/{g.group(2)}"
+            break
+        i = next(n for n, l in enumerate(lines) if l.strip().startswith("|"))
+        lines = lines[i + 2 + len(rows):]
+    return {k: v for k, v in out.items() if k}
+
+
 def development_view(section: DevSection, read: Callable[[str], object], drawings: bool = True) -> dict:
     """What the board shows of a project with the section: the sources with their dates, the design, the plan with each
     piece's state from the newest follow-up entry, and what could not be read or does not match. `read(path)` gives the
@@ -750,9 +793,12 @@ def development_view(section: DevSection, read: Callable[[str], object], drawing
             say("seguimiento", f"la entrada del {date} del seguimiento no tiene la tabla «Pieza | Estado»: las piezas salen sin estado")
         else:
             view["fuentes"]["seguimiento"] = {"ruta": path, "fecha": date}
+            pulls = follow_up_pulls(text, section.repositories)
             for p in (view["plan"] or {}).get("piezas", []):
                 if p["id"] in states:
                     p["estado"], p["fecha_estado"] = states[p["id"]], date
+                if p["id"] in pulls:
+                    p["pr"] = pulls[p["id"]]
         if text is not None and date:
             outside, pending = read_outside_design(text), point4_pending(text)
     if drawings:
