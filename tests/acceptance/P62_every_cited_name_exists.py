@@ -62,8 +62,18 @@ class SetUp(Exception):
     pass
 
 
+# The templates that land in a root are not walked: scenario 3 keeps their bytes (they become a root's files, and the
+# roots that already have them cite the scripts by their names before P62). Juanjo Jiménez-Alfaro, 2026-12-04, when
+# scenarios 3 and 4 met on three of them: scenario 3 rules.
+ROOT_TEMPLATES = {"skills/new/templates/brief.md", "skills/new/templates/comparison.md",
+                  "skills/development/templates/configuration.md", "skills/development/templates/design.md",
+                  "skills/development/templates/plan.md", "skills/development/templates/architecture.md",
+                  "skills/development/templates/development-section.md"}
+
+
 def texts(plugin, prepare):
-    files = sorted(plugin.glob("skills/**/*.md")) + sorted(f for f in (plugin / "hooks").glob("*") if f.is_file())
+    files = sorted(f for f in plugin.glob("skills/**/*.md") if f.relative_to(plugin).as_posix() not in ROOT_TEMPLATES)
+    files += sorted(f for f in (plugin / "hooks").glob("*") if f.is_file())
     files += [plugin / prepare, plugin / "metodo.md"]
     return files
 
