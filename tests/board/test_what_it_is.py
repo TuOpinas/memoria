@@ -7,7 +7,7 @@ Usage: python3 tests/board/test_what_it_is.py
 """
 import json, pathlib, shutil, subprocess, sys, tempfile
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from common import dos_corridas as _dos_corridas
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); from common import dos_corridas as _two_runs
 HERE = pathlib.Path(__file__).resolve().parent
 GV = HERE.parents[1] / "plugins" / "decisionbits-local" / "skills" / "board" / "build_view.py"
 failures = 0
@@ -15,30 +15,30 @@ failures = 0
 
 def ok(c, t):
     global failures
-    print(("  bien  " if c else "  FALLA ") + t); failures += 0 if c else 1
+    print(("  ok    " if c else "  FAIL  ") + t); failures += 0 if c else 1
 
 
-def dos_corridas(root, tmp):
-    return _dos_corridas(root, tmp, fuera=True)
+def two_runs(root, tmp):
+    return _two_runs(root, tmp, fuera=True)
 
 
 def generate(paragraph, twice=False, open_=False):
     tmp = pathlib.Path(tempfile.mkdtemp())
-    root = tmp / "raiz"; shutil.copytree(HERE / "root", root)
+    root = tmp / "root"; shutil.copytree(HERE / "root", root)
     g = (root / "guia.md").read_text(encoding="utf-8")
     title, rest = g.split("\n", 1)
     old = rest.strip().split("\n\n", 1)
     (root / "guia.md").write_text(title + "\n\n" + paragraph + "\n\n" + old[1], encoding="utf-8")
     subprocess.run([sys.executable, str(GV), str(root), str(tmp / "out"), "--version", "prueba"], check=True, stdout=subprocess.DEVNULL)
     if twice:   # the second run reuses the base: «fuera» comes from meta/estado (1.22.4 review, finding 1)
-        _, o2, reused = dos_corridas(root, tmp)
-        m = json.loads((o2 / "meta" / "estado.json").read_text(encoding="utf-8")); m["_reuso"] = reused
+        _, o2, reused = two_runs(root, tmp)
+        m = json.loads((o2 / "meta" / "estado.json").read_text(encoding="utf-8")); m["_reused"] = reused
         if not reused: m["fuera"] = m.get("fuera", []) + [{"que_es": True}] * 9   # without reusing, the test tests nothing: it fails
     else:
         m = json.loads((tmp / "out" / "meta" / "estado.json").read_text(encoding="utf-8"))
     if open_:
         r = subprocess.run([sys.executable, str(HERE.parents[1] / "plugins" / "decisionbits-local" / "skills" / "session" / "open.py"), str(root), "--minima", "--cuenta", "ana@ejemplo.test"], capture_output=True, text=True)
-        m["_abrir"] = r.stdout
+        m["_open"] = r.stdout
     m = m.get("data", m)
     shutil.rmtree(tmp)
     if open_:
@@ -56,7 +56,7 @@ ok(q == "Acme fabrica muebles para oficinas en Monterrey." and not f, f"from a s
 q, f = generate("Acme fabrica muebles para oficinas en Monterrey, como explica `guia.md`.")
 ok(q == "Acme fabrica muebles para oficinas en Monterrey." and not f, f"without «;», from the sentence that names the folder, what is about the organization stays (1.24.8) ({q!r})")
 m_ = generate("Acme fabrica muebles para oficinas en Monterrey, como explica `guia.md`.", open_=True)
-ok("no dice qué es la organización" not in m_.get("_abrir", ""), "and the opening does not ask to write it (1.24.8)")
+ok("no dice qué es la organización" not in m_.get("_open", ""), "and the opening does not ask to write it (1.24.8)")
 q, f = generate("Acme fabrica [muebles](https://acme.test) para oficinas en Monterrey.")
 ok(q.startswith("Acme fabrica") and not f, "a link is not a template slot")
 q, f = generate("Esta carpeta es la memoria de los asuntos de Ana: su casa y su familia. Sigue el método del plugin `memoria`, porque la ventaja es la misma. Cómo se trabaja está en `metodo.md` y no hace falta leerlo.")
@@ -71,7 +71,7 @@ q, f = generate("Esta carpeta es la memoria de trabajo de Acme: cada área docum
 ok(len(f) == 1, f"when reusing the base, the warning is not duplicated ({len(f)})")
 
 m_ = generate("Esta carpeta es la memoria de trabajo de Acme: cada área documenta aquí sus proyectos.", open_=True)
-ok("no dice qué es la organización" in m_.get("_abrir", ""), "the opening tells it to whoever answers for the context")
+ok("no dice qué es la organización" in m_.get("_open", ""), "the opening tells it to whoever answers for the context")
 print("Outside people, as data (1.22.4)")
 import ast, re
 _src = GV.read_text(encoding="utf-8"); _ns = {"re": re}
@@ -112,12 +112,12 @@ ok(is_done("Javier envió el acta") and is_done("Óscar Pérez firmó el NDA") a
 ok(not is_done("Luis Mejía envió el contrato: revisarlo antes del 2026-11-03") and not is_done("Si Agustín aprobó la propuesta, mandar el contrato") and not is_done("Consultar buró de crédito") and not is_done("Ya se pidió el acceso; esperar respuesta de Ana Centeno (Acme)"), "what goes on with a task, comes after «si» or starts with an infinitive is not a past fact (1.24's review)")
 ok(not done_rx.match("Llamar a Ana Centeno") and not done_rx.match("Ana Prueba pide a Beto el contrato") and not done_rx.match("Esperar a que Salvador mande el acta"), "a task with an infinitive or in the present is still a task")
 print("Names that stay when reusing the base (1.22.4 review, finding 5)")
-tmp = pathlib.Path(tempfile.mkdtemp()); root = tmp / "raiz"; shutil.copytree(HERE / "root", root)
+tmp = pathlib.Path(tempfile.mkdtemp()); root = tmp / "root"; shutil.copytree(HERE / "root", root)
 pp = root / "ventas" / "cuentas" / "proyecto.md"
 t = pp.read_text(encoding="utf-8").replace("Dueño: Ana Prueba\n", "Dueño: Ana Prueba\nColabora: Carla Prueba (carla@ejemplo.test)\n")
 t = t.replace("## Siguientes pasos\n", "## Siguientes pasos\n- Esperar la firma de Agustín Torres (Escuela Fácil) para cerrar el piloto.\n")
 pp.write_text(t, encoding="utf-8")
-_o1, _o2, reused = dos_corridas(root, tmp)
+_o1, _o2, reused = two_runs(root, tmp)
 ok(reused, "the second run really reuses projects and «fuera»")
 a1 = json.loads((tmp / "o1" / "areas" / "ventas.json").read_text(encoding="utf-8")); a2 = json.loads((tmp / "o2" / "areas" / "ventas.json").read_text(encoding="utf-8"))
 ok(a1.get("colaboran_ver") == ["Carla Prueba"] and a2.get("colaboran_ver") == ["Carla Prueba"], f"a collaborator keeps their name when reusing ({a1.get('colaboran_ver')} → {a2.get('colaboran_ver')})")

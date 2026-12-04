@@ -11,7 +11,7 @@ R = HERE.parent / "board" / "root"
 failures = 0
 def ok(c, t):
     global failures
-    print(("  bien  " if c else "  FALLA ") + t); failures += 0 if c else 1
+    print(("  ok    " if c else "  FAIL  ") + t); failures += 0 if c else 1
 def run(drive):
     f = pathlib.Path(tempfile.mkdtemp()) / "drive.json"; f.write_text(json.dumps(drive))
     r = subprocess.run([sys.executable, str(P), str(R), "--drive", str(f)], capture_output=True, text=True)
@@ -81,7 +81,7 @@ ok("carla@ejemplo.test aparece en guia.md o en un proyecto y no figura con su co
 g = good_drive(); g["raiz"]["permisos"] = BASE + [{"role": "writer", "type": "anyone"}]
 c, o = run(g)
 ok("está abierta a cualquiera con el enlace con el rol de Drive «Colaborador»" in o, "«cualquiera con el enlace» that writes is a change, not a silence")
-R3 = pathlib.Path(tempfile.mkdtemp()) / "raiz"; shutil.copytree(R, R3)
+R3 = pathlib.Path(tempfile.mkdtemp()) / "root"; shutil.copytree(R, R3)
 gm = R3 / "guia.md"; gm.write_text(gm.read_text().replace("Administra la carpeta: Ana Prueba", "Administra la carpeta: Juanjo").replace("| ana@ejemplo.test · colabora: carla@ejemplo.test |", "| ana@ejemplo.test, carla@ejemplo.test |", 1))
 d = good_drive(); d["areas"]["ventas"]["permisos"] = BASE[:1] + [u("beto@ejemplo.test", "reader"), u("carla@ejemplo.test", "fileOrganizer")]
 f = pathlib.Path(tempfile.mkdtemp()) / "drive.json"; f.write_text(json.dumps(d))
@@ -97,7 +97,7 @@ c, o = run(my_drive)
 ok("«Mi unidad»" in o and "carla@ejemplo.test (colabora en ventas)" not in o, "in «Mi unidad», «Editor» is the right role to write in the area")
 # what Smile Pill's board taught on 2026-10-23: the Claude account is not the Drive one, the owner «, de forma
 # provisional», and an area whose cell says «Sin cuenta de Claude: registra …»
-R4 = pathlib.Path(tempfile.mkdtemp()) / "raiz"; shutil.copytree(R, R4)
+R4 = pathlib.Path(tempfile.mkdtemp()) / "root"; shutil.copytree(R, R4)
 gm = R4 / "guia.md"; g = gm.read_text()
 g = g.replace("| `ventas/` | Clientes, propuestas y precios | Ana Prueba | ana@ejemplo.test · colabora: carla@ejemplo.test |",
               "| `ventas/` | Clientes, propuestas y precios | Ana Prueba, de forma provisional | ana@ejemplo.test · colabora: carla@ejemplo.test |", 1)
@@ -120,7 +120,7 @@ f.write_text(json.dumps(d)); o5 = subprocess.run([sys.executable, str(P), str(R4
 ok("ana@empresa.test (responsable en ventas) no puede escribir en su área (tiene el rol de Drive «Lector»): dale" in o5, "the sentence for someone who cannot write in their area is well formed")
 # «En Drive:» with « y », reversed, badly written; and the Claude account that is also in Drive
 def with_line(line, drive):
-    R5 = pathlib.Path(tempfile.mkdtemp()) / "raiz"; shutil.copytree(R4, R5)
+    R5 = pathlib.Path(tempfile.mkdtemp()) / "root"; shutil.copytree(R4, R5)
     g5 = R5 / "guia.md"; g5.write_text(g5.read_text().replace("En Drive: ana@ejemplo.test es ana@empresa.test", line))
     f5 = pathlib.Path(tempfile.mkdtemp()) / "drive.json"; f5.write_text(json.dumps(drive))
     return subprocess.run([sys.executable, str(P), str(R5), "--drive", str(f5)], capture_output=True, text=True).stdout
@@ -137,7 +137,7 @@ ok("ana@ejemplo.test tiene" not in o9 and "Para cambiar" not in o9, "the Claude 
 print("The 1.22 guia.md: «Acceso» and «Responsable»")
 BASE[:] = [u("ana@ejemplo.test", "organizer"), u("beto@ejemplo.test", "reader"), u("carla@ejemplo.test", "reader"), u("eva@ejemplo.test", "reader"), u("dani@ejemplo.test", "reader")]   # the tests above touch it
 import shutil as _sh
-R22 = pathlib.Path(tempfile.mkdtemp()) / "raiz"; _sh.copytree(R, R22)
+R22 = pathlib.Path(tempfile.mkdtemp()) / "root"; _sh.copytree(R, R22)
 g = R22 / "guia.md"; t = g.read_text(encoding="utf-8")
 t = guia_122(t, personas="Beto Prueba")
 g.write_text(t, encoding="utf-8")
@@ -156,7 +156,7 @@ def run_on(root, drive):
     f = pathlib.Path(tempfile.mkdtemp()) / "drive.json"; f.write_text(json.dumps(drive))
     r = subprocess.run([sys.executable, str(P), str(root), "--drive", str(f)], capture_output=True, text=True)
     return r.stdout + r.stderr
-RD = pathlib.Path(tempfile.mkdtemp()) / "raiz"; _sh2.copytree(R, RD)
+RD = pathlib.Path(tempfile.mkdtemp()) / "root"; _sh2.copytree(R, RD)
 (RD / "guia.md").write_text((RD / "guia.md").read_text(encoding="utf-8").replace("Administra la carpeta: Ana Prueba", "Administra la carpeta: Beto Prueba"), encoding="utf-8")
 ok("son personas distintas" not in run_on(RD, good_drive()), "how guia.md is written is not this check's business (P57): two people in «Quién responde por qué» is said by the opening")
 d = good_drive(); d["areas"]["personas"]["permisos"] = [u("beto@ejemplo.test", "fileOrganizer")]

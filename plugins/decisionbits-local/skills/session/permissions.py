@@ -28,7 +28,7 @@ domain or «anyone with the link» is always warned about.
 """
 import json, os, pathlib, re, sys
 
-# --- quién escribe: «Quién es quién» y la tabla de áreas de guia.md, y la línea «Colabora:» de un proyecto ---
+# --- who writes: «Quién es quién» and the areas table of guia.md, and a project's «Colabora:» line ---
 # Since step 0 of the hosted version it lives in one place, the context_core package, and since P58 only once, as
 # ordinary code, in the plugin's lib/context_core (or in context_core/ beside the script when prepare.py downloads it):
 # the lines below, which packages/context-core/inline.py writes, find it. With it also come the rule of what is
@@ -57,7 +57,7 @@ from context_core.archive import resolver, carpetas_de_proyectos  # noqa: E402
 from context_core.compat import (CORREO, clave_nombre, registro_personas, persona, nombres_de,  # noqa: E402
                                  altas_provisionales, columnas_personas, fila_cuentas, colaboran_en, area_restringida,
                                  acceso_de)
-# --- fin de quién escribe ---
+# --- end of who writes ---
 ROLE = {"organizer": "Administrador", "fileOrganizer": "Gestor de contenido", "writer": "Colaborador",
         "commenter": "Comentarista", "reader": "Lector", "owner": "Propietario"}
 ROLE_MY_DRIVE = {"owner": "Propietario", "writer": "Editor", "commenter": "Comentarista", "reader": "Lector"}
@@ -83,8 +83,8 @@ def area_columns(header):
     n = [re.sub(r"[*_`]", "", x).strip().lower() for x in header]
     def pos(*names, default=None):
         return next((i for i, x in enumerate(n) if x in names), default)
-    return {"responsable": pos("responsable", "dueño", "dueno", default=2), "cuenta": pos("cuenta", "colabora", default=3),
-            "lectores": pos("quién la lee", "quien la lee", default=4), "acceso": pos("acceso")}
+    return {"owner": pos("responsable", "dueño", "dueno", default=2), "account": pos("cuenta", "colabora", default=3),
+            "readers": pos("quién la lee", "quien la lee", default=4), "access_column": pos("acceso")}
 
 
 def name_only(d):
@@ -103,17 +103,17 @@ def declared_root(root):
             col = area_columns(c); header = c; continue
         if len(c) > max(v for v in col.values() if v is not None):
             owners, collab, warning = fila_cuentas(header, c, reg)
-            readers = c[col["lectores"]]
+            readers = c[col["readers"]]
             # restricted or not: open.py's rule, from context_core (above)
             restr = area_restringida(c, header)
-            if col["acceso"] is not None and acceso_de(c[col["acceso"]]) is not None:
+            if col["access_column"] is not None and acceso_de(c[col["access_column"]]) is not None:
                 # 1.22: «Acceso» says whether it is restricted and «Quién la lee», to whom; with anything else or empty, the 1.21 rule
                 readers = ("Restringida: " + readers) if restr and not re.match(r"^[\W_]*restringid", readers, re.I) else readers
             elif columnas_personas(header)["colabora"] is not None:
                 readers = "Restringida: " + readers   # 1.25: without «Abierta» in «Acceso», restricted (fails closed)
-            areas.append({"slug": c[0].strip("`").rstrip("/"), "nombre": c[0].strip("`").rstrip("/"), "dueno": name_only(c[col["responsable"]]),
-                          "duenos": owners, "colaboran": collab, "restringida": restr, "lectores": readers, "acceso": col["acceso"] is not None,
-                          "aviso": warning, "en_celda": set(CORREO.findall((c[col["cuenta"]] or "").lower())) | owners | collab})
+            areas.append({"slug": c[0].strip("`").rstrip("/"), "name": c[0].strip("`").rstrip("/"), "owner_name": name_only(c[col["owner"]]),
+                          "owners": owners, "collaborators": collab, "restricted": restr, "readers": readers, "access_column": col["access_column"] is not None,
+                          "warning": warning, "in_cell": set(CORREO.findall((c[col["account"]] or "").lower())) | owners | collab})
     who = who_answers_txt = section(guide, "Quién responde por qué")
     ctx, adm, in_drive = "", "", ""
     for l in who.split("\n"):
@@ -145,15 +145,15 @@ def declared_root(root):
     # the name, without what follows a comma («Juanjo Jiménez-Alfaro, de forma provisional»)
     by_name = {}
     for a in areas:
-        if a["dueno"] and len(a["duenos"]) == 1:
-            n = a["dueno"].split(",")[0].strip().lower()
-            by_name.setdefault(n, set()).update(a["duenos"])
+        if a["owner_name"] and len(a["owners"]) == 1:
+            n = a["owner_name"].split(",")[0].strip().lower()
+            by_name.setdefault(n, set()).update(a["owners"])
     # and from «Quién es quién» (1.25): the name and its aliases give the accounts; whoever does not use Claude but enters Drive, the Drive one
     if reg["hay"]:
         # with «Quién es quién» (1.25), only the register: nothing is matched by the table, and a repeated name is nobody's
         by_name = {k: set(p_["cuentas"]) or set(p_["drive"]) for k, p_ in reg["nombre"].items()
                    if not p_["baja"] and (p_["cuentas"] or p_["drive"])}
-    in_table = set(c for a in areas for c in a["en_celda"]) | set(CORREO.findall((ctx + " " + adm).lower())) | set(reg["cuenta"])
+    in_table = set(c for a in areas for c in a["in_cell"]) | set(CORREO.findall((ctx + " " + adm).lower())) | set(reg["cuenta"])
     for c, d in drive_of.items():
         if c not in in_table and d in in_table:
             drive_warnings.append(f"en «En Drive:», {c} es {d} está al revés: primero va la cuenta de la tabla ({d}) y después la de Drive")
@@ -191,13 +191,13 @@ def declared_root(root):
         return out, unresolved
     for a in areas:
         # who reads a restricted area: what follows «Restringida:» in «Quién la lee», resolved by the table
-        m = re.search(r"restringid[oa]s?\s*:\s*(.*)$", a["lectores"], re.I | re.S)
-        a["leen"], a["leen_sin_cuenta"] = accounts_and_unresolved(m.group(1)) if m else (set(), [])
+        m = re.search(r"restringid[oa]s?\s*:\s*(.*)$", a["readers"], re.I | re.S)
+        a["read_by"], a["read_by_unresolved"] = accounts_and_unresolved(m.group(1)) if m else (set(), [])
     projects, not_looked_at = [], []
     for a in areas:
         area_dir = resolver(root, a["slug"])
         if not area_dir.is_dir():
-            if a["restringida"]:
+            if a["restricted"]:
                 not_looked_at.append((f"los proyectos de {a['slug']}/ (área restringida sin carpeta aquí)", True))
             continue
         lines = {}
@@ -226,9 +226,9 @@ def declared_root(root):
             owner, owner_unresolved = accounts_and_unresolved(md.group(1)) if md else (set(), [])
             if pm is None and d.name in lines:
                 not_looked_at.append((f"{a['slug']}/{d.name}/ (sin proyecto.md legible aquí)", True))
-            projects.append({"id": f"{a['slug']}/{d.name}", "carpeta": d.relative_to(root).as_posix(), "area": a["slug"], "colaboran": col, "dueno": owner, "dueno_sin": owner_unresolved + proj_readers_unresolved, "leen": proj_readers, "provisionales": prov,
-                             "restringido": bool(re.match(r"^[\W_]*restringid[oa]\b", lines.get(d.name, ""), re.I)),
-                             "tiene_restringido": (d / "restringido").is_dir()})
+            projects.append({"id": f"{a['slug']}/{d.name}", "folder": d.relative_to(root).as_posix(), "area": a["slug"], "collaborators": col, "owner": owner, "owner_unresolved": owner_unresolved + proj_readers_unresolved, "read_by": proj_readers, "provisional": prov,
+                             "restricted": bool(re.match(r"^[\W_]*restringid[oa]\b", lines.get(d.name, ""), re.I)),
+                             "has_restricted_folder": (d / "restringido").is_dir()})
         for slug, line in lines.items():
             if slug in seen:
                 continue
@@ -236,8 +236,8 @@ def declared_root(root):
                 # restricted for this account: its limited access is still checked in Drive; who collaborates, not
                 md = re.match(r"^[\W_]*restringid[oa]\s*:\s*(?:due[ñn][oa]|responsable)\s+([^.;,]+)", line, re.I)
                 owner, owner_unresolved = accounts_and_unresolved(md.group(1)) if md else (set(), [])
-                projects.append({"id": f"{a['slug']}/{slug}", "area": a["slug"], "colaboran": set(), "dueno": owner, "dueno_sin": owner_unresolved, "leen": set(),
-                                 "restringido": True, "tiene_restringido": False})
+                projects.append({"id": f"{a['slug']}/{slug}", "area": a["slug"], "collaborators": set(), "owner": owner, "owner_unresolved": owner_unresolved, "read_by": set(),
+                                 "restricted": True, "has_restricted_folder": False})
                 not_looked_at.append((f"{a['slug']}/{slug}/ (restringido, sin carpeta aquí)", False))
             else:
                 not_looked_at.append((f"{a['slug']}/{slug}/ (en el índice del área, sin carpeta aquí)", True))
@@ -251,18 +251,18 @@ def plan(root):
     print("- the root (the shared drive, or the root folder in «Mi unidad»)")
     for a in areas:
         _fa = resolver(root, a["slug"]).relative_to(root).as_posix()
-        print(f"- area {a['slug']}/" + (" (declared restricted)" if a["restringida"] else "") + (" (archived: its folder is in the root's archive)" if _fa != a["slug"] else ""))
+        print(f"- area {a['slug']}/" + (" (declared restricted)" if a["restricted"] else "") + (" (archived: its folder is in the root's archive)" if _fa != a["slug"] else ""))
     for p in projects:
         # a project in _ARCHIVO is named by its usual id and where it is is said, to find it in Drive (P68)
-        where = " (closed: its folder is in its area's archive)" if p.get("carpeta") and p["carpeta"] != p["id"] else ""
-        if p["colaboran"] or p["restringido"]:
-            print(f"- project {p['id']}/" + (" (with «Colabora:»)" if p["colaboran"] else "") + (" (declared restricted)" if p["restringido"] else "") + where)
-        if p["tiene_restringido"]:
+        where = " (closed: its folder is in its area's archive)" if p.get("folder") and p["folder"] != p["id"] else ""
+        if p["collaborators"] or p["restricted"]:
+            print(f"- project {p['id']}/" + (" (with «Colabora:»)" if p["collaborators"] else "") + (" (declared restricted)" if p["restricted"] else "") + where)
+        if p["has_restricted_folder"]:
             print(f"- restricted folder {p['id']}/restringido/" + where)
     if not admins:
         print(f"(warning: the account of whoever administers the folder is not known: «{adm or 'no consta'}» in guia.md)")
     for n, _ in not_looked_at:
-        print(f"(no se pudo mirar: {n}; sin consola, tráelo con mirror.py permisos)")
+        print(f"(could not look at: {n}; without a console, bring it with mirror.py permisos)")
 
 
 class Findings(list):
@@ -283,9 +283,9 @@ def compare(root, drive):
     d = lambda c: drive_of.get(c, c)
     claude_of = {v: k for k, v in drive_of.items()}
     for a in areas:
-        a["duenos"] = set(map(d, a["duenos"])); a["colaboran"] = set(map(d, a["colaboran"])); a["leen"] = set(map(d, a["leen"])); a["en_celda"] = set(map(d, a["en_celda"]))
+        a["owners"] = set(map(d, a["owners"])); a["collaborators"] = set(map(d, a["collaborators"])); a["read_by"] = set(map(d, a["read_by"])); a["in_cell"] = set(map(d, a["in_cell"]))
     for p in projects:
-        p["colaboran"] = set(map(d, p["colaboran"])); p["dueno"] = set(map(d, p["dueno"])); p["leen"] = set(map(d, p["leen"]))
+        p["collaborators"] = set(map(d, p["collaborators"])); p["owner"] = set(map(d, p["owner"])); p["read_by"] = set(map(d, p["read_by"]))
     admins, ctx_accounts = set(map(d, admins)), set(map(d, ctx_accounts))
     root_perms = (drive.get("raiz") or {}).get("permisos") or []
     my_drive = not any(x.get("role") in ("organizer", "fileOrganizer") for x in root_perms) and any(x.get("role") == "owner" for x in root_perms)
@@ -318,7 +318,7 @@ def compare(root, drive):
     for l in (who_answers or "").split("\n"):
         if re.match(r"^\s*[-*]?\s*\**\s*servidor\s*\**\s*:", l, re.I):
             server_lines.append(CORREO.findall(l.lower()))
-    server_people = set().union(*by_name.values()) | set(drive_of) | set(drive_of.values()) | {c for a in areas for c in a["en_celda"]}
+    server_people = set().union(*by_name.values()) | set(drive_of) | set(drive_of.values()) | {c for a in areas for c in a["in_cell"]}
     for n_, cs in enumerate(server_lines):
         for k_, c in enumerate(cs):
             if n_ == 0 and k_ == 0 and c.endswith(".gserviceaccount.com") and c not in server_people and not my_drive:
@@ -363,8 +363,8 @@ def compare(root, drive):
         org = sorted(e for e, role in rr.items() if role in ("organizer", "owner"))
         notes.append(f"No se sabe la cuenta de quien administra la carpeta («{adm or 'no consta'}» en guia.md), así que se tomó por administrador a quien tiene el rol de Drive «{NAME.get('owner' if my_drive else 'organizer')}» en la raíz: {', '.join(org) or 'nadie'}. Pon su correo en guia.md.")
     for a in areas:
-        if a["aviso"]:
-            notes.append(f"La fila del área {a['slug']}/ en guia.md no se deja leer ({a['aviso']}): hasta que se corrija no se puede decir quién debe escribir ahí.")
+        if a["warning"]:
+            notes.append(f"La fila del área {a['slug']}/ en guia.md no se deja leer ({a['warning']}): hasta que se corrija no se puede decir quién debe escribir ahí.")
     def open_in(where, open_, groups, found, notes):
         """What is not a person: a domain or the link, always; a group, to check its members."""
         for what, role in open_:
@@ -388,10 +388,10 @@ def compare(root, drive):
             write_in_root.add(e)   # already looked at above
         elif role in WRITES and not admin(e, role):
             write_in_root.add(e)
-            theirs = [a["slug"] for a in areas if e in a["duenos"] | a["colaboran"]]
+            theirs = [a["slug"] for a in areas if e in a["owners"] | a["collaborators"]]
             if theirs:
                 found.append(f"{e} tiene el rol de Drive «{NAME.get(role, role)}» en toda la carpeta, así que puede escribir en todas las áreas. Cámbiale el rol de Drive a «Lector» en la raíz y dale {GOOD} solo en la carpeta de {', '.join(theirs)}.")
-            elif any(e in a["en_celda"] and a["aviso"] for a in areas):
+            elif any(e in a["in_cell"] and a["warning"] for a in areas):
                 notes.append(f"{e} tiene el rol de Drive «{NAME.get(role, role)}» en toda la carpeta y aparece en una fila de la tabla de áreas que no se deja leer: corrige la fila antes de tocar su rol.")
             else:
                 found.append(f"{e} tiene el rol de Drive «{NAME.get(role, role)}» en toda la carpeta, así que puede escribir en todas las áreas, y guia.md no lo declara responsable ni colaborador de ninguna. ¿Debe escribir? Si sí, que el responsable de contexto lo declare en guia.md y dale {GOOD} solo en esa carpeta; si no, cámbiale el rol de Drive a «Lector» en la raíz."
@@ -415,11 +415,11 @@ def compare(root, drive):
             found.append(f"{e} figura en guia.md como quien administra la carpeta, pero en Drive no es su propietario (rol de Drive «{NAME.get(rr[e], rr[e])}»): la carpeta tiene que ser suya; transfiere la propiedad desde la web.")
     declared = set()
     for a in areas:
-        declared |= a["duenos"] | a["colaboran"]
+        declared |= a["owners"] | a["collaborators"]
     for p in projects:
-        declared |= p["colaboran"]
+        declared |= p["collaborators"]
     for e in sorted(declared | ctx_accounts):
-        if rr and e not in rr and not any(e in (a["duenos"] | a["colaboran"]) and a["restringida"] for a in areas):
+        if rr and e not in rr and not any(e in (a["owners"] | a["collaborators"]) and a["restricted"] for a in areas):
             if by_group:
                 notes.append(f"{e} aparece en guia.md o en un proyecto y no figura con su correo en la carpeta: puede entrar por un grupo o por el dominio; si no, compártesela con el rol de Drive «Lector».")
             elif drive_warnings or e in claude_of:
@@ -436,15 +436,15 @@ def compare(root, drive):
         found.current_owner = a["slug"]
         info = (drive.get("areas") or {}).get(a["slug"])
         if info is None:
-            if not a["restringida"] and resolver(root, a["slug"]).is_dir():
+            if not a["restricted"] and resolver(root, a["slug"]).is_dir():
                 notes.append(f"El área {a['slug']}/ no se encontró en Drive con esta cuenta: puede faltar la carpeta o no tener acceso.")
             continue
         ar, ag, aa = roles(info.get("permisos"))
         alias(ar)
         open_in(f"El área {a['slug']}/", aa, ag, found, notes)
-        for e in sorted(a["duenos"] | a["colaboran"]):
+        for e in sorted(a["owners"] | a["collaborators"]):
             role = ar.get(e)
-            part = "responsable" if e in a["duenos"] else "colabora"
+            part = "responsable" if e in a["owners"] else "colabora"
             if role in WRITES_WELL:
                 continue
             if role == "writer" and not my_drive:
@@ -452,18 +452,18 @@ def compare(root, drive):
             else:
                 found.append(f"{e} ({part} en {a['slug']}) no puede escribir en su área" + (f" (tiene el rol de Drive «{NAME.get(role, role)}»)" if role else no_access("la carpeta")) + f": dale {GOOD} en la carpeta {a['slug']}.")
         for e, role in sorted(ar.items()):
-            if role in WRITES and e not in a["duenos"] | a["colaboran"] and not admin(e, role) and e not in write_in_root:
-                if a["aviso"] and e in a["en_celda"]:
+            if role in WRITES and e not in a["owners"] | a["collaborators"] and not admin(e, role) and e not in write_in_root:
+                if a["warning"] and e in a["in_cell"]:
                     notes.append(f"{e} escribe en {a['slug']} (rol de Drive «{NAME.get(role, role)}») y aparece en su fila de guia.md, que no se deja leer: corrige la fila antes de tocar su rol.")
-                elif a["aviso"] and not a["en_celda"]:
-                    notes.append(f"{e} escribe en {a['slug']} (rol de Drive «{NAME.get(role, role)}») y el área no declara ninguna cuenta ({a['aviso']}): si es su responsable{(' ' + a['dueno']) if a['dueno'] else ''} o colabora, nada que cambiar; declara su cuenta en guia.md.")
+                elif a["warning"] and not a["in_cell"]:
+                    notes.append(f"{e} escribe en {a['slug']} (rol de Drive «{NAME.get(role, role)}») y el área no declara ninguna cuenta ({a['warning']}): si es su responsable{(' ' + a['owner_name']) if a['owner_name'] else ''} o colabora, nada que cambiar; declara su cuenta en guia.md.")
                 else:
                     found.append(f"{e} puede escribir en {a['slug']} (rol de Drive «{NAME.get(role, role)}») y guia.md no lo declara responsable ni colaborador de esa área. ¿Debe escribir? Si sí, que el responsable de contexto lo declare en guia.md" + ("" if role in WRITES_WELL else f" y súbele el rol a {GOOD.replace('el rol de Drive ', '')} en esa carpeta, porque «{NAME.get(role, role)}» no deja mover ni borrar archivos") + "; si no, cámbiale el rol de Drive a «Lector» ahí.")
         lim = bool(info.get("limitada"))
-        if a["restringida"] and not lim:
-            found.append(f"El área {a['slug']}/ está declarada restringida en guia.md, pero en Drive no tiene acceso limitado: la lee todo el equipo." + web(a["leen_sin_cuenta"]))
-        elif lim and not a["restringida"]:
-            found.append(f"El área {a['slug']}/ tiene acceso limitado en Drive, pero guia.md no la declara restringida: " + ("pon «Restringida» en su columna «Acceso»" if a.get("acceso") else "escribe «Restringida: …» en su columna «Quién la lee»") + ", o quita el acceso limitado.")
+        if a["restricted"] and not lim:
+            found.append(f"El área {a['slug']}/ está declarada restringida en guia.md, pero en Drive no tiene acceso limitado: la lee todo el equipo." + web(a["read_by_unresolved"]))
+        elif lim and not a["restricted"]:
+            found.append(f"El área {a['slug']}/ tiene acceso limitado en Drive, pero guia.md no la declara restringida: " + ("pon «Restringida» en su columna «Acceso»" if a.get("access_column") else "escribe «Restringida: …» en su columna «Quién la lee»") + ", o quita el acceso limitado.")
         elif lim:
             for e in sorted(admins):
                 if ar and e not in ar and rr.get(e) not in ("organizer", "owner"):   # the drive's administrator or the owner inherits the access
@@ -471,35 +471,35 @@ def compare(root, drive):
                         notes.append(f"{e} administra la carpeta y no aparece entre quienes leen el área restringida {a['slug']}/; puede entrar por un grupo ({', '.join(sorted(ag))}). Compruébalo: quien administra lo lee todo.")
                     else:
                         found.append(f"{e} administra la carpeta y no lee el área restringida {a['slug']}/: quien administra lo lee todo. Dale acceso desde la web.")
-            outside = sorted(e for e in ar if e not in a["duenos"] | a["colaboran"] | a["leen"] and not admin(e, ar[e]))
+            outside = sorted(e for e in ar if e not in a["owners"] | a["collaborators"] | a["read_by"] and not admin(e, ar[e]))
             if outside:
-                notes.append(f"El área restringida {a['slug']}/ la leen además {', '.join(outside)}; guia.md dice «{a['lectores']}». Compruébalo.")
+                notes.append(f"El área restringida {a['slug']}/ la leen además {', '.join(outside)}; guia.md dice «{a['readers']}». Compruébalo.")
     # 3. projects: whoever collaborates in one writes in its folder; those declared restricted, with limited access
     for p in projects:
         found.current_owner = p["area"]   # a project's owner is its area's (writing.md, «Quién participa»)
         info = (drive.get("proyectos") or {}).get(p["id"])
-        if (p["colaboran"] or p["restringido"]) and info is None and p["id"] in (drive.get("proyectos") or {}):
+        if (p["collaborators"] or p["restricted"]) and info is None and p["id"] in (drive.get("proyectos") or {}):
             notes.append(f"El proyecto {p['id']}/ no se encontró en Drive con esta cuenta.")
-        ar_ = next((a for a in areas if a["slug"] == p["area"]), {"duenos": set(), "colaboran": set()})
+        ar_ = next((a for a in areas if a["slug"] == p["area"]), {"owners": set(), "collaborators": set()})
         if info:
             pr, pg, pa = roles(info.get("permisos"))
             alias(pr)
             open_in(f"El proyecto {p['id']}/", pa, pg, found, notes)
-            for e in sorted(p["colaboran"]):
+            for e in sorted(p["collaborators"]):
                 role = pr.get(e)
                 if role not in WRITES_WELL:
                     found.append(f"{e} colabora en {p['id']} pero no puede escribir en su carpeta" + (f" (tiene el rol de Drive «{NAME.get(role, role)}»)" if role else no_access("ella")) + f": dale {GOOD} en la carpeta {p['id']}.")
-            if p["restringido"] and not info.get("limitada"):
-                found.append(f"El proyecto {p['id']}/ está declarado restringido en su area.md, pero en Drive no tiene acceso limitado." + web(p["dueno_sin"]))
-        if p["tiene_restringido"] or p["id"] in (drive.get("restringidos") or {}):
+            if p["restricted"] and not info.get("limitada"):
+                found.append(f"El proyecto {p['id']}/ está declarado restringido en su area.md, pero en Drive no tiene acceso limitado." + web(p["owner_unresolved"]))
+        if p["has_restricted_folder"] or p["id"] in (drive.get("restringidos") or {}):
             ri = (drive.get("restringidos") or {}).get(p["id"])
             if ri is not None and not ri.get("limitada"):
-                found.append(f"La carpeta restringido/ de {p['id']} no tiene acceso limitado en Drive: la lee todo el equipo." + web(p["dueno_sin"]))
+                found.append(f"La carpeta restringido/ de {p['id']} no tiene acceso limitado en Drive: la lee todo el equipo." + web(p["owner_unresolved"]))
     for n, matters in not_looked_at:
         if matters:
             notes.append(f"No se pudo mirar {n}: sus «Colabora:» y si está restringido quedan sin revisar.")
     # whose each change is, in plain words (P57): the root is whoever administers'; an area and its projects, its owner's
-    owner_of = {a["slug"]: a["dueno"] for a in areas}
+    owner_of = {a["slug"]: a["owner_name"] for a in areas}
     def to_whom(k):
         if not k:
             return f"de quien administra la carpeta ({adm})" if adm else "de quien administra la carpeta"
