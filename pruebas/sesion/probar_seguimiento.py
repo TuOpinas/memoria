@@ -151,8 +151,8 @@ print("Each piece carries its newest pull request, open or merged, which the boa
 ok(j.get("pull_requests") == {"P01": "muestra/portal#1", "P02": "muestra/portal#2", "P03": "muestra/portal#4"},
    f"P01 #1, P02 #2 (open), P03 #4 (its revert, the newest), none for P04 (#9 closed unmerged): {j.get('pull_requests')}")
 c2, o2, e2 = run(r, github(PULLS, merged_by=WHO))
-ok("| Pieza | Estado | Pull request |" in o2 and "| P01 · Lista | entregada | muestra/portal#1 |" in o2
-   and "| P04 · Pago | pendiente | — |" in o2, f"the entry's table has the «Pull request» column, «—» without one: {o2[:400]}")
+ok("| Pieza | Estado | Pull request |" in o2 and "| P01 | entregada | muestra/portal#1 |" in o2
+   and "| P04 | pendiente | — |" in o2, f"the entry's table has the «Pull request» column, «—» without one: {o2[:400]}")
 
 print("A revert merged and a new pull request open: back to en curso")
 c, o, e = run(r, github(PULLS + [pr(10, "P03 · Pedido, otra vez", state="open")], merged_by=WHO), "--json")

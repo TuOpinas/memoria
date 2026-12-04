@@ -288,6 +288,22 @@ def states(plan_ids, repos):
     return out
 
 
+def pull_requests(plan_ids, repos):
+    """{piece: "organización/repositorio#n"}: the newest open or merged pull request that names each piece, which the
+    board's chip links (fixes of Juanjo's reading of F13). One closed without merging is left out."""
+    best = {}
+    for d in repos:
+        for p in d["pulls"]:
+            if not (p.get("state") == "open" or p.get("merged_at")):
+                continue
+            ids, _ = pieces_in(p.get("title"))
+            k = (p.get("created_at") or "", p["number"])
+            for pid in (norm(i, plan_ids) for i in ids):
+                if pid in plan_ids and (pid not in best or k > best[pid][0]):
+                    best[pid] = (k, f"{d['repo']}#{p['number']}")
+    return {pid: best[pid][1] for pid in plan_ids if pid in best}
+
+
 def is_bot(p):
     u = p.get("user") or {}
     return (isinstance(u, dict) and u.get("type") == "Bot") or login(u).endswith("[bot]")
@@ -327,11 +343,12 @@ def outside_plan(repos, since, plan_ids):
 
 
 # ---------- the entry ----------
-def entry(date, asked_by, since, plan, st, published, outside, unread, accepts_known):
+def entry(date, asked_by, since, plan, st, published, outside, unread, accepts_known, prs=None):
     titles = {p["id"]: p.get("titulo") or "" for p in plan["piezas"]}
+    prs = prs or {}
     L = [f"## {date}", f"Pidió: {asked_by or 'sin decir'} · desde: {since or 'el principio'}", "",
-         "| Pieza | Estado |", "|---|---|"]
-    L += [f"| {pid}{' · ' + titles[pid] if titles.get(pid) else ''} | {s} |" for pid, s in st.items()]
+         "| Pieza | Estado | Pull request |", "|---|---|---|"]
+    L += [f"| {pid}{' · ' + titles[pid] if titles.get(pid) else ''} | {s} | {prs.get(pid) or '—'} |" for pid, s in st.items()]
     L += ["", "**Publicado por quien no acepta:**"]
     L += [f"- {x}" for x in published] or ["- nada" if accepts_known else
                                           "- sin comparar: «Acepta» no tiene usuario de GitHub (@usuario)"]
@@ -367,8 +384,9 @@ def run(raiz, proyecto, asked_by="", limit=10):
     published = published_by_others(repos, since, accepts) if accepts else []
     outside = outside_plan(repos, since, plan_ids)
     date = hoy(raiz)
-    text = entry(date, asked_by, since, plan, st, published, outside, unread, bool(accepts))
-    return {"fecha": date, "desde": since, "piezas": st, "publicado": published, "fuera_del_plan": outside,
+    prs = pull_requests(plan_ids, repos)
+    text = entry(date, asked_by, since, plan, st, published, outside, unread, bool(accepts), prs)
+    return {"fecha": date, "desde": since, "piezas": st, "pull_requests": prs, "publicado": published, "fuera_del_plan": outside,
             "sin_leer": unread, "completa": not unread, "guardada": False, "ruta": path, "texto": text}
 
 
