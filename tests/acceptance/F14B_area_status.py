@@ -156,6 +156,14 @@ def scenarios(inf):
                 problems.append(f"an area without Estatus does not say «Sin estatus todavía.»: «{P59.text_of(s)[:120]}»")
             if re.search(r"<dl\b", s):
                 problems.append("an area without Estatus still shows a <dl>")
+    # Added (review of F14B, 2026-12-04): the generator also fills «prioridades» from the Estatus's «Siguiente»; the page
+    # shows them once, in «Siguiente», and not again under «Prioridades»
+    D3 = P59.sample()
+    D3["areas"][0]["en_corto"] = AREA_STATUS
+    D3["areas"][0]["prioridades"] = list(NEXT)
+    h = P59.html_of("paginaArea", [D3, "ventas"], problems)
+    if h is not None and re.search(r">\s*Prioridades\s*<", h):
+        problems.append("with «Siguiente» in the Estatus, the area still shows its priorities again under «Prioridades»")
     inf.escenario("The area's status renders like the project's (esencial)", problems)
 
 
