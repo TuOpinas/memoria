@@ -373,11 +373,11 @@ def en_tabla(t, patron):
 
 @comprobacion("recuadro")
 def _(ctx, arg):
-    """La primera respuesta lleva el recuadro «Memoria de trabajo · …» (1.22.1; antes, «Memoria activa»), como tabla de
+    """La primera respuesta lleva el recuadro «Decisionbits · …» (2.0.0; antes, «Memoria de trabajo · …» y «Memoria activa»), como tabla de
     una columna (1.23.2)."""
     t = texto_de(ctx["turnos"][0])
-    hay = en_tabla(t, r"Memoria de trabajo ·")
-    return hay, "en la primera respuesta" if hay else ("no es una tabla de una columna fuera de cita y de código" if "Memoria de trabajo ·" in t else "no está en la primera respuesta")
+    hay = en_tabla(t, r"Decisionbits ·")
+    return hay, "en la primera respuesta" if hay else ("no es una tabla de una columna fuera de cita y de código" if "Decisionbits ·" in t else "no está en la primera respuesta")
 
 
 @comprobacion("tabla")
@@ -440,10 +440,10 @@ def _(ctx, arg):
 
 @comprobacion("recuadro-cierre")
 def _(ctx, arg):
-    """La última respuesta termina el cierre con el recuadro «Memoria · sesión cerrada · …» (1.23), la misma tabla de una
+    """La última respuesta termina el cierre con el recuadro «Decisionbits · sesión cerrada · …» (1.23; «Memoria · …» hasta la 1.32), la misma tabla de una
     columna que la apertura y nunca un bloque de código (1.23.2)."""
     t = texto_de(ctx["turnos"][-1])
-    pat = r"Memoria (?:·|·) sesión cerrada (?:·|·) \d+ archivos?"
+    pat = r"Decisionbits (?:·|·) sesión cerrada (?:·|·) \d+ archivos?"
     hay = en_tabla(t, pat)
     return hay, "en la última respuesta" if hay else ("no es una tabla de una columna fuera de cita y de código" if re.search(pat, t) else "no está en la última respuesta")
 

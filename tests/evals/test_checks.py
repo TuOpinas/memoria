@@ -15,18 +15,18 @@ def ok(c, t):
     global fallos
     print(("  bien  " if c else "  FALLA ") + t); fallos += 0 if c else 1
 
-C = r"Memoria (?:·|·) sesión cerrada (?:·|·) \d+ archivos?"
-A = r"Memoria de trabajo ·"
+C = r"Decisionbits (?:·|·) sesión cerrada (?:·|·) \d+ archivos?"
+A = r"Decisionbits ·"
 print("El recuadro")
-ok(en_tabla("Hecho.\n\n| Memoria · sesión cerrada · 5 archivos |\n|---|\n| a |", C), "tabla de una columna")
-ok(en_tabla("| **Memoria de trabajo · Acme · v1.23.2** |\n| --- |\n", A), "cabecera en negrita y separador con espacios")
-ok(en_tabla("| Memoria de trabajo · Acme · v1.23.2 |\r\n|:---|\r\n", A), "CRLF y separador alineado")
-ok(not en_tabla("```\nMemoria · sesión cerrada · 5 archivos\n──\n```", C), "en bloque de código no vale")
-ok(not en_tabla("```\n| Memoria · sesión cerrada · 5 archivos |\n|---|\n```", C), "tabla dentro de un bloque de código no vale")
-ok(not en_tabla("~~~\n| Memoria · sesión cerrada · 5 archivos |\n|---|\n~~~", C), "ni dentro de ~~~")
-ok(not en_tabla("> | Memoria · sesión cerrada · 5 archivos |\n> |---|\n", C), "en cita no vale")
-ok(not en_tabla("| Memoria · sesión cerrada · 5 archivos |\n\n|---|\n", C), "una línea en blanco antes del separador no es tabla")
-ok(en_tabla("Usa `` ``` `` para código.\n\n| Memoria · sesión cerrada · 2 archivos |\n|---|\n", C), "``` en prosa no se come el resto")
+ok(en_tabla("Hecho.\n\n| Decisionbits · sesión cerrada · 5 archivos |\n|---|\n| a |", C), "tabla de una columna")
+ok(en_tabla("| **Decisionbits · Acme · v1.23.2** |\n| --- |\n", A), "cabecera en negrita y separador con espacios")
+ok(en_tabla("| Decisionbits · Acme · v1.23.2 |\r\n|:---|\r\n", A), "CRLF y separador alineado")
+ok(not en_tabla("```\nDecisionbits · sesión cerrada · 5 archivos\n──\n```", C), "en bloque de código no vale")
+ok(not en_tabla("```\n| Decisionbits · sesión cerrada · 5 archivos |\n|---|\n```", C), "tabla dentro de un bloque de código no vale")
+ok(not en_tabla("~~~\n| Decisionbits · sesión cerrada · 5 archivos |\n|---|\n~~~", C), "ni dentro de ~~~")
+ok(not en_tabla("> | Decisionbits · sesión cerrada · 5 archivos |\n> |---|\n", C), "en cita no vale")
+ok(not en_tabla("| Decisionbits · sesión cerrada · 5 archivos |\n\n|---|\n", C), "una línea en blanco antes del separador no es tabla")
+ok(en_tabla("Usa `` ``` `` para código.\n\n| Decisionbits · sesión cerrada · 2 archivos |\n|---|\n", C), "``` en prosa no se come el resto")
 
 print("Lo que se enseña antes de escribir")
 H = "2026-10-27"

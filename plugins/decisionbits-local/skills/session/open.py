@@ -843,7 +843,7 @@ def respuesta(sueltos, completa=False, sin_proyecto=False, repetido=None):
     if completa:
         cab += "; si en esta conversación ya salió, no se repite: solo sus filas nuevas, como filas de «Memoria · avisos», y una pregunta ya hecha no se repite"
     print(cab + ":")
-    print(f"| Memoria de trabajo · {celda(ORGANIZACION or 'sin nombre')} · v{version} |")
+    print(f"| Decisionbits · {celda(ORGANIZACION or 'sin nombre')} · v{version} |")
     print("|---|")
     for f_ in filas:
         print(f"| {celda(f_)} |")

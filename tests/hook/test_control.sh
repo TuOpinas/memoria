@@ -47,6 +47,8 @@ corre "$tmp/casa-codigo" "$(conv d3 "$pregunta" "$miro" "$vistas" "$listada" "$r
 corre "$tmp/casa-memoria" "$(conv e "$pregunta" "$apertura_txt" "$respuesta")"; calla; ok $? "con una apertura ya hecha no dice nada"
 corre "$tmp/casa-memoria" "$(conv e2 "$pregunta" "$apertura_lista" "$respuesta")"; calla; ok $? "también con el resultado en forma de lista"
 corre "$tmp/casa-memoria" "$(conv e3 "$pregunta" "$respuesta")" false "Memoria activa · TuOpinas · método 1.18.2"; calla; ok $? "la respuesta que termina ya abrió, aunque el registro vaya con retraso"
+corre "$tmp/casa-memoria" "$(conv e6 "$pregunta" "$respuesta")" false "Decisionbits · TuOpinas · v2.0.0"; calla; ok $? "la cabecera de la 2.0.0, «Decisionbits»"
+corre "$tmp/casa-memoria" "$(conv e7 "$pregunta" "$respuesta")" false 'Decisionbits \u00b7 TuOpinas \u00b7 v2.0.0'; calla; ok $? "y con el «·» escapado"
 corre "$tmp/casa-memoria" "$(conv e4 "$pregunta" "$respuesta")" false "Memoria de trabajo · TuOpinas · v1.22.1"; calla; ok $? "también con la cabecera de la 1.22.1, «Memoria de trabajo»"
 corre "$tmp/casa-memoria" "$(conv e5 "$pregunta" "$respuesta")" false 'Memoria de trabajo \u00b7 TuOpinas \u00b7 v1.22.1'; calla; ok $? "y con el «·» escapado como lo escribe json.dumps"
 f="$(conv f "$pregunta" "$respuesta")"; corre "$tmp/casa-memoria" "$f"; corre "$tmp/casa-memoria" "$f"; calla; ok $? "recuerda una sola vez por conversación"

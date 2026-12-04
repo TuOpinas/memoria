@@ -69,7 +69,7 @@ What `close.py` wrote is only in the copy until it goes back; its `respuesta` pu
 
 ### What I answer at the end
 
-What the close wrote goes in a box like the opening's, headed «Memoria · sesión cerrada · <n> archivos» (the `escritos` of `close.py`, which include the archive if there was rotation, plus the copy in conflict if one was merged), one row per file with its `computer://` link and in a few words what changed. No row for the board: its mark is internal.
+What the close wrote goes in a box like the opening's, headed «Decisionbits · sesión cerrada · <n> archivos» (the `escritos` of `close.py`, which include the archive if there was rotation, plus the copy in conflict if one was merged), one row per file with its `computer://` link and in a few words what changed. No row for the board: its mark is internal.
 
 **The board's mark.** The first steps of `respuesta` carry it ready: if the account has a board (the one looked for at the opening; if not, `list_artifacts` now), the close is noted in its base before answering, without asking or saying anything, with `db_write` of the `claude-artifacts` connector: a `set` in the collection `cierres` with the document `respuesta` gives (`<area>--<proyecto>--<AAAAMMDDHHMM>`, new each close, so no `ifVersion`) and the fields `proyecto`, `nombre`, `hora` (the one `close.py` returned, never calculated by hand) and `cuenta`. With two boards of the root (from before 1.18), in both. The board's task is launched from the conversation only if the person asks («cierra y pon al día el tablero»): with `list_triggers` the task whose prompt carries the board's URL, and `fire_trigger` if its approval is automatic and its folder is the connected root; without a task, the board is brought up to date here, as «Sincronizar» of the `board` skill says. The mark is internal, so nothing is said about it, whether it was written or failed: the session is closed anyway, and the board catches up with its button or with «sincroniza el tablero».
 
@@ -147,7 +147,7 @@ Paso nuevo: validar el criterio con Luis Romero (Finanzas) el 5 de septiembre.
 
 **Respuesta al cerrar:**
 
-| Memoria · sesión cerrada · 4 archivos |
+| Decisionbits · sesión cerrada · 4 archivos |
 |---|
 | [compras/automatizacion-ordenes/decisiones.md](computer:///…/compras/automatizacion-ordenes/decisiones.md) · el corte en 5.000 MXN |
 | [compras/automatizacion-ordenes/sesiones.md](computer:///…/compras/automatizacion-ordenes/sesiones.md) · la sesión de hoy |

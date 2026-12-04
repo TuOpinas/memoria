@@ -49,7 +49,7 @@ What the minimal opening did not load goes in one ToolSearch at the start: `devi
 
 The opening is a few calls in a row, with no messages between them, and the answer comes whole at the end. With SendUserMessage, everything before a questions tool goes with it.
 
-**The box.** The first time in the conversation, the answer starts with the box the RESPUESTA section of `open.py` brings, as it is: a one-column Markdown table headed «Memoria de trabajo · <organización> · v<versión>» and only the rows that ask for something. If it already came out, it is not repeated, nor a question already asked. Every table of the memory follows the same rule: never a code block or a drawn box, and its cells without line breaks or «|» (changed to «·»).
+**The box.** The first time in the conversation, the answer starts with the box the RESPUESTA section of `open.py` brings, as it is: a one-column Markdown table headed «Decisionbits · <organización> · v<versión>» and only the rows that ask for something. If it already came out, it is not repeated, nor a question already asked. Every table of the memory follows the same rule: never a code block or a drawn box, and its cells without line breaks or «|» (changed to «·»).
 
 Then these blocks, in this order and without long headings.
 
@@ -81,7 +81,7 @@ Claude's answer goes here as it is written.
 
 **Usuario:** retomamos automatización de órdenes
 
-| Memoria de trabajo · Acme · v1.24.8 |
+| Decisionbits · Acme · v1.24.8 |
 |---|
 
 El proyecto busca quitar aprobaciones manuales en compras de bajo monto. La última sesión, el 14 de agosto, terminaste las entrevistas con Ana y con Finanzas y quedó pendiente decidir el criterio de corte.
