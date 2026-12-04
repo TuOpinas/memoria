@@ -30,7 +30,9 @@ window.__D = __DATA__;
   // since 1.24.4, datos/proyectos/<area>.json, and tablero.json without the projects; with window.__ONE_BOARD, as before
   const areaOf = id => id.split("--")[0];
   if(m[2] !== undefined){
-   if(m[1] === "detalle" && !window.__ONE_DETAIL) body = Object.fromEntries(Object.entries(D.detalle||{}).filter(([id]) => areaOf(id) === m[2]));
+   // F14B: the HTML pages of the folder, one file each by its fingerprint
+   if(m[1] === "paginas") body = (D.paginas || {})[m[2]];
+   else if(m[1] === "detalle" && !window.__ONE_DETAIL) body = Object.fromEntries(Object.entries(D.detalle||{}).filter(([id]) => areaOf(id) === m[2]));
    else if(m[1] === "proyectos" && !window.__ONE_BOARD) body = Object.fromEntries(Object.entries(D.proyectos||{}).filter(([id]) => areaOf(id) === m[2]));
    else return new Response("", {status: 404});
   } else if(m[1] === "detalle" && !window.__ONE_DETAIL) return new Response("", {status: 404});

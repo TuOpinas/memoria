@@ -14,17 +14,17 @@
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2")}
 :root{
-  --paper:#F4F5F3; --card:#FFFFFF; --ink:#17201C; --soft:#5D6964; --line:#DFE3DF;
+  --paper:#F4F5F3; --card:#FFFFFF; --ink:#17201C; --ink-soft:#3D4743; --soft:#5D6964; --line:#DFE3DF;
   --accent:#0F6B4F; --accent-soft:#E3F1EA; --amber:#D29922; --warn:#8A5A00; --warn-soft:#FBF0D6; --late:#B3261E; --late-soft:#FBE6E3;
   --display:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --code:#EEF0F1;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
-  --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --soft:#9AA8A1; --line:#2C3833;
+  --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --ink-soft:#C9D2CD; --soft:#9AA8A1; --line:#2C3833;
   --accent:#5FC49F; --accent-soft:#1D3A2F; --amber:#D29922; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
   --code:#1F2425}}
 :root[data-theme="dark"]{color-scheme:dark;
-  --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --soft:#9AA8A1; --line:#2C3833;
+  --paper:#141A17; --card:#1C2420; --ink:#E8EDE9; --ink-soft:#C9D2CD; --soft:#9AA8A1; --line:#2C3833;
   --accent:#5FC49F; --accent-soft:#1D3A2F; --amber:#D29922; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
   --code:#1F2425}
 *{box-sizing:border-box}
@@ -41,11 +41,12 @@ code{font:13px var(--mono);background:var(--code);padding:1px 4px;border-radius:
 .idx input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit}
 .idx ul{list-style:none;margin:10px 0 0;padding:0}
 /* F14B (punto 3): el lateral, más compacto; los títulos de área, más pequeños y con aire encima */
-.idx .nv{display:flex;gap:6px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:4px 8px;border-radius:4px;text-decoration:none;color:inherit;font-size:14px;line-height:1.35}
+.idx .nv{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink-soft);font-size:13.5px;line-height:1.25}
+.idx .nv.top{color:var(--ink);font-weight:600}
 .idx .nv:hover{background:var(--paper)}
 .idx .nv[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.idx .ar{font-weight:600;font-size:13px;margin-top:12px}
-.idx .pr{padding-left:20px;font-size:14px}
+.idx .ar{font:700 15px/1.2 var(--display);color:var(--ink);margin-top:12px;padding-top:10px;border-top:1px solid var(--line);border-radius:0}
+.idx .pr{padding-left:14px}
 .idx .cerr{color:var(--soft)}
 .idx .sep{border-top:1px solid var(--line);margin:12px 0 4px}
 .idx .lnk{border:0;background:none;color:var(--accent);padding:6px 8px;font-size:13px}
@@ -85,17 +86,17 @@ footer{padding:0 32px 48px;max-width:calc(75ch + 104px);font-size:12px;color:var
 .crumb button{border:0;background:none;padding:0;color:var(--accent)}
 h2{font:700 34px/1.1 var(--display);margin:0 0 6px;text-wrap:balance}
 /* la letra de títulos, solo para el nombre del tablero y el de la página; lo demás, la sans; la mono, solo para código e identificadores */
-h3{font:600 18px/1.3 var(--body);margin:0}
+h3{font:700 20px/1.25 var(--display);margin:0;color:var(--ink)}
 .meta{color:var(--soft);font-size:13px;margin-bottom:18px}
 .meta b{color:var(--ink);font-weight:600}
-section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:16px}
+section{color:var(--ink-soft);font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:16px}
 .sh{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
 .sh small{font:12.5px var(--body);color:var(--soft)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .card-a{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card);text-align:left;display:flex;flex-direction:column;gap:6px}
 .card-a:hover{border-color:var(--accent)}
-.card-a b{font:600 16px var(--body)}
-.card-a span{font-size:14px}
+.card-a b{font:700 17px/1.25 var(--display);color:var(--ink)}
+.card-a span{font-size:14px;color:var(--ink-soft)}
 .card-a em{font:12.5px var(--body);color:var(--soft);font-style:normal;margin-top:auto}
 .row{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
 .row.dos{grid-template-columns:minmax(0,1fr) auto}
@@ -134,14 +135,14 @@ section{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 .fecha-f{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .fecha-f input{padding:3px 6px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
 dl.est{margin:10px 0 0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 14px}
-dl.est dt{font-weight:600;font-size:13px;padding-top:2px} dl.est dd{margin:0}
-.lead{font-size:17px;font-weight:600;line-height:1.45;margin:0}
+dl.est dt{font-weight:600;font-size:13px;padding-top:2px;color:var(--ink)} dl.est dd{margin:0}
+.lead{font-size:17px;font-weight:600;line-height:1.45;margin:0;color:var(--ink)}
 .pq{margin:4px 0 0;font-size:14px}
 details.mas{font-size:14px} details.mas>summary{cursor:pointer;color:var(--accent);list-style:none;margin-top:2px}
 details.mas>summary::-webkit-details-marker{display:none} details.mas[open]>summary{margin-bottom:2px} details.mas p{margin:0}
 ul.plain{margin:6px 0 0;padding-left:18px} ul.plain li{margin:4px 0}
 .doc{padding:8px 0;border-top:1px solid var(--line)} .doc:first-of-type{border-top:0}
-.doc b{font-weight:600} .doc span{display:block;font-size:14px;color:var(--soft)}
+.doc b{font-weight:600;color:var(--ink)} .doc span{display:block;font-size:14px;color:var(--soft)}
 .vacio{color:var(--soft);font-size:14px;margin:0}
 .restr{color:var(--soft)}
 .flash{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:6px;font-size:13px;max-width:min(560px,90vw);z-index:9}
@@ -161,6 +162,10 @@ h1 .dev-m svg{width:15px;height:15px}
 .pz-hecha{background:var(--accent-soft)!important;border-color:var(--accent)!important}
 .pz-curso{background:var(--warn-soft)!important;border-color:var(--warn)!important}
 .ley{margin-top:8px;display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap} .ley em{font-style:normal;white-space:nowrap;display:inline-flex;gap:5px;align-items:center}
+/* F14B: las dos pestañas de un proyecto de desarrollo */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 18px}
+.tabs button{border:0;background:none;padding:8px 12px;font:600 15px var(--body);color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)} .tabs button:hover{color:var(--ink)}
 /* F14B: el Estatus del área, como el del proyecto */
 ol.prios{margin:0;padding-left:20px} ol.prios li{margin:2px 0}
 ul.est-proy{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:6px}
@@ -191,7 +196,7 @@ body.con-modal{overflow:hidden}
 .modal-b{padding:16px 18px 20px;overflow:auto;flex:1}
 .modal-c.alto .modal-b{padding:0}
 .dib-f{border:0;width:100%;height:100%;display:block;background:#fff}
-.md h3,.md h4,.md h5{font-family:var(--body);font-weight:600;margin:18px 0 6px} .md h3:first-child{margin-top:0} .md p{margin:6px 0} .md pre{background:var(--code);padding:8px;border-radius:4px;overflow:auto}
+.md h3,.md h4,.md h5{font-family:var(--display);font-weight:700;margin:18px 0 6px} .md h3:first-child{margin-top:0} .md p{margin:6px 0} .md pre{background:var(--code);padding:8px;border-radius:4px;overflow:auto}
 @media (max-width:760px){.modal{padding:0} .modal-c,.modal-c.ancho{width:100%;max-height:100vh;border-radius:0} .modal-c.alto{height:100vh}}
 </style>
 
@@ -216,7 +221,7 @@ const TX = {
   cerrar: "Cerrar", sinDibujo: "No se pudo traer este dibujo: sincroniza el tablero.", suelta: z => `${z} no tiene fase en el plan: no sale en ninguna`,
   pulsa: "pulsa una fase o una pieza para ver su tarjeta", decisionPendiente: "decisión pendiente",
   decisionesPendientes: "Decisiones pendientes", ninguna: "ninguna", piezasHechas: (h, t) => `${h} de ${t} piezas hechas`,
-  haceFalta: "Hace falta sincronizar", alDia: "Al día", sinNada: "nada"
+  haceFalta: "Hace falta sincronizar", carpeta: "Mantenimiento y uso", tabProyecto: "Proyecto", tabDesarrollo: "Desarrollo", alDia: "Al día", sinNada: "nada"
 };
 const plural = (n, uno, varios) => n === 1 ? uno : varios;
 // 2.0.0 (P59, decisionbits-product/plugin#2026-12-01-6): inicio, área y proyecto, una página cada uno, sin pestañas; desde
@@ -352,8 +357,9 @@ const frasePaso = p => `abre sesión en ${p.area}/${p.slug || String(p.id).split
 function destino(hash, D){
   const h = String(hash || "").replace(/^#/, "");
   if(h === "carpeta") return veCarpeta(D) ? {nivel: "carpeta", id: null} : {nivel: "inicio", id: null};
-  let m = h.match(/^p-(.+?)(?:-t-.*)?$/);
-  if(m && proyDe(D, m[1])) return {nivel: "proyecto", id: m[1]};
+  let m = h.match(/^p-(.+?)(?:-t-(.*))?$/);
+  // un proyecto de desarrollo tiene dos pestañas (F14B, decisionbits-product/plugin#2026-12-04-2): «-t-desarrollo» abre la segunda
+  if(m && proyDe(D, m[1])) return {nivel: "proyecto", id: m[1], ...(m[2] === "desarrollo" && proyDe(D, m[1]).desarrollo ? {tab: "desarrollo"} : {})};
   m = h.match(/^a-(.+?)(?:-t-.*)?$/);
   if(m && areaDe(D, m[1])) return {nivel: "area", id: m[1]};
   return {nivel: "inicio", id: null};
@@ -490,6 +496,12 @@ function paginaProyecto(D, id, ver){
   let h = `<div class="crumb"><button type="button" data-go="">${esc((D.meta || {}).organizacion || "Inicio")}</button> / <button type="button" data-go="a-${esc(a.slug)}">${esc(a.nombre)}</button> / ${esc(p.nombre)}</div><h2>${esc(p.nombre)}</h2>`;
   if(!legible(p)) return h + `<section>${restringida(p, false)}</section>`;
   h += `<div class="meta">${inline(p.objetivo || "")}${p.dueno ? `<br>Responsable <b>${esc(p.dueno)}</b>` : ""}${p.ultima_sesion ? ` · última sesión <b>${fmtD(p.ultima_sesion)}</b>` : ""}${p.cerrado ? ` · <b>cerrado</b>` : ""}</div>`;
+  // un proyecto de desarrollo, en dos pestañas: «Proyecto» (su seguimiento) y «Desarrollo» (lo que es, su alcance y su plan)
+  if(p.desarrollo){
+    const dev = ver.tab === "desarrollo", pid = esc(p.id);
+    h += `<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="${!dev}" data-go="p-${pid}">${TX.tabProyecto}</button><button type="button" role="tab" aria-selected="${dev}" data-go="p-${pid}-t-desarrollo">${TX.tabDesarrollo}</button></div>`;
+    if(dev) return h + seccionDesarrollo(p, (D.desarrollo || {})[p.id]);
+  }
   const e = estatus(p.en_corto);
   if(!e.tit && !e.puntos.length) e.tit = p.estado_resumen || primeraFrase(p.estado_actual) || "";   // sin «En corto», el primer párrafo de su estado
   h += `<section><div class="sh"><h3>Estatus</h3><small>${fmtD(e.fecha)}</small></div><p class="lead">${e.tit ? inline(e.tit) : "Sin estatus escrito."}</p>${e.puntos.length ? `<dl class="est">${e.puntos.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${inline(v)}</dd>`).join("")}</dl>` : ""}</section>`;
@@ -526,8 +538,6 @@ function paginaProyecto(D, id, ver){
   h += `${nTaller ? `<p class="vacio" style="margin-top:10px">En el taller: ${nTaller} notas de trabajo.</p>` : ""}</section>`;
   const ses = (p.sesiones || []).filter(s => esSesion(s.titulo)).slice().sort((x, y) => String(y.fecha || "").localeCompare(String(x.fecha || ""))).slice(0, 3);
   h += `<section><div class="sh"><h3>Últimas sesiones</h3></div>${ses.map(s => `<div class="doc"><b>${fmtD(s.fecha)}${s.quien ? " · " + esc(s.quien) : ""}</b><span>${[s.titulo && !/^\d{4}-\d{2}-\d{2}$/.test(s.titulo) ? esc(s.titulo) : "", inline(s.avances || s.trabajamos || "")].filter(Boolean).join(" · ")}</span></div>`).join("") || `<p class="vacio">Sin sesiones.</p>`}</section>`;
-  // 2.0.0 (P61): un proyecto de desarrollo sigue con lo que es, sus prototipos y sus fases, sin pestaña ni dibujos
-  if(p.desarrollo) h += seccionDesarrollo(p, (D.desarrollo || {})[p.id]);
   return h;
 }
 
@@ -578,11 +588,12 @@ function seccionDesarrollo(p, dv){
   const pr = dv.prototipos || [];
   h += `<section><div class="sh"><h3>${TX.prototipos}</h3><small>${pr.length || ""}</small></div>`;
   h += pr.length ? pr.map(x => x.url ? `<div class="doc"><a data-proto="${esc(x.nombre)}" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.nombre)}</b> ↗</a></div>`
+    : x.pagina ? `<div class="doc"><button type="button" class="pl" data-proto="${esc(x.nombre)}" data-dibujo="${esc(x.nombre)}" aria-haspopup="dialog"><b>${esc(x.nombre)}</b> · ${TX.abrir}</button></div>`
     : `<div class="doc" data-proto="${esc(x.nombre)}"><b>${esc(x.nombre)}</b><span>en la carpeta: <code>${esc(x.ruta || "")}</code></span></div>`).join("") : `<p class="vacio">${TX.sinPrototipos}</p>`;
   h += `</section>`;
   // «Dibujos del diseño técnico»: el modelo de datos y la arquitectura, si sus páginas existen; se abren aquí
   const dib = dv.dibujos || [];
-  if(dib.length) h += `<section><div class="sh"><h3>${TX.dibujos}</h3></div><div class="dibs">${dib.map(x => x.html
+  if(dib.length) h += `<section><div class="sh"><h3>${TX.dibujos}</h3></div><div class="dibs">${dib.map(x => x.html || x.pagina
     ? `<button type="button" class="dib" data-dibujo="${esc(x.nombre)}" aria-haspopup="dialog"><b>${esc(x.nombre)}</b><span>${TX.abrir}</span></button>`
     : `<div class="doc"><b>${esc(x.nombre)}</b><span>en la carpeta: <code>${esc(x.ruta || "")}</code></span></div>`).join("")}</div></section>`;
   // «Plan»: cada fase y cada pieza abren su tarjeta; lo hecho, plegado; las piezas sin fase, dichas para una persona
@@ -637,10 +648,12 @@ function modalDiseno(dv){
   return marcoModal(`Diseño${fd.actualizado ? " del " + fmtD(fd.actualizado) : ""}`, `<div class="md">${mdHtml((dv || {}).diseno_texto)}</div>`, "", "ancho");
 }
 // un dibujo, en un iframe con srcdoc y sandbox: no se trae nada de fuera; «Abrir en página nueva» lo abre aparte
-function modalDibujo(dv, nombre){
-  const x = ((dv || {}).dibujos || []).find(y => y.nombre === nombre);
-  if(!x || !x.html) return marcoModal(esc(nombre), `<p class="vacio">${TX.sinDibujo}</p>`);
-  return marcoModal(esc(x.nombre), `<iframe class="dib-f" sandbox="allow-scripts" title="${esc(x.nombre)}" srcdoc="${esc(x.html)}"></iframe>`,
+// un dibujo o un prototipo que es un archivo HTML: su página llega aparte (datos/paginas/<huella>.json) y se pasa en html
+const paginaDe = (dv, nombre) => [...((dv || {}).dibujos || []), ...((dv || {}).prototipos || [])].find(y => y.nombre === nombre) || null;
+function modalDibujo(dv, nombre, html){
+  const x = paginaDe(dv, nombre), src = html || (x && x.html);
+  if(!x || !src) return marcoModal(esc(nombre), `<p class="vacio">${TX.sinDibujo}</p>`);
+  return marcoModal(esc(x.nombre), `<iframe class="dib-f" sandbox="allow-scripts" title="${esc(x.nombre)}" srcdoc="${esc(src)}"></iframe>`,
     `<button type="button" class="chip" data-abrir-pagina="${esc(x.nombre)}">${TX.abrirPagina}</button>`, "ancho alto");
 }
 // la tarjeta de una fase: para qué es, su versión, horas y piezas, y las decisiones que la bloquean
@@ -696,13 +709,15 @@ function menuArchivado(areas, proyectos, ver){
   return {boton: n ? (ver ? "Ocultar lo archivado" : `Mostrar lo archivado (${n})`) : null, grupos: ver ? vigentes.concat(archivadas) : vigentes};
 }
 // <<< archivado
-// el índice: inicio, cada área con sus proyectos, lo archivado tras su botón y, al pie, la ayuda en decisionbits.com.
-// «Carpeta», solo para quien administra (P60), va entre el separador y la ayuda.
+// el índice: inicio, «Mantenimiento y uso» (la página «Carpeta» de P60, solo para quien administra) y la ayuda en
+// decisionbits.com arriba; cada área con sus proyectos, con una línea fina encima; lo archivado tras su botón, y al pie la
+// marca (F14B, segunda vuelta de Juanjo, 2026-12-04).
 function indice(D, filtro){
   const q = String(filtro || "").trim().toLowerCase(), m = D.meta || {};
   const ps = (D.proyectos || []).map(p => ({...p, cerrado: !!p.cerrado && legible(p)}));
   const {boton, grupos} = menuArchivado(D.areas || [], ps, !!D.verArchivado || !!q);
-  let h = `<li><button type="button" class="nv" data-go="">Inicio</button></li>`;
+  let h = `<li><button type="button" class="nv top" data-go="">Inicio</button></li>`;
+  if(!q) h += `${veCarpeta(D) ? `<li><button type="button" class="nv top" data-go="carpeta">${TX.carpeta}</button></li>` : ""}<li><a class="nv top" href="${AYUDA}" target="_blank" rel="noopener">Cómo funciona ↗</a></li>`;
   let rotulo = false;
   for(const g of grupos){
     const a = areaDe(D, g.slug); if(!a) continue;
@@ -713,8 +728,7 @@ function indice(D, filtro){
     for(const p of lista) h += `<li><button type="button" class="nv pr${p.cerrado ? " cerr" : ""}" data-go="p-${esc(p.id)}"${p.cerrado ? " data-archivado" : ""}>${legible(p) ? puntoEstado(p, D.hoy, D) : ""}<span class="side-nombre">${esc(p.nombre)}</span>${p.desarrollo ? ICONO_CODIGO : ""}</button></li>`;
   }
   if(boton && !q) h += `<li><button type="button" class="lnk" data-arch>${esc(boton)}</button></li>`;
-  h += `<li class="sep"></li>${veCarpeta(D) && !q ? `<li><button type="button" class="nv" data-go="carpeta">Carpeta</button></li>` : ""}<li><a class="nv" href="${AYUDA}" target="_blank" rel="noopener">Cómo funciona ↗</a></li>`;
-    h += `<li class="sep"></li><li class="logo-li"><a class="logo-db" data-logo href="https://decisionbits.com" target="_blank" rel="noopener" aria-label="Decisionbits, en decisionbits.com">${MARCA_DB}</a></li>`;
+    h += `<li class="sep"></li><li class="logo-li"><a class="logo-db" data-logo href="https://decisionbits.com" target="_blank" rel="noopener" aria-label="Decisionbits, en decisionbits.com" data-tip="Abre decisionbits.com en otra pestaña">${MARCA_DB}</a></li>`;
   return `<ul>${h}</ul>`;
 }
 // «Carpeta» (2.0.0, P60, decisionbits-product/plugin#2026-12-01-6): solo la ve quien administra la carpeta, en su propio
@@ -769,7 +783,7 @@ function actividad(D){
 }
 function paginaCarpeta(D){
   const m = D.meta || {}, c = m.carpeta || {}, fuera = m.fuera || [];
-  let h = `<div class="crumb"><button type="button" data-go="">${esc(m.organizacion || "Inicio")}</button> / Carpeta</div><h2>Carpeta</h2><div class="meta">Solo la ve quien administra la carpeta${m.administra ? `: <b>${esc(m.administra)}</b>` : ""}.</div>`;
+  let h = `<div class="crumb"><button type="button" data-go="">${esc(m.organizacion || "Inicio")}</button> / ${TX.carpeta}</div><h2>${TX.carpeta}</h2><div class="meta">Solo la ve quien administra la carpeta${m.administra ? `: <b>${esc(m.administra)}</b>` : ""}.</div>`;
   // 1. personas y acceso, como lo declara guia.md
   h += `<section><div class="sh"><h3>Personas y acceso</h3><small>lo declarado en la guía</small></div><div class="tw"><table><thead><tr><th>Área</th><th>Responde</th><th>Colabora</th><th>La lee</th><th>Acceso</th></tr></thead><tbody>`;
   for(const a of (c.areas || [])){
@@ -936,7 +950,7 @@ function _render(){
   document.querySelectorAll("#idx [data-go]").forEach(b => b.setAttribute("aria-current", b.dataset.go === cur ? "page" : "false"));
   const q = $("#q"); if(q && document.activeElement !== q && FILTRO){ /* conserva lo escrito */ }
   if(!META){ $("#main").innerHTML = SIN_DATOS ? sinDatosTxt() : `<p class="vacio">Cargando…</p>`; $("#foot").innerHTML = ""; return; }
-  $("#main").innerHTML = v.nivel === "carpeta" ? paginaCarpeta(d) : v.nivel === "proyecto" ? paginaProyecto(d, v.id, VER) : v.nivel === "area" ? paginaArea(d, v.id, VER) : paginaInicio(d, VER);
+  $("#main").innerHTML = v.nivel === "carpeta" ? paginaCarpeta(d) : v.nivel === "proyecto" ? paginaProyecto(d, v.id, {...VER, tab: v.tab}) : v.nivel === "area" ? paginaArea(d, v.id, VER) : paginaInicio(d, VER);
   if(FECHA_ABIERTA){ const [pid, i] = FECHA_ABIERTA.split("|"); const r = document.querySelector(`[data-marca="fecha"][data-k="${CSS.escape(FECHA_ABIERTA)}"]`); if(r){ r.closest(".acts").insertAdjacentHTML("afterend", formFecha(FECHA_ABIERTA)); const inp = $("#fecha-in"); if(inp) inp.focus(); } else FECHA_ABIERTA = ""; void pid; void i; }
   if(v.nivel === "proyecto" && byId[v.id] && byId[v.id].desarrollo) traerTextos(v.id);
   $("#foot").innerHTML = esc(`Al día del ${fmtL(META.snapshot)}${META.sincronizado ? ` · puesto al día desde la carpeta el ${new Date(META.sincronizado).toLocaleString("es-MX", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}).replace(/\.$/, "")}` : ""}. La carpeta manda: lo que marcas aquí, una tarea hecha o una fecha nueva, se escribe en ella en la siguiente sincronización.`);
@@ -946,17 +960,30 @@ function _render(){
 let MODAL_VUELTA = null;
 const dvActual = () => { const v = destino(location.hash.slice(1), D()); return v.nivel === "proyecto" ? (devDeTextos()[v.id] || null) : null; };
 function abrirModal(html){
-  const m = $("#modal"); MODAL_VUELTA = document.activeElement; m.innerHTML = html; m.hidden = false; document.body.classList.add("con-modal"); const app = document.querySelector(".app"); if(app) app.inert = true;
+  const m = $("#modal"); if(m.hidden) MODAL_VUELTA = document.activeElement; m.innerHTML = html; m.hidden = false; document.body.classList.add("con-modal"); const app = document.querySelector(".app"); if(app) app.inert = true;
   const x = m.querySelector("[data-cerrar]"); if(x) x.focus();
 }
 function cerrarModal(){
   const m = $("#modal"); if(m.hidden) return; m.hidden = true; m.innerHTML = ""; document.body.classList.remove("con-modal"); const app = document.querySelector(".app"); if(app) app.inert = false;
   if(MODAL_VUELTA && MODAL_VUELTA.isConnected) MODAL_VUELTA.focus(); MODAL_VUELTA = null;
 }
+// las páginas que ya se trajeron, por su huella
+const PAGINAS = {};
+async function verPagina(nombre){
+  const dv = dvActual(), x = paginaDe(dv, nombre); if(!x) return;
+  if(x.html || !x.pagina){ abrirModal(modalDibujo(dv, nombre)); return; }
+  if(!PAGINAS[x.pagina]){
+    abrirModal(marcoModal(esc(x.nombre), `<p class="vacio">Cargando…</p>`));
+    try{ const r = await leerArchivo("paginas/" + x.pagina + ".json"); PAGINAS[x.pagina] = String((r || {}).html || ""); }
+    catch(err){ PAGINAS[x.pagina] = ""; }
+    if($("#modal").hidden) return;
+  }
+  abrirModal(modalDibujo(dv, nombre, PAGINAS[x.pagina]));
+}
 function abrirEnPagina(nombre){
-  const dv = dvActual(), x = ((dv || {}).dibujos || []).find(y => y.nombre === nombre);
-  if(!x || !x.html) return;
-  try{ const u = URL.createObjectURL(new Blob([x.html], {type: "text/html"})); const w = window.open(u, "_blank"); if(w) w.opener = null; else flash("El navegador no dejó abrir otra pestaña aquí."); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+  const x = paginaDe(dvActual(), nombre), html = x && (x.html || PAGINAS[x.pagina]);
+  if(!html) return;
+  try{ const u = URL.createObjectURL(new Blob([html], {type: "text/html"})); const w = window.open(u, "_blank"); if(w) w.opener = null; else flash("El navegador no dejó abrir otra pestaña aquí."); setTimeout(() => URL.revokeObjectURL(u), 60000); }
   catch(err){ flash("No se pudo abrir en otra pestaña."); }
 }
 document.addEventListener("click", e => {
@@ -970,7 +997,8 @@ document.addEventListener("click", e => {
   }
   const o = e.target.closest && e.target.closest("[data-abrir],[data-dibujo],[data-fase],[data-pieza]");
   if(o && o.tagName === "BUTTON"){ const dv = dvActual(); if(!dv) return;
-    abrirModal(o.dataset.abrir === "diseno" ? modalDiseno(dv) : o.dataset.dibujo ? modalDibujo(dv, o.dataset.dibujo) : o.dataset.fase ? tarjetaFase(dv, o.dataset.fase) : tarjetaPieza(dv, o.dataset.pieza)); return; }
+    if(o.dataset.dibujo){ verPagina(o.dataset.dibujo); return; }
+    abrirModal(o.dataset.abrir === "diseno" ? modalDiseno(dv) : o.dataset.fase ? tarjetaFase(dv, o.dataset.fase) : tarjetaPieza(dv, o.dataset.pieza)); return; }
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#modal").hidden){ e.stopImmediatePropagation(); cerrarModal(); } }, true);
 document.addEventListener("click", e => {

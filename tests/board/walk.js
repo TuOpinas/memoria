@@ -95,9 +95,14 @@ const path = require('path');
     p.on('request', r => { const u = r.url(); if(/^https?:/.test(u)) errors.push(`${label}: the page asked for ${u}`); });
     const url = 'file://' + path.resolve(dir, 'desarrollo.html');
     await openAt(p, url, '#p-ventas--portal'); await p.waitForTimeout(600);
+    // two tabs (F14B, second round): «Proyecto» first, and the development part in «Desarrollo»
+    const tabs = await p.evaluate(() => [...document.querySelectorAll('#main [role="tab"]')].map(x => x.textContent));
+    if(JSON.stringify(tabs) !== JSON.stringify(['Proyecto', 'Desarrollo'])) errors.push(`${label}: a development project does not carry its two tabs (${tabs})`);
+    await p.screenshot({ path: path.join(out, `${label}-desarrollo-proyecto.png`), fullPage: true });
+    await p.click('#main [role="tab"]:nth-child(2)'); await p.waitForTimeout(600);
     const h = await p.evaluate(() => [...document.querySelectorAll('#main h3')].map(x => x.textContent));
     const want = ['Qué es', 'Alcance', 'Cómo funciona', 'Reglas', 'Prototipos', 'Dibujos del diseño técnico', 'Plan'];
-    if(JSON.stringify(h.slice(-want.length)) !== JSON.stringify(want)) errors.push(`${label}: the development section does not read in its order (${h})`);
+    if(JSON.stringify(h) !== JSON.stringify(want)) errors.push(`${label}: the development section does not read in its order (${h})`);
     await p.screenshot({ path: path.join(out, `${label}-desarrollo.png`), fullPage: true });
     const opens = [['[data-abrir="diseno"]', 'diseno', '.md h3,.md h4'], ['[data-dibujo]', 'dibujo', 'iframe[srcdoc]'], ['[data-fase]', 'fase', 'dl.est'], ['[data-pieza]', 'pieza', 'dl.est']];
     for(const [sel, name, inside] of opens){

@@ -55,13 +55,13 @@ def design_in_english(problems):
         problems.append(f"diseno.reglas («Rules») is {json.dumps(rules, ensure_ascii=False)[:160]}")
     P05.igual(problems, "diseno.faltan (everything is there, in English)", P05.saca(d, "diseno", "faltan"), [])
     # the page: no «El diseño no tiene»
-    h = P59.html_of("paginaProyecto", [d_with_development(d), PORTAL_ID], problems)
+    h = P59.html_of("paginaProyecto", [d_with_development(d), PORTAL_ID, DEV_TAB], problems)
     if h is not None and "El diseño no tiene" in P59.text_of(P59.section(h, "Qué es")):
         problems.append("with the sections in English, «Qué es» still says «El diseño no tiene …»")
 
 
 def design_documents(problems):
-    h = P59.html_of("paginaProyecto", [d_with_development(dev_by_hand()), PORTAL_ID], problems)
+    h = P59.html_of("paginaProyecto", [d_with_development(dev_by_hand()), PORTAL_ID, DEV_TAB], problems)
     if h is None:
         return
     q = P59.section(h, "Qué es")
@@ -76,7 +76,7 @@ def design_documents(problems):
     # without a plan in the sources, only the design
     dev = dev_by_hand()
     dev["fuentes"]["plan"] = None
-    h = P59.html_of("paginaProyecto", [d_with_development(dev), PORTAL_ID], problems)
+    h = P59.html_of("paginaProyecto", [d_with_development(dev), PORTAL_ID, DEV_TAB], problems)
     if h is not None:
         ks = [a.get("data-doc-dev") for _, a, _ in with_tag(P59.section(h, "Qué es"), "data-doc-dev")]
         if ks != ["diseno"]:
@@ -101,7 +101,7 @@ def pieces_with_pull_request(problems):
     for z in dev["plan"]["piezas"]:
         if z["id"] == "P03":
             z["pr"] = pr
-    h = P59.html_of("paginaProyecto", [d_with_development(dev), PORTAL_ID], problems)
+    h = P59.html_of("paginaProyecto", [d_with_development(dev), PORTAL_ID, DEV_TAB], problems)
     if h is None:
         return
     chips = {a.get("data-pieza"): (tag, a) for tag, a, _ in with_tag(P59.section(h, "Plan"), "data-pieza")}   # F14B: «Plan»

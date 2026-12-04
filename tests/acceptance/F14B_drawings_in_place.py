@@ -7,7 +7,8 @@
   design opens rendered in the same modal. A project without drawings shows no section.
 
 From two sides: the board's generator (build_view.py) over P61's sample root after drawings.py wrote the two pages,
-and what it leaves in desarrollo/ventas--portal.json («dibujos», each with the page's content byte for byte, and
+and what it leaves in desarrollo/ventas--portal.json («dibujos», each with its page, byte for byte, in a file of its own
+paginas/<pagina>.json since Juanjo's second round of 2026-12-04, which the page brings when it is opened, and
 «diseno_texto»); and the page: paginaProyecto(D, "ventas--portal", {}) and the new pure functions modalDibujo(dv, nombre)
 and modalDiseno(dv) of the «paginas» block of view.html, run with node as P59 and P61 do. The modal opening and closing
 (Esc, a click outside, ×), the iframe painting the drawing and the blob page of «Abrir en página nueva» are left to
@@ -29,9 +30,19 @@ def front_matter_off(t):
     return t[m.end():] if m else t
 
 
+def page_html(r, x):
+    """The page of a drawing as the board gets it: since the second round of Juanjo's comments (2026-12-04) it travels in a
+    file of its own, paginas/<pagina>.json of the generator's output, which the page brings only when it is opened."""
+    if x.get("html"):
+        return x["html"]
+    outs = sorted(r.parent.glob("salida-*"), key=lambda q: q.stat().st_mtime)
+    f = (outs[-1] / "paginas" / f"{x.get('pagina')}.json") if outs and x.get("pagina") else None
+    return json.loads(f.read_text(encoding="utf-8")).get("html") if f is not None and f.is_file() else None
+
+
 def check_modal_drawing(problems, dv, name, html_expected, what):
     before = len(problems)
-    m = P59.html_of("modalDibujo", [dv, name], problems)
+    m = P59.html_of("modalDibujo", [dv, name, html_expected], problems)
     if m is None:
         return len(problems) == before
     n = len(re.findall(r"<iframe\b", m, re.I))
@@ -82,7 +93,7 @@ def scenarios(inf):
                             f"not {json.dumps(expected, ensure_ascii=False)} with their html")
         else:
             for x, path in zip(dib, (DATA_PAGE, ARCH_PAGE)):
-                if x.get("html") != (r / path).read_text(encoding="utf-8"):
+                if page_html(r, x) != (r / path).read_text(encoding="utf-8"):
                     problems.append(f"the html of «{x.get('nombre')}» is not {path} byte for byte")
         full = (r / P05.DISENO).read_text(encoding="utf-8")
         dt = d.get("diseno_texto")
@@ -100,7 +111,7 @@ def scenarios(inf):
                         problems.append(f"«{H_DRAWINGS}» has no button data-dibujo=\"{n}\"")
         if isinstance(dib, list) and len(dib) == 2 and all(isinstance(x, dict) for x in dib):
             for x in dib:
-                if not check_modal_drawing(problems, d, x.get("nombre"), x.get("html") or "", "the generator's data"):
+                if not check_modal_drawing(problems, d, x.get("nombre"), page_html(r, x) or "", "the generator's data"):
                     break
         check_modal_design(problems, d, "the generator's data", "Objetivo", SCOPE[0])
     # by hand: the srcdoc carries the escaped page (quotes and &), and the design with bold

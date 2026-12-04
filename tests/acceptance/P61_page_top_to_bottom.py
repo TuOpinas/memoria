@@ -235,11 +235,19 @@ def with_tag(h, attribute):
     return [(e["tag"], e["attrs"], P59.clean("".join(e["texto"]))) for e in p.found]
 
 
+# F14B, second round of Juanjo's comments (2026-12-04, decisionbits-product/plugin#2026-12-04-2): a development project's page has
+# two tabs, «Proyecto» and «Desarrollo», and the development part is the second; paginaProyecto draws it with ver.tab
+DEV_TAB = {"tab": "desarrollo"}
+TABS = ["Proyecto", "Desarrollo"]
+
+
 def no_drawing_or_tabs(problems, what, h):
+    """No drawing inside the page, and no tabs but the two of a development project («Proyecto» and «Desarrollo»)."""
     if re.search(r"<svg\b", h, re.I):
         problems.append(f"{what} has an <svg>: there is a drawing inside the page")
-    if re.search(r"""role\s*=\s*["']?tab(list)?\b""", h):
-        problems.append(f"{what} has role=\"tab\" or role=\"tablist\": tabs remain")
+    tabs = [P59.text_of(m.group(1)) for m in re.finditer(r"""<[a-z]+\b[^>]*\brole\s*=\s*["']tab["'][^>]*>(.*?)</[a-z]+\s*>""", h, re.S | re.I)]
+    if tabs and tabs != TABS:
+        problems.append(f"{what} has the tabs {tabs}, not only {TABS}")
 
 
 def lis(h):
@@ -283,7 +291,7 @@ def check_data(d, problems):
 
 def check_page(h, problems, what):
     """The page of a development project with the data of dev_by_hand()."""
-    P59.check_order(problems, what, h, P59.H_PROJECT + H_DEVELOPMENT)   # after «Últimas sesiones» (F14B: six)
+    P59.check_order(problems, what, h, H_DEVELOPMENT)   # the tab «Desarrollo» (F14B: the seven, from the top)
     no_drawing_or_tabs(problems, what, h)
     if any(t not in [x for x, _, _ in P59.headings(h)] for t in H_DEVELOPMENT):
         return   # without its sections there is nothing to look at inside: check_order() already said it
@@ -354,13 +362,13 @@ def scenarios(inf):
                 problems.append(f"with a design without «{part}», diseno.faltan is {json.dumps(missing, ensure_ascii=False)}: it does not name it")
         P05.igual(problems, "diseno.objetivo (design from before)", P05.saca(d0, "diseno", "objetivo"), P05.OBJETIVO)
     # the page's side
-    for view in ([], [{"todo": False, "docs": "vigentes"}]):
+    for view in ([DEV_TAB], [{"todo": False, "docs": "vigentes", **DEV_TAB}]):
         h = P59.html_of("paginaProyecto", [d_with_development(dev_by_hand()), PORTAL_ID] + view, problems)
         if h is None:
             break
         check_page(h, problems, "the page of ventas--portal" + (" (with ver)" if view else ""))
     # a design from before: what it has, one line that names what is missing, nothing empty
-    h = P59.html_of("paginaProyecto", [d_with_development(dev_by_hand(("Alcance", "Lo que está abierto"))), PORTAL_ID],
+    h = P59.html_of("paginaProyecto", [d_with_development(dev_by_hand(("Alcance", "Lo que está abierto"))), PORTAL_ID, DEV_TAB],
                     problems)
     if h is not None:
         q = P59.section(h, "Qué es")
@@ -385,6 +393,16 @@ def scenarios(inf):
             P59.check_order(problems, f"the page of ventas--portal {what}", h, P59.H_PROJECT)
             if with_tag(h, "data-fase") or with_tag(h, "data-pieza"):
                 problems.append(f"the page of ventas--portal {what} brings phases or pieces it does not have")
+    # the tab «Proyecto» of a development project: its follow-up, the two tabs, and none of the development part
+    h = P59.html_of("paginaProyecto", [d_with_development(dev_by_hand()), PORTAL_ID], problems)
+    if h is not None:
+        P59.check_order(problems, "the tab «Proyecto» of ventas--portal", h, P59.H_PROJECT)
+        ts = [t for t, _, _ in P59.headings(h)]
+        if any(t in ts for t in H_DEVELOPMENT):
+            problems.append(f"the tab «Proyecto» of ventas--portal brings the development part: {ts}")
+        tabs = [P59.text_of(m.group(1)) for m in re.finditer(r"""role\s*=\s*["']tab["'][^>]*>(.*?)</""", h, re.S | re.I)]
+        if tabs != TABS:
+            problems.append(f"the page of ventas--portal has the tabs {tabs}, not {TABS}")
     # a project without «Desarrollo»: none of this
     h = P59.html_of("paginaProyecto", [d_with_development(dev_by_hand()), "ventas--cuentas"], problems)
     if h is not None:

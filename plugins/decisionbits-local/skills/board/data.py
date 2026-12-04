@@ -439,6 +439,26 @@ def publish(work, args):
         changed.update({"tablero", "proyectos"})       # a board from before 1.24.4 is split on its first regeneration
     if with_files and now["tablero"] is not None:
         state["proyectos_areas"] = sorted(pro_a)
+    # 2.0.0 (F14B): the HTML pages of the folder (drawings and prototypes) go one file each, datos/paginas/<fingerprint>.json,
+    # which the page brings only when one is opened. They are never fetched back: meta/estado keeps their names
+    # («paginas»), only those not published yet go out, and those no project names any more are removed
+    had_pages = set((before["estado"] or {}).get("paginas") or [])
+    new_pages, gone_pages = [], []
+    if with_files and now["detalle"] is not None:
+        named = set()
+        for d_ in now["detalle"].values():
+            dv_ = (d_ or {}).get("desarrollo") if isinstance(d_, dict) else None
+            for x_ in ((dv_ or {}).get("dibujos") or []) + ((dv_ or {}).get("prototipos") or []):
+                if isinstance(x_, dict) and isinstance(x_.get("pagina"), str) and re.fullmatch(r"[0-9a-f]{16}", x_["pagina"]):
+                    named.add(x_["pagina"])
+        new_pages = sorted(n_ for n_ in named if first or n_ not in had_pages)
+        missing = [n_ for n_ in new_pages if not (out_dir / "paginas" / f"{n_}.json").is_file()]
+        if missing:
+            sys.exit(f"The detail names pages the generation did not write ({', '.join(missing[:3])}): run the generation again.")
+        gone_pages = sorted(had_pages - named)
+        state["paginas"] = sorted(named)
+    elif had_pages:
+        state["paginas"] = sorted(had_pages)
     # only the time: nothing in the files or in meta/estado changed except the run's fields (a regeneration that leaves
     # the root's new fingerprint does publish estado.json, or the next one would regenerate again)
     rest = lambda e: {k: v for k, v in (e or {}).items() if k not in UP_TO_DATE_FIELDS + ("publicado_id",)}
@@ -454,7 +474,10 @@ def publish(work, args):
         _write(pub / "datos" / name, obj)
         files.append({"as": f"datos/{name}", "path": str((pub / "datos" / name).resolve())})
 
-    remove = []
+    remove = [f"datos/paginas/{n_}.json" for n_ in gone_pages]
+    for n_ in new_pages:
+        _write(pub / "datos" / "paginas" / f"{n_}.json", _json(out_dir / "paginas" / f"{n_}.json"))
+        files.append({"as": f"datos/paginas/{n_}.json", "path": str((pub / "datos" / "paginas" / f"{n_}.json").resolve())})
     if not state_only:
         emit("estado.json", state)
         if "tablero" in changed:

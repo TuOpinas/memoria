@@ -68,7 +68,7 @@ def page(dv, problems, alcance=None):
     D = d_with_development(dv)
     if alcance is not None:
         D["proyectos"][-1]["alcance"] = alcance
-    return P59.html_of("paginaProyecto", [D, PORTAL_ID, {}], problems)
+    return P59.html_of("paginaProyecto", [D, PORTAL_ID, {"tab": "desarrollo"}], problems)   # the tab «Desarrollo» (second round)
 
 
 def real_data(problems, with_drawings=True, changes=()):
@@ -92,7 +92,7 @@ def scenarios(inf):
     h = page(dv_full(), problems)
     if h is not None:
         what = "the page of ventas--portal"
-        P59.check_order(problems, what, h, P59.H_PROJECT + H_DEV_F14B)
+        P59.check_order(problems, what, h, H_DEV_F14B)
         # «Alcance» from the design: «Entra» and «No entra»
         al = [(a, t) for a, t in P59.elements(h, "data-alcance")]
         if len(al) != 1 or al[0][0].get("data-alcance") != "diseno":
@@ -150,7 +150,7 @@ def scenarios(inf):
     if d is not None:
         h = page(d, problems)
         if h is not None:
-            P59.check_order(problems, "the page of ventas--portal (from the generator)", h, P59.H_PROJECT + H_DEV_F14B)
+            P59.check_order(problems, "the page of ventas--portal (from the generator)", h, H_DEV_F14B)
             no_drawings_as_prototypes(problems, h, "the page of ventas--portal (from the generator)")
             protos = [a.get("data-proto") for _, a, _ in with_tag(P59.section(h, "Prototipos"), "data-proto")]
             for p in (PROTO_URL, PROTO_PATH):
