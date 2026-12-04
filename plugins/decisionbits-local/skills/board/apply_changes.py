@@ -1,71 +1,71 @@
 #!/usr/bin/env python3
-"""Aplica a la raíz las fechas que se marcaron en el tablero y dice qué «hecho» cierra la puesta al día.
+"""Applies to the root the dates marked on the board and says which «hecho» the update closes.
 
-Desde 2.0.0 (P59) el tablero solo marca dos cosas en su cola («cambios» en la base de la página):
-- fecha: la fecha nueva de un paso de «Siguientes pasos». Se aplica aquí, en la línea del paso.
-- hecho: un paso marcado como hecho, con nota o sin ella. No se aplica aquí: lo cierra la puesta al día (anexo `queue.md`),
-  que quita el paso y lo cuenta en sesiones.md. Va en "hechos". Un «hecho» de un paso que habla de decidir (decidir,
-  decide, decida, decidan, elegir, definir, acordar o aprobar, como palabra entera; la misma regla que la página, que no le
-  pone el botón) no se cierra: va a "fuera".
-Lo demás que quede en la cola de antes (nota, corregir, prioridad, respuesta, propuesta o un tipo desconocido) son marcas
-de lo que salió del tablero: van a "fuera", no se aplican nunca y la puesta al día las dice una vez y las borra.
+Since 2.0.0 (P59) the board marks only two things in its queue («cambios» in the page's base):
+- fecha: the new date of a step of «Siguientes pasos». It is applied here, on the step's line.
+- hecho: a step marked as done, with or without a note. It is not applied here: the update closes it (annex `queue.md`),
+  which removes the step and records it in sesiones.md. It goes in "hechos". A «hecho» on a step that talks of deciding (decidir,
+  decide, decida, decidan, elegir, definir, acordar or aprobar, as a whole word; the same rule as the page, which does not
+  give it the button) is not closed: it goes to "fuera".
+Anything else left in the queue from before (nota, corregir, prioridad, respuesta, propuesta or an unknown type) is a mark
+of what left the board: it goes to "fuera", is never applied, and the update reports it once and deletes it.
 
-Desde la 1.24.8 la página apunta en «por» la cuenta (correo) de quien marcó; falta en lo marcado antes, y entonces fue
-quien montó el tablero. Pasa tal cual a "hechos".
+Since 1.24.8 the page records in «por» the account (e-mail) of whoever marked; it is missing in what was marked before, and then it was
+whoever set up the board. It passes as it is to "hechos".
 
-Uso: apply_changes.py <raiz> <cambios.json | carpeta con un JSON por cambio> --cuenta <correo> [--dry-run]
-Solo toca las áreas cuya columna «Cuenta» en la tabla de áreas de guia.md lleva ese correo, como responsable o tras
-«colabora:», y los proyectos cuya línea «Colabora:» de «Quién participa» lo lleva: la puesta al día corre con la
-cuenta de quien la lanza y nadie escribe en el área de otro (contrato, prohibición 4).
-Sin --cuenta no se aplica nada. Si guia.md declara una «Versión mínima del plugin» más nueva que la de este script (o no dice
-cuál), no se aplica nada: imprime «SOLO LECTURA: <motivo>» y sale con 6 (1.26).
-Salida: JSON por stdout con "aplicados" (ids que ya están en la carpeta y se pueden borrar de la cola), "sin_match"
-(fechas cuyo paso ya no existe tal cual: se quedan), "rechazados" (lo que no cumple la forma: se borra de la cola y se
-dice en el resumen), "errores" (no se pudo escribir: se quedan y se reintentan), "hechos" (los «hecho» que cierra la
-puesta al día, de las áreas y proyectos donde la cuenta es responsable o colabora), "fuera" (lo que sale: se dice una vez
-y se borra) y "para_su_dueno" (fechas y hechos de otra cuenta: se quedan en la cola hasta que su responsable ponga al día
-su tablero; no se tocan).
-Una fecha aplicada no toca la fecha «actualizado» de la cabecera: es un cambio mecánico, no trabajo
-sobre el proyecto, y moverla escondería en el tablero los plazos vencidos de los demás pasos.
-La cola la escribe cualquier contribuidor del tablero, así que nada de ella se toma por bueno: el id del
-proyecto tiene que ser «area--slug» con los nombres del contrato (minúsculas, dígitos y guiones), la ruta
-resuelta tiene que quedar dentro de esa área, las fechas tienen que ser AAAA-MM-DD, y un paso o una nota
-con saltos de línea no se aplica. Lo que no cumple va a "rechazados" y se borra de la cola.
+Usage: apply_changes.py <raiz> <cambios.json | carpeta con un JSON por cambio> --cuenta <correo> [--dry-run]
+It only touches the areas whose «Cuenta» column in guia.md's areas table carries that e-mail, as owner or after
+«colabora:», and the projects whose «Colabora:» line of «Quién participa» carries it: the update runs with the
+account of whoever launches it and nobody writes in someone else's area (contract, prohibition 4).
+Without --cuenta nothing is applied. If guia.md declares a «Versión mínima del plugin» newer than this script's (or does not say
+which), nothing is applied: it prints «SOLO LECTURA: <motivo>» and exits with 6 (1.26).
+Output: JSON on stdout with "aplicados" (ids already in the folder, which can be deleted from the queue), "sin_match"
+(dates whose step no longer exists as it was: they stay), "rechazados" (what does not have the right shape: deleted from the queue and
+reported in the summary), "errores" (could not be written: they stay and are retried), "hechos" (the «hecho»s the
+update closes, from the areas and projects where the account is owner or collaborates), "fuera" (what leaves: reported once
+and deleted) and "para_su_dueno" (dates and «hecho»s of another account: they stay in the queue until their owner updates
+their board; not touched).
+An applied date does not touch the header's «actualizado» date: it is a mechanical change, not work
+on the project, and moving it would hide on the board the overdue deadlines of the other steps.
+Any contributor of the board writes the queue, so nothing in it is taken as good: the project's
+id has to be «area--slug» with the contract's names (lowercase, digits and hyphens), the resolved
+path has to stay inside that area, dates have to be YYYY-MM-DD, and a step or a note
+with line breaks is not applied. What does not comply goes to "rechazados" and is deleted from the queue.
 """
 import sys, os, re, json, pathlib, datetime
 
-ESTE_PLUGIN = "1.32.5"   # la versión del plugin de este script: la pone release.sh, y con ella se compara la versión mínima de la raíz (1.26)
+ESTE_PLUGIN = "1.32.5"   # this script's plugin version: release.sh sets it, and the root's minimum version is compared with it (1.26)
 
-RAIZ = pathlib.Path(sys.argv[1])
-# 1.25.3: la carpeta cuelga de $HOME/mnt con el último tramo de su ruta como nombre, o con «<padre>--<tramo>» si otra
-# carpeta conectada se llama igual. Si la ruta recibida no es la raíz, se busca ahí por nombre exacto (como open.py, sin
-# adivinar entre varias); si tampoco, se para: antes daba «RAIZ ATRASADA» y un inventario vacío sin error, y aquí todo saldría rechazado y se borraría de la cola.
-if not (RAIZ / "guia.md").exists() and "--desde-inventario" not in sys.argv:
+ROOT = pathlib.Path(sys.argv[1])
+# 1.25.3: the folder hangs from $HOME/mnt with the last segment of its path as its name, or with «<parent>--<segment>» if another
+# connected folder has the same name. If the path received is not the root, it is looked for there by exact name (like open.py, without
+# guessing among several); if not found either, it stops: before, it gave «RAIZ ATRASADA» and an empty inventory with no error, and here everything would come out rejected and be deleted from the queue.
+if not (ROOT / "guia.md").exists() and "--desde-inventario" not in sys.argv:
     _mnt = pathlib.Path(os.path.expanduser("~")) / "mnt"
-    _cand = [d for d in (sorted(_mnt.glob("*")) if _mnt.is_dir() else []) if (d.name == RAIZ.name or d.name.endswith("--" + RAIZ.name)) and (d / "guia.md").exists()]
+    _cand = [d for d in (sorted(_mnt.glob("*")) if _mnt.is_dir() else []) if (d.name == ROOT.name or d.name.endswith("--" + ROOT.name)) and (d / "guia.md").exists()]
     if len(_cand) == 1:
-        RAIZ = _cand[0]; sys.argv[1] = str(RAIZ)
-if not (RAIZ / "guia.md").exists():
-    print(f"ERROR: {RAIZ} no es la raíz: no tiene guia.md en su primer nivel. " + ("Vuelve a traer guia.md a la copia con device_stage_files." if "--desde-inventario" in sys.argv else "Pasa la carpeta de `ls $HOME/mnt/` que lo tiene."), file=sys.stderr)
+        ROOT = _cand[0]; sys.argv[1] = str(ROOT)
+if not (ROOT / "guia.md").exists():
+    print(f"ERROR: {ROOT} no es la raíz: no tiene guia.md en su primer nivel. " + ("Vuelve a traer guia.md a la copia con device_stage_files." if "--desde-inventario" in sys.argv else "Pasa la carpeta de `ls $HOME/mnt/` que lo tiene."), file=sys.stderr)
     sys.exit(2)
 try:
-    with open(RAIZ / "guia.md", encoding="utf-8-sig") as _g:
+    with open(ROOT / "guia.md", encoding="utf-8-sig") as _g:
         _g.read(1)
 except OSError as _e:
-    print(f"ERROR: guia.md de {RAIZ} no se deja leer ({_e.strerror or _e}): si vive en Drive, puede no estar descargado todavía. No se sigue.", file=sys.stderr)
+    print(f"ERROR: guia.md de {ROOT} no se deja leer ({_e.strerror or _e}): si vive en Drive, puede no estar descargado todavía. No se sigue.", file=sys.stderr)
     sys.exit(2)
-ENTRADA = pathlib.Path(sys.argv[2])
+INPUT = pathlib.Path(sys.argv[2])
 DRY = "--dry-run" in sys.argv
-CUENTA = (sys.argv[sys.argv.index("--cuenta") + 1] if "--cuenta" in sys.argv and len(sys.argv) > sys.argv.index("--cuenta") + 1 else "").strip().lower()
+ACCOUNT = (sys.argv[sys.argv.index("--cuenta") + 1] if "--cuenta" in sys.argv and len(sys.argv) > sys.argv.index("--cuenta") + 1 else "").strip().lower()
 
 # --- quién escribe: «Quién es quién» y la tabla de áreas de guia.md, y la línea «Colabora:» de un proyecto ---
-# Desde el paso 0 de la versión alojada vive en un solo sitio, el paquete context_core, y desde P58 una sola vez, como
-# código normal, en lib/context_core del plugin (o en context_core/ junto al script cuando prepare.py lo descarga): las
-# líneas de abajo, que escribe packages/context-core/inline.py, lo encuentran. Con él vienen también la regla de lo restringido
-# (la celda «Quién la lee» y la fila entera de la tabla de áreas, una sola para la sesión, el tablero, los permisos y la
-# migración desde la 1.25.3), el primer párrafo de guia.md y los registros con sus archivados; se importa
-# solo lo que este script usa. context_core/compat.py devuelve lo mismo que las copias de la 1.25.1
-# (packages/context-core/tests/test_compat.py y test_access.py).
+# Since step 0 of the hosted version it lives in one place, the context_core package, and since P58 only once, as
+# ordinary code, in the plugin's lib/context_core (or in context_core/ beside the script when prepare.py downloads it): the
+# lines below, which packages/context-core/inline.py writes, find it. With it also come the rule for what is restricted
+# (the «Quién la lee» cell and the whole row of the areas table, a single one for the session, the board, the permissions and the
+# migration since 1.25.3), guia.md's first paragraph and the registers with their archives; only what this script uses
+# is imported. context_core/compat.py returns the same as the copies of 1.25.1
+# (packages/context-core/tests/test_compat.py and test_access.py).
 # --- context_core: generated by packages/context-core/inline.py; finds the plugin's lib/context_core; do not edit by hand ---
 # beside this script when prepare.py downloaded it, or the plugin's lib/ when it runs from the plugin; a context_core
 # already loaded in this process (another of the plugin's scripts run in it) is the same copy, and is kept
@@ -85,101 +85,101 @@ from context_core.compat import (registro_personas, fila_cuentas, colaboran_en, 
 from context_core.minimum import puerta_de_escritura  # noqa: E402
 # --- fin de quién escribe ---
 
-# la versión mínima del plugin de la raíz (1.26): con un plugin anterior no se aplica nada, ni con --dry-run. Sale con 6 y el
-# motivo, y la puesta al día del tablero para ahí y lo dice (skill board-task)
+# the root's minimum plugin version (1.26): with an older plugin nothing is applied, not even with --dry-run. It exits with 6 and the
+# reason, and the board's update stops there and says so (skill board-task)
 try:
-    _PUEDE, _MINIMA, _MOTIVO = puerta_de_escritura(ESTE_PLUGIN, (RAIZ / "guia.md").read_text(encoding="utf-8-sig"))
+    _CAN, _MINIMUM, _REASON = puerta_de_escritura(ESTE_PLUGIN, (ROOT / "guia.md").read_text(encoding="utf-8-sig"))
 except OSError as _e:
-    print(f"ERROR: guia.md de {RAIZ} no se deja leer ({_e.strerror or _e}). No se sigue.", file=sys.stderr)
+    print(f"ERROR: guia.md de {ROOT} no se deja leer ({_e.strerror or _e}). No se sigue.", file=sys.stderr)
     sys.exit(2)
-if not _PUEDE:
-    print(f"SOLO LECTURA: {_MOTIVO}", file=sys.stderr)
+if not _CAN:
+    print(f"SOLO LECTURA: {_REASON}", file=sys.stderr)
     sys.exit(6)
 
-def mis_areas():
-    """(áreas de las que la cuenta es responsable, áreas en las que colabora), según la tabla de áreas y «Quién es quién» de guia.md."""
+def my_areas():
+    """(areas the account owns, areas it collaborates in), according to the areas table and «Quién es quién» of guia.md."""
     try:
-        guia = (RAIZ / "guia.md").read_text(encoding="utf-8-sig")
+        guide = (ROOT / "guia.md").read_text(encoding="utf-8-sig")
     except OSError:
         return set(), set()
-    m = re.search(r"^## Áreas\s*\n(.*?)(?=^## |\Z)", guia, re.S | re.M)
-    if not m or not CUENTA:
+    m = re.search(r"^## Áreas\s*\n(.*?)(?=^## |\Z)", guide, re.S | re.M)
+    if not m or not ACCOUNT:
         return set(), set()
-    out, co, cab = set(), set(), None
-    reg = registro_personas(guia)
+    out, collab, header = set(), set(), None
+    reg = registro_personas(guide)
     for l in m.group(1).split("\n"):
         if not l.startswith("|") or re.match(r"^\|[\s:|-]+\|?\s*$", l):
             continue
-        celdas = [c.strip() for c in l.strip().strip("|").split("|")]
-        if cab is None:
-            cab = celdas; continue
-        # cuentas enteras, no subcadenas: «ana@» no es «diana@»; cinco columnas, como open.py y el generador; y por el
-        # encabezado, no por la posición: desde la 1.25 la cuarta columna puede ser Colabora, con nombres
-        if len(celdas) >= 5:
-            de, cb, _ = fila_cuentas(cab, celdas, reg)
-            if CUENTA in de:
-                out.add(celdas[0].strip("`").rstrip("/"))
-            elif CUENTA in cb:
-                co.add(celdas[0].strip("`").rstrip("/"))
-    return out, co
+        cells = [c.strip() for c in l.strip().strip("|").split("|")]
+        if header is None:
+            header = cells; continue
+        # whole accounts, not substrings: «ana@» is not «diana@»; five columns, like open.py and the generator; and by the
+        # header, not by position: since 1.25 the fourth column may be Colabora, with names
+        if len(cells) >= 5:
+            owners, collabs, _ = fila_cuentas(header, cells, reg)
+            if ACCOUNT in owners:
+                out.add(cells[0].strip("`").rstrip("/"))
+            elif ACCOUNT in collabs:
+                collab.add(cells[0].strip("`").rstrip("/"))
+    return out, collab
 
-MIAS, COLABORA = mis_areas()
+MINE, COLLABORATES = my_areas()
 
-def colabora_en_proyecto(area, slug):
-    """La cuenta figura en la línea «Colabora:» de «Quién participa» de ese proyecto."""
+def collaborates_on_project(area, slug):
+    """The account appears in the «Colabora:» line of «Quién participa» of that project."""
     try:
-        tp = (RAIZ / area / slug / "proyecto.md").read_text(encoding="utf-8-sig")
+        text = (ROOT / area / slug / "proyecto.md").read_text(encoding="utf-8-sig")
     except OSError:
         return False
-    m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", tp, re.S | re.M)
+    m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     try:
-        reg = registro_personas((RAIZ / "guia.md").read_text(encoding="utf-8-sig"))
+        reg = registro_personas((ROOT / "guia.md").read_text(encoding="utf-8-sig"))
     except OSError:
         reg = None
-    return CUENTA in escriben_en(m.group(1) if m else "", reg)
+    return ACCOUNT in escriben_en(m.group(1) if m else "", reg)
 
-def puede(t, c, area):
-    """Lo escribe quien es responsable del área o colabora en ella o en el proyecto."""
-    if not CUENTA or not area:
-        return bool(CUENTA)
-    if area in MIAS:
+def may_write(t, c, area):
+    """Whoever owns the area or collaborates in it or in the project writes it."""
+    if not ACCOUNT or not area:
+        return bool(ACCOUNT)
+    if area in MINE:
         return True
-    if area in COLABORA:
+    if area in COLLABORATES:
         return True
-    a_, s_ = partes(c)
-    return bool(a_) and colabora_en_proyecto(a_, s_)
-NOMBRE = re.compile(r"[a-z0-9][a-z0-9-]*", re.ASCII)     # nombres de área y de proyecto, como el contrato (sección 6)
-FECHA = re.compile(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}", re.ASCII)
+    a_, s_ = parts(c)
+    return bool(a_) and collaborates_on_project(a_, s_)
+NAME = re.compile(r"[a-z0-9][a-z0-9-]*", re.ASCII)     # area and project names, as in the contract (section 6)
+DATE = re.compile(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}", re.ASCII)
 
-def nombre_ok(s):
-    return isinstance(s, str) and NOMBRE.fullmatch(s) is not None     # fullmatch: un salto de línea final no pasa
+def name_ok(s):
+    return isinstance(s, str) and NAME.fullmatch(s) is not None     # fullmatch: a trailing line break does not pass
 
-def fecha_ok(s):
-    if not (isinstance(s, str) and FECHA.fullmatch(s)):
+def date_ok(s):
+    if not (isinstance(s, str) and DATE.fullmatch(s)):
         return False
     try:
-        datetime.date.fromisoformat(s); return True        # 2026-02-30 no existe
+        datetime.date.fromisoformat(s); return True        # 2026-02-30 does not exist
     except ValueError:
         return False
 
-def partes(c):
-    """(area, slug) de un id «area--slug» bien formado; (None, None) si no lo es."""
+def parts(c):
+    """(area, slug) of a well-formed «area--slug» id; (None, None) if it is not."""
     area, sep, slug = (c.get("proyecto") or "").partition("--") if isinstance(c.get("proyecto"), str) else ("", "", "")
-    if not sep or not nombre_ok(area) or not nombre_ok(slug):
+    if not sep or not name_ok(area) or not name_ok(slug):
         return None, None
     return area, slug
 
-def texto_de_una_linea(s):
+def single_line_text(s):
     return isinstance(s, str) and s.strip() != "" and "\n" not in s and "\r" not in s
 
-def cargar():
+def load():
     docs = []
-    if ENTRADA.is_dir():
-        for p in sorted(ENTRADA.rglob("*.json")):
+    if INPUT.is_dir():
+        for p in sorted(INPUT.rglob("*.json")):
             d = json.loads(p.read_text(encoding="utf-8"))
             docs.append(d)
     else:
-        d = json.loads(ENTRADA.read_text(encoding="utf-8"))
+        d = json.loads(INPUT.read_text(encoding="utf-8"))
         docs = d if isinstance(d, list) else d.get("documents") or d.get("docs") or [d]
     out = []
     for d in docs:
@@ -194,96 +194,96 @@ def cargar():
 def norm(s):
     return re.sub(r"\s+", " ", re.sub(r"^-\s*", "", s.strip()))
 
-def aplicar_fecha(c):
-    area, slug = partes(c)
+def apply_date(c):
+    area, slug = parts(c)
     if not area:
         return "rechazados", f"id de proyecto mal formado: {c.get('proyecto')!r}"
-    p = RAIZ / area / slug / "proyecto.md"
+    p = ROOT / area / slug / "proyecto.md"
     try:
-        dentro = p.resolve().is_relative_to((RAIZ / area).resolve())
+        inside = p.resolve().is_relative_to((ROOT / area).resolve())
     except (OSError, ValueError):
-        dentro = False
-    if not dentro:
+        inside = False
+    if not inside:
         return "rechazados", f"la ruta sale del área: {area}/{slug}"
     if not p.exists():
         return "sin_match", f"no existe {area}/{slug}/proyecto.md"
-    if not texto_de_una_linea(c.get("paso")):
+    if not single_line_text(c.get("paso")):
         return "rechazados", "el cambio no dice a qué paso se refiere, o el paso trae saltos de línea"
     for k in ("fecha_anterior", "fecha_nueva"):
-        if c.get(k) not in (None, "") and not fecha_ok(c.get(k)):
+        if c.get(k) not in (None, "") and not date_ok(c.get(k)):
             return "rechazados", f"{k} no es una fecha AAAA-MM-DD que exista: {c.get(k)!r}"
-    with open(p, encoding="utf-8", newline="") as fh:   # newline="" conserva los finales de línea del archivo
-        texto = fh.read()
-    m = re.search(r"(^## Siguientes pasos\s*\n)(.*?)(?=^## |\Z)", texto, re.S | re.M)
+    with open(p, encoding="utf-8", newline="") as fh:   # newline="" keeps the file's line endings
+        text = fh.read()
+    m = re.search(r"(^## Siguientes pasos\s*\n)(.*?)(?=^## |\Z)", text, re.S | re.M)
     if not m:
         return "sin_match", "proyecto.md sin sección Siguientes pasos"
-    bloque = m.group(2)
-    lineas = bloque.split("\n")
-    ant, nue = c.get("fecha_anterior"), c.get("fecha_nueva")
-    idx = next((i for i, l in enumerate(lineas) if norm(l) == norm(c["paso"])), None)
+    block = m.group(2)
+    lines = block.split("\n")
+    old, new = c.get("fecha_anterior"), c.get("fecha_nueva")
+    idx = next((i for i, l in enumerate(lines) if norm(l) == norm(c["paso"])), None)
     if idx is None:
-        # una corrida anterior pudo aplicarla y cortarse antes de vaciar la cola
-        ya = {norm(c["paso"]).replace(ant, nue, 1)} if ant and nue else set()
-        if nue and not ant: ya.add(norm(f"{nue}: " + norm(c["paso"])))
-        if any(norm(l) in ya for l in lineas):
+        # an earlier run may have applied it and stopped before emptying the queue
+        already = {norm(c["paso"]).replace(old, new, 1)} if old and new else set()
+        if new and not old: already.add(norm(f"{new}: " + norm(c["paso"])))
+        if any(norm(l) in already for l in lines):
             return "aplicados", "ya estaba aplicada"
         return "sin_match", "el paso ya no está escrito igual"
-    linea = lineas[idx]
-    if ant and ant in linea:
-        if nue:
-            nueva = linea.replace(ant, nue, 1)
+    line = lines[idx]
+    if old and old in line:
+        if new:
+            new_line = line.replace(old, new, 1)
         else:
-            nueva = re.sub(r"\s*(?:el|para el|antes del|hasta el)?\s*" + re.escape(ant) + r":?\s*", " ", linea, count=1)
-            nueva = re.sub(r"\s{2,}", " ", nueva).rstrip()
-    elif nue:
-        cuerpo = re.sub(r"^(\s*-\s*)", "", linea)
-        pref = re.match(r"^(\s*-\s*)", linea)
-        nueva = (pref.group(1) if pref else "- ") + f"{nue}: " + cuerpo
+            new_line = re.sub(r"\s*(?:el|para el|antes del|hasta el)?\s*" + re.escape(old) + r":?\s*", " ", line, count=1)
+            new_line = re.sub(r"\s{2,}", " ", new_line).rstrip()
+    elif new:
+        body = re.sub(r"^(\s*-\s*)", "", line)
+        pref = re.match(r"^(\s*-\s*)", line)
+        new_line = (pref.group(1) if pref else "- ") + f"{new}: " + body
     else:
         return "aplicados", "nada que cambiar"
-    if nueva == linea:
+    if new_line == line:
         return "aplicados", "ya estaba así"
-    lineas[idx] = nueva
-    texto_nuevo = texto[:m.start(2)] + "\n".join(lineas) + texto[m.end(2):]
+    lines[idx] = new_line
+    new_text = text[:m.start(2)] + "\n".join(lines) + text[m.end(2):]
     if not DRY:
         with open(p, "w", encoding="utf-8", newline="") as fh:
-            fh.write(texto_nuevo)
-    return "aplicados", f"{linea.strip()}  →  {nueva.strip()}"
+            fh.write(new_text)
+    return "aplicados", f"{line.strip()}  →  {new_line.strip()}"
 
-# un paso que habla de decidir no se cierra desde el tablero: se decide en sesión (la misma regla que la página, 2.0.0)
-HABLA_DE_DECIDIR = re.compile(r"(?<![^\W\d_])(decidir|decide|decida|decidan|elegir|definir|acordar|aprobar)(?![^\W\d_])", re.I)
-SALEN = {"nota": "una nota", "corregir": "una corrección", "prioridad": "una prioridad del área", "respuesta": "una respuesta a una decisión",
+# a step that talks of deciding is not closed from the board: it is decided in a session (the same rule as the page, 2.0.0)
+TALKS_OF_DECIDING = re.compile(r"(?<![^\W\d_])(decidir|decide|decida|decidan|elegir|definir|acordar|aprobar)(?![^\W\d_])", re.I)
+LEFT_OUT = {"nota": "una nota", "corregir": "una corrección", "prioridad": "una prioridad del área", "respuesta": "una respuesta a una decisión",
          "propuesta": "una sugerencia"}
 
 rep = {"aplicados": [], "sin_match": [], "rechazados": [], "errores": [], "hechos": [], "fuera": [], "para_su_dueno": [],
-       "cuenta": CUENTA, "mis_areas": sorted(MIAS), "colabora": sorted(COLABORA), "dry_run": DRY}
-for c in cargar():
+       "cuenta": ACCOUNT, "mis_areas": sorted(MINE), "colabora": sorted(COLLABORATES), "dry_run": DRY}
+for c in load():
     t = c.get("tipo")
-    area = partes(c)[0] or (c.get("area") if nombre_ok(c.get("area")) else "") or ""
+    area = parts(c)[0] or (c.get("area") if name_ok(c.get("area")) else "") or ""
     if t not in ("fecha", "hecho"):
-        # lo que salió del tablero en 2.0.0: no se aplica nunca; se dice una vez y se borra (sin reproducir su texto)
-        rep["fuera"].append({"id": c["id"], "tipo": t, "proyecto": c.get("proyecto") if partes(c)[0] else None,
-                             "detalle": f"{SALEN.get(t, 'una marca de un tipo que el tablero no conoce')}: el tablero ya no la guarda"})
+        # what left the board in 2.0.0: never applied; reported once and deleted (without repeating its text)
+        rep["fuera"].append({"id": c["id"], "tipo": t, "proyecto": c.get("proyecto") if parts(c)[0] else None,
+                             "detalle": f"{LEFT_OUT.get(t, 'una marca de un tipo que el tablero no conoce')}: el tablero ya no la guarda"})
         continue
-    if not partes(c)[0]:
+    if not parts(c)[0]:
         rep["rechazados"].append({"id": c["id"], "detalle": f"id de proyecto mal formado: {c.get('proyecto')!r}"})
         continue
-    if t == "hecho" and texto_de_una_linea(c.get("paso")) and HABLA_DE_DECIDIR.search(c["paso"]):
+    if t == "hecho" and single_line_text(c.get("paso")) and TALKS_OF_DECIDING.search(c["paso"]):
         rep["fuera"].append({"id": c["id"], "tipo": t, "proyecto": c.get("proyecto"),
                              "detalle": "un «hecho» de un paso que habla de decidir: se decide en sesión, no se cierra desde el tablero"})
         continue
-    if not puede(t, c, area):
+    if not may_write(t, c, area):
         rep["para_su_dueno"].append({"id": c["id"], "tipo": t, "proyecto": c.get("proyecto"), "area": area,
-                                     "detalle": "falta --cuenta" if not CUENTA else f"el área {area or '?'} no es de {CUENTA}"})
+                                     "detalle": "falta --cuenta" if not ACCOUNT else f"el área {area or '?'} no es de {ACCOUNT}"})
         continue
     if t == "fecha":
         try:
-            estado, detalle = aplicar_fecha(c)
-        except (OSError, UnicodeError) as e:   # sin permiso de escritura, archivo sin descargar…
-            estado, detalle = "errores", f"{type(e).__name__}: {e}"
-        rep[estado].append({"id": c["id"], "proyecto": c.get("proyecto"), "detalle": detalle})
+            status, detail = apply_date(c)
+        except (OSError, UnicodeError) as e:   # no write permission, file not downloaded…
+            status, detail = "errores", f"{type(e).__name__}: {e}"
+        rep[status].append({"id": c["id"], "proyecto": c.get("proyecto"), "detalle": detail})
         continue
-    if any(not texto_de_una_linea(c[k]) for k in ("paso", "nota", "por") if c.get(k) not in (None, "")) or not texto_de_una_linea(c.get("paso")):
+    if any(not single_line_text(c[k]) for k in ("paso", "nota", "por") if c.get(k) not in (None, "")) or not single_line_text(c.get("paso")):
         rep["rechazados"].append({"id": c["id"], "detalle": "un «hecho» sin paso, o con saltos de línea en el paso o la nota"})
         continue
     rep["hechos"].append({k: c.get(k) for k in ("id", "proyecto", "paso", "nota", "creado", "por")})

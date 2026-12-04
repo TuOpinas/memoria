@@ -147,11 +147,11 @@ ok(any(f.get("personas") and "eva@ejemplo.test" in f.get("guia", "") for f in jx
 
 print("\nLa puesta al día programada, igual en las dos formas")
 AC = PL / "skills/board/apply_changes.py"
-_src = AC.read_text(encoding="utf-8"); _src = _src[:_src.index("MIAS, COLABORA = mis_areas()")]
+_src = AC.read_text(encoding="utf-8"); _src = _src[:_src.index("MINE, COLLABORATES = my_areas()")]
 def mis(raiz, c):
     _a = sys.argv; sys.argv = ["x", str(raiz), "/dev/null", "--cuenta", c]
     try:
-        n_ = {"__name__": "x"}; exec(compile(_src, "apply_changes.py", "exec"), n_); return n_["mis_areas"]()
+        n_ = {"__name__": "x"}; exec(compile(_src, "apply_changes.py", "exec"), n_); return n_["my_areas"]()
     finally:
         sys.argv = _a
 for c in ["ana@ejemplo.test", "beto@ejemplo.test", "carla@ejemplo.test", "eva@ejemplo.test"]:
