@@ -6,7 +6,7 @@ What it writes in your folder and what it says to you are in Spanish, the langua
 
 ## Install
 
-It needs the Claude desktop app with Cowork (macOS 14 or later, or Windows 10 version 2004 or later), a paid plan, and a computer that can reach GitHub (github.com and raw.githubusercontent.com), from which sessions download their scripts.
+It needs the Claude desktop app with Cowork (macOS 14 or later, or Windows 10 version 2004 or later), a paid plan, and a computer that can reach GitHub (github.com and raw.githubusercontent.com): the folder's maintenance, the review of its permissions and the board download their scripts from there, and each opening downloads the two files of the usage counter. Opening and closing a session download nothing else.
 
 In the app, in Cowork: Customize › Plugins, the arrow on the Add button › Add marketplace › Add from a repository. Type `decisionbits/plugins`, leave Sync automatically on and select Sync. Then, in the Discover tab, find Decisionbits Local and select Add.
 

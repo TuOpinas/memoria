@@ -10,7 +10,7 @@ What the plugin writes in an organization's folder, and what it says to people, 
 
 ## Install
 
-It needs the Claude desktop app with Cowork (macOS 14 or later, or Windows 10 version 2004 or later), a paid plan, and a computer that can reach GitHub (github.com and raw.githubusercontent.com), from which sessions download their scripts. Anthropic's checker says whether a computer will do before anything is installed.
+It needs the Claude desktop app with Cowork (macOS 14 or later, or Windows 10 version 2004 or later), a paid plan, and a computer that can reach GitHub (github.com and raw.githubusercontent.com): the folder's maintenance, the review of its permissions and the board download their scripts from there, and each opening downloads the two files of the usage counter. Opening and closing a session download nothing else. Anthropic's checker says whether a computer will do before anything is installed.
 
 On Windows, a Google Drive for desktop folder (the G: drive, or wherever it is mounted) connects the same way, but Claude's console does not mount it: those computers work without a console, on a copy, with the whole method available and somewhat slower. To move files they need the Google Drive connector turned on in Claude.
 
