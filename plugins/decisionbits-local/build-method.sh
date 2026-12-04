@@ -12,7 +12,7 @@ PLUGIN_DIR="$(cd "$(dirname "$0")" && pwd)"
 SKILLS="$PLUGIN_DIR/skills"
 OUT="$PLUGIN_DIR/metodo.md"
 # To confirm with Juanjo before publishing 2.0.0 (plan, F14): the pages do not exist yet.
-METODO_URL="https://decisionbits.com/docs/method"
+METHOD_URL="https://decisionbits.com/docs/method"
 
 # Full version for metodo.md; major.minor to check the contract declares it
 VERSION="$(sed -n 's/.*"version": *"\([0-9]*\.[0-9]*\.[0-9]*\)".*/\1/p' "$PLUGIN_DIR/.claude-plugin/plugin.json")"
@@ -20,16 +20,16 @@ if [ -z "$VERSION" ]; then
   echo "No se pudo leer la versión de plugin.json" >&2
   exit 1
 fi
-VERSION_CONTRATO="${VERSION%.*}"
-if ! grep -q "Versión del método: \*\*$VERSION_CONTRATO\*\*" "$SKILLS/conventions/SKILL.md"; then
-  echo "conventions/SKILL.md no declara la versión $VERSION_CONTRATO. Corrígelo antes de generar." >&2
+CONTRACT_VERSION="${VERSION%.*}"
+if ! grep -q "Versión del método: \*\*$CONTRACT_VERSION\*\*" "$SKILLS/conventions/SKILL.md"; then
+  echo "conventions/SKILL.md no declara la versión $CONTRACT_VERSION. Corrígelo antes de generar." >&2
   exit 1
 fi
 
 # The body goes apart to take its fingerprint. The page is in Spanish, like the roots that read it.
-CUERPO="$(mktemp)"
-trap 'rm -f "$CUERPO"' EXIT
-sed "s|@METODO_URL@|$METODO_URL|g" > "$CUERPO" <<'PAGINA'
+BODY="$(mktemp)"
+trap 'rm -f "$BODY"' EXIT
+sed "s|@METODO_URL@|$METHOD_URL|g" > "$BODY" <<'PAGE'
 Esta carpeta es una memoria de trabajo: cada área documenta aquí sus proyectos y la IA la lee antes de ayudar. Esta página basta para trabajar en ella sin el plugin, con Gemini, con otra IA o a mano. Lo propio de esta organización (áreas, responsables, quién es quién, reglas de la casa, zona horaria) está en `guia.md`. El método completo: @METODO_URL@
 
 ## Cómo está ordenada
@@ -96,15 +96,15 @@ Una decisión se cita como `area/proyecto#AAAA-MM-DD`; si hay más de una ese d�
    ```
 2. En `proyecto.md`, el `Estatus` se reescribe: una línea `AAAA-MM-DD · **lo último que se completó y lo que sigue**` y debajo `Se completó`, `Siguiente`, `Falta decidir` y `Preocupa`. Se ponen al día los `Siguientes pasos`, diez como mucho y por orden de prioridad (lo hecho sale; un paso nuevo que no cabe se pesa contra los que hay: se propone cuál sale, con su motivo, y se pregunta; lo que se deja para más adelante va, con el sí, a una nota de `taller/`), y la `actualizado` de la cabecera.
 3. Relee cada archivo justo antes de escribirlo: otra persona puede haberlo cambiado.
-PAGINA
-[ "$(wc -l < "$CUERPO")" -gt 20 ] || { echo "La página salió vacía" >&2; exit 1; }
-HUELLA="$({ shasum -a 256 2>/dev/null || sha256sum; } < "$CUERPO" | cut -c1-7)"
-[ ${#HUELLA} -eq 7 ] || { echo "No se pudo calcular la huella" >&2; exit 1; }
+PAGE
+[ "$(wc -l < "$BODY")" -gt 20 ] || { echo "La página salió vacía" >&2; exit 1; }
+FINGERPRINT="$({ shasum -a 256 2>/dev/null || sha256sum; } < "$BODY" | cut -c1-7)"
+[ ${#FINGERPRINT} -eq 7 ] || { echo "No se pudo calcular la huella" >&2; exit 1; }
 {
   # the opening, verify.sh and the start notice read this line exactly as it is: do not reword it here (P62)
-  echo "# Método de trabajo · versión $VERSION · huella $HUELLA · generado desde el plugin memoria, no se edita a mano"
+  echo "# Método de trabajo · versión $VERSION · huella $FINGERPRINT · generado desde el plugin memoria, no se edita a mano"
   echo
-  cat "$CUERPO"
+  cat "$BODY"
 } > "$OUT"
 
-echo "Generado $OUT (versión $VERSION, huella $HUELLA, $(wc -l < "$OUT") líneas, $(wc -c < "$OUT") bytes)"
+echo "Generado $OUT (versión $VERSION, huella $FINGERPRINT, $(wc -l < "$OUT") líneas, $(wc -c < "$OUT") bytes)"
