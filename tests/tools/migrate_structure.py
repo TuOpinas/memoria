@@ -1,96 +1,98 @@
 #!/usr/bin/env python3
 # Not part of the plugin since 2.0.0 (P53): every root is up to date. It stays here only to build the tests' roots
 # from the invented root of tests/board/root, which keeps the forms before 1.22.
-"""Migra una raíz del método a la estructura de la 1.22, en lo que escribe la cuenta (skill session).
+"""Migrates a root of the method to the 1.22 structure, in what the account writes (skill session).
 
-Uso: migrate_structure.py <raiz> --cuenta <correo> [--plan] [--plugin X.Y.Z] [--nombre "Nombre Apellido"] [--sin-consola]
-                           [--personas [--nombres "correo=Nombre Apellido,correo=?"] [--listado <archivo>]]
+Usage: migrate_structure.py <root> --cuenta <e-mail> [--plan] [--plugin X.Y.Z] [--nombre "Name Surname"] [--sin-consola]
+                           [--personas [--nombres "e-mail=Name Surname,e-mail=?"] [--listado <file>]]
 
-Con --personas (1.26) pasa además las personas a «Quién es quién» (sección «las personas», abajo en el código, y migracion.md, «Las
-personas»): el responsable de contexto, guia.md con todas las áreas que lee; cada responsable, sus area.md, cuando guia.md
-ya tiene el registro. Nadie pierde escritura: si alguien la perdería, no se migra guia.md y «personas.no_se_migra» dice qué y
-dónde; una cuenta sin nombre conocido va en «personas.faltan_nombres» y se repite con --nombres («correo=?» la deja «? ·
-correo»). «personas.atrasados» dice quién cerró sesión en 60 días con un plugin anterior. guia.md migrado lleva la sección
-«Versión mínima del plugin» con la de la estructura (hoy 1.26.8), y si guia.md ya tenía el registro sin ella, se añade. Sin consola, --listado es
-el archivo con las rutas de todos los proyecto.md de la raíz (de device_list_dir): sin todos en la copia, no se migra
-guia.md. Como close.py, por debajo de la versión mínima de la raíz no escribe nada y sale con 6.
+With --personas (1.26) it also moves the people to «Quién es quién» (section «the people», below in the code, and
+migracion.md, «Las personas»): the context owner, guia.md with every area they read; each owner, their area.md files,
+when guia.md already has the register. Nobody loses writing: if somebody would lose it, guia.md is not migrated and
+«personas.no_se_migra» says what and where; an account without a known name goes in «personas.faltan_nombres» and it is
+repeated with --nombres («correo=?» leaves it «? · correo»). «personas.atrasados» says who closed a session in 60 days
+with an older plugin. A migrated guia.md carries the «Versión mínima del plugin» section with the structure's (today
+1.26.8), and if guia.md already had the register without it, it is added. Without a console, --listado is the file with
+the paths of every proyecto.md of the root (from device_list_dir): without all of them in the copy, guia.md is not
+migrated. Like close.py, below the root's minimum version it writes nothing and exits with 6.
 
-Lo ofrece la apertura cuando open.py dice «ESTRUCTURA: ANTERIOR»; con el sí de la persona se corre una vez, sin --plan.
-Con --plan no escribe nada y dice qué haría. Toca las áreas de las que la cuenta es responsable (la celda Cuenta de
-guia.md, antes de «colabora:»); si es la del responsable de contexto, además guia.md y todas las demás áreas con carpeta,
-restringidas incluidas (desde la 1.22.1: es quien administra la carpeta y su dueño en Drive, y así una raíz no queda a
-medias por un responsable que no abre sesión), con la entrada de la bitácora de esos proyectos diciendo por quién. Lo
-que no migra (un área sin carpeta) va a «pendientes» con su motivo. Cualquier otra cuenta deja las
-áreas ajenas para su responsable, y una raíz mezclada funciona porque scripts y skills leen los dos nombres durante la 1.22.
-Sin consola (la carpeta no está montada en la computadora) se corre en el contenedor sobre la copia que arma «mirror.py
-migracion», con --sin-consola (la entrada de la bitácora lleva la marca), y lo que cambia se devuelve con mirror.py;
-los renombrados de archivo los hace después el conector de Drive (skill session, migracion.md).
+The opening offers it when open.py says «STRUCTURE: OLD»; with the person's yes it runs once, without --plan. With --plan
+it writes nothing and says what it would do. It touches the areas the account is owner of (guia.md's Cuenta cell, before
+«colabora:»); if it is the context owner's, also guia.md and every other area with a folder, restricted ones included
+(since 1.22.1: they administer the folder and own it on Drive, and so a root is not left half-done by an owner who does
+not open a session), with the log entry of those projects saying by whom. What does not migrate (an area without a
+folder) goes to «pendientes» with its reason. Any other account leaves the others' areas for their owner, and a mixed
+root works because scripts and skills read both names during 1.22.
+Without a console (the folder is not mounted on the computer) it runs in the container on the copy «mirror.py migracion»
+builds, with --sin-consola (the log entry carries the mark), and what changes is returned with mirror.py; the file
+renames are done afterwards by the Drive connector (skill session, migracion.md).
 
-Lo que renombra (contrato, writing.md, secciones 2, 3, 4 y 5), sin perder nada:
-  guia.md       en la primera tabla de «## Áreas», la columna «Dueño» pasa a «Responsable» y se añade «Acceso»
-                («Restringida» o «Abierta», por lo que dice «Quién la lee»). La celda «Quién la lee» se deja como está,
-                también si empieza por «Restringida:», para que un plugin 1.21 siga viendo el área restringida mientras
-                dure la 1.22; los lectores 1.22 ya la limpian. «enlaces.md» pasa a «inventario.md».
-  area.md       «Panorama» y «Prioridades ahora» se juntan en «Estatus» (la fecha y la primera frase del Panorama en
-                negrita, el resto detrás, las prioridades debajo de «Siguiente» y una línea por proyecto activo con la
-                frase de su Estatus); si ya había un «Estatus» al lado, se queda el más reciente por fecha, las
-                prioridades que falten se añaden a «Siguiente» y el otro bloque va a taller/estatus-anterior.md; «Dueño:»
-                pasa a «Responsable:» en «Quién participa»; la línea de un entregable vigente se toma de su aportacion si
-                la tiene; las secciones van en el orden de la 1.22 (Estatus, Qué es, Proyectos, Quién participa).
-  proyecto.md   «En corto» pasa a «Estatus»; con un «Estatus» ya al lado, se queda el más reciente y el otro va al
-                taller; sin «En corto», el Estatus nace con la fecha de `actualizado` y la primera frase de «Estado
-                actual» en negrita; un proyecto cerrado lleva en su Estatus «Proyecto terminado el …» y cómo acabó.
-                «Terminado significa» se suma a «Objetivo»; «Sí:» y «No:» de Alcance pasan a «Entra:» y «No entra:»;
-                «Dueño:» pasa a «Responsable:» y sale «Consumen esto:», en «Quién participa»; «Estado actual» sale
-                entero a taller/estado-anterior.md (en un proyecto cerrado se queda resumido en el Estatus y no se crea
-                archivo); las secciones van en el orden de la 1.22 (Estatus, Objetivo, Alcance, Siguientes pasos, Quién
-                participa).
-  cabeceras     «afirma:» pasa a «aportacion:» en entregables/ y taller/, y en basado_en «fuentes/enlaces.md» pasa a
-                «fuentes/inventario.md»; `actualizado` no se mueve, porque no cambia el contenido.
-  archivos      fuentes/enlaces.md y restringido/enlaces.md pasan a inventario.md (si ya existe uno, no se pisa: se dice).
-  sesiones.md   una entrada «## AAAA-MM-DD (migracion)» arriba en cada proyecto migrado, de una frase.
+What it renames (contract, writing.md, sections 2, 3, 4 and 5), without losing anything:
+  guia.md       in the first table of «## Áreas», the «Dueño» column becomes «Responsable» and «Acceso» is added
+                («Restringida» or «Abierta», from what «Quién la lee» says). The «Quién la lee» cell is left as it is,
+                also if it starts with «Restringida:», so that a 1.21 plugin still sees the area restricted while 1.22
+                lasts; the 1.22 readers already clean it. «enlaces.md» becomes «inventario.md».
+  area.md       «Panorama» and «Prioridades ahora» are joined into «Estatus» (the Panorama's date and first sentence in
+                bold, the rest after, the priorities under «Siguiente» and one line per active project with the sentence
+                of its Estatus); if there already was an «Estatus» beside it, the most recent by date stays, the missing
+                priorities are added to «Siguiente» and the other block goes to taller/estatus-anterior.md; «Dueño:»
+                becomes «Responsable:» in «Quién participa»; a current deliverable's line is taken from its aportacion if
+                it has one; the sections go in 1.22's order (Estatus, Qué es, Proyectos, Quién participa).
+  proyecto.md   «En corto» becomes «Estatus»; with an «Estatus» already beside it, the most recent stays and the other
+                goes to the workshop; without «En corto», the Estatus is born with the date of `actualizado` and the first
+                sentence of «Estado actual» in bold; a closed project carries in its Estatus «Proyecto terminado el …» and
+                how it ended. «Terminado significa» is added to «Objetivo»; Alcance's «Sí:» and «No:» become «Entra:» and
+                «No entra:»; «Dueño:» becomes «Responsable:» and «Consumen esto:» goes, in «Quién participa»; «Estado
+                actual» goes whole to taller/estado-anterior.md (in a closed project it stays summarized in the Estatus
+                and no file is created); the sections go in 1.22's order (Estatus, Objetivo, Alcance, Siguientes pasos,
+                Quién participa).
+  headers       «afirma:» becomes «aportacion:» in entregables/ and taller/, and in basado_en «fuentes/enlaces.md»
+                becomes «fuentes/inventario.md»; `actualizado` does not move, because the content does not change.
+  files         fuentes/enlaces.md and restringido/enlaces.md become inventario.md (if one already exists, it is not
+                overwritten: it is said).
+  sesiones.md   an entry «## AAAA-MM-DD (migracion)» on top in each migrated project, of one sentence.
 
-Cómo escribe: primero los archivos nuevos del taller y, solo si cada uno quedó escrito, su proyecto.md; la entrada de la
-bitácora solo si su proyecto.md quedó escrito, y area.md al final, solo si todos los proyecto.md del área quedaron escritos
-(la apertura da un área por migrada por su area.md: un fallo deja la pregunta en pie, y repetir el script lo completa); cada archivo se
-relee y se vuelve a transformar en el momento de escribirlo, bajo un cerrojo por archivo, como close.py, para no pisar
-un cierre que llegue entre medias. No toca decisiones.md, las entradas ya escritas de sesiones.md, base/ ni lo que hay
-dentro de fuentes/ y restringido/ salvo su inventario. La fecha es la del día en la zona horaria de guia.md. Repetirlo
-no hace nada. Imprime un JSON compacto con, primero, lo que hay que mirar: «conflictos» (un inventario.md o un
-estado-anterior.md que ya existían), «fallidos», «entradas» (los sesiones.md donde dejó su entrada, o la dejaría con
---plan), «resumen» (cuántos archivos por tipo de cambio), «areas», «ajenas» (las de otros responsables que migra el de
-contexto), «guia», «pendientes» (las áreas de otras cuentas que no migra, con su motivo), «nuevos»
-(los archivos del taller que crea), «renombrados» y, al final, «archivos» (ruta: cambios).
+How it writes: first the new workshop files and, only if each one was written, their proyecto.md; the log entry only if
+its proyecto.md was written, and area.md at the end, only if every proyecto.md of the area was written (the opening
+takes an area as migrated by its area.md: a failure leaves the question standing, and repeating the script completes
+it); each file is reread and transformed again at the moment of writing it, under a per-file lock, like close.py, so as
+not to overwrite a close that arrives in between. It does not touch decisiones.md, the already written entries of
+sesiones.md, base/ or what is inside fuentes/ and restringido/ except their inventory. The date is the day's in guia.md's
+time zone. Repeating it does nothing. It prints a compact JSON with, first, what must be looked at: «conflictos» (an
+inventario.md or an estado-anterior.md that already existed), «fallidos», «entradas» (the sesiones.md where it left its
+entry, or would leave it with --plan), «resumen» (how many files per kind of change), «areas», «ajenas» (those of other
+owners the context owner migrates), «guia», «pendientes» (the areas of other accounts it does not migrate, with their
+reason), «nuevos» (the workshop files it creates), «renombrados» and, at the end, «archivos» (path: changes).
 """
 import datetime, hashlib, json, os, pathlib, re, sys, tempfile, time
 
-ESTE_PLUGIN = "1.32.5"   # la versión del plugin de este script: la pone release.sh, y con ella se compara la versión mínima de la raíz (1.26)
-EN_USO_MIN = 120   # un proyecto ajeno tocado hace menos se deja: puede estar en sesión en otra computadora
+THIS_PLUGIN = "1.32.5"   # the plugin version of this script: release.sh sets it, and the root's minimum version is compared with it (1.26)
+IN_USE_MIN = 120   # someone else's project touched less than this ago is left: it may be in a session on another computer
 
-# --- las marcas de la estructura anterior: la misma función en open.py; probar_migrar.py comprueba que coinciden ---
-def marcas_anteriores(texto, tipo):
-    """Qué marcas de la estructura de la 1.21 tiene un area.md («area») o un proyecto.md («proyecto»): las secciones
-    viejas, y «Dueño:» o «Consumen esto:» solo dentro de «Quién participa», que es donde la migración las renombra."""
-    secs = set(re.findall(r"^## (.+?)\s*$", texto or "", re.M))
-    viejas = {"area": ("Panorama", "Prioridades ahora"), "proyecto": ("En corto", "Estado actual", "Terminado significa")}[tipo]
-    out = [x for x in viejas if x in secs]
-    m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", texto or "", re.M | re.S)
+# --- the old structure's markers: the same function is in open.py; probar_migrar.py checks that they match ---
+def old_markers(text, kind):
+    """Which markers of the 1.21 structure an area.md («area») or a proyecto.md («proyecto») has: the old sections, and
+    «Dueño:» or «Consumen esto:» only inside «Quién participa», which is where the migration renames them."""
+    secs = set(re.findall(r"^## (.+?)\s*$", text or "", re.M))
+    old_ones = {"area": ("Panorama", "Prioridades ahora"), "proyecto": ("En corto", "Estado actual", "Terminado significa")}[kind]
+    out = [x for x in old_ones if x in secs]
+    m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", text or "", re.M | re.S)
     q = m.group(1) if m else ""
     if re.search(r"^\s*[-*]?\s*\**\s*Due[ñn][oa]\s*\**\s*:", q, re.M):
         out.append("Dueño")
-    if tipo == "proyecto" and re.search(r"^\s*[-*]?\s*\**\s*Consumen esto\s*\**\s*:", q, re.M):
+    if kind == "proyecto" and re.search(r"^\s*[-*]?\s*\**\s*Consumen esto\s*\**\s*:", q, re.M):
         out.append("Consumen esto")
     return out
-ARCHIVOS_ANTERIORES = ("fuentes/enlaces.md", "restringido/enlaces.md")
+OLD_FILES = ("fuentes/enlaces.md", "restringido/enlaces.md")
 
-# --- quién escribe: «Quién es quién» y la tabla de áreas de guia.md, y la línea «Colabora:» de un proyecto ---
-# Desde el paso 0 de la versión alojada vive en un solo sitio, el paquete context_core (packages/context-core del repo),
-# que packages/context-core/inline.py mete aquí, ya en el repo y comprobado con --check, para que el script siga corriendo
-# descargado suelto: la misma copia en los ocho scripts que lo usan. Con ella vienen también la regla de lo restringido
-# (la celda «Quién la lee» y la fila entera de la tabla de áreas, una sola para la sesión, el tablero, los permisos y la
-# migración desde la 1.25.3), el primer párrafo de guia.md y los registros con sus archivados; se importa
-# solo lo que este script usa. context_core/compat.py devuelve lo mismo que las copias de la 1.25.1
-# (packages/context-core/tests/test_compat.py y test_access.py).
+# --- who writes: «Quién es quién» and guia.md's areas table, and a project's «Colabora:» line ---
+# Since step 0 of the hosted version it lives in a single place, the context_core package (the repository's
+# packages/context-core), which packages/context-core/inline.py puts here, already in the repository and checked with
+# --check, so that the script still runs downloaded loose: the same copy in the eight scripts that use it. With it also
+# come the restricted rule (the «Quién la lee» cell and the whole row of the areas table, a single one for the session,
+# the board, the permissions and the migration since 1.25.3), guia.md's first paragraph and the records with their
+# archives; only what this script uses is imported. context_core/compat.py returns the same as the 1.25.1 copies
+# (packages/context-core/tests/test_compat.py and test_access.py).
 # --- context_core: generated by packages/context-core/inline.py from packages/context-core/context_core; do not edit by hand ---
 def _context_core():
     import sys as _s, types as _t
@@ -1313,14 +1315,14 @@ from context_core.compat import (registro_personas, fila_cuentas, cuentas_contex
                                  nombre_contexto, CORREO, PALABRA_COLABORA, nombres_de, persona, personas_en_area, es_sesion)
 from context_core.minimum import (minimum_plugin_version, puerta_de_escritura, seccion_minima,  # noqa: E402
                                   VERSION_MINIMA_ESTRUCTURA)
-# --- fin de quién escribe ---
+# --- end of who writes ---
 
 
 
 
-def quienes(celda):
-    """«Restringida: dirección» → «Dirección»; «Dirección (restringida)» → «Dirección»; lo demás, tal cual."""
-    t = celda or ""
+def readers_of(cell):
+    """«Restringida: dirección» → «Dirección»; «Dirección (restringida)» → «Dirección»; anything else, as it is."""
+    t = cell or ""
     if not restringida_celda(t):
         return t.strip()
     if re.match(r"^[\W_]*restringid[oa]s?\b", t, re.I):
@@ -1335,17 +1337,17 @@ def quienes(celda):
     return (t[:1].upper() + t[1:]) if t else ""
 
 
-def zona_horaria(raiz, defecto="America/Mexico_City"):
+def time_zone(root, default="America/Mexico_City"):
     try:
         m = re.search(r"^\s*[-*]?\s*\**\s*zona horaria\s*\**\s*:\s*\**\s*`?\s*([A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+){0,2})",
-                      (raiz / "guia.md").read_text(encoding="utf-8-sig"), re.M | re.I)
+                      (root / "guia.md").read_text(encoding="utf-8-sig"), re.M | re.I)
     except OSError:
         m = None
     try:
         from zoneinfo import ZoneInfo
     except Exception:
         return None
-    for z in ([m.group(1)] if m and not m.group(1).startswith("[") else []) + [defecto]:
+    for z in ([m.group(1)] if m and not m.group(1).startswith("[") else []) + [default]:
         try:
             return ZoneInfo(z)
         except Exception:
@@ -1353,78 +1355,78 @@ def zona_horaria(raiz, defecto="America/Mexico_City"):
     return None
 
 
-# ---------- leer y escribir ----------
-def leer(p):
+# ---------- read and write ----------
+def read_file(p):
     b = p.read_bytes()
     t = b.decode("utf-8-sig")
     return t.replace("\r\n", "\n"), "\r\n" in t
 
 
-def escribir(p, texto, crlf):
+def write_file(p, text, crlf):
     if crlf:
-        texto = texto.replace("\n", "\r\n")
+        text = text.replace("\n", "\r\n")
     fd, tmp = tempfile.mkstemp(prefix="." + p.name + ".", suffix=".migrar-tmp", dir=p.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
-            f.write(texto)
+            f.write(text)
         os.replace(tmp, p)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
 
 
-def partir(texto):
-    """(cabecera con sus «---», prólogo hasta el primer «## » (el título), [(nombre, cuerpo)…])."""
-    m = re.match(r"^---\n.*?\n---\n", texto, re.S)
-    cab = m.group(0) if m else ""
-    resto = texto[len(cab):]
-    trozos = re.split(r"^(?=## )", resto, flags=re.M)
-    prologo = trozos[0] if trozos and not trozos[0].startswith("## ") else ""
-    secciones = []
-    for t in trozos:
+def split_sections(text):
+    """(header with its «---», prologue up to the first «## » (the title), [(name, body)…])."""
+    m = re.match(r"^---\n.*?\n---\n", text, re.S)
+    head = m.group(0) if m else ""
+    rest = text[len(head):]
+    chunks = re.split(r"^(?=## )", rest, flags=re.M)
+    prologue = chunks[0] if chunks and not chunks[0].startswith("## ") else ""
+    sections = []
+    for t in chunks:
         if not t.startswith("## "):
             continue
-        cabl, _, cuerpo = t.partition("\n")
-        secciones.append((cabl[3:].strip(), cuerpo))
-    return cab, prologo, secciones
+        headl, _, body = t.partition("\n")
+        sections.append((headl[3:].strip(), body))
+    return head, prologue, sections
 
 
-def juntar(cab, prologo, secciones):
-    out = cab + prologo
-    if secciones and not out.endswith("\n\n"):
+def join_parts(head, prologue, sections):
+    out = head + prologue
+    if sections and not out.endswith("\n\n"):
         out = out.rstrip("\n") + "\n\n"
-    for i, (n, c) in enumerate(secciones):
+    for i, (n, c) in enumerate(sections):
         c = c.strip("\n")
-        out += f"## {n}\n" + (c + "\n" if c else "") + ("\n" if i < len(secciones) - 1 else "")
+        out += f"## {n}\n" + (c + "\n" if c else "") + ("\n" if i < len(sections) - 1 else "")
     return out
 
 
-def ordenar(secciones, orden):
-    """Las secciones conocidas en el orden de la 1.22; las demás, después, en su orden de siempre."""
-    conocidas = [s for n in orden for s in secciones if s[0] == n]
-    otras = [s for s in secciones if s[0] not in orden]
-    return conocidas + otras
+def sort_sections(sections, order):
+    """The known sections in 1.22's order; the others, after, in their usual order."""
+    known = [s for n in order for s in sections if s[0] == n]
+    others = [s for s in sections if s[0] not in order]
+    return known + others
 
 
-def sec(secciones, nombre):
-    return next((c for n, c in secciones if n == nombre), None)
+def sect(sections, person_name):
+    return next((c for n, c in sections if n == person_name), None)
 
 
-def sin(secciones, *nombres):
-    return [s for s in secciones if s[0] not in nombres]
+def without(sections, *names):
+    return [s for s in sections if s[0] not in names]
 
 
-def poner(secciones, nombre, cuerpo):
-    if any(n == nombre for n, _ in secciones):
-        return [(n, cuerpo if n == nombre else c) for n, c in secciones]
-    return secciones + [(nombre, cuerpo)]
+def put(sections, person_name, body):
+    if any(n == person_name for n, _ in sections):
+        return [(n, body if n == person_name else c) for n, c in sections]
+    return sections + [(person_name, body)]
 
 
-def clave_cabecera(texto, clave):
-    m = re.match(r"^---\n(.*?)\n---\n", texto, re.S)
+def header_key(text, key):
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     if not m:
         return None
-    v = re.search(r"^" + re.escape(clave) + r":[ \t]*(.*)$", m.group(1), re.M)
+    v = re.search(r"^" + re.escape(key) + r":[ \t]*(.*)$", m.group(1), re.M)
     if not v:
         return None
     v = v.group(1).strip()
@@ -1433,36 +1435,36 @@ def clave_cabecera(texto, clave):
     return v or None
 
 
-# ---------- las transformaciones ----------
-FRASE = re.compile(r"^(.+?[.!?])(\s+|$)(.*)$", re.S)
-FECHA_BLOQUE = re.compile(r"^\s*(20\d\d-\d\d-\d\d)\s*[·:—-]")
+# ---------- the transformations ----------
+SENTENCE = re.compile(r"^(.+?[.!?])(\s+|$)(.*)$", re.S)
+BLOCK_DATE = re.compile(r"^\s*(20\d\d-\d\d-\d\d)\s*[·:—-]")
 
 
-def fecha_bloque(cuerpo):
-    m = FECHA_BLOQUE.match((cuerpo or "").strip())
+def block_date(body):
+    m = BLOCK_DATE.match((body or "").strip())
     return m.group(1) if m else ""
 
 
-def plantilla(t):
-    """Un texto de plantilla sin rellenar («[Tres a cinco líneas…]»), que no es contenido."""
+def template(t):
+    """An unfilled template text («[Tres a cinco líneas…]»), which is not content."""
     return (t or "").strip().startswith("[")
 
 
-def primera_frase(texto):
-    """La primera frase de un texto, saltando las tablas, los encabezados y las viñetas que vayan delante; sin prosa, vacía."""
-    parrafos = [x.strip() for x in re.split(r"\n\s*\n", (texto or "").strip()) if x.strip()]
-    prosa = next((x for x in parrafos if not re.match(r"^(\||#|[-*]\s|\d+[.)]\s|```)", x)), "")
-    if not prosa:
+def first_sentence(text):
+    """The first sentence of a text, skipping the tables, headings and bullets in front; without prose, empty."""
+    paragraphs = [x.strip() for x in re.split(r"\n\s*\n", (text or "").strip()) if x.strip()]
+    prose = next((x for x in paragraphs if not re.match(r"^(\||#|[-*]\s|\d+[.)]\s|```)", x)), "")
+    if not prose:
         return "", ""
-    t = re.sub(r"\s*\n\s*", " ", prosa)
-    mf = FRASE.match(t)
+    t = re.sub(r"\s*\n\s*", " ", prose)
+    mf = SENTENCE.match(t)
     return (mf.group(1), mf.group(3).strip()) if mf else (t, "")
 
 
-def lista(cuerpo):
-    """Las viñetas de un bloque, cada una en una línea (las continuaciones se pegan a la anterior)."""
+def bullets(body):
+    """The bullets of a block, each on one line (the continuations are joined to the previous one)."""
     out = []
-    for l in (cuerpo or "").split("\n"):
+    for l in (body or "").split("\n"):
         t = l.strip()
         if not t:
             continue
@@ -1475,252 +1477,252 @@ def lista(cuerpo):
     return out
 
 
-def siguientes_de(estatus):
-    """Las prioridades que cuelgan de «Siguiente» en un Estatus de área (sangradas debajo, o en la misma línea)."""
-    out, dentro = [], False
-    for l in (estatus or "").split("\n"):
+def next_of(status_block):
+    """The priorities hanging from «Siguiente» in an area's Estatus (indented below, or on the same line)."""
+    out, inside = [], False
+    for l in (status_block or "").split("\n"):
         m = re.match(r"^\s*[-*]\s*\**\s*Siguiente\s*:?\s*\**\s*:?\s*(.*)$", l, re.I)
         if m:
-            dentro = True
+            inside = True
             if m.group(1).strip():
                 out.append(m.group(1).strip())
             continue
-        if dentro and re.match(r"^\s{2,}[-*]\s+", l):
+        if inside and re.match(r"^\s{2,}[-*]\s+", l):
             out.append(re.sub(r"^\s+[-*]\s+", "", l).strip()); continue
-        if dentro and l.strip():
-            dentro = False
+        if inside and l.strip():
+            inside = False
     return out
 
 
-def con_siguientes(estatus, nuevas):
-    """Añade debajo de «Siguiente» las prioridades que el Estatus no tiene (por su texto); crea la línea si no está."""
-    faltan = [x for x in nuevas if x and x not in (estatus or "")]
-    if not faltan:
-        return estatus
-    lineas = (estatus or "").rstrip("\n").split("\n")
-    idx = next((k for k, l in enumerate(lineas) if re.match(r"^\s*[-*]\s*\**\s*Siguiente\s*:?\s*\**\s*:?", l, re.I)), None)
+def with_next(status_block, new_items):
+    """Adds under «Siguiente» the priorities the Estatus does not have (by their text); creates the line if it is not there."""
+    missing_list = [x for x in new_items if x and x not in (status_block or "")]
+    if not missing_list:
+        return status_block
+    lines = (status_block or "").rstrip("\n").split("\n")
+    idx = next((k for k, l in enumerate(lines) if re.match(r"^\s*[-*]\s*\**\s*Siguiente\s*:?\s*\**\s*:?", l, re.I)), None)
     if idx is None:
-        # después de «Se completó» si está, si no después de la primera línea
-        idx = next((k for k, l in enumerate(lineas) if re.match(r"^\s*[-*]\s*\**\s*Se completó", l, re.I)), 0)
-        lineas[idx + 1:idx + 1] = ["- **Siguiente:**"]
+        # after «Se completó» if it is there, otherwise after the first line
+        idx = next((k for k, l in enumerate(lines) if re.match(r"^\s*[-*]\s*\**\s*Se completó", l, re.I)), 0)
+        lines[idx + 1:idx + 1] = ["- **Siguiente:**"]
         idx += 1
-    fin = idx + 1
-    while fin < len(lineas) and re.match(r"^\s{2,}[-*]\s+", lineas[fin]):
-        fin += 1
-    lineas[fin:fin] = [f"  - {x}" for x in faltan]
-    return "\n".join(lineas) + "\n"
+    end_ = idx + 1
+    while end_ < len(lines) and re.match(r"^\s{2,}[-*]\s+", lines[end_]):
+        end_ += 1
+    lines[end_:end_] = [f"  - {x}" for x in missing_list]
+    return "\n".join(lines) + "\n"
 
 
-def estatus_area(panorama, prioridades, proyectos=()):
-    """El Estatus del área desde el Panorama y las Prioridades ahora de la 1.21, más una línea por proyecto activo,
-    sin inventar nada: una plantilla sin rellenar no cuenta."""
-    lineas = []
+def area_status(panorama, priorities, projects=()):
+    """The area's Estatus from 1.21's Panorama and Prioridades ahora, plus one line per active project, without
+    inventing anything: an unfilled template does not count."""
+    lines = []
     p = (panorama or "").strip()
-    if p and not plantilla(p):
+    if p and not template(p):
         m = re.match(r"^(20\d\d-\d\d-\d\d)\s*·\s*(.+)$", p, re.S)
-        fecha, texto = (m.group(1), m.group(2).strip()) if m else (None, p)
-        frase, resto = primera_frase(texto)
-        lineas.append((f"{fecha} · " if fecha else "") + f"**{frase}**" + (f" {resto}" if resto else ""))
-    prios = [x for x in lista(prioridades) if not plantilla(x)]
+        date_, text = (m.group(1), m.group(2).strip()) if m else (None, p)
+        sentence, rest = first_sentence(text)
+        lines.append((f"{date_} · " if date_ else "") + f"**{sentence}**" + (f" {rest}" if rest else ""))
+    prios = [x for x in bullets(priorities) if not template(x)]
     if prios:
-        lineas.append("- **Siguiente:**")
-        lineas += [f"  - {x}" for x in prios]
-    lineas += [f"- `{slug}/`: {frase}" for slug, frase in proyectos if frase]
-    return "\n".join(lineas)
+        lines.append("- **Siguiente:**")
+        lines += [f"  - {x}" for x in prios]
+    lines += [f"- `{slug}/`: {sentence}" for slug, sentence in projects if sentence]
+    return "\n".join(lines)
 
 
-def frase_proyecto(texto_proyecto):
-    """La frase de estado de un proyecto para la línea del área: la de su Estatus o «En corto»; sin ellos, la primera
-    de «Estado actual». Vacía si no hay o es plantilla."""
-    _, _, ss = partir(texto_proyecto or "")
+def project_sentence(project_text):
+    """A project's status sentence for the area's line: its Estatus's or «En corto»'s; without them, the first of «Estado
+    actual». Empty if there is none or it is a template."""
+    _, _, ss = split_sections(project_text or "")
     for n in ("Estatus", "En corto"):
-        c = (sec(ss, n) or "").strip()
-        if c and not plantilla(c):
+        c = (sect(ss, n) or "").strip()
+        if c and not template(c):
             l0 = c.split("\n")[0]
             l0 = re.sub(r"^20\d\d-\d\d-\d\d\s*[·:—-]\s*", "", l0).strip()
             return re.sub(r"\*\*(.+?)\*\*", r"\1", l0).strip()
-    c = (sec(ss, "Estado actual") or "").strip()
-    return "" if not c or plantilla(c) else primera_frase(c)[0]
+    c = (sect(ss, "Estado actual") or "").strip()
+    return "" if not c or template(c) else first_sentence(c)[0]
 
 
-def mas_reciente(a, b):
-    """De dos bloques de estatus, el de fecha más nueva en su primera línea; en empate o sin fechas, el primero."""
-    return b if fecha_bloque(b) > fecha_bloque(a) else a
+def most_recent(a, b):
+    """Of two status blocks, the one with the newest date on its first line; on a tie or without dates, the first."""
+    return b if block_date(b) > block_date(a) else a
 
 
-def migrar_area(texto, carpeta, cambios, proyectos=()):
-    """(texto nuevo, bloque viejo que va al taller o None)."""
-    cab, prologo, ss = partir(texto)
-    pan, pri, est = sec(ss, "Panorama"), sec(ss, "Prioridades ahora"), sec(ss, "Estatus")
-    aparte = None
-    if pan is not None or pri is not None:
-        nuevo_est = estatus_area(pan, pri, proyectos)
-        if est is None:
-            ss = sin(ss, "Panorama", "Prioridades ahora")
-            if nuevo_est:
-                ss = poner(ss, "Estatus", nuevo_est + "\n")
-            cambios.append("Panorama y Prioridades ahora → Estatus")
+def migrate_area(text, folder, changes, projects=()):
+    """(new text, old block that goes to the workshop or None)."""
+    head, prologue, ss = split_sections(text)
+    pan, first_, st = sect(ss, "Panorama"), sect(ss, "Prioridades ahora"), sect(ss, "Estatus")
+    apart = None
+    if pan is not None or first_ is not None:
+        new_st = area_status(pan, first_, projects)
+        if st is None:
+            ss = without(ss, "Panorama", "Prioridades ahora")
+            if new_st:
+                ss = put(ss, "Estatus", new_st + "\n")
+            changes.append("Panorama y Prioridades ahora → Estatus")
         else:
-            # ya había Estatus (un cierre 1.22 sobre el área sin migrar, o un Panorama escrito después con la 1.21):
-            # se queda el más reciente, las prioridades que falten entran en «Siguiente» y el otro va al taller
-            gana = mas_reciente(est, nuevo_est) if pan is not None and not plantilla(pan) else est
-            pierde = nuevo_est if gana is est else est
-            gana = con_siguientes(gana, [x for x in lista(pri) if not plantilla(x)] + siguientes_de(pierde))
-            ss = sin(ss, "Panorama", "Prioridades ahora")
-            ss = poner(ss, "Estatus", gana.rstrip("\n") + "\n")
-            if pierde and pierde.strip() and pierde.strip() != gana.strip():
-                aparte = pierde
-            cambios.append("Panorama y Prioridades ahora fundidos en el Estatus" + (" (el bloque que no ganó, al taller)" if aparte else ""))
-    q = sec(ss, "Quién participa")
+            # there already was an Estatus (a 1.22 close on the unmigrated area, or a Panorama written later with 1.21):
+            # the most recent stays, the missing priorities go into «Siguiente» and the other goes to the workshop
+            wins = most_recent(st, new_st) if pan is not None and not template(pan) else st
+            loses = new_st if wins is st else st
+            wins = with_next(wins, [x for x in bullets(first_) if not template(x)] + next_of(loses))
+            ss = without(ss, "Panorama", "Prioridades ahora")
+            ss = put(ss, "Estatus", wins.rstrip("\n") + "\n")
+            if loses and loses.strip() and loses.strip() != wins.strip():
+                apart = loses
+            changes.append("Panorama y Prioridades ahora fundidos en el Estatus" + (" (el bloque que no ganó, al taller)" if apart else ""))
+    q = sect(ss, "Quién participa")
     if q is not None and re.search(r"^\s*[-*]?\s*\**\s*Due[ñn][oa]\s*\**\s*:", q, re.M):
-        ss = poner(ss, "Quién participa", re.sub(r"^(\s*[-*]?\s*\**\s*)Due[ñn][oa](\s*\**\s*:)", r"\1Responsable\2", q, flags=re.M))
-        cambios.append("Dueño → Responsable")
-    pr = sec(ss, "Proyectos")
+        ss = put(ss, "Quién participa", re.sub(r"^(\s*[-*]?\s*\**\s*)Due[ñn][oa](\s*\**\s*:)", r"\1Responsable\2", q, flags=re.M))
+        changes.append("Dueño → Responsable")
+    pr = sect(ss, "Proyectos")
     if pr is not None:
-        nuevo = re.sub(r"(restringid[oa]\s*:\s*)due[ñn][oa](\s+)", r"\1responsable\2", pr, flags=re.I)
-        actual, out = None, []
-        for l in nuevo.split("\n"):
+        new = re.sub(r"(restringid[oa]\s*:\s*)due[ñn][oa](\s+)", r"\1responsable\2", pr, flags=re.I)
+        current, out = None, []
+        for l in new.split("\n"):
             m = re.match(r"^- `([^`/]+)/?`", l)
             if m:
-                actual = m.group(1)
+                current = m.group(1)
             me = re.match(r"^(\s+- )([\w.-]+)( — )(.*?)(\s·\s*actualizado\s+20\d\d-\d\d-\d\d.*)?$", l)
-            if actual and me:
-                f = carpeta / actual / "entregables" / (me.group(2) + ".md")
+            if current and me:
+                f = folder / current / "entregables" / (me.group(2) + ".md")
                 try:
                     t_ = f.read_text(encoding="utf-8-sig").replace("\r\n", "\n") if f.is_file() else ""
                 except OSError:
                     t_ = ""
-                ap = clave_cabecera(t_, "aportacion") or clave_cabecera(t_, "afirma")
+                ap = header_key(t_, "aportacion") or header_key(t_, "afirma")
                 if ap and ap != me.group(4).strip():
                     l = f"{me.group(1)}{me.group(2)}{me.group(3)}{ap}{me.group(5) or ''}"
             out.append(l)
-        nuevo = "\n".join(out)
-        if nuevo != pr:
-            ss = poner(ss, "Proyectos", nuevo)
-            cambios.append("bloque Proyectos: «responsable» en los restringidos y la línea de los entregables desde su aportacion")
-    ss2 = ordenar(ss, ["Estatus", "Qué es", "Proyectos", "Quién participa"])
+        new = "\n".join(out)
+        if new != pr:
+            ss = put(ss, "Proyectos", new)
+            changes.append("bloque Proyectos: «responsable» en los restringidos y la línea de los entregables desde su aportacion")
+    ss2 = sort_sections(ss, ["Estatus", "Qué es", "Proyectos", "Quién participa"])
     if [n for n, _ in ss2] != [n for n, _ in ss]:
-        cambios.append("secciones en el orden de la 1.22")
-    nuevo = juntar(cab, prologo, ss2)
-    return (nuevo if cambios else texto), aparte
+        changes.append("secciones en el orden de la 1.22")
+    new = join_parts(head, prologue, ss2)
+    return (new if changes else text), apart
 
 
-def migrar_proyecto(texto, cambios, mover_estado=True):
-    """(texto nuevo, lo que va a taller/estado-anterior.md o None). Con mover_estado=False, «Estado actual» se queda."""
-    cab, prologo, ss = partir(texto)
-    estado = sec(ss, "Estado actual")
-    corto = sec(ss, "En corto")
-    est = sec(ss, "Estatus")
-    aparte = []
-    if corto is not None:
-        if est is None:
+def migrate_project(text, changes, move_status=True):
+    """(new text, what goes to taller/estado-anterior.md or None). With move_status=False, «Estado actual» stays."""
+    head, prologue, ss = split_sections(text)
+    status = sect(ss, "Estado actual")
+    short = sect(ss, "En corto")
+    st = sect(ss, "Estatus")
+    apart = []
+    if short is not None:
+        if st is None:
             ss = [("Estatus" if n == "En corto" else n, c) for n, c in ss]
-            cambios.append("En corto → Estatus")
+            changes.append("En corto → Estatus")
         else:
-            gana = mas_reciente(est, corto)
-            pierde = corto if gana is est else est
-            ss = sin(ss, "En corto")
-            ss = poner(ss, "Estatus", gana)
-            if pierde.strip():
-                aparte.append(("## Estatus que no ganó al fundir", pierde))
-            cambios.append("En corto y Estatus fundidos (el más reciente se queda; el otro, al taller)")
-    cerrado = re.search(r"Proyecto terminado el\s*(20\d\d-\d\d-\d\d)", estado or "")
-    est_txt = (sec(ss, "Estatus") or "").strip()
-    act = clave_cabecera(texto, "actualizado") or ""
-    if cerrado and "Proyecto terminado el" not in est_txt:
-        # un proyecto cerrado lo decía en «Estado actual»: el Estatus dice que terminó y cómo acabó, y conserva lo que
-        # ya tuviera debajo; no se crea archivo en el taller
-        f = cerrado.group(1)
-        lineas = est_txt.split("\n") if est_txt else []
-        l0 = lineas[0] if lineas else ""
-        fecha = fecha_bloque(l0) or f
+            wins = most_recent(st, short)
+            loses = short if wins is st else st
+            ss = without(ss, "En corto")
+            ss = put(ss, "Estatus", wins)
+            if loses.strip():
+                apart.append(("## Estatus que no ganó al fundir", loses))
+            changes.append("En corto y Estatus fundidos (el más reciente se queda; el otro, al taller)")
+    closed = re.search(r"Proyecto terminado el\s*(20\d\d-\d\d-\d\d)", status or "")
+    st_txt = (sect(ss, "Estatus") or "").strip()
+    act = header_key(text, "actualizado") or ""
+    if closed and "Proyecto terminado el" not in st_txt:
+        # a closed project said so in «Estado actual»: the Estatus says it finished and how it ended, and keeps what it
+        # already had below; no workshop file is created
+        f = closed.group(1)
+        lines = st_txt.split("\n") if st_txt else []
+        l0 = lines[0] if lines else ""
+        date_ = block_date(l0) or f
         l0 = re.sub(r"^20\d\d-\d\d-\d\d\s*[·:—-]\s*", "", l0).strip()
         l0 = re.sub(r"\*\*(.+?)\*\*", r"\1", l0).strip()
-        resto_estado = re.sub(r"\s*\n\s*", " ", re.sub(r".*?Proyecto terminado el\s*20\d\d-\d\d-\d\d\.?\s*", "", (estado or "").strip(), count=1, flags=re.S)).strip()
-        como = l0 or primera_frase(resto_estado)[0]
-        primera = f"{fecha} · **Proyecto terminado el {f}.**" + (f" {como}" if como else "")
-        ss = poner(ss, "Estatus", "\n".join([primera] + lineas[1:]) + "\n")
-        cambios.append("«Proyecto terminado» pasa al Estatus")
-        if mover_estado and estado is not None:
-            ss = sin(ss, "Estado actual")
-            cambios.append("Estado actual resumido en el Estatus")
-        estado = None   # nada va al taller
-    elif not est_txt and estado is not None and estado.strip() and not plantilla(estado):
-        # sin «En corto»: un Estatus mínimo con la fecha de la cabecera y la primera frase del estado, que ya era público
-        frase, _ = primera_frase(estado)
-        ss = poner(ss, "Estatus", (f"{act} · " if act else "") + f"**{frase}**\n")
-        cambios.append("Estatus mínimo desde la primera frase de Estado actual")
-    term = sec(ss, "Terminado significa")
+        rest_status = re.sub(r"\s*\n\s*", " ", re.sub(r".*?Proyecto terminado el\s*20\d\d-\d\d-\d\d\.?\s*", "", (status or "").strip(), count=1, flags=re.S)).strip()
+        how = l0 or first_sentence(rest_status)[0]
+        first = f"{date_} · **Proyecto terminado el {f}.**" + (f" {how}" if how else "")
+        ss = put(ss, "Estatus", "\n".join([first] + lines[1:]) + "\n")
+        changes.append("«Proyecto terminado» pasa al Estatus")
+        if move_status and status is not None:
+            ss = without(ss, "Estado actual")
+            changes.append("Estado actual resumido en el Estatus")
+        status = None   # nothing goes to the workshop
+    elif not st_txt and status is not None and status.strip() and not template(status):
+        # without «En corto»: a minimal Estatus with the header's date and the status's first sentence, which was already public
+        sentence, _ = first_sentence(status)
+        ss = put(ss, "Estatus", (f"{act} · " if act else "") + f"**{sentence}**\n")
+        changes.append("Estatus mínimo desde la primera frase de Estado actual")
+    term = sect(ss, "Terminado significa")
     if term is not None:
         t = re.sub(r"\s*\n\s*", " ", term.strip())
-        obj = (sec(ss, "Objetivo") or "").strip()
-        if t and not plantilla(t):
+        obj = (sect(ss, "Objetivo") or "").strip()
+        if t and not template(t):
             obj = (obj + (" " if obj else "") + t).strip()
-        ss = sin(ss, "Terminado significa")
-        ss = poner(ss, "Objetivo", obj + "\n")
-        cambios.append("Terminado significa → segunda frase de Objetivo")
-    al = sec(ss, "Alcance")
+        ss = without(ss, "Terminado significa")
+        ss = put(ss, "Objetivo", obj + "\n")
+        changes.append("Terminado significa → segunda frase de Objetivo")
+    al = sect(ss, "Alcance")
     if al is not None:
         n = re.sub(r"^(\s*[-*]?\s*\**\s*)S[íi](\s*\**\s*:)", r"\1Entra\2", al, flags=re.M)
         n = re.sub(r"(^|[.;]\s+|\s{2,})(\s*[-*]?\s*\**\s*)No(\s*\**\s*:)", r"\1\2No entra\3", n, flags=re.M)
         if n != al:
-            ss = poner(ss, "Alcance", n)
-            cambios.append("Alcance: Sí/No → Entra/No entra")
-    q = sec(ss, "Quién participa")
+            ss = put(ss, "Alcance", n)
+            changes.append("Alcance: Sí/No → Entra/No entra")
+    q = sect(ss, "Quién participa")
     if q is not None:
         n = re.sub(r"^(\s*[-*]?\s*\**\s*)Due[ñn][oa](\s*\**\s*:)", r"\1Responsable\2", q, flags=re.M)
         n = re.sub(r"^\s*[-*]?\s*\**\s*Consumen esto\s*\**\s*:.*\n?", "", n, flags=re.M)
         if n != q:
-            ss = poner(ss, "Quién participa", n)
-            cambios.append("Quién participa: Responsable, sin Consumen esto")
-    if estado is not None and mover_estado:
-        ss = sin(ss, "Estado actual")
-        cambios.append("Estado actual → taller/estado-anterior.md")
-        if estado.strip():
-            aparte.insert(0, ("## Estado actual", estado))
-    ss2 = ordenar(ss, ["Estatus", "Objetivo", "Alcance", "Siguientes pasos", "Quién participa"])
+            ss = put(ss, "Quién participa", n)
+            changes.append("Quién participa: Responsable, sin Consumen esto")
+    if status is not None and move_status:
+        ss = without(ss, "Estado actual")
+        changes.append("Estado actual → taller/estado-anterior.md")
+        if status.strip():
+            apart.insert(0, ("## Estado actual", status))
+    ss2 = sort_sections(ss, ["Estatus", "Objetivo", "Alcance", "Siguientes pasos", "Quién participa"])
     if [n for n, _ in ss2] != [n for n, _ in ss]:
-        cambios.append("secciones en el orden de la 1.22")
-    nuevo = juntar(cab, prologo, ss2)
-    nuevo = renombrar_inventario(nuevo)
-    return (nuevo if cambios or nuevo != texto else texto), (aparte or None)
+        changes.append("secciones en el orden de la 1.22")
+    new = join_parts(head, prologue, ss2)
+    new = rename_inventory(new)
+    return (new if changes or new != text else text), (apart or None)
 
 
-def renombrar_inventario(t):
+def rename_inventory(t):
     return re.sub(r"\b(fuentes|restringido)/enlaces\.md\b", r"\1/inventario.md", t)
 
 
-def migrar_cabecera(texto):
-    """«afirma:» → «aportacion:» y basado_en a fuentes/inventario.md, solo dentro de la cabecera."""
-    m = re.match(r"^---\n(.*?)\n---\n", texto, re.S)
+def migrate_header(text):
+    """«afirma:» → «aportacion:» and basado_en to fuentes/inventario.md, only inside the header."""
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     if not m:
-        return texto
+        return text
     c = m.group(1)
     n = re.sub(r"^afirma:", "aportacion:", c, flags=re.M) if not re.search(r"^aportacion:", c, re.M) else re.sub(r"^afirma:.*\n?", "", c, flags=re.M)
-    n = renombrar_inventario(n)
-    return texto if n == c else f"---\n{n}\n---\n" + texto[m.end():]
+    n = rename_inventory(n)
+    return text if n == c else f"---\n{n}\n---\n" + text[m.end():]
 
 
-def columnas(cabecera):
-    n_ = [re.sub(r"[*_`]", "", x).strip().lower() for x in cabecera]
+def columnas(header):
+    n_ = [re.sub(r"[*_`]", "", x).strip().lower() for x in header]
     pos = lambda *ns: next((i for i, x in enumerate(n_) if x in ns), None)
     return {"resp": pos("responsable", "dueño", "dueno"), "dueno": pos("dueño", "dueno"), "cuenta": pos("cuenta"),
             "lee": pos("quién la lee", "quien la lee"), "acc": pos("acceso")}
 
 
-def migrar_guia(texto, cambios):
-    """Solo la primera tabla de «## Áreas»: «Dueño» → «Responsable» en el encabezado y la columna «Acceso» detrás de
-    «Quién la lee», que se deja tal cual (con «Restringida:» si lo lleva, para los plugins 1.21)."""
-    m = re.search(r"^##\s+Áreas\s*\n(.*?)(?=^##\s|\Z)", texto, re.M | re.S)
+def migrate_guide(text, changes):
+    """Only the first table of «## Áreas»: «Dueño» → «Responsable» in the header and the «Acceso» column after «Quién la
+    lee», which is left as it is (with «Restringida:» if it has it, for the 1.21 plugins)."""
+    m = re.search(r"^##\s+Áreas\s*\n(.*?)(?=^##\s|\Z)", text, re.M | re.S)
     if not m:
-        return texto
-    lineas, col, out, en_tabla, tabla_hecha = m.group(1).split("\n"), None, [], False, False
-    for l in lineas:
-        if not l.startswith("|") or tabla_hecha:
-            if en_tabla and not l.startswith("|"):
-                tabla_hecha = True
+        return text
+    lines, col, out, in_table, table_done = m.group(1).split("\n"), None, [], False, False
+    for l in lines:
+        if not l.startswith("|") or table_done:
+            if in_table and not l.startswith("|"):
+                table_done = True
             out.append(l); continue
-        en_tabla = True
+        in_table = True
         c = [x.strip() for x in l.strip().strip("|").split("|")]
         if re.match(r"^\|[\s:|-]+\|?\s*$", l):
             out.append(l if col is None or col["ok"] else "|" + "|".join(["---"] * col["n"]) + "|"); continue
@@ -1728,68 +1730,68 @@ def migrar_guia(texto, cambios):
             cc = columnas(c)
             col = {"lee": cc["lee"], "ok": cc["acc"] is not None or cc["lee"] is None, "n": len(c) + (1 if cc["acc"] is None and cc["lee"] is not None else 0)}
             if cc["dueno"] is not None:
-                c[cc["dueno"]] = "Responsable"; cambios.append("guia.md: columna Dueño → Responsable")
+                c[cc["dueno"]] = "Responsable"; changes.append("guia.md: columna Dueño → Responsable")
             if cc["acc"] is None and cc["lee"] is not None:
-                c.insert(cc["lee"] + 1, "Acceso"); cambios.append("guia.md: columna Acceso")
+                c.insert(cc["lee"] + 1, "Acceso"); changes.append("guia.md: columna Acceso")
             out.append("| " + " | ".join(c) + " |"); continue
         if not col["ok"] and col["lee"] is not None and len(c) > col["lee"]:
             c.insert(col["lee"] + 1, "Restringida" if restringida_celda(c[col["lee"]]) else "Abierta")
         out.append("| " + " | ".join(c) + " |")
-    nuevo = texto[:m.start(1)] + "\n".join(out) + texto[m.end(1):]
-    n2 = renombrar_inventario(nuevo)
-    if n2 != nuevo:
-        cambios.append("guia.md: enlaces.md → inventario.md")
+    new = text[:m.start(1)] + "\n".join(out) + text[m.end(1):]
+    n2 = rename_inventory(new)
+    if n2 != new:
+        changes.append("guia.md: enlaces.md → inventario.md")
     return n2
 
 
-def con_entrada_arriba(t, entrada):
-    entrada = entrada.strip() + "\n"
-    if entrada.strip() in t:
+def with_entry_on_top(t, entry):
+    entry = entry.strip() + "\n"
+    if entry.strip() in t:
         return t
     m = re.search(r"^# .*\n", t, re.M)
     if m:
         i = m.end()
-        resto = t[i:]
-        j = re.search(r"^## ", resto, re.M)
+        rest = t[i:]
+        j = re.search(r"^## ", rest, re.M)
         if j:
-            prefacio = resto[:j.start()]
+            prefacio = rest[:j.start()]
             prefacio = "\n" if not prefacio.strip() else prefacio.rstrip("\n") + "\n\n"
-            return t[:i] + prefacio + entrada + "\n" + resto[j.start():]
-        return t[:i] + "\n" + entrada + ("\n" + resto.lstrip("\n") if resto.strip() else "")
-    return t.rstrip("\n") + "\n\n" + entrada
+            return t[:i] + prefacio + entry + "\n" + rest[j.start():]
+        return t[:i] + "\n" + entry + ("\n" + rest.lstrip("\n") if rest.strip() else "")
+    return t.rstrip("\n") + "\n\n" + entry
 
 
-def cabecera_hoy(t, hoy):
+def header_today(t, today):
     m = re.match(r"^---\n(.*?)\n---\n", t, re.S)
     if not m:
         return t
-    cab = re.sub(r"^actualizado:.*$", f"actualizado: {hoy}", m.group(1), count=1, flags=re.M)
-    return f"---\n{cab}\n---\n" + t[m.end():]
+    head = re.sub(r"^actualizado:.*$", f"actualizado: {today}", m.group(1), count=1, flags=re.M)
+    return f"---\n{head}\n---\n" + t[m.end():]
 
 
 def yaml_linea(t):
-    """Una línea para una clave de cabecera entre comillas dobles: sin saltos y con las comillas escapadas."""
+    """A line for a header key in double quotes: without line breaks and with the quotes escaped."""
     return re.sub(r"\s*\n\s*", " ", (t or "")).replace("\\", "\\\\").replace('"', '\\"')
 
 
-def archivo_taller(rel_p, titulo, act, bloques, nombre):
-    """El archivo del taller que recibe lo que sale de un archivo vivo: cabecera, título y cada bloque con su encabezado."""
-    cuerpo = "\n\n".join(f"{enc}\n\n{txt.strip()}" for enc, txt in bloques)
+def workshop_file(rel_p, title, act, blocks, person_name):
+    """The workshop file that receives what leaves a live file: header, title and each block with its heading."""
+    body = "\n\n".join(f"{enc}\n\n{txt.strip()}" for enc, txt in blocks)
     return (f"---\nestado: borrador\nactualizado: {act}\n"
-            f"aportacion: \"{yaml_linea(f'Lo que {nombre} decía antes de la 1.22 y salió de él al migrar; lo que siga valiendo va al Estatus o a Alcance.')}\"\n"
-            f"basado_en:\n  - {rel_p}/{nombre}\n---\n\n# {titulo}: lo anterior a la 1.22\n\n{cuerpo}\n")
+            f"aportacion: \"{yaml_linea(f'Lo que {person_name} decía antes de la 1.22 y salió de él al migrar; lo que siga valiendo va al Estatus o a Alcance.')}\"\n"
+            f"basado_en:\n  - {rel_p}/{person_name}\n---\n\n# {title}: lo anterior a la 1.22\n\n{body}\n")
 
 
-class Cerrojo:
-    """Un cerrojo por archivo entre procesos de la misma computadora, el mismo que usa close.py."""
+class FileLock:
+    """A per-file lock between processes of the same computer, the same one close.py uses."""
     def __init__(self, p):
         h = hashlib.sha1(str(pathlib.Path(p).resolve()).encode()).hexdigest()[:16]
-        self.ruta = os.path.join(tempfile.gettempdir(), f"memoria-cerrar-{h}.lock")
+        self.fpath = os.path.join(tempfile.gettempdir(), f"memoria-cerrar-{h}.lock")
         self.f = None
     def __enter__(self):
         try:
             import fcntl
-            self.f = open(self.ruta, "a+")
+            self.f = open(self.fpath, "a+")
             fcntl.flock(self.f, fcntl.LOCK_EX)
         except Exception:
             self.f = None
@@ -1804,13 +1806,13 @@ class Cerrojo:
             self.f.close()
 
 
-def fecha_de(p):
-    """Cuándo cambió p en la computadora (segundos). Con consola, su fecha de archivo; sin consola (--sin-consola, sobre la
-    copia), la que registró mirror.py con device_list_dir, porque la de la copia es la de la traída; sin registro, None."""
-    if SIN_CONSOLA:
+def date_of(p):
+    """When p changed on the computer (seconds). With a console, its file date; without a console (--sin-consola, on the
+    copy), the one mirror.py recorded with device_list_dir, because the copy's is the fetch's; without a record, None."""
+    if NO_CONSOLE:
         try:
-            e = json.loads(pathlib.Path(str(RAIZ_COPIA).rstrip("/") + ".estado.json").read_text(encoding="utf-8"))
-            r = e.get("registrados", {}).get(pathlib.Path(p).relative_to(RAIZ_COPIA).as_posix())
+            e = json.loads(pathlib.Path(str(ROOT_COPY).rstrip("/") + ".estado.json").read_text(encoding="utf-8"))
+            r = e.get("registrados", {}).get(pathlib.Path(p).relative_to(ROOT_COPY).as_posix())
             return r["mtimeMs"] / 1000 if r else None
         except (OSError, ValueError, KeyError):
             return None
@@ -1818,14 +1820,14 @@ def fecha_de(p):
         return pathlib.Path(p).stat().st_mtime
     except OSError:
         return None
-SIN_CONSOLA, RAIZ_COPIA = False, None
+NO_CONSOLE, ROOT_COPY = False, None
 
 
 # ---------- main ----------
-def raiz_en_consola(ruta):
-    """La raíz en esta consola (1.25.3): la ruta tal cual si tiene guia.md; si no, la carpeta de $HOME/mnt que se llama
-    como su último tramo o «<padre>--<tramo>», con guia.md, si hay exactamente una. Como open.py y el tablero."""
-    p = pathlib.Path(ruta)
+def root_in_console(fpath):
+    """The root in this console (1.25.3): the path as it is if it has guia.md; otherwise the folder of $HOME/mnt named like
+    its last segment or «<parent>--<segment>», with guia.md, if there is exactly one. Like open.py and the board."""
+    p = pathlib.Path(fpath)
     if (p / "guia.md").exists():
         return p
     mnt = pathlib.Path(os.path.expanduser("~")) / "mnt"
@@ -1834,242 +1836,243 @@ def raiz_en_consola(ruta):
 
 
 
-# ---------- las personas: «Quién es quién» (1.26) ----------
-# La 1.25 lee las dos formas; la 1.26 pasa una raíz a la nueva (shared-memory/plugin-memoria/entregables/registro-de-personas.md,
-# 3.5 y 3.6). La regla que manda: nadie pierde escritura ni lectura. Antes de escribir se calcula quién escribe en cada área, en
-# guia.md y en cada proyecto con la forma vieja y con la nueva, con las mismas funciones que la sesión (context_core), y si
-# alguien la pierde no se migra guia.md y se dice qué y dónde. «Quién la lee» no se toca hasta la 1.27: un plugin 1.19–1.21
-# lee lo restringido ahí (revisión de la 1.26). Una cuenta sin nombre conocido no deja migrar guia.md hasta que se dé con
-# --nombres (o «correo=?» para dejarla «? · correo», que conserva su escritura).
+# ---------- the people: «Quién es quién» (1.26) ----------
+# 1.25 reads both forms; 1.26 moves a root to the new one (shared-memory/plugin-memoria/entregables/registro-de-personas.md,
+# 3.5 and 3.6). The rule that rules: nobody loses writing or reading. Before writing, who writes in each area, in guia.md
+# and in each project is computed with the old form and with the new one, with the same functions as the session
+# (context_core), and if somebody loses it guia.md is not migrated and it says what and where. «Quién la lee» is not
+# touched until 1.27: a 1.19–1.21 plugin reads what is restricted there (1.26's review). An account without a known name
+# does not let guia.md be migrated until it is given with --nombres (or «correo=?» to leave it «? · correo», which keeps
+# its writing).
 
-NOMBRE_CORREO = re.compile(r"([^,;(:|\n`*—–]+?)\s*\(\s*(" + CORREO.pattern + r")\s*\)")
-LINEA_PERSONA = re.compile(r"^\s*[-*]?\s*\**\s*(?:colabora[n]?|responsable|due[ñn][oa])\s*\**\s*:", re.I)
+NAME_EMAIL = re.compile(r"([^,;(:|\n`*—–]+?)\s*\(\s*(" + CORREO.pattern + r")\s*\)")
+PERSON_LINE = re.compile(r"^\s*[-*]?\s*\**\s*(?:colabora[n]?|responsable|due[ñn][oa])\s*\**\s*:", re.I)
 
 
-def _tabla_areas(guia):
-    """(cabecera, [(índice de línea en la sección, celdas)], match de la sección) de la primera tabla de «## Áreas»."""
-    m = re.search(r"^##\s+Áreas\s*\n(.*?)(?=^##\s|\Z)", guia, re.M | re.S)
-    cab, filas, empezada = None, [], False
+def _areas_table(guide):
+    """(header, [(line index in the section, cells)], the section's match) of the first table of «## Áreas»."""
+    m = re.search(r"^##\s+Áreas\s*\n(.*?)(?=^##\s|\Z)", guide, re.M | re.S)
+    head, rows, started = None, [], False
     for i, l in enumerate((m.group(1) if m else "").split("\n")):
         if not l.startswith("|"):
-            if empezada:
+            if started:
                 break
             continue
-        empezada = True
+        started = True
         if re.match(r"^\|[\s:|-]+\|?\s*$", l):
             continue
         c = [x.strip() for x in l.strip().strip("|").split("|")]
-        if cab is None:
-            cab = c
+        if head is None:
+            head = c
         else:
-            filas.append((i, c))
-    return cab, filas, m
+            rows.append((i, c))
+    return head, rows, m
 
 
-def _quien_responde(guia):
-    m = re.search(r"^##\s+Quién responde por qué\s*\n(.*?)(?=^##\s|\Z)", guia, re.M | re.S)
+def _who_answers(guide):
+    m = re.search(r"^##\s+Quién responde por qué\s*\n(.*?)(?=^##\s|\Z)", guide, re.M | re.S)
     return m.group(1) if m else ""
 
 
-def _quien_participa(texto):
-    m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", texto or "", re.M | re.S)
+def _who_takes_part(text):
+    m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", text or "", re.M | re.S)
     return m.group(1) if m else ""
 
 
-def personas_migradas(guia):
-    """La guía ya tiene «Quién es quién» y su tabla, «Colabora»: las personas están en la forma de la 1.25."""
-    cab = _tabla_areas(guia)[0] or []
-    return registro_personas(guia)["hay"] and not any(re.sub(r"[*_`]", "", x).strip().lower() == "cuenta" for x in cab)
+def migrated_people(guide):
+    """The guide already has «Quién es quién» and its table, «Colabora»: the people are in the 1.25 form."""
+    head = _areas_table(guide)[0] or []
+    return registro_personas(guide)["hay"] and not any(re.sub(r"[*_`]", "", x).strip().lower() == "cuenta" for x in head)
 
 
-def escritura(guia, proyectos):
-    """Quién escribe, como lo leen la sesión y el tablero: por área (responsable, colaboran, restringida), el contexto
-    común y cada proyecto ({rel: cuentas de su «Colabora:»})."""
-    reg = registro_personas(guia)
-    cab, filas, _ = _tabla_areas(guia)
+def writers(guide, projects):
+    """Who writes, as the session and the board read it: per area (owner, collaborators, restricted), the common context
+    and each project ({rel: accounts of its «Colabora:»})."""
+    reg = registro_personas(guide)
+    head, rows, _ = _areas_table(guide)
     areas = {}
-    for _, c in filas:
-        r, co, _ = fila_cuentas(cab, c, reg)
-        areas[c[0].strip("`").rstrip("/")] = (frozenset(r), frozenset(co), area_restringida(c, cab))
-    ctx = next((l for l in _quien_responde(guia).split("\n") if l.strip().lower().lstrip("-* ").startswith("contexto común")), "")
+    for _, c in rows:
+        r, co, _ = fila_cuentas(head, c, reg)
+        areas[c[0].strip("`").rstrip("/")] = (frozenset(r), frozenset(co), area_restringida(c, head))
+    ctx = next((l for l in _who_answers(guide).split("\n") if l.strip().lower().lstrip("-* ").startswith("contexto común")), "")
     ctx_c = set(cuentas_contexto(ctx, reg))
     if not ctx_c and not reg["hay"]:
-        # como open.py en la forma vieja: sin cuenta entre paréntesis, la de las áreas cuyo responsable se llama igual
+        # like open.py in the old form: without an account in parentheses, that of the areas whose owner has the same name
         n_ = clave_nombre(nombre_contexto(ctx))
-        cc = columnas(cab or [])
-        for _, c in filas:
+        cc = columnas(head or [])
+        for _, c in rows:
             if n_ and cc["resp"] is not None and cc["resp"] < len(c) and clave_nombre(c[cc["resp"]]) == n_:
-                ctx_c |= set(fila_cuentas(cab, c, reg)[0])
+                ctx_c |= set(fila_cuentas(head, c, reg)[0])
     return {"areas": areas, "contexto": frozenset(ctx_c),
-            "proyectos": {rel: frozenset(colaboran_en(_quien_participa(tp), reg if reg["hay"] else None)) for rel, tp in proyectos.items()}}
+            "proyectos": {rel: frozenset(colaboran_en(_who_takes_part(tp), reg if reg["hay"] else None)) for rel, tp in projects.items()}}
 
 
-def _matiz(celda):
-    """Los paréntesis de una celda Responsable que no son una cuenta: «(de forma interina…)», «(Interino)», «(colabora X)»."""
-    return [x for x in re.findall(r"\(([^)]*)\)", celda or "") if not CORREO.fullmatch(x.strip().lower())]
+def _nuance(cell):
+    """The parentheses of a Responsable cell that are not an account: «(de forma interina…)», «(Interino)», «(colabora X)»."""
+    return [x for x in re.findall(r"\(([^)]*)\)", cell or "") if not CORREO.fullmatch(x.strip().lower())]
 
 
-def registro_desde(guia, proyectos, nombres):
-    """El registro que sale de la forma vieja: [[nombre o «?», [cuentas], cuenta de Drive o "", [alias], sin cuenta]], en
-    el orden en que aparecen, y los avisos. El nombre de una cuenta sale del responsable de su fila (si la fila lleva un
-    solo nombre y una sola cuenta antes de «colabora:»), del «(colabora Nombre, Nombre)» de esa celda emparejado en orden
-    con las cuentas tras «colabora:», de «Nombre (correo)» en «Quién responde por qué» y en los «Colabora:» de los
-    proyectos, o de --nombres. Un correo suelto en un «Colabora:» entra también, para que se pregunte su nombre. Dos
-    grafías para una cuenta dan «?» y se preguntan; con --nombres, la que no se eligió queda como «también:»."""
-    de, orden, avisos = {}, [], []
+def register_from(guide, projects, names):
+    """The register that comes from the old form: [[name or «?», [accounts], Drive account or "", [aliases], without
+    account]], in the order they appear, and the warnings. An account's name comes from its row's owner (if the row
+    carries a single name and a single account before «colabora:»), from that cell's «(colabora Name, Name)» paired in
+    order with the accounts after «colabora:», from «Name (e-mail)» in «Quién responde por qué» and in the projects'
+    «Colabora:», or from --nombres. A loose e-mail in a «Colabora:» also comes in, so that its name is asked. Two
+    spellings for one account give «?» and are asked; with --nombres, the one not chosen stays as «también:»."""
+    from_, order, warnings = {}, [], []
     def ver(c):
         c = c.lower()
-        if c not in orden:
-            orden.append(c)
+        if c not in order:
+            order.append(c)
         return c
-    def par(n, c, donde):
+    def par(n, c, where):
         n = re.sub(r"[*_`]", "", n).strip(" :-—–")
-        n = n if re.search(r"(?:^|\s)[A-ZÁÉÍÓÚÑ]\.$", n) else n.rstrip(" .")   # «Dani P.» conserva su punto
+        n = n if re.search(r"(?:^|\s)[A-ZÁÉÍÓÚÑ]\.$", n) else n.rstrip(" .")   # «Dani P.» keeps its period
         if n and not CORREO.search(n) and not re.search(r"\s(?:y|e)\s|,", n):
-            de.setdefault(ver(c), {}).setdefault(clave_nombre(n), (n, donde))
-    cab, filas, _ = _tabla_areas(guia)
-    cc = columnas(cab or [])
-    sin_cuenta = []
-    for _, c in filas:
+            from_.setdefault(ver(c), {}).setdefault(clave_nombre(n), (n, where))
+    head, rows, _ = _areas_table(guide)
+    cc = columnas(head or [])
+    without_account = []
+    for _, c in rows:
         if cc["cuenta"] is None or cc["cuenta"] >= len(c):
             continue
-        antes, despues, _ = cuentas(c[cc["cuenta"]])
-        partes_ = PALABRA_COLABORA.split(c[cc["cuenta"]], maxsplit=1)
-        orden_d = list(dict.fromkeys(x.lower() for x in CORREO.findall(partes_[1]))) if len(partes_) > 1 else []
-        for x in sorted(antes) + orden_d:
+        before, after, _ = cuentas(c[cc["cuenta"]])
+        parts_ = PALABRA_COLABORA.split(c[cc["cuenta"]], maxsplit=1)
+        order_d = list(dict.fromkeys(x.lower() for x in CORREO.findall(parts_[1]))) if len(parts_) > 1 else []
+        for x in sorted(before) + order_d:
             ver(x)
-        resp = c[cc["resp"]] if cc["resp"] is not None and cc["resp"] < len(c) else ""
-        limpio = re.sub(r"\s*\([^)]*\)", "", resp).strip()
-        if len(antes) == 1:
-            par(limpio, next(iter(antes)), f"responsable de {c[0]}")
-        elif not antes and limpio and not CORREO.search(limpio) and not re.search(r"\s(?:y|e)\s|,", limpio):
-            sin_cuenta.append(limpio)
-        for mz in _matiz(resp):
+        owner = c[cc["resp"]] if cc["resp"] is not None and cc["resp"] < len(c) else ""
+        cleaned = re.sub(r"\s*\([^)]*\)", "", owner).strip()
+        if len(before) == 1:
+            par(cleaned, next(iter(before)), f"responsable de {c[0]}")
+        elif not before and cleaned and not CORREO.search(cleaned) and not re.search(r"\s(?:y|e)\s|,", cleaned):
+            without_account.append(cleaned)
+        for mz in _nuance(owner):
             mm = re.match(r"^\s*colabora[n]?\s*:?\s*(.+)$", mz, re.I)
             if mm:
                 ns = [x.strip(" .") for x in re.split(r",|\s+y\s+|\s+e\s+", mm.group(1)) if x.strip(" .")]
-                if len(ns) == len(orden_d):
-                    for n_, c_ in zip(ns, orden_d):
+                if len(ns) == len(order_d):
+                    for n_, c_ in zip(ns, order_d):
                         par(n_, c_, f"«(colabora …)» de {c[0]}")
     drive = {}
-    for l in _quien_responde(guia).split("\n"):
+    for l in _who_answers(guide).split("\n"):
         s = l.strip().lstrip("-* ")
         if re.match(r"^(en\s+)?(google\s+)?drive\s*:", s, re.I):
-            for tramo in re.split(r"[,;·]|\s+y\s+", s.split(":", 1)[1].lower()):
-                cs = CORREO.findall(tramo)
+            for stretch in re.split(r"[,;·]|\s+y\s+", s.split(":", 1)[1].lower()):
+                cs = CORREO.findall(stretch)
                 if len(cs) == 2:
                     drive[ver(cs[0])] = cs[1]
-                elif tramo.strip():
-                    avisos.append(f"«En Drive:» no se entiende en «{tramo.strip()[:60]}»: esa cuenta de Drive no pasa al registro")
+                elif stretch.strip():
+                    warnings.append(f"«En Drive:» no se entiende en «{stretch.strip()[:60]}»: esa cuenta de Drive no pasa al registro")
             continue
         if re.match(r"^\**\s*servidor\s*\**\s*:", s, re.I):
-            continue   # la cuenta del servidor (1.26.1) no es una persona: no va a «Quién es quién»
+            continue   # the server's account (1.26.1) is not a person: it does not go to «Quién es quién»
         cs = CORREO.findall(s.lower())
         if len(cs) == 1 and ":" in s:
             par(nombre_contexto(s), ver(cs[0]), "Quién responde por qué")
-    for rel, tp in sorted(proyectos.items()):
-        for l in _quien_participa(tp).split("\n"):
-            if LINEA_PERSONA.match(l):
-                resto = l.split(":", 1)[1]
-                for n, c in NOMBRE_CORREO.findall(resto):
+    for rel, tp in sorted(projects.items()):
+        for l in _who_takes_part(tp).split("\n"):
+            if PERSON_LINE.match(l):
+                rest = l.split(":", 1)[1]
+                for n, c in NAME_EMAIL.findall(rest):
                     par(n, c, rel)
-                for c in CORREO.findall(NOMBRE_CORREO.sub("", resto)):
+                for c in CORREO.findall(NAME_EMAIL.sub("", rest)):
                     ver(c)
-    elegidos = {c: n for c, n in (nombres or {}).items()}
-    personas, por_nombre = [], {}
-    for c in orden:
-        ns = de.get(c, {})
-        if c in elegidos:
-            n = elegidos[c]
+    chosen = {c: n for c, n in (names or {}).items()}
+    people, by_name = [], {}
+    for c in order:
+        ns = from_.get(c, {})
+        if c in chosen:
+            n = chosen[c]
             alias = [v[0] for k, v in ns.items() if n != "?" and k != clave_nombre(n)]
         else:
             if len(ns) > 1:
-                avisos.append(f"{c} sale con dos nombres ({', '.join(f'«{n}» en {d}' for n, d in ns.values())}): queda «?» hasta que digas cuál; el otro quedará como «también:»")
+                warnings.append(f"{c} sale con dos nombres ({', '.join(f'«{n}» en {d}' for n, d in ns.values())}): queda «?» hasta que digas cuál; el otro quedará como «también:»")
             n = next(iter(ns.values()))[0] if len(ns) == 1 else "?"
             alias = []
         k = clave_nombre(n) if n != "?" else None
-        if k and k in por_nombre:
-            por_nombre[k][1].append(c)   # la misma persona con dos cuentas
-            por_nombre[k][3] += [a for a in alias if a not in por_nombre[k][3]]
+        if k and k in by_name:
+            by_name[k][1].append(c)   # the same person with two accounts
+            by_name[k][3] += [a for a in alias if a not in by_name[k][3]]
         else:
             p_ = [n, [c], "", alias, False]
-            personas.append(p_)
+            people.append(p_)
             if k:
-                por_nombre[k] = p_
-    for p_ in personas:
+                by_name[k] = p_
+    for p_ in people:
         p_[2] = next((drive[c] for c in p_[1] if c in drive and drive[c] not in p_[1]), "")
-    for n in sin_cuenta:
-        if clave_nombre(n) not in por_nombre:
-            personas.append([n, [], "", [], True]); por_nombre[clave_nombre(n)] = personas[-1]
-            avisos.append(f"«{n}» es responsable de un área sin cuenta: entra como «sin cuenta» y no escribe, como hasta ahora; si escribe alguien por ella, su línea lleva «registra: Nombre»")
-    return personas, avisos
+    for n in without_account:
+        if clave_nombre(n) not in by_name:
+            people.append([n, [], "", [], True]); by_name[clave_nombre(n)] = people[-1]
+            warnings.append(f"«{n}» es responsable de un área sin cuenta: entra como «sin cuenta» y no escribe, como hasta ahora; si escribe alguien por ella, su línea lleva «registra: Nombre»")
+    return people, warnings
 
 
-def faltan_nombres(personas, nombres):
-    return [c for n, cs, *_ in personas if n == "?" for c in cs if (nombres or {}).get(c) != "?"]
+def missing_names(people, names):
+    return [c for n, cs, *_ in people if n == "?" for c in cs if (names or {}).get(c) != "?"]
 
 
-def lineas_registro(personas):
+def register_lines(people):
     out = []
-    for n, cs, d, alias, sin in personas:
-        campos = [n] + cs + (["sin cuenta"] if sin else []) + ([f"en Drive: {d}"] if d else []) + ([f"también: {', '.join(alias)}"] if alias else [])
-        out.append("- " + " · ".join(campos) + "\n")
+    for n, cs, d, alias, without in people:
+        fields = [n] + cs + (["sin cuenta"] if without else []) + ([f"en Drive: {d}"] if d else []) + ([f"también: {', '.join(alias)}"] if alias else [])
+        out.append("- " + " · ".join(fields) + "\n")
     return "".join(out)
 
 
-PARRAFO_AREAS = ("Responsable y Colabora llevan nombres de «Quién es quién», donde está la cuenta con la que cada persona trabaja con la IA: "
+AREAS_PARAGRAPH = ("Responsable y Colabora llevan nombres de «Quién es quién», donde está la cuenta con la que cada persona trabaja con la IA: "
                  "es lo que permite comprobar quién escribe en cada área.")
 
 
-def guia_con_personas(guia, personas):
-    """guia.md en la forma de la 1.25, o None si no tiene la tabla de áreas: «Quién es quién» antes de «Cómo conectarte»,
-    la columna «Cuenta» pasa a «Colabora» con nombres, el matiz del responsable va a «Qué es» (y si no hay «Qué es», el
-    responsable se queda como estaba), el párrafo de debajo de la tabla que explicaba «Cuenta» dice dónde está ahora, y
-    salen los correos de «Quién responde por qué» y la línea «En Drive:». «Quién la lee» no se toca. Al final, «Versión
-    mínima del plugin»."""
-    nombre_de_ = {c: n for n, cs, *_ in personas for c in cs if n != "?"}
-    cab, filas, m = _tabla_areas(guia)
-    if m is None or cab is None:
+def guide_with_people(guide, people):
+    """guia.md in the 1.25 form, or None if it has no areas table: «Quién es quién» before «Cómo conectarte», the
+    «Cuenta» column becomes «Colabora» with names, the owner's nuance goes to «Qué es» (and if there is no «Qué es», the
+    owner stays as it was), the paragraph below the table that explained «Cuenta» says where it is now, and the e-mails
+    of «Quién responde por qué» and the «En Drive:» line go. «Quién la lee» is not touched. At the end, «Versión mínima
+    del plugin»."""
+    nombre_de_ = {c: n for n, cs, *_ in people for c in cs if n != "?"}
+    head, rows, m = _areas_table(guide)
+    if m is None or head is None:
         return None
-    cc = columnas(cab)
-    lineas = m.group(1).split("\n")
-    i_que = next((i for i, x in enumerate(cab) if re.sub(r"[*_`]", "", x).strip().lower() in ("qué es", "que es")), None)
+    cc = columnas(head)
+    lines = m.group(1).split("\n")
+    i_que = next((i for i, x in enumerate(head) if re.sub(r"[*_`]", "", x).strip().lower() in ("qué es", "que es")), None)
     if cc["cuenta"] is not None:
-        hdr = next(i for i, l in enumerate(lineas) if l.startswith("|"))
-        cab2 = list(cab); cab2[cc["cuenta"]] = "Colabora"
-        lineas[hdr] = "| " + " | ".join(cab2) + " |"
-        for i, c in filas:
+        hdr = next(i for i, l in enumerate(lines) if l.startswith("|"))
+        head2 = list(head); head2[cc["cuenta"]] = "Colabora"
+        lines[hdr] = "| " + " | ".join(head2) + " |"
+        for i, c in rows:
             c = list(c)
-            nuevos = []
+            new_files = []
             if cc["cuenta"] < len(c):
-                partes_ = PALABRA_COLABORA.split(c[cc["cuenta"]], maxsplit=1)
-                orden_ = list(dict.fromkeys(x.lower() for x in CORREO.findall(partes_[1]))) if len(partes_) > 1 else []
-                nuevos = [nombre_de_.get(x, x) for x in orden_]
-                c[cc["cuenta"]] = ", ".join(nuevos)
+                parts_ = PALABRA_COLABORA.split(c[cc["cuenta"]], maxsplit=1)
+                order_ = list(dict.fromkeys(x.lower() for x in CORREO.findall(parts_[1]))) if len(parts_) > 1 else []
+                new_files = [nombre_de_.get(x, x) for x in order_]
+                c[cc["cuenta"]] = ", ".join(new_files)
             if cc["resp"] is not None and cc["resp"] < len(c):
-                mz = _matiz(c[cc["resp"]])
-                limpio = re.sub(r"\s*\([^)]*\)", "", c[cc["resp"]]).strip()
-                # «(colabora X)» ya está en Colabora si sus nombres son los mismos; lo demás va a «Qué es»
-                resto = [x for x in mz if not (re.match(r"^\s*colabora", x, re.I) and all(
-                    any(clave_nombre(y) == clave_nombre(n_) for y in nuevos) for n_ in re.split(r",|\s+y\s+|\s+e\s+", re.sub(r"^\s*colabora[n]?\s*:?", "", x, flags=re.I)) if n_.strip()))]
-                if not resto:
-                    c[cc["resp"]] = limpio
+                mz = _nuance(c[cc["resp"]])
+                cleaned = re.sub(r"\s*\([^)]*\)", "", c[cc["resp"]]).strip()
+                # «(colabora X)» is already in Colabora if its names are the same; the rest goes to «Qué es»
+                rest = [x for x in mz if not (re.match(r"^\s*colabora", x, re.I) and all(
+                    any(clave_nombre(y) == clave_nombre(n_) for y in new_files) for n_ in re.split(r",|\s+y\s+|\s+e\s+", re.sub(r"^\s*colabora[n]?\s*:?", "", x, flags=re.I)) if n_.strip()))]
+                if not rest:
+                    c[cc["resp"]] = cleaned
                 elif i_que is not None and i_que < len(c):
-                    c[i_que] = c[i_que].rstrip(" .") + " (" + "; ".join(resto) + ")"
-                    c[cc["resp"]] = limpio
-            lineas[i] = "| " + " | ".join(c) + " |"
-    # el párrafo que explicaba la columna «Cuenta» (en las plantillas 1.22–1.24, partido en varias líneas): entero
-    out, saltar = [], False
-    for l in lineas:
-        if saltar:
+                    c[i_que] = c[i_que].rstrip(" .") + " (" + "; ".join(rest) + ")"
+                    c[cc["resp"]] = cleaned
+            lines[i] = "| " + " | ".join(c) + " |"
+    # the paragraph that explained the «Cuenta» column (in the 1.22–1.24 templates, split over several lines): whole
+    out, skip = [], False
+    for l in lines:
+        if skip:
             if not l.strip() or l.startswith(("|", "#")):
-                saltar = False
+                skip = False
                 out.append(l)
             continue
         if re.match(r"^\s*(?:La cuenta es\b|La columna «?Cuenta»?)", l):
-            out.append(PARRAFO_AREAS); saltar = True; continue
+            out.append(AREAS_PARAGRAPH); skip = True; continue
         out.append(l)
-    t = guia[:m.start(1)] + "\n".join(out) + guia[m.end(1):]
+    t = guide[:m.start(1)] + "\n".join(out) + guide[m.end(1):]
     mq = re.search(r"^##\s+Quién responde por qué\s*\n(.*?)(?=^##\s|\Z)", t, re.M | re.S)
     if mq:
         out = []
@@ -2077,135 +2080,137 @@ def guia_con_personas(guia, personas):
             s = l.strip().lstrip("-* ")
             if re.match(r"^(en\s+)?(google\s+)?drive\s*:", s, re.I):
                 continue
-            l = NOMBRE_CORREO.sub(lambda x: x.group(1) if clave_nombre(nombre_de_.get(x.group(2).lower(), "")) == clave_nombre(x.group(1)) else x.group(0), l)
+            l = NAME_EMAIL.sub(lambda x: x.group(1) if clave_nombre(nombre_de_.get(x.group(2).lower(), "")) == clave_nombre(x.group(1)) else x.group(0), l)
             out.append(l)
         t = t[:mq.start(1)] + "\n".join(out) + t[mq.end(1):]
     if not registro_personas(t)["hay"]:
-        sec_ = "## Quién es quién\n" + lineas_registro(personas) + "\n"
+        sect_ = "## Quién es quién\n" + register_lines(people) + "\n"
         mc = re.search(r"^##\s+(Cómo conectarte|Versión del método)\s*$", t, re.M)
-        t = (t[:mc.start()] + sec_ + t[mc.start():]) if mc else (t.rstrip("\n") + "\n\n" + sec_)
-    return con_version_minima(t)
+        t = (t[:mc.start()] + sect_ + t[mc.start():]) if mc else (t.rstrip("\n") + "\n\n" + sect_)
+    return with_minimum_version(t)
 
 
-def con_version_minima(t):
-    """guia.md con «Versión mínima del plugin» de esta estructura: si ya pide esa o una más nueva, tal cual; si pide una
-    anterior o no se deja leer, se reescribe la sección; si no la hay, al final. Lee como la puerta (context_core.minimum)."""
-    declarada, v = minimum_plugin_version(t)
-    if declarada and v is not None and v >= tuple(int(x) for x in VERSION_MINIMA_ESTRUCTURA.split(".")):
+def with_minimum_version(t):
+    """guia.md with this structure's «Versión mínima del plugin»: if it already asks for that one or a newer one, as it is;
+    if it asks for an older one or cannot be read, the section is rewritten; if there is none, at the end. It reads like
+    the gate (context_core.minimum)."""
+    declared, v = minimum_plugin_version(t)
+    if declared and v is not None and v >= tuple(int(x) for x in VERSION_MINIMA_ESTRUCTURA.split(".")):
         return t
-    if declarada:
+    if declared:
         heads = list(re.finditer(r"^[ \t]*#{1,6}[ \t]*(.*?)[ \t#]*$", t, re.M))
         for i, h in enumerate(heads):
             if minimum_plugin_version(h.group(0) + "\n1.0.0\n")[0]:
-                fin = heads[i + 1].start() if i + 1 < len(heads) else len(t)
-                return t[:h.start()] + seccion_minima() + ("\n" if t[fin:].strip() else "") + t[fin:]
+                end_ = heads[i + 1].start() if i + 1 < len(heads) else len(t)
+                return t[:h.start()] + seccion_minima() + ("\n" if t[end_:].strip() else "") + t[end_:]
     return t.rstrip("\n") + "\n\n" + seccion_minima()
 
 
-def proyecto_con_personas(tp, reg):
-    """En «Quién participa» de un proyecto.md, «Nombre (correo)» queda «Nombre» cuando el registro da ese correo a ese
-    nombre o a uno de sus «también:» (entonces con el nombre del registro), y un correo suelto pasa a su nombre; un alta
-    provisional (alguien que no está en el registro) se queda."""
+def project_with_people(tp, reg):
+    """In a proyecto.md's «Quién participa», «Name (e-mail)» becomes «Name» when the register gives that e-mail to that
+    name or to one of its «también:» (then with the register's name), and a loose e-mail becomes its name; a provisional
+    entry (somebody not in the register) stays."""
     m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", tp or "", re.M | re.S)
     if not m or not reg["hay"]:
         return tp
-    def es_suyo(p_, n):
+    def is_theirs(p_, n):
         return p_ and p_["nombre"] != "?" and clave_nombre(n) in {clave_nombre(x) for x in [p_["nombre"]] + list(p_.get("alias") or [])}
-    def limpia(l):
-        if not LINEA_PERSONA.match(l):
+    def clean(l):
+        if not PERSON_LINE.match(l):
             return l
-        et, resto = l.split(":", 1)
+        et, rest = l.split(":", 1)
         def nc(x):
             p_ = reg["cuenta"].get(x.group(2).lower())
-            if not es_suyo(p_, x.group(1)):
+            if not is_theirs(p_, x.group(1)):
                 return x.group(0)
             pre = re.match(r"^\s*", x.group(1)).group(0)
             return pre + p_["nombre"]
-        resto = NOMBRE_CORREO.sub(nc, resto)
-        def suelto(x):
+        rest = NAME_EMAIL.sub(nc, rest)
+        def loose(x):
             p_ = reg["cuenta"].get(x.group(0).lower())
             return p_["nombre"] if p_ and p_["nombre"] != "?" else x.group(0)
-        resto = re.sub(r"(?<![(\w.+'-])" + CORREO.pattern + r"(?!\s*\))", suelto, resto)
-        return et + ":" + resto
-    cuerpo = "\n".join(limpia(l) for l in m.group(1).split("\n"))
-    return tp[:m.start(1)] + cuerpo + tp[m.end(1):]
+        rest = re.sub(r"(?<![(\w.+'-])" + CORREO.pattern + r"(?!\s*\))", loose, rest)
+        return et + ":" + rest
+    body = "\n".join(clean(l) for l in m.group(1).split("\n"))
+    return tp[:m.start(1)] + body + tp[m.end(1):]
 
 
-def area_con_personas(ta, reg):
-    """(area.md, avisos): «Quién participa» sin las líneas «Responsable:», «Dueño:» o «Colabora:» que solo dicen nombres
-    del registro, con una línea que dice dónde están; lo que sigue al nombre tras un punto («Consumen esta área…») se
-    queda como línea propia. Una línea con algo más (un paréntesis, una persona de fuera, una frase pegada) se queda
-    entera y se avisa: no se pierde nada."""
+def area_with_people(ta, reg):
+    """(area.md, warnings): «Quién participa» without the «Responsable:», «Dueño:» or «Colabora:» lines that only say
+    names of the register, with a line that says where they are; what follows the name after a period («Consumen esta
+    área…») stays as its own line. A line with something more (a parenthesis, an outside person, an attached sentence)
+    stays whole and is warned of: nothing is lost."""
     m = re.search(r"^## Quién participa\s*\n(.*?)(?=^## |\Z)", ta or "", re.M | re.S)
     if not m or not personas_en_area(ta):
         return ta, []
-    resto, avisos, quitadas = [], [], 0
+    rest, warnings, removed = [], [], 0
     for l in m.group(1).split("\n"):
-        if not LINEA_PERSONA.match(l):
-            resto.append(l); continue
-        cola = re.split(r"(?<=[^\s.]{2})\.\s+(?=[A-ZÁÉÍÓÚÑ¿«`])", l.split(":", 1)[1].strip(), maxsplit=1)
-        nombres_ = [x.strip(" .*") for x in re.split(r"[,;]", cola[0]) if x.strip(" .*")]
-        if nombres_ and all(persona(n_, reg) is not None for n_ in nombres_) and "(" not in cola[0]:
-            quitadas += 1
-            if len(cola) > 1 and cola[1].strip():
-                resto.append(cola[1].strip())
+        if not PERSON_LINE.match(l):
+            rest.append(l); continue
+        tail = re.split(r"(?<=[^\s.]{2})\.\s+(?=[A-ZÁÉÍÓÚÑ¿«`])", l.split(":", 1)[1].strip(), maxsplit=1)
+        names_ = [x.strip(" .*") for x in re.split(r"[,;]", tail[0]) if x.strip(" .*")]
+        if names_ and all(persona(n_, reg) is not None for n_ in names_) and "(" not in tail[0]:
+            removed += 1
+            if len(tail) > 1 and tail[1].strip():
+                rest.append(tail[1].strip())
         else:
-            resto.append(l)
-            avisos.append(f"«{l.strip()[:80]}» lleva algo más que nombres de «Quién es quién»: se queda como está")
-    if not quitadas:
-        return ta, avisos
-    cuerpo = "Responsable y colaboradores: en la tabla de áreas de guia.md.\n" + "\n".join(resto).strip("\n")
-    fin = ta[m.end(1):]
-    return (ta[:m.start(1)] + cuerpo.rstrip("\n") + "\n" + ("\n" + fin.lstrip("\n") if fin.strip() else "")), avisos
+            rest.append(l)
+            warnings.append(f"«{l.strip()[:80]}» lleva algo más que nombres de «Quién es quién»: se queda como está")
+    if not removed:
+        return ta, warnings
+    body = "Responsable y colaboradores: en la tabla de áreas de guia.md.\n" + "\n".join(rest).strip("\n")
+    end_ = ta[m.end(1):]
+    return (ta[:m.start(1)] + body.rstrip("\n") + "\n" + ("\n" + end_.lstrip("\n") if end_.strip() else "")), warnings
 
 
-def diferencias(antes, despues):
-    """(pierde, gana): lo que cambiaría de quién escribe. Una cuenta que gana escritura en un proyecto porque su
-    «Colabora:» la nombraba sin correo y ahora el registro la reconoce va en «gana»: es lo que la línea quería decir, y
-    se dice. Perder, nunca."""
-    pierde, gana = [], []
-    for s, (r, co, rs) in antes["areas"].items():
-        r2, co2, rs2 = despues["areas"].get(s, (frozenset(), frozenset(), True))
+def differences(before, after):
+    """(loses, wins): what would change about who writes. An account that wins writing in a project because its
+    «Colabora:» named it without an e-mail and now the register recognizes it goes in «wins»: it is what the line meant,
+    and it is said. Losing, never."""
+    loses, wins = [], []
+    for s, (r, co, rs) in before["areas"].items():
+        r2, co2, rs2 = after["areas"].get(s, (frozenset(), frozenset(), True))
         if r != r2 or co != co2:
-            pierde.append(f"{s}: escribe {', '.join(sorted(r | co)) or 'nadie'} y pasaría a {', '.join(sorted(r2 | co2)) or 'nadie'} (su fila de la tabla de áreas)")
+            loses.append(f"{s}: escribe {', '.join(sorted(r | co)) or 'nadie'} y pasaría a {', '.join(sorted(r2 | co2)) or 'nadie'} (su fila de la tabla de áreas)")
         if rs != rs2:
-            pierde.append(f"{s}: pasaría de {'restringida' if rs else 'abierta'} a {'restringida' if rs2 else 'abierta'}")
-    if antes["contexto"] != despues["contexto"]:
-        pierde.append(f"contexto común: {', '.join(sorted(antes['contexto'])) or 'nadie'} pasaría a {', '.join(sorted(despues['contexto'])) or 'nadie'} («Contexto común» de guia.md)")
-    for rel, a in antes["proyectos"].items():
-        d = despues["proyectos"].get(rel, frozenset())
+            loses.append(f"{s}: pasaría de {'restringida' if rs else 'abierta'} a {'restringida' if rs2 else 'abierta'}")
+    if before["contexto"] != after["contexto"]:
+        loses.append(f"contexto común: {', '.join(sorted(before['contexto'])) or 'nadie'} pasaría a {', '.join(sorted(after['contexto'])) or 'nadie'} («Contexto común» de guia.md)")
+    for rel, a in before["proyectos"].items():
+        d = after["proyectos"].get(rel, frozenset())
         if a - d:
-            pierde.append(f"{rel}: dejarían de colaborar {', '.join(sorted(a - d))} (su línea «Colabora:» de proyecto.md)")
+            loses.append(f"{rel}: dejarían de colaborar {', '.join(sorted(a - d))} (su línea «Colabora:» de proyecto.md)")
         if d - a:
-            gana.append(f"{rel}: «Colabora:» nombraba sin su correo a quien ahora el registro reconoce ({', '.join(sorted(d - a))}): pasa a colaborar")
-    return pierde, gana
+            wins.append(f"{rel}: «Colabora:» nombraba sin su correo a quien ahora el registro reconoce ({', '.join(sorted(d - a))}): pasa a colaborar")
+    return loses, wins
 
 
-def atrasados(raiz, hoy, dias, excluir):
-    """[(nombre, versión)] de quienes cerraron sesión en algún proyecto en los últimos `dias` días con un plugin anterior a
-    la estructura actual, por su última «Sesión de: Nombre · plugin X.Y.Z». Las entradas que no son sesiones («(migracion)»,
-    «(tarea)», «(tablero)», «(mantenimiento)») no cuentan, ni las del servidor (no tiene plugin), y el nombre se corta en la primera coma. Solo se mira el principio de
-    cada sesiones.md, donde están las entradas recientes. Devuelve también si faltó alguno (sin consola, la copia)."""
-    desde = (datetime.date.fromisoformat(hoy) - datetime.timedelta(days=dias)).isoformat()
-    minima = tuple(int(x) for x in VERSION_MINIMA_ESTRUCTURA.split("."))
-    ult, faltan = {}, 0
-    for pm in sorted(raiz.glob("*/*/proyecto.md")):
+def lagging(root, today, n_days, exclude):
+    """[(name, version)] of those who closed a session in some project in the last `n_days` days with a plugin older than
+    the current structure, by their last «Sesión de: Nombre · plugin X.Y.Z». The entries that are not sessions
+    («(migracion)», «(tarea)», «(tablero)», «(mantenimiento)») do not count, nor the server's (it has no plugin), and the
+    name is cut at the first comma. Only the start of each sesiones.md is looked at, where the recent entries are. It also
+    returns whether any was missing (without a console, the copy)."""
+    since = (datetime.date.fromisoformat(today) - datetime.timedelta(days=n_days)).isoformat()
+    minimum_v = tuple(int(x) for x in VERSION_MINIMA_ESTRUCTURA.split("."))
+    last, missing_list = {}, 0
+    for pm in sorted(root.glob("*/*/proyecto.md")):
         try:
             with open(pm.parent / "sesiones.md", encoding="utf-8-sig", errors="replace") as f_:
                 txt = f_.read(16384)
         except OSError:
-            faltan += 1; continue
+            missing_list += 1; continue
         for m in re.finditer(r"^## (20\d\d-\d\d-\d\d)([^\n]*)\n(.*?)(?=^## |\Z)", txt, re.M | re.S):
-            if m.group(1) < desde:
+            if m.group(1) < since:
                 break
-            if not es_sesion(m.group(2)):   # ni migraciones, ni tareas, ni el tablero, ni el mantenimiento (1.26.8)
+            if not es_sesion(m.group(2)):   # neither migrations, nor tasks, nor the board, nor the maintenance (1.26.8)
                 continue
             s = re.search(r"^Sesi[oó]n de:\s*(.+?)\s+·\s+plugin\s+(\d+(?:\.\d+)+)", m.group(3), re.M)
             if s:
                 n = s.group(1).split(",")[0].strip()
-                if n not in ult or m.group(1) > ult[n][0]:
-                    ult[n] = (m.group(1), s.group(2))
-    return sorted((n, v) for n, (f, v) in ult.items() if n not in excluir and tuple(int(x) for x in v.split(".")) < minima), faltan
+                if n not in last or m.group(1) > last[n][0]:
+                    last[n] = (m.group(1), s.group(2))
+    return sorted((n, v) for n, (f, v) in last.items() if n not in exclude and tuple(int(x) for x in v.split(".")) < minimum_v), missing_list
 
 
 
@@ -2213,149 +2218,149 @@ def main(argv):
     if len(argv) < 2 or "--cuenta" not in argv:
         print(__doc__.strip(), file=sys.stderr)
         return 2
-    raiz = pathlib.Path(argv[1]) if "--sin-consola" in argv else raiz_en_consola(argv[1])
-    global SIN_CONSOLA, RAIZ_COPIA
-    SIN_CONSOLA, RAIZ_COPIA = "--sin-consola" in argv, raiz
-    if not (raiz / "guia.md").is_file():
+    root = pathlib.Path(argv[1]) if "--sin-consola" in argv else root_in_console(argv[1])
+    global NO_CONSOLE, ROOT_COPY
+    NO_CONSOLE, ROOT_COPY = "--sin-consola" in argv, root
+    if not (root / "guia.md").is_file():
         print("La raíz es la carpeta con guia.md y metodo.md.", file=sys.stderr)
         return 2
     op = lambda k, d=None: argv[argv.index(k) + 1] if k in argv and argv.index(k) + 1 < len(argv) else d
-    cuenta = (op("--cuenta") or "").strip().lower()
+    account = (op("--cuenta") or "").strip().lower()
     plan = "--plan" in argv
     version = op("--plugin", "1.22")
-    tz = zona_horaria(raiz)
-    hoy = datetime.datetime.now(tz).date().isoformat()
+    tz = time_zone(root)
+    today = datetime.datetime.now(tz).date().isoformat()
 
-    guia, _ = leer(raiz / "guia.md")
-    # la versión mínima del plugin de la raíz (1.26): por debajo, ni la migración escribe (revisión de la 1.26)
-    _puede, _minima, _motivo = puerta_de_escritura(ESTE_PLUGIN, guia)
-    if not _puede:
-        print(json.dumps({"error": _motivo, "solo_lectura": True, "version_minima": _minima, "plugin": ESTE_PLUGIN}, ensure_ascii=False))
+    guide, _ = read_file(root / "guia.md")
+    # the root's minimum plugin version (1.26): below it, not even the migration writes (1.26's review)
+    _can, _minimum, _reason = puerta_de_escritura(THIS_PLUGIN, guide)
+    if not _can:
+        print(json.dumps({"error": _reason, "solo_lectura": True, "version_minima": _minimum, "plugin": THIS_PLUGIN}, ensure_ascii=False))
         return 6
-    reg_ = registro_personas(guia)
-    m = re.search(r"^##\s+Áreas\s*\n(.*?)(?=^##\s|\Z)", guia, re.M | re.S)
+    reg_ = registro_personas(guide)
+    m = re.search(r"^##\s+Áreas\s*\n(.*?)(?=^##\s|\Z)", guide, re.M | re.S)
     areas, col = [], None
     for l in (m.group(1) if m else "").split("\n"):
         if not l.startswith("|") or re.match(r"^\|[\s:|-]+\|?\s*$", l):
             if col is not None and not l.startswith("|"):
-                break   # solo la primera tabla de la sección
+                break   # only the section's first table
             continue
         c = [x.strip() for x in l.strip().strip("|").split("|")]
         if col is None:
-            cc = columnas(c); cab_ = c
+            cc = columnas(c); head_ = c
             col = {"resp": cc["resp"] if cc["resp"] is not None else 2, "cuenta": cc["cuenta"] if cc["cuenta"] is not None else 3}
             continue
         if len(c) > max(col.values()):
-            # restringida con la regla de open.py, de context_core (arriba): «Acceso» si la hay; si no, o si no dice Abierta ni
-            # Restringida, restringida con «Colabora» (1.25) y si no «Quién la lee». Hasta la 1.25.2 aquí faltaba lo de «Colabora»
-            restr = area_restringida(c, cab_)
-            _fc = fila_cuentas(cab_, c, reg_)
+            # restricted with open.py's rule, from context_core (above): «Acceso» if there is one; otherwise, or if it says neither
+            # Abierta nor Restringida, restricted with «Colabora» (1.25) and otherwise «Quién la lee». Until 1.25.2 the «Colabora» part was missing here
+            restr = area_restringida(c, head_)
+            _fc = fila_cuentas(head_, c, reg_)
             areas.append({"slug": c[0].strip("`").rstrip("/"), "nombre": re.sub(r"\s*\([^)]*\)", "", c[col["resp"]]).strip(),
                           "responsables": _fc[0], "colaboran": _fc[1], "restringida": restr})
     ctx = ""
-    for l in (re.search(r"^##\s+Quién responde por qué\s*\n(.*?)(?=^##\s|\Z)", guia, re.M | re.S) or [None, ""])[1].split("\n"):
+    for l in (re.search(r"^##\s+Quién responde por qué\s*\n(.*?)(?=^##\s|\Z)", guide, re.M | re.S) or [None, ""])[1].split("\n"):
         if l.strip().lower().lstrip("-* ").startswith("contexto común"):
             ctx = l
-    # como open.py: la cuenta entre paréntesis en «Contexto común»; sin ella, la de las áreas cuyo responsable se llama igual
-    cuenta_ctx = cuentas_contexto(ctx, reg_)
+    # like open.py: the account in parentheses in «Contexto común»; without it, that of the areas whose owner has the same name
+    context_account = cuentas_contexto(ctx, reg_)
     nombre_ctx = re.sub(r"\s*\([^)]*\)", "", ctx.split(":", 1)[-1]).strip().rstrip(".").strip().lower()
-    es_resp = cuenta in cuenta_ctx or (not cuenta_ctx and bool(nombre_ctx) and any(cuenta in a["responsables"] and a["nombre"].lower() == nombre_ctx for a in areas))
-    propias = [a for a in areas if cuenta in a["responsables"]]
-    nombre = op("--nombre") or nombre_de(cuenta, reg_) or (propias[0]["nombre"] if propias else cuenta)
-    # el responsable de contexto migra todas las áreas con carpeta, también las de otros responsables y las restringidas
-    # (1.22.1): es quien administra la carpeta y su dueño en Drive, y lo peor que puede pasar es que algo se quede sin migrar
-    def motivo_ajena(a):
-        return "sin carpeta en esta computadora" if not (raiz / a["slug"]).is_dir() else None
-    mias = [a for a in areas if (cuenta in a["responsables"] and (raiz / a["slug"]).is_dir()) or (es_resp and cuenta not in a["responsables"] and not motivo_ajena(a))]
-    salida = {"plan": plan, "hoy": hoy, "conflictos": [], "fallidos": [], "entradas": [], "resumen": {},
-              "areas": [a["slug"] for a in mias], "ajenas": [a["slug"] for a in mias if cuenta not in a["responsables"]],
-              "guia": False, "pendientes": [{"area": a["slug"], "motivo": motivo_ajena(a) if es_resp else "de otra cuenta: la migra su responsable"}
-                                           for a in areas if a not in mias and cuenta not in a["responsables"]],
+    is_owner = account in context_account or (not context_account and bool(nombre_ctx) and any(account in a["responsables"] and a["nombre"].lower() == nombre_ctx for a in areas))
+    own = [a for a in areas if account in a["responsables"]]
+    person_name = op("--nombre") or nombre_de(account, reg_) or (own[0]["nombre"] if own else account)
+    # the context owner migrates every area with a folder, also other owners' and the restricted ones (1.22.1): they
+    # administer the folder and own it on Drive, and the worst that can happen is that something stays unmigrated
+    def foreign_reason(a):
+        return "sin carpeta en esta computadora" if not (root / a["slug"]).is_dir() else None
+    mine = [a for a in areas if (account in a["responsables"] and (root / a["slug"]).is_dir()) or (is_owner and account not in a["responsables"] and not foreign_reason(a))]
+    output = {"plan": plan, "hoy": today, "conflictos": [], "fallidos": [], "entradas": [], "resumen": {},
+              "areas": [a["slug"] for a in mine], "ajenas": [a["slug"] for a in mine if account not in a["responsables"]],
+              "guia": False, "pendientes": [{"area": a["slug"], "motivo": foreign_reason(a) if is_owner else "de otra cuenta: la migra su responsable"}
+                                           for a in areas if a not in mine and account not in a["responsables"]],
               "nuevos": [], "renombrados": [], "archivos": {}}
-    # lo que se va a escribir: cada entrada es (ruta relativa, función texto→texto nuevo, o texto entero si es nuevo)
-    # el orden importa: taller antes que proyecto.md, y la entrada de la bitácora al final
-    tareas = []
+    # what will be written: each entry is (relative path, function text→new text, or whole text if it is new)
+    # the order matters: workshop before proyecto.md, and the log entry at the end
+    tasks = []
 
-    def anotar(rel, cambios):
-        if cambios:
-            salida["archivos"][rel] = cambios
+    def note(rel, changes):
+        if changes:
+            output["archivos"][rel] = changes
 
-    if es_resp:
-        cambios = []
-        nuevo = migrar_guia(guia, cambios)
-        if nuevo != guia:
-            salida["guia"] = True; anotar("guia.md", cambios)
-            tareas.append(("guia.md", lambda t: migrar_guia(t, [])))
+    if is_owner:
+        changes = []
+        new = migrate_guide(guide, changes)
+        if new != guide:
+            output["guia"] = True; note("guia.md", changes)
+            tasks.append(("guia.md", lambda t: migrate_guide(t, [])))
 
-    for a in mias:
-        carpeta = raiz / a["slug"]
-        if not carpeta.is_dir():
+    for a in mine:
+        folder = root / a["slug"]
+        if not folder.is_dir():
             continue
         try:
-            proyectos = sorted(d for d in carpeta.iterdir() if d.is_dir() and not d.name.startswith(".") and (d / "proyecto.md").is_file())
+            projects = sorted(d for d in folder.iterdir() if d.is_dir() and not d.name.startswith(".") and (d / "proyecto.md").is_file())
         except OSError as ex:
-            salida["fallidos"].append({"ruta": a["slug"], "motivo": str(ex)}); continue
-        # los proyectos declarados restringidos en el índice del área no llevan línea en su Estatus (contrato, sección 2)
+            output["fallidos"].append({"ruta": a["slug"], "motivo": str(ex)}); continue
+        # the projects declared restricted in the area's index carry no line in its Estatus (contract, section 2)
         try:
-            ta0, _ = leer(carpeta / "area.md")
+            ta0, _ = read_file(folder / "area.md")
         except (OSError, UnicodeDecodeError):
             ta0 = ""
-        restringidos = set(re.findall(r"^- `([^`/]+)/?`\s*[—–:-]?\s*[\W_]*restringid[oa]\b", sec(partir(ta0)[2], "Proyectos") or "", re.M | re.I))
-        frases, proy_area = [], []
-        ajena = cuenta not in a["responsables"]
-        en_uso = []
-        for d in proyectos:
-            rel_p = d.relative_to(raiz).as_posix()
-            hecho = []
+        restricted = set(re.findall(r"^- `([^`/]+)/?`\s*[—–:-]?\s*[\W_]*restringid[oa]\b", sect(split_sections(ta0)[2], "Proyectos") or "", re.M | re.I))
+        sentences, project_area = [], []
+        foreign = account not in a["responsables"]
+        in_use = []
+        for d in projects:
+            rel_p = d.relative_to(root).as_posix()
+            done = []
             try:
-                tp, _ = leer(d / "proyecto.md")
+                tp, _ = read_file(d / "proyecto.md")
             except (OSError, UnicodeDecodeError) as ex:
-                salida["fallidos"].append({"ruta": rel_p + "/proyecto.md", "motivo": str(ex)}); continue
-            # el cerrojo solo vale en esta computadora: en un área de otro responsable, un proyecto que alguien tocó hace
-            # menos de EN_USO_MIN minutos puede estar abierto en otra máquina, y se deja para la siguiente apertura (1.22.2).
-            # Solo si todavía tiene algo que migrar: lo ya migrado (también por esta misma migración hace un momento) no se
-            # toca y no frena; y la fecha tiene que ser pasada: una futura es un reloj desfasado, y se dice aparte
-            if ajena and (marcas_anteriores(tp[len(partir(tp)[0]):], "proyecto") or any((d / f).is_file() for f in ARCHIVOS_ANTERIORES)):
-                reciente, futuro = [], []
+                output["fallidos"].append({"ruta": rel_p + "/proyecto.md", "motivo": str(ex)}); continue
+            # the lock only works on this computer: in another owner's area, a project somebody touched less than IN_USE_MIN
+            # minutes ago may be open on another machine, and it is left for the next opening (1.22.2).
+            # Only if it still has something to migrate: what is already migrated (also by this same migration a moment
+            # ago) is not touched and does not hold back; and the date must be past: a future one is a clock off, said apart
+            if foreign and (old_markers(tp[len(split_sections(tp)[0]):], "proyecto") or any((d / f).is_file() for f in OLD_FILES)):
+                recent, future = [], []
                 for n in ("proyecto.md", "sesiones.md"):
-                    t = fecha_de(d / n)
+                    t = date_of(d / n)
                     if t is None:
                         continue
                     if t > time.time() + 60:
-                        futuro.append(n)
-                    elif time.time() - t < EN_USO_MIN * 60:
-                        reciente.append(n)
-                if reciente or futuro:
-                    en_uso.append(f"{d.name} ({', '.join(reciente)}: cambió hace menos de {EN_USO_MIN} minutos)" if reciente
-                                  else f"{d.name} ({', '.join(futuro)}: su fecha está en el futuro, un reloj desfasado)")
+                        future.append(n)
+                    elif time.time() - t < IN_USE_MIN * 60:
+                        recent.append(n)
+                if recent or future:
+                    in_use.append(f"{d.name} ({', '.join(recent)}: cambió hace menos de {IN_USE_MIN} minutos)" if recent
+                                  else f"{d.name} ({', '.join(future)}: su fecha está en el futuro, un reloj desfasado)")
                     continue
-            destino = d / "taller" / "estado-anterior.md"
-            mover = not destino.exists()
-            cambios = []
-            nuevo, aparte = migrar_proyecto(tp, cambios, mover_estado=mover)
-            if not mover and sec(partir(tp)[2], "Estado actual") is not None:
-                salida["conflictos"].append({"ruta": rel_p + "/taller/estado-anterior.md", "motivo": "ya existía: «Estado actual» se queda en proyecto.md; lo demás se migró"})
-            if nuevo != tp:
-                anotar(rel_p + "/proyecto.md", cambios); hecho += cambios
-                taller_rel = None
-                if aparte:
-                    act = clave_cabecera(tp, "actualizado") or hoy
-                    titulo = (re.search(r"^# (.+)$", tp, re.M) or [None, d.name])[1]
-                    taller_rel = rel_p + "/taller/estado-anterior.md"
-                    tareas.append((taller_rel, archivo_taller(rel_p, titulo, act, aparte, "proyecto.md"))); salida["nuevos"].append(taller_rel)
-                tareas.append((rel_p + "/proyecto.md", (lambda mv: (lambda t: migrar_proyecto(t, [], mover_estado=mv)[0]))(mover), taller_rel))
-                proy_area.append(rel_p + "/proyecto.md")
-            if not cerrado_en(tp) and d.name not in restringidos:
-                fr = frase_proyecto(nuevo)
+            dest = d / "taller" / "estado-anterior.md"
+            move = not dest.exists()
+            changes = []
+            new, apart = migrate_project(tp, changes, move_status=move)
+            if not move and sect(split_sections(tp)[2], "Estado actual") is not None:
+                output["conflictos"].append({"ruta": rel_p + "/taller/estado-anterior.md", "motivo": "ya existía: «Estado actual» se queda en proyecto.md; lo demás se migró"})
+            if new != tp:
+                note(rel_p + "/proyecto.md", changes); done += changes
+                workshop_rel = None
+                if apart:
+                    act = header_key(tp, "actualizado") or today
+                    title = (re.search(r"^# (.+)$", tp, re.M) or [None, d.name])[1]
+                    workshop_rel = rel_p + "/taller/estado-anterior.md"
+                    tasks.append((workshop_rel, workshop_file(rel_p, title, act, apart, "proyecto.md"))); output["nuevos"].append(workshop_rel)
+                tasks.append((rel_p + "/proyecto.md", (lambda mv: (lambda t: migrate_project(t, [], move_status=mv)[0]))(move), workshop_rel))
+                project_area.append(rel_p + "/proyecto.md")
+            if not closed_on(tp) and d.name not in restricted:
+                fr = project_sentence(new)
                 if fr:
-                    frases.append((d.name, fr))
+                    sentences.append((d.name, fr))
             for sub in ("fuentes", "restringido"):
                 v, n_ = d / sub / "enlaces.md", d / sub / "inventario.md"
                 if v.is_file():
                     if n_.exists():
-                        salida["conflictos"].append({"ruta": f"{rel_p}/{sub}/enlaces.md", "motivo": "ya hay un inventario.md al lado: no se pisa; juntarlos a mano"})
+                        output["conflictos"].append({"ruta": f"{rel_p}/{sub}/enlaces.md", "motivo": "ya hay un inventario.md al lado: no se pisa; juntarlos a mano"})
                     else:
-                        salida["renombrados"].append([f"{rel_p}/{sub}/enlaces.md", f"{rel_p}/{sub}/inventario.md"]); hecho.append("inventario")
+                        output["renombrados"].append([f"{rel_p}/{sub}/enlaces.md", f"{rel_p}/{sub}/inventario.md"]); done.append("inventario")
             for sub in ("entregables", "taller"):
                 for dp, dn, fn in os.walk(d / sub):
                     dn[:] = [x for x in dn if not x.startswith(".")]
@@ -2363,228 +2368,228 @@ def main(argv):
                         if not f.endswith(".md") or f.startswith("."):
                             continue
                         p = pathlib.Path(dp) / f
-                        rel = p.relative_to(raiz).as_posix()
+                        rel = p.relative_to(root).as_posix()
                         try:
-                            t, _ = leer(p)
+                            t, _ = read_file(p)
                         except (OSError, UnicodeDecodeError) as ex:
-                            salida["fallidos"].append({"ruta": rel, "motivo": str(ex)}); continue
-                        if migrar_cabecera(t) != t:
-                            anotar(rel, ["cabecera: afirma → aportacion, basado_en a inventario.md"]); hecho.append("cabecera")
-                            tareas.append((rel, migrar_cabecera))
-            if hecho:
-                entrada = (f"## {hoy} (migracion)\nTema: la estructura del método pasa a la de la 1.22.\n"
+                            output["fallidos"].append({"ruta": rel, "motivo": str(ex)}); continue
+                        if migrate_header(t) != t:
+                            note(rel, ["cabecera: afirma → aportacion, basado_en a inventario.md"]); done.append("cabecera")
+                            tasks.append((rel, migrate_header))
+            if done:
+                entry = (f"## {today} (migracion)\nTema: la estructura del método pasa a la de la 1.22.\n"
                            f"Avances: secciones, claves y archivos renombrados por el plugin, sin cambiar contenido"
-                           + ("; lo que salió de proyecto.md quedó en taller/estado-anterior.md" if any(k == rel_p + "/taller/estado-anterior.md" for k, *_ in tareas) else "")
-                           + f".\nSesión de: {nombre}" + ("" if cuenta in a["responsables"] else f", responsable de contexto, por {a['nombre'] or 'el responsable del área'}")
+                           + ("; lo que salió de proyecto.md quedó en taller/estado-anterior.md" if any(k == rel_p + "/taller/estado-anterior.md" for k, *_ in tasks) else "")
+                           + f".\nSesión de: {person_name}" + ("" if account in a["responsables"] else f", responsable de contexto, por {a['nombre'] or 'el responsable del área'}")
                            + f" · plugin {version}" + (" · sin consola" if "--sin-consola" in argv else ""))
-                # la entrada dice que se migró: solo si proyecto.md quedó escrito (si no, no se migró y no se registra)
-                tareas.append((rel_p + "/sesiones.md#entrada", entrada, [rel_p + "/proyecto.md"] if rel_p + "/proyecto.md" in salida["archivos"] else None))
-        pa = carpeta / "area.md"
-        if en_uso:
-            # sin todos sus proyectos, area.md no se migra: la pregunta vuelve y la siguiente apertura completa lo que falta
-            salida["pendientes"].append({"area": a["slug"], "motivo": f"en uso: {'; '.join(en_uso)}; puede estar en sesión en otra computadora y se completa en la siguiente apertura"})
-            salida["areas"].remove(a["slug"]); salida["ajenas"].remove(a["slug"])
-        if pa.is_file() and not en_uso:
+                # the entry says it was migrated: only if proyecto.md was written (otherwise it was not migrated and is not recorded)
+                tasks.append((rel_p + "/sesiones.md#entrada", entry, [rel_p + "/proyecto.md"] if rel_p + "/proyecto.md" in output["archivos"] else None))
+        pa = folder / "area.md"
+        if in_use:
+            # without all its projects, area.md is not migrated: the question comes back and the next opening completes what is missing
+            output["pendientes"].append({"area": a["slug"], "motivo": f"en uso: {'; '.join(in_use)}; puede estar en sesión en otra computadora y se completa en la siguiente apertura"})
+            output["areas"].remove(a["slug"]); output["ajenas"].remove(a["slug"])
+        if pa.is_file() and not in_use:
             try:
-                ta, _ = leer(pa)
+                ta, _ = read_file(pa)
             except (OSError, UnicodeDecodeError) as ex:
-                salida["fallidos"].append({"ruta": a["slug"] + "/area.md", "motivo": str(ex)}); continue
-            cambios = []
-            nuevo, aparte = migrar_area(ta, carpeta, cambios, frases)
-            if nuevo != ta:
-                anotar(a["slug"] + "/area.md", cambios)
-                taller_rel = None
-                if aparte:
-                    # el bloque que no ganó va al taller del primer proyecto del área: el área no tiene taller propio
-                    if proyectos:
-                        dp0 = proyectos[0]
-                        taller_rel = dp0.relative_to(raiz).as_posix() + "/taller/estatus-anterior-del-area.md"
-                        if (raiz / taller_rel).exists():
-                            salida["conflictos"].append({"ruta": taller_rel, "motivo": "ya existía: el bloque de estatus que no ganó no se guardó"}); taller_rel = None
+                output["fallidos"].append({"ruta": a["slug"] + "/area.md", "motivo": str(ex)}); continue
+            changes = []
+            new, apart = migrate_area(ta, folder, changes, sentences)
+            if new != ta:
+                note(a["slug"] + "/area.md", changes)
+                workshop_rel = None
+                if apart:
+                    # the block that did not win goes to the workshop of the area's first project: the area has no workshop of its own
+                    if projects:
+                        dp0 = projects[0]
+                        workshop_rel = dp0.relative_to(root).as_posix() + "/taller/estatus-anterior-del-area.md"
+                        if (root / workshop_rel).exists():
+                            output["conflictos"].append({"ruta": workshop_rel, "motivo": "ya existía: el bloque de estatus que no ganó no se guardó"}); workshop_rel = None
                         else:
-                            tareas.append((taller_rel, archivo_taller(a["slug"], a["slug"], clave_cabecera(ta, "actualizado") or hoy, [("## Estatus del área que no ganó al fundir", aparte)], "area.md"))); salida["nuevos"].append(taller_rel)
+                            tasks.append((workshop_rel, workshop_file(a["slug"], a["slug"], header_key(ta, "actualizado") or today, [("## Estatus del área que no ganó al fundir", apart)], "area.md"))); output["nuevos"].append(workshop_rel)
                     else:
-                        salida["conflictos"].append({"ruta": a["slug"] + "/area.md", "motivo": "había dos bloques de estatus y el área no tiene proyectos donde guardar el que no ganó"})
-                # area.md, que la apertura usa para dar el área por migrada, va al final y solo si todos sus proyectos
-                # quedaron escritos: un proyecto que falló deja el área en la estructura anterior y la pregunta vuelve
-                tareas.append((a["slug"] + "/area.md", (lambda cp, fr: (lambda t: migrar_area(t, cp, [], fr)[0]))(carpeta, frases), ([taller_rel] if taller_rel else []) + proy_area))
+                        output["conflictos"].append({"ruta": a["slug"] + "/area.md", "motivo": "había dos bloques de estatus y el área no tiene proyectos donde guardar el que no ganó"})
+                # area.md, which the opening uses to take the area as migrated, goes at the end and only if all its projects
+                # were written: a project that failed leaves the area in the old structure and the question comes back
+                tasks.append((a["slug"] + "/area.md", (lambda cp, fr: (lambda t: migrate_area(t, cp, [], fr)[0]))(folder, sentences), ([workshop_rel] if workshop_rel else []) + project_area))
 
-    # --- las personas (1.26): «Quién es quién» ---
-    nombres = {}
+    # --- the people (1.26): «Quién es quién» ---
+    names = {}
     for par_ in (op("--nombres") or "").split(","):
         if "=" in par_:
             c_, n_ = par_.split("=", 1)
             if CORREO.fullmatch(c_.strip().lower()) and n_.strip():
-                nombres[c_.strip().lower()] = n_.strip()
-    sp = {"migrada": personas_migradas(guia)}
-    reg_nuevo = None
-    todos_proy = {}
-    mias_slugs = {a["slug"] for a in mias}
+                names[c_.strip().lower()] = n_.strip()
+    sp = {"migrada": migrated_people(guide)}
+    new_reg = None
+    all_projects = {}
+    mine_slugs = {a["slug"] for a in mine}
 
-    def ajeno_en_uso(rel_p):
-        """Un proyecto de otro responsable tocado hace menos de EN_USO_MIN minutos: puede estar en sesión en otra computadora."""
-        d = raiz / rel_p
+    def foreign_in_use(rel_p):
+        """A project of another owner touched less than IN_USE_MIN minutes ago: it may be in a session on another computer."""
+        d = root / rel_p
         for n in ("proyecto.md", "sesiones.md"):
-            t_ = fecha_de(d / n)
-            if t_ is not None and (t_ > time.time() + 60 or time.time() - t_ < EN_USO_MIN * 60):
+            t_ = date_of(d / n)
+            if t_ is not None and (t_ > time.time() + 60 or time.time() - t_ < IN_USE_MIN * 60):
                 return True
         return False
 
     if "--personas" in argv:
         for a in areas:
             try:
-                ds = sorted(d for d in (raiz / a["slug"]).iterdir() if d.is_dir() and not d.name.startswith(".") and (d / "proyecto.md").is_file())
+                ds = sorted(d for d in (root / a["slug"]).iterdir() if d.is_dir() and not d.name.startswith(".") and (d / "proyecto.md").is_file())
             except OSError:
                 continue
             for d in ds:
                 try:
-                    todos_proy[d.relative_to(raiz).as_posix()] = leer(d / "proyecto.md")[0]
+                    all_projects[d.relative_to(root).as_posix()] = read_file(d / "proyecto.md")[0]
                 except (OSError, UnicodeDecodeError):
                     pass
     if "--personas" not in argv:
-        pass   # la estructura de la 1.22 sola: las personas se migran con su propia pregunta (migracion.md, «Las personas»)
-    elif es_resp and not sp["migrada"]:
-        salida["personas"] = sp
-        incompleta = []
-        if SIN_CONSOLA:
-            # sin consola, la regla «nadie pierde escritura» solo vale si la copia tiene todos los proyectos (revisión de la 1.26)
+        pass   # the 1.22 structure alone: the people are migrated with their own question (migracion.md, «Las personas»)
+    elif is_owner and not sp["migrada"]:
+        output["personas"] = sp
+        incomplete = []
+        if NO_CONSOLE:
+            # without a console, the «nobody loses writing» rule only holds if the copy has all the projects (1.26's review)
             try:
-                listados = [l.strip().strip("/") for l in pathlib.Path(op("--listado") or "").read_text(encoding="utf-8").split("\n") if l.strip().endswith("proyecto.md")]
+                listed = [l.strip().strip("/") for l in pathlib.Path(op("--listado") or "").read_text(encoding="utf-8").split("\n") if l.strip().endswith("proyecto.md")]
             except OSError:
-                listados = None
-            incompleta = ["falta --listado con los proyecto.md de toda la raíz"] if listados is None else [x for x in listados if x[:-len("/proyecto.md")] not in todos_proy]
-        g1 = migrar_guia(guia, [])
-        personas_, avisos_ = registro_desde(g1, todos_proy, nombres)
-        _yo = {nombre} | {a["nombre"] for a in areas if cuenta in a["responsables"]}
-        atr, sin_ses = atrasados(raiz, hoy, 60, _yo)
-        sp.update({"registro": lineas_registro(personas_), "faltan_nombres": faltan_nombres(personas_, nombres), "avisos": avisos_,
-                   "atrasados": [f"{n} ({v})" for n, v in atr], **({"atrasados_incompleto": sin_ses} if sin_ses else {})})
-        g2 = guia_con_personas(g1, personas_)
-        if incompleta:
-            sp["no_se_migra"] = ["sin consola, la copia no tiene todos los proyectos que hay que comprobar: " + ", ".join(incompleta[:8]) + ("…" if len(incompleta) > 8 else "")]
+                listed = None
+            incomplete = ["falta --listado con los proyecto.md de toda la raíz"] if listed is None else [x for x in listed if x[:-len("/proyecto.md")] not in all_projects]
+        g1 = migrate_guide(guide, [])
+        people_, warnings_ = register_from(g1, all_projects, names)
+        _me = {person_name} | {a["nombre"] for a in areas if account in a["responsables"]}
+        behind, no_session = lagging(root, today, 60, _me)
+        sp.update({"registro": register_lines(people_), "faltan_nombres": missing_names(people_, names), "avisos": warnings_,
+                   "atrasados": [f"{n} ({v})" for n, v in behind], **({"atrasados_incompleto": no_session} if no_session else {})})
+        g2 = guide_with_people(g1, people_)
+        if incomplete:
+            sp["no_se_migra"] = ["sin consola, la copia no tiene todos los proyectos que hay que comprobar: " + ", ".join(incomplete[:8]) + ("…" if len(incomplete) > 8 else "")]
         elif g2 is None:
             sp["no_se_migra"] = ["guia.md no tiene la tabla de áreas: no hay de dónde sacar quién escribe"]
         elif sp["faltan_nombres"]:
             sp["no_se_migra"] = ["faltan los nombres de " + ", ".join(sp["faltan_nombres"]) + ": repite con --nombres correo=Nombre,correo=Nombre (o correo=? para dejarla «? · correo»)"]
         else:
             reg2 = registro_personas(g2)
-            pierde, gana = diferencias(escritura(g1, todos_proy), escritura(g2, {r: proyecto_con_personas(x, reg2) for r, x in todos_proy.items()}))
-            if pierde:
-                sp["no_se_migra"] = ["cambiaría quién escribe: " + "; ".join(pierde)]
+            loses, wins = differences(writers(g1, all_projects), writers(g2, {r: project_with_people(x, reg2) for r, x in all_projects.items()}))
+            if loses:
+                sp["no_se_migra"] = ["cambiaría quién escribe: " + "; ".join(loses)]
             else:
-                sp["gana"] = gana
-                reg_nuevo = reg2
-                anotar("guia.md", salida["archivos"].get("guia.md", []) + ["guia.md: «Quién es quién», «Colabora» con nombres y la versión mínima del plugin " + VERSION_MINIMA_ESTRUCTURA])
-                salida["guia"] = True
-                tareas.append(("guia.md#personas", (lambda ps: (lambda x: guia_con_personas(x, ps) or x))(personas_)))
+                sp["gana"] = wins
+                new_reg = reg2
+                note("guia.md", output["archivos"].get("guia.md", []) + ["guia.md: «Quién es quién», «Colabora» con nombres y la versión mínima del plugin " + VERSION_MINIMA_ESTRUCTURA])
+                output["guia"] = True
+                tasks.append(("guia.md#personas", (lambda ps: (lambda x: guide_with_people(x, ps) or x))(people_)))
     elif sp["migrada"]:
-        salida["personas"] = sp
-        reg_nuevo = reg_
-        if es_resp and con_version_minima(guia) != guia:
-            # montada ya con «Quién es quién», o migrada a mano: falta que pida el plugin que la lee
-            anotar("guia.md", salida["archivos"].get("guia.md", []) + ["guia.md: la versión mínima del plugin " + VERSION_MINIMA_ESTRUCTURA])
-            salida["guia"] = True
-            tareas.append(("guia.md#minima", con_version_minima))
-            # quién se queda sin escribir hasta actualizar, para avisarle antes del sí (1.26.8: subir la mínima avisa igual)
-            _yo = {nombre} | {a["nombre"] for a in areas if cuenta in a["responsables"]}
-            atr, sin_ses = atrasados(raiz, hoy, 60, _yo)
-            sp.update({"atrasados": [f"{n} ({v})" for n, v in atr], **({"atrasados_incompleto": sin_ses} if sin_ses else {})})
+        output["personas"] = sp
+        new_reg = reg_
+        if is_owner and with_minimum_version(guide) != guide:
+            # set up already with «Quién es quién», or migrated by hand: it still has to ask for the plugin that reads it
+            note("guia.md", output["archivos"].get("guia.md", []) + ["guia.md: la versión mínima del plugin " + VERSION_MINIMA_ESTRUCTURA])
+            output["guia"] = True
+            tasks.append(("guia.md#minima", with_minimum_version))
+            # who is left without writing until they update, to warn them before the yes (1.26.8: raising the minimum warns the same)
+            _me = {person_name} | {a["nombre"] for a in areas if account in a["responsables"]}
+            behind, no_session = lagging(root, today, 60, _me)
+            sp.update({"atrasados": [f"{n} ({v})" for n, v in behind], **({"atrasados_incompleto": no_session} if no_session else {})})
     else:
-        salida["personas"] = {**sp, "no_se_migra": ["guia.md la migra el responsable de contexto; hasta entonces, nada de las personas"]}
-    if reg_nuevo is not None:
-        guia_dep = ["guia.md#personas"] if not sp["migrada"] else None
+        output["personas"] = {**sp, "no_se_migra": ["guia.md la migra el responsable de contexto; hasta entonces, nada de las personas"]}
+    if new_reg is not None:
+        guide_dep = ["guia.md#personas"] if not sp["migrada"] else None
         sp.setdefault("avisos", [])
         for a in areas:
-            if a["slug"] not in mias_slugs:
+            if a["slug"] not in mine_slugs:
                 continue
-            ajena = cuenta not in a["responsables"]
-            en_uso_area = False
-            for rel_p, tp in sorted(todos_proy.items()):
+            foreign = account not in a["responsables"]
+            area_in_use = False
+            for rel_p, tp in sorted(all_projects.items()):
                 if not rel_p.startswith(a["slug"] + "/"):
                     continue
-                nuevo = proyecto_con_personas(tp, reg_nuevo)
-                if nuevo == tp:
+                new = project_with_people(tp, new_reg)
+                if new == tp:
                     continue
-                if ajena and ajeno_en_uso(rel_p):
-                    en_uso_area = True
-                    salida["pendientes"].append({"area": a["slug"], "motivo": f"{rel_p}: en uso (cambió hace menos de {EN_USO_MIN} minutos); sus personas se migran en una apertura más tarde"})
+                if foreign and foreign_in_use(rel_p):
+                    area_in_use = True
+                    output["pendientes"].append({"area": a["slug"], "motivo": f"{rel_p}: en uso (cambió hace menos de {IN_USE_MIN} minutos); sus personas se migran en una apertura más tarde"})
                     continue
-                antes_ = colaboran_en(_quien_participa(tp), reg_nuevo if sp["migrada"] else None)
-                if antes_ - colaboran_en(_quien_participa(nuevo), reg_nuevo):
-                    salida["pendientes"].append({"area": a["slug"], "motivo": f"{rel_p}: quitar los correos de «Colabora:» cambiaría quién escribe; se deja como está"})
+                before_ = colaboran_en(_who_takes_part(tp), new_reg if sp["migrada"] else None)
+                if before_ - colaboran_en(_who_takes_part(new), new_reg):
+                    output["pendientes"].append({"area": a["slug"], "motivo": f"{rel_p}: quitar los correos de «Colabora:» cambiaría quién escribe; se deja como está"})
                     continue
-                anotar(rel_p + "/proyecto.md", salida["archivos"].get(rel_p + "/proyecto.md", []) + ["Quién participa: nombres de «Quién es quién», sin correos"])
-                tareas.append((rel_p + "/proyecto.md#personas", (lambda rg: (lambda x: proyecto_con_personas(x, rg)))(reg_nuevo), guia_dep))
-                entrada = (f"## {hoy} (migracion)\nTema: las personas pasan a «Quién es quién» de guia.md (1.26).\n"
+                note(rel_p + "/proyecto.md", output["archivos"].get(rel_p + "/proyecto.md", []) + ["Quién participa: nombres de «Quién es quién», sin correos"])
+                tasks.append((rel_p + "/proyecto.md#personas", (lambda rg: (lambda x: project_with_people(x, rg)))(new_reg), guide_dep))
+                entry = (f"## {today} (migracion)\nTema: las personas pasan a «Quién es quién» de guia.md (1.26).\n"
                            f"Avances: los nombres de «Quién participa» sin sus correos, que viven en el registro; nadie pierde escritura.\n"
-                           f"Sesión de: {nombre}" + ("" if not ajena else f", responsable de contexto, por {a['nombre'] or 'el responsable del área'}")
-                           + f" · plugin {version}" + (" · sin consola" if SIN_CONSOLA else ""))
-                tareas.append((rel_p + "/sesiones.md#entrada", entrada, [rel_p + "/proyecto.md#personas"]))
-            pa_ = raiz / a["slug"] / "area.md"
+                           f"Sesión de: {person_name}" + ("" if not foreign else f", responsable de contexto, por {a['nombre'] or 'el responsable del área'}")
+                           + f" · plugin {version}" + (" · sin consola" if NO_CONSOLE else ""))
+                tasks.append((rel_p + "/sesiones.md#entrada", entry, [rel_p + "/proyecto.md#personas"]))
+            pa_ = root / a["slug"] / "area.md"
             try:
-                ta_ = leer(pa_)[0]
+                ta_ = read_file(pa_)[0]
             except (OSError, UnicodeDecodeError):
                 continue
-            nuevo_a, av_a = area_con_personas(ta_, reg_nuevo)
+            new_a, av_a = area_with_people(ta_, new_reg)
             sp["avisos"] += [f"{a['slug']}/area.md: {x}" for x in av_a]
-            if nuevo_a != ta_ and not en_uso_area:
-                anotar(a["slug"] + "/area.md", salida["archivos"].get(a["slug"] + "/area.md", []) + ["Quién participa: responsable y colaboradores solo en guia.md"])
-                tareas.append((a["slug"] + "/area.md#personas", (lambda rg: (lambda x: area_con_personas(x, rg)[0]))(reg_nuevo), guia_dep))
+            if new_a != ta_ and not area_in_use:
+                note(a["slug"] + "/area.md", output["archivos"].get(a["slug"] + "/area.md", []) + ["Quién participa: responsable y colaboradores solo en guia.md"])
+                tasks.append((a["slug"] + "/area.md#personas", (lambda rg: (lambda x: area_with_people(x, rg)[0]))(new_reg), guide_dep))
 
-    resumen = {}
-    for cambios in salida["archivos"].values():
-        for c in cambios:
-            resumen[c] = resumen.get(c, 0) + 1
-    salida["resumen"] = resumen
+    summary = {}
+    for changes in output["archivos"].values():
+        for c in changes:
+            summary[c] = summary.get(c, 0) + 1
+    output["resumen"] = summary
 
     if plan:
-        salida["entradas"] = [tarea[0][:-len("#entrada")] for tarea in tareas if tarea[0].endswith("#entrada")]
+        output["entradas"] = [task[0][:-len("#entrada")] for task in tasks if task[0].endswith("#entrada")]
     else:
-        escritos_ok = set()
-        for tarea in tareas:
-            rel, que = tarea[0], tarea[1]
-            depende = tarea[2] if len(tarea) > 2 else None
-            depende = [depende] if isinstance(depende, str) else (depende or [])
-            falta = [x for x in depende if x not in escritos_ok]
-            if falta:
-                salida["fallidos"].append({"ruta": rel.split("#")[0], "motivo": f"no se escribió porque falló {', '.join(falta)}; nada se perdió, y repetir la migración lo completa"})
-                salida["archivos"].pop(rel, None)
+        written_ok = set()
+        for task in tasks:
+            rel, what = task[0], task[1]
+            depends = task[2] if len(task) > 2 else None
+            depends = [depends] if isinstance(depends, str) else (depends or [])
+            missing = [x for x in depends if x not in written_ok]
+            if missing:
+                output["fallidos"].append({"ruta": rel.split("#")[0], "motivo": f"no se escribió porque falló {', '.join(missing)}; nada se perdió, y repetir la migración lo completa"})
+                output["archivos"].pop(rel, None)
                 continue
             try:
                 if rel.endswith("#entrada"):
-                    p = raiz / rel[:-len("#entrada")]
-                    with Cerrojo(p):
-                        t, c2 = leer(p)
-                        escribir(p, cabecera_hoy(con_entrada_arriba(t, que), hoy), c2)
-                    salida["entradas"].append(rel[:-len("#entrada")])
-                elif isinstance(que, str):
-                    p = raiz / rel
+                    p = root / rel[:-len("#entrada")]
+                    with FileLock(p):
+                        t, c2 = read_file(p)
+                        write_file(p, header_today(with_entry_on_top(t, what), today), c2)
+                    output["entradas"].append(rel[:-len("#entrada")])
+                elif isinstance(what, str):
+                    p = root / rel
                     p.parent.mkdir(parents=True, exist_ok=True)
-                    escribir(p, que, False)
-                    escritos_ok.add(rel)
+                    write_file(p, what, False)
+                    written_ok.add(rel)
                 else:
-                    p = raiz / rel.split("#")[0]   # «guia.md#personas»: el mismo archivo, otra tarea con su propia dependencia
-                    with Cerrojo(p):
-                        t, crlf = leer(p)   # se relee y se vuelve a transformar: lo que otro escribió entre medias se respeta
-                        n = que(t)
+                    p = root / rel.split("#")[0]   # «guia.md#personas»: the same file, another task with its own dependency
+                    with FileLock(p):
+                        t, crlf = read_file(p)   # it is reread and transformed again: what someone else wrote in between is respected
+                        n = what(t)
                         if n != t:
-                            escribir(p, n, crlf)
-                    escritos_ok.add(rel)
+                            write_file(p, n, crlf)
+                    written_ok.add(rel)
             except (OSError, UnicodeDecodeError) as ex:
-                salida["fallidos"].append({"ruta": rel.split("#")[0], "motivo": str(ex)})
-        salida["nuevos"] = [r for r in salida["nuevos"] if r in escritos_ok]
-        for viejo, nuevo in salida["renombrados"]:
+                output["fallidos"].append({"ruta": rel.split("#")[0], "motivo": str(ex)})
+        output["nuevos"] = [r for r in output["nuevos"] if r in written_ok]
+        for old, new in output["renombrados"]:
             try:
-                os.rename(raiz / viejo, raiz / nuevo)
+                os.rename(root / old, root / new)
             except OSError as ex:
-                salida["fallidos"].append({"ruta": viejo, "motivo": str(ex)})
-    print(json.dumps(salida, ensure_ascii=False))
-    return 1 if salida["fallidos"] else 0
+                output["fallidos"].append({"ruta": old, "motivo": str(ex)})
+    print(json.dumps(output, ensure_ascii=False))
+    return 1 if output["fallidos"] else 0
 
 
-def cerrado_en(texto_proyecto):
-    _, _, ss = partir(texto_proyecto or "")
-    return any(re.search(r"Proyecto terminado el\s*20\d\d-\d\d-\d\d", sec(ss, n) or "") for n in ("Estatus", "Estado actual", "En corto"))
+def closed_on(project_text):
+    _, _, ss = split_sections(project_text or "")
+    return any(re.search(r"Proyecto terminado el\s*20\d\d-\d\d-\d\d", sect(ss, n) or "") for n in ("Estatus", "Estado actual", "En corto"))
 
 
 if __name__ == "__main__":

@@ -1,134 +1,134 @@
 #!/usr/bin/env bash
-# Prueba el tablero contra la raíz inventada de raiz/. No toca ninguna raíz real ni nada de lo que se instala.
-# 1. Genera los datos y comprueba fugas, plazos, entregables y decisiones (solo Python).
-# 2. Si hay Node con Playwright, monta las páginas y las recorre en claro, oscuro y móvil, con capturas.
-# Uso: tests/board/test.sh [carpeta-de-salida]   (por defecto, una carpeta temporal)
+# Tests the board against the invented root of raiz/. It touches no real root and nothing of what is installed.
+# 1. Generates the data and checks leaks, deadlines, deliverables and decisions (Python only).
+# 2. If there is Node with Playwright, builds the pages and walks them in light, dark and mobile, with screenshots.
+# Usage: tests/board/test.sh [output-folder]   (by default, a temporary folder)
 set -eu
-AQUI="$(cd "$(dirname "$0")" && pwd)"
-TABLERO="$AQUI/../../plugins/decisionbits-local/skills/board"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+BOARD="$HERE/../../plugins/decisionbits-local/skills/board"
 OUT="${1:-$(mktemp -d)}"
-VERSION="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$TABLERO/../../.claude-plugin/plugin.json" 2>/dev/null | head -n 1)"
+VERSION="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$BOARD/../../.claude-plugin/plugin.json" 2>/dev/null | head -n 1)"
 mkdir -p "$OUT/capturas"
-# copia de la raíz con fechas de archivo fijas: todo del 2026-08-01 salvo un entregable tocado hoy,
-# para probar el aviso de trabajo sin sesión sin depender de cuándo se clonó el repo
-rm -rf "$OUT/raiz"; cp -R "$AQUI/root" "$OUT/raiz"
+# copy of the root with fixed file dates: everything from 2026-08-01 except a deliverable touched today,
+# to test the work-without-a-session warning without depending on when the repository was cloned
+rm -rf "$OUT/raiz"; cp -R "$HERE/root" "$OUT/raiz"
 python3 - "$OUT/raiz" <<'PY'
 import os, sys, time
-viejo = time.mktime((2026, 8, 1, 12, 0, 0, 0, 0, -1))
+old = time.mktime((2026, 8, 1, 12, 0, 0, 0, 0, -1))
 for d, _, fs in os.walk(sys.argv[1]):
-    for f in fs: os.utime(os.path.join(d, f), (viejo, viejo))
+    for f in fs: os.utime(os.path.join(d, f), (old, old))
 os.utime(os.path.join(sys.argv[1], "ventas/cuentas/entregables/kit-cuentas.md"), None)
 PY
-# 1.25.3: una ruta que no es la raíz para en seco (código 2 y «is not the root»), en los dos scripts que corren en la
-# computadora; con una cola válida, para que apply_changes.py no falle antes por otra cosa
+# 1.25.3: a path that is not the root stops dead (code 2 and «is not the root»), in the two scripts that run on the
+# computer; with a valid queue, so that apply_changes.py does not fail earlier for something else
 mkdir -p "$OUT/no-raiz"; printf '[]' > "$OUT/cola-vacia.json"
 set +e
-python3 "$TABLERO/build_view.py" "$OUT/no-raiz" --inventario --lineas >/dev/null 2>"$OUT/err1"; c1=$?
-python3 "$TABLERO/apply_changes.py" "$OUT/no-raiz" "$OUT/cola-vacia.json" >/dev/null 2>"$OUT/err2"; c2=$?
+python3 "$BOARD/build_view.py" "$OUT/no-raiz" --inventario --lineas >/dev/null 2>"$OUT/err1"; c1=$?
+python3 "$BOARD/apply_changes.py" "$OUT/no-raiz" "$OUT/cola-vacia.json" >/dev/null 2>"$OUT/err2"; c2=$?
 set -e
-if [ $c1 -ne 2 ] || [ $c2 -ne 2 ] || ! grep -q "is not the root" "$OUT/err1" || ! grep -q "is not the root" "$OUT/err2"; then echo "MAL: una carpeta sin guia.md no para en seco ($c1, $c2)"; exit 1; fi
-echo "  bien  una ruta que no es la raíz para en seco, sin inventario vacío ni cola borrada"
-# y la ruta de la computadora (/Users/…/Memoria/Prueba) se resuelve sola bajo $HOME/mnt, con el nombre suelto o con «--»
-for NOMBRE in Prueba Memoria--Prueba; do
-  rm -rf "$OUT/home"; mkdir -p "$OUT/home/mnt"; cp -R "$AQUI/root" "$OUT/home/mnt/$NOMBRE"
-  if ! HOME="$OUT/home" python3 "$TABLERO/build_view.py" "/Users/alguien/Memoria/Prueba" --inventario --lineas >/dev/null 2>&1; then echo "MAL: la ruta de la computadora no se resolvió a \$HOME/mnt/$NOMBRE"; exit 1; fi
+if [ $c1 -ne 2 ] || [ $c2 -ne 2 ] || ! grep -q "is not the root" "$OUT/err1" || ! grep -q "is not the root" "$OUT/err2"; then echo "MAL: a folder without guia.md does not stop dead ($c1, $c2)"; exit 1; fi
+echo "  bien  a path that is not the root stops dead, without an empty inventory or a deleted queue"
+# and the computer's path (/Users/…/Memoria/Prueba) resolves by itself under $HOME/mnt, with the bare name or with «--»
+for NAME in Prueba Memoria--Prueba; do
+  rm -rf "$OUT/home"; mkdir -p "$OUT/home/mnt"; cp -R "$HERE/root" "$OUT/home/mnt/$NAME"
+  if ! HOME="$OUT/home" python3 "$BOARD/build_view.py" "/Users/alguien/Memoria/Prueba" --inventario --lineas >/dev/null 2>&1; then echo "MAL: the computer's path did not resolve to \$HOME/mnt/$NAME"; exit 1; fi
 done
 rm -rf "$OUT/home"
-echo "  bien  la ruta de la computadora se resuelve a la carpeta de \$HOME/mnt, con su nombre o con «--»"
-python3 "$TABLERO/build_view.py" "$OUT/raiz" "$OUT/completo" --version "${VERSION:-prueba}" >/dev/null
-# una tarea montada antes de la 1.18 pasa --modo publico: sale lo mismo, el tablero de un solo modo
-python3 "$TABLERO/build_view.py" "$OUT/raiz" "$OUT/viejo" --modo publico --version "${VERSION:-prueba}" >/dev/null
-# un tablero que era público, al ponerse al día con la 1.18: lo dice una semana en Inicio
+echo "  bien  the computer's path resolves to the folder of \$HOME/mnt, with its name or with «--»"
+python3 "$BOARD/build_view.py" "$OUT/raiz" "$OUT/completo" --version "${VERSION:-prueba}" >/dev/null
+# a task set up before 1.18 passes --modo publico: the same comes out, the single-mode board
+python3 "$BOARD/build_view.py" "$OUT/raiz" "$OUT/viejo" --modo publico --version "${VERSION:-prueba}" >/dev/null
+# a board that was public, when updated with 1.18: says so for a week on Inicio
 mkdir -p "$OUT/base-publica/meta"; printf '%s' '{"id":"estado","data":{"modo":"publico","organizacion":"Prueba"},"version":3}' > "$OUT/base-publica/meta/estado.json"
-python3 "$TABLERO/build_view.py" "$OUT/raiz" "$OUT/migrado" --previos "$OUT/base-publica" --version "${VERSION:-prueba}" >/dev/null
-python3 "$AQUI/check.py" "$OUT/completo" "$OUT/viejo" "$OUT/migrado"
-# con la cuenta que genera el tablero: un área o un proyecto restringido que es suyo y falta en la computadora no le
-# dice «pídeselo a ti»: sale «sin carpeta»
-python3 "$TABLERO/build_view.py" "$OUT/raiz" "$OUT/beto" --cuenta beto@ejemplo.test --version "${VERSION:-prueba}" >/dev/null
-python3 "$TABLERO/build_view.py" "$OUT/raiz" "$OUT/ana" --cuenta ana@ejemplo.test --version "${VERSION:-prueba}" >/dev/null
-python3 "$TABLERO/build_view.py" "$OUT/raiz" "$OUT/eva" --cuenta eva@ejemplo.test --version "${VERSION:-prueba}" >/dev/null
-python3 "$TABLERO/build_view.py" "$OUT/raiz" "$OUT/carla" --cuenta carla@ejemplo.test --version "${VERSION:-prueba}" >/dev/null
-python3 "$TABLERO/build_view.py" "$OUT/raiz" "$OUT/dani" --cuenta dani@ejemplo.test --version "${VERSION:-prueba}" >/dev/null
+python3 "$BOARD/build_view.py" "$OUT/raiz" "$OUT/migrado" --previos "$OUT/base-publica" --version "${VERSION:-prueba}" >/dev/null
+python3 "$HERE/check.py" "$OUT/completo" "$OUT/viejo" "$OUT/migrado"
+# with the account that generates the board: a restricted area or project that is its own and is missing on the
+# computer does not tell it «pídeselo a ti»: it comes out «sin carpeta»
+python3 "$BOARD/build_view.py" "$OUT/raiz" "$OUT/beto" --cuenta beto@ejemplo.test --version "${VERSION:-prueba}" >/dev/null
+python3 "$BOARD/build_view.py" "$OUT/raiz" "$OUT/ana" --cuenta ana@ejemplo.test --version "${VERSION:-prueba}" >/dev/null
+python3 "$BOARD/build_view.py" "$OUT/raiz" "$OUT/eva" --cuenta eva@ejemplo.test --version "${VERSION:-prueba}" >/dev/null
+python3 "$BOARD/build_view.py" "$OUT/raiz" "$OUT/carla" --cuenta carla@ejemplo.test --version "${VERSION:-prueba}" >/dev/null
+python3 "$BOARD/build_view.py" "$OUT/raiz" "$OUT/dani" --cuenta dani@ejemplo.test --version "${VERSION:-prueba}" >/dev/null
 python3 - "$OUT" <<'PY2'
 import json, sys, os
 m = lambda d, c, i: json.load(open(os.path.join(sys.argv[1], d, c, i + ".json"), encoding="utf-8")).get("motivo")
-casos = [(m("beto", "areas", "legal") == "sin-carpeta", "un área restringida de la cuenta que genera el tablero, sin carpeta, sale «sin carpeta»"),
-         (m("beto", "proyectos", "ventas--ronda") == "restringido", "un proyecto restringido de un área ajena sigue restringido"),
-         (m("ana", "proyectos", "ventas--ronda") == "sin-carpeta", "un proyecto restringido del área de la cuenta (dueña), sin carpeta, sale «sin carpeta»"),
-         (m("ana", "areas", "legal") == "restringido", "un área restringida ajena sigue restringida"),
-         (m("eva", "areas", "legal") == "sin-carpeta", "quien colabora en un área restringida sin carpeta la ve «sin carpeta»"),
-         (m("eva", "proyectos", "ventas--ronda") == "restringido", "un proyecto restringido de un área ajena sigue restringido para quien colabora en otra"),
-         (m("carla", "proyectos", "ventas--ronda") == "restringido", "un proyecto restringido del área donde la cuenta solo colabora sigue restringido: lo restringido de dentro es del dueño")]
+cases = [(m("beto", "areas", "legal") == "sin-carpeta", "a restricted area of the account that generates the board, without a folder, comes out «sin carpeta»"),
+         (m("beto", "proyectos", "ventas--ronda") == "restringido", "a restricted project of someone else's area stays restricted"),
+         (m("ana", "proyectos", "ventas--ronda") == "sin-carpeta", "a restricted project of the account's area (owner), without a folder, comes out «sin carpeta»"),
+         (m("ana", "areas", "legal") == "restringido", "someone else's restricted area stays restricted"),
+         (m("eva", "areas", "legal") == "sin-carpeta", "a collaborator in a restricted area without a folder sees it «sin carpeta»"),
+         (m("eva", "proyectos", "ventas--ronda") == "restringido", "a restricted project of someone else's area stays restricted for a collaborator in another"),
+         (m("carla", "proyectos", "ventas--ronda") == "restringido", "a restricted project of the area where the account only collaborates stays restricted: what is restricted inside belongs to the owner")]
 j = lambda d, c, i: json.load(open(os.path.join(sys.argv[1], d, c, i + ".json"), encoding="utf-8"))
-casos += [(j("ana", "proyectos", "ventas--cuentas").get("escribe") is True and j("ana", "meta", "estado").get("tablero_de") == "Ana Prueba", "el tablero de Ana sabe que es suyo y que escribe en su área (1.22.3)"),
-          (j("beto", "proyectos", "ventas--cuentas").get("escribe") is False, "en un proyecto de otra área, el tablero de Beto no escribe: no acepta propuestas de ahí"),
-          ("escribe" not in j("completo", "proyectos", "ventas--cuentas"), "sin --cuenta no se sabe quién escribe, y no se dice"),
-          (j("carla", "meta", "estado").get("tablero_de") == "" and j("carla", "proyectos", "ventas--cuentas").get("escribe") is True, "quien solo colabora y no tiene nombre en la carpeta: el tablero no es de nadie más (no sale la responsable), y sí sabe dónde escribe"),
-          (j("eva", "meta", "estado").get("tablero_de") == "", "ni se cuela el responsable con su nota entre paréntesis"),
-          (j("dani", "meta", "estado").get("tablero_de") == "Dani Prueba" and j("dani", "proyectos", "operacion--soporte").get("escribe") is True, "quien colabora en un proyecto tiene el nombre que le da su línea «Colabora:»")]
-# 1.24.8: la cuenta que monta el tablero, para «por» de lo que marca su dueño, y las áreas donde es responsable o colabora
-casos += [(j("ana", "meta", "estado").get("cuenta") == "ana@ejemplo.test" and j("completo", "meta", "estado").get("cuenta") == "", "el tablero sabe la cuenta de quien lo monta, y sin --cuenta queda vacía (1.24.8)"),
-          (j("ana", "areas", "ventas").get("escribe") is True and j("carla", "areas", "ventas").get("escribe") is True and j("beto", "areas", "ventas").get("escribe") is False and "escribe" not in j("completo", "areas", "ventas"), "el área dice si la cuenta es su responsable o colabora en ella (1.24.8)")]
-for c, q in casos: print(("  bien  " if c else "  FALLA ") + q)
-sys.exit(0 if all(c for c, _ in casos) else 1)
+cases += [(j("ana", "proyectos", "ventas--cuentas").get("escribe") is True and j("ana", "meta", "estado").get("tablero_de") == "Ana Prueba", "Ana's board knows it is hers and that she writes in her area (1.22.3)"),
+          (j("beto", "proyectos", "ventas--cuentas").get("escribe") is False, "in a project of another area, Beto's board does not write: it accepts no proposals from there"),
+          ("escribe" not in j("completo", "proyectos", "ventas--cuentas"), "without --cuenta it is not known who writes, and it is not said"),
+          (j("carla", "meta", "estado").get("tablero_de") == "" and j("carla", "proyectos", "ventas--cuentas").get("escribe") is True, "someone who only collaborates and has no name in the folder: the board belongs to nobody else (the owner does not come out), and it does know where they write"),
+          (j("eva", "meta", "estado").get("tablero_de") == "", "nor does the owner slip in with their note in parentheses"),
+          (j("dani", "meta", "estado").get("tablero_de") == "Dani Prueba" and j("dani", "proyectos", "operacion--soporte").get("escribe") is True, "a collaborator in a project has the name their «Colabora:» line gives")]
+# 1.24.8: the account that sets up the board, for «por» of what its owner marks, and the areas where it is owner or collaborates
+cases += [(j("ana", "meta", "estado").get("cuenta") == "ana@ejemplo.test" and j("completo", "meta", "estado").get("cuenta") == "", "the board knows the account of whoever sets it up, and without --cuenta it stays empty (1.24.8)"),
+          (j("ana", "areas", "ventas").get("escribe") is True and j("carla", "areas", "ventas").get("escribe") is True and j("beto", "areas", "ventas").get("escribe") is False and "escribe" not in j("completo", "areas", "ventas"), "the area says whether the account is its owner or collaborates in it (1.24.8)")]
+for c, q in cases: print(("  bien  " if c else "  FALLA ") + q)
+sys.exit(0 if all(c for c, _ in cases) else 1)
 PY2
-# los textos de la página para lo que no se lee, con celdas reales
-node "$AQUI/texts.js" "$TABLERO/view.html"
-python3 "$AQUI/parity.py" "$TABLERO/../.."
-# una tarea sin horario: el tablero lo sabe, para no esperar que se ponga al día cada mañana
-python3 "$TABLERO/build_view.py" "$OUT/raiz" "$OUT/manual" --tarea trig_prueba --manual --version "${VERSION:-prueba}" >/dev/null
+# the page's texts for what is not read, with real cells
+node "$HERE/texts.js" "$BOARD/view.html"
+python3 "$HERE/parity.py" "$BOARD/../.."
+# a task without a schedule: the board knows it, so as not to expect it to update every morning
+python3 "$BOARD/build_view.py" "$OUT/raiz" "$OUT/manual" --tarea trig_prueba --manual --version "${VERSION:-prueba}" >/dev/null
 python3 - "$OUT/manual/meta/estado.json" <<'PY'
 import json, sys
 m = json.load(open(sys.argv[1], encoding="utf-8"))
 ok = m.get("tarea") == "trig_prueba" and m.get("tarea_manual") is True
-print(("  bien  " if ok else "  FALLA ") + "una tarea sin horario (--manual) queda marcada como tal")
+print(("  bien  " if ok else "  FALLA ") + "a task without a schedule (--manual) is marked as such")
 sys.exit(0 if ok else 1)
 PY
-# en dos tiempos (inventario en la computadora, generación sobre la copia) sale exactamente lo mismo
-python3 "$AQUI/two_times.py" "$TABLERO/build_view.py" "$TABLERO/upload_plan.py" "$OUT/raiz" "$OUT/dos-tiempos"
+# in two times (inventory on the computer, generation on the copy) exactly the same comes out
+python3 "$HERE/two_times.py" "$BOARD/build_view.py" "$BOARD/upload_plan.py" "$OUT/raiz" "$OUT/dos-tiempos"
 rm -rf "$OUT/raiz-cola"; cp -R "$OUT/raiz" "$OUT/raiz-cola"
-python3 "$AQUI/apply.py" "$TABLERO/apply_changes.py" "$OUT/raiz-cola"
-python3 "$AQUI/test_plan.py"
-# los datos del tablero como archivos publicados (1.24.1)
-python3 "$AQUI/test_data.py"
-python3 "$AQUI/test_whats_there.py"
-python3 "$AQUI/test_what_it_is.py"
-# el cambio de año: registros archivados del año anterior (1.24.8)
-python3 "$AQUI/test_year.py"
-# la apertura de sesión en una llamada (skill session, open.py), contra la misma raíz inventada
-python3 "$AQUI/../session/test_open.py"
-python3 "$AQUI/../session/test_accounts.py"
-# sin consola en la computadora: la copia de la raíz en el contenedor (mirror.py) y los scripts sin fechas de archivo
-python3 "$AQUI/../session/test_mirror.py"
-# verify.sh: el dueño de area.md por su nombre, y las copias en conflicto de Drive
-python3 "$AQUI/../verify/test_verify.py"
-python3 "$AQUI/../session/test_prepare.py"
-# los permisos de Drive contra lo declarado (skill session, permissions.py)
-python3 "$AQUI/../session/test_permissions.py"
-# el cierre escribe con close.py, archivo por archivo y sin pisar a nadie (1.20)
-python3 "$AQUI/../session/test_close.py"
-# la página con el detalle de cada proyecto aparte (1.19): cuántos textos se traen y cuándo
-python3 "$AQUI/test_texts.py"
-# «Por persona» (1.23): sesiones del mismo día, «Escribió:» y «Publicó:», quien colabora en un área
-python3 "$AQUI/test_people.py"
-# los scripts compilan con un Python viejo, el que puede haber en la computadora de cada persona (1.23.1)
-python3 "$AQUI/../test_compile.py"
-# el hook de arranque: JSON válido, versión, bloque entero, y que release.sh pare si el bloque se rompe
-bash "$AQUI/../hook/test_hook.sh"
-bash "$AQUI/../hook/test_control.sh"
-bash "$AQUI/../hook/test_outputs.sh"
-python3 "$AQUI/build.py" "$TABLERO/view.html" "$OUT/completo" "$OUT/completo.html"
-python3 "$AQUI/build.py" "$TABLERO/view.html" "$OUT/completo" "$OUT/completo-cierres.html" --cierres
-python3 "$AQUI/build.py" "$TABLERO/view.html" "$OUT/migrado" "$OUT/migrado.html"
-# la misma raíz migrada a la estructura de la 1.22 por la cuenta de Ana (raíz mezclada: lo de Beto sigue como estaba)
+python3 "$HERE/apply.py" "$BOARD/apply_changes.py" "$OUT/raiz-cola"
+python3 "$HERE/test_plan.py"
+# the board's data as published files (1.24.1)
+python3 "$HERE/test_data.py"
+python3 "$HERE/test_whats_there.py"
+python3 "$HERE/test_what_it_is.py"
+# the change of year: archived records of the previous year (1.24.8)
+python3 "$HERE/test_year.py"
+# the session opening in one call (skill session, open.py), against the same invented root
+python3 "$HERE/../session/test_open.py"
+python3 "$HERE/../session/test_accounts.py"
+# without a console on the computer: the root's copy in the container (mirror.py) and the scripts without file dates
+python3 "$HERE/../session/test_mirror.py"
+# verify.sh: area.md's owner by name, and Drive's conflicting copies
+python3 "$HERE/../verify/test_verify.py"
+python3 "$HERE/../session/test_prepare.py"
+# Drive's permissions against what is declared (skill session, permissions.py)
+python3 "$HERE/../session/test_permissions.py"
+# the close writes with close.py, file by file and without overwriting anyone (1.20)
+python3 "$HERE/../session/test_close.py"
+# the page with each project's detail apart (1.19): how many texts are fetched and when
+python3 "$HERE/test_texts.py"
+# «Por persona» (1.23): sessions of the same day, «Escribió:» and «Publicó:», a collaborator in an area
+python3 "$HERE/test_people.py"
+# the scripts compile with an old Python, the one each person's computer may have (1.23.1)
+python3 "$HERE/../test_compile.py"
+# the start hook: valid JSON, version, whole block, and that release.sh stops if the block breaks
+bash "$HERE/../hook/test_hook.sh"
+bash "$HERE/../hook/test_control.sh"
+bash "$HERE/../hook/test_outputs.sh"
+python3 "$HERE/build.py" "$BOARD/view.html" "$OUT/completo" "$OUT/completo.html"
+python3 "$HERE/build.py" "$BOARD/view.html" "$OUT/completo" "$OUT/completo-cierres.html" --cierres
+python3 "$HERE/build.py" "$BOARD/view.html" "$OUT/migrado" "$OUT/migrado.html"
+# the same root migrated to the 1.22 structure by Ana's account (mixed root: Beto's stays as it was)
 rm -rf "$OUT/raiz-122"; cp -R "$OUT/raiz" "$OUT/raiz-122"
-python3 "$AQUI/../tools/migrate_structure.py" "$OUT/raiz-122" --cuenta ana@ejemplo.test >/dev/null
-python3 "$TABLERO/build_view.py" "$OUT/raiz-122" "$OUT/estructura" --version "${VERSION:-prueba}" >/dev/null
-python3 "$AQUI/check_122.py" "$OUT/completo" "$OUT/estructura"
-python3 "$AQUI/build.py" "$TABLERO/view.html" "$OUT/estructura" "$OUT/estructura.html"
+python3 "$HERE/../tools/migrate_structure.py" "$OUT/raiz-122" --cuenta ana@ejemplo.test >/dev/null
+python3 "$BOARD/build_view.py" "$OUT/raiz-122" "$OUT/estructura" --version "${VERSION:-prueba}" >/dev/null
+python3 "$HERE/check_122.py" "$OUT/completo" "$OUT/estructura"
+python3 "$HERE/build.py" "$BOARD/view.html" "$OUT/estructura" "$OUT/estructura.html"
 if command -v node >/dev/null && node -e "require('playwright')" 2>/dev/null; then
-  node "$AQUI/walk.js" "$OUT" "$OUT/capturas"
-  echo "Capturas en $OUT/capturas"
+  node "$HERE/walk.js" "$OUT" "$OUT/capturas"
+  echo "Screenshots in $OUT/capturas"
 else
-  echo "Sin Node con Playwright: se saltó el recorrido de la página. Las páginas de prueba están en $OUT (completo.html)."
+  echo "No Node with Playwright: the page walk was skipped. The test pages are in $OUT (completo.html)."
 fi

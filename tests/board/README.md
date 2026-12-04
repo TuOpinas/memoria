@@ -1,7 +1,7 @@
-# Pruebas del tablero
+# The board's tests
 
-`test.sh` comprueba el tablero contra `raiz/`, una organización inventada que reúne los casos difíciles: un área restringida, un proyecto declarado restringido y otro que solo menciona algo restringido, una carpeta `restringido/`, fechas que son plazo y fechas que no, una revisión trimestral, un entregable con la base más nueva que él, un borrador viejo, una decisión pendiente de confirmar, otra que afecta a otro proyecto, y un área archivada, con todos sus proyectos cerrados.
+`test.sh` checks the board against `root/`, an invented organization that gathers the hard cases: a restricted area, a project declared restricted and another that only mentions something restricted, a `restringido/` folder, dates that are deadlines and dates that are not, a quarterly review, a deliverable whose base is newer than itself, an old draft, a decision waiting for confirmation, another that affects another project, and an archived area, with all its projects closed.
 
-Primero genera los datos en modo público y completo y comprueba que no se filtra nada y que los plazos, los entregables y las decisiones se leen bien. Después, si hay Node con Playwright, recorre la página en claro, oscuro y móvil, abre cada ventana y falla si la página da algún error; las capturas quedan en la carpeta de salida.
+First it generates the data in public and complete mode and checks that nothing leaks and that the deadlines, the deliverables and the decisions are read right. Then, if there is Node with Playwright, it walks the page in light, dark and mobile, opens each window and fails if the page gives any error; the screenshots stay in the output folder.
 
-Se pasa antes de publicar cualquier cambio al tablero. No forma parte de lo que se instala: el plugin es `plugins/decisionbits-local/`.
+It is run before publishing any change to the board. It is not part of what is installed: the plugin is `plugins/decisionbits-local/`.

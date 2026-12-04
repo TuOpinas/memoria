@@ -1,134 +1,134 @@
 #!/usr/bin/env python3
-"""Comprueba lo que genera build_view.py sobre la raíz inventada de raiz/.
-Uso: check.py <salida> <salida-con-modo-viejo> <salida-de-un-tablero-que-era-público>. Sale con 1 si algo falla.
-Desde la 1.18 hay un solo modo: todo lo que la cuenta lee. Las tareas montadas antes pasan --modo publico o completo,
-y tiene que salir lo mismo."""
+"""Checks what build_view.py generates on the invented root of raiz/.
+Usage: check.py <output> <output-with-old-mode> <output-of-a-board-that-was-public>. Exits with 1 if something fails.
+Since 1.18 there is a single mode: everything the account reads. The tasks set up before pass --modo publico or
+completo, and the same must come out."""
 import json, subprocess, glob, os, sys
 
-def cargar(d):
+def load(d):
     D = {}
     for f in glob.glob(os.path.join(d, "*", "*.json")):
         D.setdefault(os.path.basename(os.path.dirname(f)), {})[os.path.basename(f)[:-5]] = json.load(open(f, encoding="utf-8"))
     return D
 
-com, viejo, migrado = cargar(sys.argv[1]), cargar(sys.argv[2]), cargar(sys.argv[3])
-texto = lambda D: json.dumps(D, ensure_ascii=False)
-fallos = []
-def ok(cond, que):
-    print(("  bien  " if cond else "  FALLA ") + que)
-    if not cond: fallos.append(que)
+full, old, migrated = load(sys.argv[1]), load(sys.argv[2]), load(sys.argv[3])
+text = lambda D: json.dumps(D, ensure_ascii=False)
+failures = []
+def ok(cond, what):
+    print(("  bien  " if cond else "  FALLA ") + what)
+    if not cond: failures.append(what)
 
-print("Un solo modo: todo lo que la cuenta lee")
-ok("SECRETO-PRECIOS" in texto(com) and "SECRETO-NOMINA" in texto(com) and "SECRETO-MARGENES" in texto(com), "sale lo declarado restringido que la cuenta lee")
-ok("SECRETO-OCULTO" in texto(com), "sale un proyecto que no está en el índice de su área")
-ok("SECRETO-RESTRINGIDO" not in texto(com), "nunca lee las carpetas restringido/")
-ok("SECRETO-PANORAMA" in texto(com), "el Panorama de un área restringida que la cuenta lee")
-ok(com["areas"]["ventas"].get("colaboran") == ["carla@ejemplo.test"], "quien colabora en un área: con su cuenta")
-ok(com["proyectos"]["operacion--soporte"].get("colaboran") == ["Dani Prueba"] and "dani@" not in texto(com) and "quien" not in com["proyectos"]["operacion--soporte"], "quien colabora en un proyecto: su nombre, sin su cuenta, y sin la sección en bruto")
-ok("AVANCE-CUENTAS" in texto(com) and "SECRETO-CUERPO" in texto(com), "la bitácora entera")
-ok(com["meta"]["estado"]["modo"] == "completo", "meta/estado dice «completo»")
-ok("raiz" not in com["meta"]["estado"], "no se guarda la ruta de la carpeta (en Drive lleva el correo)")
-sin_hora = lambda D: {c: {k: ({kk: vv for kk, vv in v.items() if kk != "sincronizado"} if c == "meta" and k == "estado" else v) for k, v in D[c].items()} for c in D}
-ok(sin_hora(viejo) == sin_hora(com), "una tarea de antes de la 1.18 que pasa --modo publico genera exactamente lo mismo")
-ok("paso_a_completo" not in com["meta"]["estado"] and migrado["meta"]["estado"].get("paso_a_completo") == com["meta"]["estado"]["snapshot"], "un tablero que era público lleva la fecha en que pasó a mostrarlo todo; uno nuevo, no")
+print("A single mode: everything the account reads")
+ok("SECRETO-PRECIOS" in text(full) and "SECRETO-NOMINA" in text(full) and "SECRETO-MARGENES" in text(full), "what is declared restricted and the account reads comes out")
+ok("SECRETO-OCULTO" in text(full), "a project that is not in its area's index comes out")
+ok("SECRETO-RESTRINGIDO" not in text(full), "it never reads the restringido/ folders")
+ok("SECRETO-PANORAMA" in text(full), "the Panorama of a restricted area the account reads")
+ok(full["areas"]["ventas"].get("colaboran") == ["carla@ejemplo.test"], "a collaborator in an area: with their account")
+ok(full["proyectos"]["operacion--soporte"].get("colaboran") == ["Dani Prueba"] and "dani@" not in text(full) and "quien" not in full["proyectos"]["operacion--soporte"], "a collaborator in a project: their name, without their account, and without the raw section")
+ok("AVANCE-CUENTAS" in text(full) and "SECRETO-CUERPO" in text(full), "the whole log")
+ok(full["meta"]["estado"]["modo"] == "completo", "meta/estado says «completo»")
+ok("raiz" not in full["meta"]["estado"], "the folder's path is not kept (on Drive it carries the e-mail)")
+without_time = lambda D: {c: {k: ({kk: vv for kk, vv in v.items() if kk != "sincronizado"} if c == "meta" and k == "estado" else v) for k, v in D[c].items()} for c in D}
+ok(without_time(old) == without_time(full), "a task from before 1.18 that passes --modo publico generates exactly the same")
+ok("paso_a_completo" not in full["meta"]["estado"] and migrated["meta"]["estado"].get("paso_a_completo") == full["meta"]["estado"]["snapshot"], "a board that was public carries the date it started showing everything; a new one does not")
 
-print("Lo que dejó Claude fuera de los proyectos")
-fc = com["meta"]["estado"].get("fuera", [])
-ok(len(fc) == 1 and fc[0]["de_claude"] and fc[0]["archivos"] == 2, "se cuentan los archivos de «Claude outputs»")
-ok(any("NOMBRE-SUELTO" in n["nombre"] for n in fc[0].get("nombres", [])), "con sus nombres")
-ok("Claude outputs" not in com["areas"], "«Claude outputs» no sale como área")
+print("What Claude left outside the projects")
+fc = full["meta"]["estado"].get("fuera", [])
+ok(len(fc) == 1 and fc[0]["de_claude"] and fc[0]["archivos"] == 2, "the files of «Claude outputs» are counted")
+ok(any("NOMBRE-SUELTO" in n["nombre"] for n in fc[0].get("nombres", [])), "with their names")
+ok("Claude outputs" not in full["areas"], "«Claude outputs» does not come out as an area")
 
-print("Plazos")
-pasos = {s["texto"][:30]: s for s in com["proyectos"]["ventas--cuentas"]["pasos"]}
-def paso(inicio): return next(v for k, v in pasos.items() if k.startswith(inicio))
-ok(paso("Llamar a Cliente Uno")["fecha"] == "2026-10-06", "«antes del» es plazo")
-ok(paso("Confirmar las decisiones")["fecha"] is None, "«registradas el … y el …» no es plazo")
-ok(paso("Tras la publicación")["fecha"] is None, "«tras la publicación del …:» no es plazo")
-rev = paso("Revisión trimestral")
-ok(rev["fecha"] is None and rev.get("revisar") == "2026-10-01", "una revisión periódica lleva fecha de revisión, no de vencimiento")
-ok(paso("Sostener")["naturaleza"] == "rutina", "«Sostener…» es rutina")
-ok(paso("Decidir")["naturaleza"] == "decision", "«Decidir…» es decisión")
-ok(paso("Esperar")["naturaleza"] == "espera", "«Esperar…» es espera")
+print("Deadlines")
+steps = {s["texto"][:30]: s for s in full["proyectos"]["ventas--cuentas"]["pasos"]}
+def step(start): return next(v for k, v in steps.items() if k.startswith(start))
+ok(step("Llamar a Cliente Uno")["fecha"] == "2026-10-06", "«antes del» is a deadline")
+ok(step("Confirmar las decisiones")["fecha"] is None, "«registradas el … y el …» is not a deadline")
+ok(step("Tras la publicación")["fecha"] is None, "«tras la publicación del …:» is not a deadline")
+rev = step("Revisión trimestral")
+ok(rev["fecha"] is None and rev.get("revisar") == "2026-10-01", "a periodic review carries a review date, not a due date")
+ok(step("Sostener")["naturaleza"] == "rutina", "«Sostener…» is a routine")
+ok(step("Decidir")["naturaleza"] == "decision", "«Decidir…» is a decision")
+ok(step("Esperar")["naturaleza"] == "espera", "«Esperar…» is a wait")
 
-print("Lectura de la carpeta")
-ok(len(com["areas"]) == 6 and "operacion" in com["areas"], "un área cuya descripción dice «Área» no se pierde")
-ok(com["proyectos"]["archivo--historia"]["cerrado"] and com["areas"]["archivo"]["legible"], "un área con todos sus proyectos cerrados se lee entera (la página la trata como archivada)")
-ok(com["meta"]["estado"].get("tarea_manual") is False, "sin --tarea no hay tarea, ni con botón ni diaria")
-ok(com["areas"]["futura"]["legible"] is False and com["areas"]["futura"]["motivo"] == "sin-carpeta", "un área del mapa sin carpeta se marca «sin carpeta», no restringida")
-ok(com["areas"]["personas"]["legible"], "un área declarada «Restringida» que la cuenta lee se lee")
-ok(com["areas"]["legal"]["legible"] is False and com["areas"]["legal"]["motivo"] == "restringido", "un área declarada «Restringida» que no está en la computadora sale restringida, no «sin carpeta» (Drive no baja lo que la cuenta no abre)")
-ok(com["areas"]["futura"]["restringido"] is False, "«restringida» solo cuenta al inicio de «Quién la lee»: «Todo el equipo, nada restringido» no lo es")
-bon, sue, sec = (com["proyectos"].get(x, {}) for x in ("personas--bonos", "personas--sueldos", "ventas--secreto"))
-ok(bon.get("motivo") == "sin-carpeta", "un proyecto sin carpeta dentro de un área restringida que la cuenta lee sale «sin carpeta», no restringido")
-ok(sue.get("motivo") == "restringido" and sue.get("descripcion") == "sueldos individuales, solo Beto y Ana", "un proyecto declarado restringido dentro de un área restringida que la cuenta lee sale restringido, con su línea")
-ok(sec.get("motivo") == "restringido" and sec.get("descripcion") == "un acuerdo con un socio", "«**restringido**:» en el índice también lo declara, y la palabra no queda en la línea")
-ron = com["proyectos"].get("ventas--ronda", {})
-ok(ron.get("legible") is False and ron.get("motivo") == "restringido" and ron.get("descripcion") == "dueño Beto Prueba. Ronda de inversión, solo dirección", "un proyecto declarado restringido que no está en la computadora sale restringido, con su línea pública del índice y sin la palabra")
-sop = com["proyectos"]["operacion--soporte"]
-ok(sop["ultima_sesion"] == "2026-08-15", "una entrada «(tarea)» de la bitácora no cuenta como sesión")
-ok(any(s_.get("fecha") == "2026-08-20" for s_ in sop["pasos"]), "un plazo vencido no se esconde porque la tarea movió «actualizado»")
-ok(any(s_.get("fecha") == "2026-06-30" for s_ in sop["pasos"]), "un plazo más de 30 días anterior a la última sesión sigue siendo plazo: está vencido, no es contexto")
+print("Reading the folder")
+ok(len(full["areas"]) == 6 and "operacion" in full["areas"], "an area whose description says «Área» is not lost")
+ok(full["proyectos"]["archivo--historia"]["cerrado"] and full["areas"]["archivo"]["legible"], "an area with all its projects closed is read whole (the page treats it as archived)")
+ok(full["meta"]["estado"].get("tarea_manual") is False, "without --tarea there is no task, neither with a button nor daily")
+ok(full["areas"]["futura"]["legible"] is False and full["areas"]["futura"]["motivo"] == "sin-carpeta", "an area of the map without a folder is marked «sin carpeta», not restricted")
+ok(full["areas"]["personas"]["legible"], "an area declared «Restringida» that the account reads is read")
+ok(full["areas"]["legal"]["legible"] is False and full["areas"]["legal"]["motivo"] == "restringido", "an area declared «Restringida» that is not on the computer comes out restricted, not «sin carpeta» (Drive does not download what the account cannot open)")
+ok(full["areas"]["futura"]["restringido"] is False, "«restringida» only counts at the start of «Quién la lee»: «Todo el equipo, nada restringido» is not")
+bon, sue, sec = (full["proyectos"].get(x, {}) for x in ("personas--bonos", "personas--sueldos", "ventas--secreto"))
+ok(bon.get("motivo") == "sin-carpeta", "a project without a folder inside a restricted area the account reads comes out «sin carpeta», not restricted")
+ok(sue.get("motivo") == "restringido" and sue.get("descripcion") == "sueldos individuales, solo Beto y Ana", "a project declared restricted inside a restricted area the account reads comes out restricted, with its line")
+ok(sec.get("motivo") == "restringido" and sec.get("descripcion") == "un acuerdo con un socio", "«**restringido**:» in the index also declares it, and the word does not stay in the line")
+ron = full["proyectos"].get("ventas--ronda", {})
+ok(ron.get("legible") is False and ron.get("motivo") == "restringido" and ron.get("descripcion") == "dueño Beto Prueba. Ronda de inversión, solo dirección", "a project declared restricted that is not on the computer comes out restricted, with its public index line and without the word")
+sop = full["proyectos"]["operacion--soporte"]
+ok(sop["ultima_sesion"] == "2026-08-15", "a «(tarea)» entry of the log does not count as a session")
+ok(any(s_.get("fecha") == "2026-08-20" for s_ in sop["pasos"]), "an overdue deadline is not hidden because the task moved «actualizado»")
+ok(any(s_.get("fecha") == "2026-06-30" for s_ in sop["pasos"]), "a deadline more than 30 days before the last session is still a deadline: it is overdue, not context")
 
-print("Entregables y decisiones")
-ents = {e["nombre"]: e for e in com["proyectos"]["ventas--cuentas"]["entregables"]}
-ok(ents["kit-cuentas"]["titulo"] == "Kit para preparar una cuenta", "el título sale del cuerpo")
-ok(ents["kit-cuentas"]["descripcion"].startswith("guía para preparar"), "la descripción sale del índice del área aunque el nombre lleve guiones")
-ok(ents["kit-cuentas"].get("basado_en", [])[:1] == ["ventas/cuentas/entregables/propuesta-base.md"], "basado_en se lee como lista")
-ok(ents["propuesta-base"].get("basado_en") == [], "basado_en vacío en línea («[]»)")
-decs = com["proyectos"]["ventas--cuentas"]["decisiones"]
-ok(sorted(d["titulo"][:20] for d in decs if d.get("por_confirmar")) == ["Decisión recuperada ", "La propuesta de Clie"], "se marca pendiente de confirmar solo con el marcador en «Decidió», no por mencionarlo en el porqué")
-ok(next(d for d in decs if d["titulo"].startswith("Decisión recuperada"))["id"] == "" and all(d["id"] for d in decs if d["fecha"]), "una entrada sin fecha no tiene identificador y no desplaza a las demás")
-ok(com["proyectos"]["operacion--soporte"]["estado_cabecera"] == "borrador", "el estado de proyecto.md llega a la página")
-ok((com["proyectos"]["operacion--soporte"].get("en_corto") or "").startswith("2026-10-05 · **Terminamos"), "«En corto» de proyecto.md llega a la página, con su fecha")
-ok(not com["proyectos"]["ventas--cuentas"].get("en_corto"), "un proyecto sin «En corto» no lo inventa")
+print("Deliverables and decisions")
+ents = {e["nombre"]: e for e in full["proyectos"]["ventas--cuentas"]["entregables"]}
+ok(ents["kit-cuentas"]["titulo"] == "Kit para preparar una cuenta", "the title comes from the body")
+ok(ents["kit-cuentas"]["descripcion"].startswith("guía para preparar"), "the description comes from the area's index even if the name has hyphens")
+ok(ents["kit-cuentas"].get("basado_en", [])[:1] == ["ventas/cuentas/entregables/propuesta-base.md"], "basado_en is read as a list")
+ok(ents["propuesta-base"].get("basado_en") == [], "basado_en empty inline («[]»)")
+decs = full["proyectos"]["ventas--cuentas"]["decisiones"]
+ok(sorted(d["titulo"][:20] for d in decs if d.get("por_confirmar")) == ["Decisión recuperada ", "La propuesta de Clie"], "it is marked pending confirmation only with the marker in «Decidió», not for mentioning it in the why")
+ok(next(d for d in decs if d["titulo"].startswith("Decisión recuperada"))["id"] == "" and all(d["id"] for d in decs if d["fecha"]), "an entry without a date has no identifier and does not shift the others")
+ok(full["proyectos"]["operacion--soporte"]["estado_cabecera"] == "borrador", "proyecto.md's estado reaches the page")
+ok((full["proyectos"]["operacion--soporte"].get("en_corto") or "").startswith("2026-10-05 · **Terminamos"), "proyecto.md's «En corto» reaches the page, with its date")
+ok(not full["proyectos"]["ventas--cuentas"].get("en_corto"), "a project without «En corto» does not invent it")
 
-print("Identificadores; sin premisas ni cuestionamientos (2.0.0, P59)")
-ok("premisas" not in com["meta"]["estado"] and "cuestionamientos" not in com["meta"]["estado"], "meta/estado ya no lleva premisas ni cuestionamientos")
-idde = lambda t: next(d["id"] for d in decs if d["titulo"].startswith(t))
-ok(idde("La propuesta de Cliente Uno") == "2026-09-21" and idde("El anexo de Cliente Uno") == "2026-09-21-2", "dos decisiones el mismo día: la más antigua sin sufijo y la siguiente con -2")
-ok(all("huella" in d for D in (com,) for c in ("areas", "proyectos") for d in D[c].values()) and not any(x["doc_id"] == "enfoque-candidatos" for x in json.load(open(os.path.join(sys.argv[2], "indice.json"), encoding="utf-8"))) and com["meta"]["enfoque-candidatos"].get("huella"), "cada documento lleva su huella; los candidatos de enfoque llevan la suya y no van a la base")
-ok("cuestionamientos_abiertos" not in com["proyectos"]["ventas--cuentas"], "el proyecto ya no lleva la cuenta de cuestionamientos abiertos, que la página no lee (1.22.5)")
-ok(com["proyectos"]["operacion--soporte"]["decisiones_total"] == 0, "un cuestionamiento no cuenta como decisión")
-pan = com["areas"]["ventas"].get("panorama") or {}
-ok(pan.get("fecha") == "2026-10-03" and pan.get("texto", "").startswith("Ventas tiene"), "el panorama del área se lee con su fecha")
-ok(com["areas"]["operacion"].get("panorama") is None, "un área sin panorama no inventa uno")
+print("Identifiers; without premises or challenges (2.0.0, P59)")
+ok("premisas" not in full["meta"]["estado"] and "cuestionamientos" not in full["meta"]["estado"], "meta/estado no longer carries premises or challenges")
+id_of = lambda t: next(d["id"] for d in decs if d["titulo"].startswith(t))
+ok(id_of("La propuesta de Cliente Uno") == "2026-09-21" and id_of("El anexo de Cliente Uno") == "2026-09-21-2", "two decisions on the same day: the oldest without a suffix and the next with -2")
+ok(all("huella" in d for D in (full,) for c in ("areas", "proyectos") for d in D[c].values()) and not any(x["doc_id"] == "enfoque-candidatos" for x in json.load(open(os.path.join(sys.argv[2], "indice.json"), encoding="utf-8"))) and full["meta"]["enfoque-candidatos"].get("huella"), "each document carries its fingerprint; the focus candidates carry theirs and do not go to the base")
+ok("cuestionamientos_abiertos" not in full["proyectos"]["ventas--cuentas"], "the project no longer carries the count of open challenges, which the page does not read (1.22.5)")
+ok(full["proyectos"]["operacion--soporte"]["decisiones_total"] == 0, "a challenge does not count as a decision")
+pan = full["areas"]["ventas"].get("panorama") or {}
+ok(pan.get("fecha") == "2026-10-03" and pan.get("texto", "").startswith("Ventas tiene"), "the area's panorama is read with its date")
+ok(full["areas"]["operacion"].get("panorama") is None, "an area without a panorama does not invent one")
 
-ok(not ({"sesiones_fechas", "sesiones_registro", "consumen"} & set(com["proyectos"]["ventas--cuentas"])), "sin las fechas de sesiones, el total del registro ni «Consumen esto», que la página no lee (1.22.5)")
+ok(not ({"sesiones_fechas", "sesiones_registro", "consumen"} & set(full["proyectos"]["ventas--cuentas"])), "without the sessions' dates, the register's total or «Consumen esto», which the page does not read (1.22.5)")
 
-print("Trabajo sin sesión")
-ss = com["proyectos"]["ventas--cuentas"].get("sin_sesion")
-ok(bool(ss) and ss.get("donde") == {"entregables": 1}, "un entregable tocado después de la última sesión se avisa, y solo ese")
-ok(not com["proyectos"]["operacion--soporte"].get("sin_sesion"), "un proyecto sin cambios desde su última sesión no se avisa")
-ok(bool(ss) and [x["archivo"] for x in ss.get("lista", [])] == ["entregables/kit-cuentas.md"] and all(ss["lista"][0].get(k) for k in ("fecha", "hora")), "dice qué archivo cambió y cuándo, con fecha y hora")
-ok(all(not x["archivo"].startswith("fuentes/") or x["archivo"] == "fuentes/…" for x in ss.get("lista", [])), "de fuentes/ nunca sale el nombre del archivo; del taller sí, que es inventario público")
-ok(com["proyectos"]["ventas--cuentas"]["sesiones"][0].get("quien") == "Ana López", "quién cerró cada sesión viaja sin la versión del plugin")
+print("Work without a session")
+ss = full["proyectos"]["ventas--cuentas"].get("sin_sesion")
+ok(bool(ss) and ss.get("donde") == {"entregables": 1}, "a deliverable touched after the last session is warned of, and only that one")
+ok(not full["proyectos"]["operacion--soporte"].get("sin_sesion"), "a project without changes since its last session is not warned of")
+ok(bool(ss) and [x["archivo"] for x in ss.get("lista", [])] == ["entregables/kit-cuentas.md"] and all(ss["lista"][0].get(k) for k in ("fecha", "hora")), "it says which file changed and when, with date and time")
+ok(all(not x["archivo"].startswith("fuentes/") or x["archivo"] == "fuentes/…" for x in ss.get("lista", [])), "from fuentes/ the file's name never comes out; from the workshop it does, it is a public inventory")
+ok(full["proyectos"]["ventas--cuentas"]["sesiones"][0].get("quien") == "Ana López", "who closed each session travels without the plugin's version")
 
-print("Qué hay: inventario del taller, piezas y trayectoria")
-qh = com["proyectos"]["ventas--cuentas"].get("que_hay") or {}
-ok(qh.get("taller") == {"borrador": 2, "vigente": 0, "reemplazado": 1, "otros": 1} and qh.get("decisiones") == 4, "el resumen cuenta las piezas del taller por estado y las decisiones")
-ok("cadenas" not in qh and (qh.get("ultimo_giro") or {}).get("fecha") == "2026-09-26", "da el último giro de las cadenas de reemplazo")
-ok(com["proyectos"]["ventas--cuentas"].get("que_hay_aparte") is True, "las piezas y la trayectoria van al detalle")
+print("Qué hay: the workshop's inventory, pieces and trajectory")
+qh = full["proyectos"]["ventas--cuentas"].get("que_hay") or {}
+ok(qh.get("taller") == {"borrador": 2, "vigente": 0, "reemplazado": 1, "otros": 1} and qh.get("decisiones") == 4, "the summary counts the workshop's pieces by status and the decisions")
+ok("cadenas" not in qh and (qh.get("ultimo_giro") or {}).get("fecha") == "2026-09-26", "it gives the last turn of the replacement chains")
+ok(full["proyectos"]["ventas--cuentas"].get("que_hay_aparte") is True, "the pieces and the trajectory go to the detail")
 detq = json.load(open(os.path.join(sys.argv[1], "detalle", "ventas--cuentas.json"), encoding="utf-8")).get("que_hay") or {}
-pz = {x["archivo"]: x for x in detq.get("piezas", [])}
-ok(pz.get("nota-precios.md", {}).get("tipo") == "taller" and pz["nota-precios.md"].get("afirma", "").startswith("El precio de la fase 2") and "citada" not in pz["nota-precios.md"], "del taller viaja la cabecera: estado y afirma")
-ok(pz.get("nota-precios.md", {}).get("pasos") == ["Decidir el precio de la fase 2 de Cliente Uno."] and "dias" not in pz["nota-precios.md"], "la pieza sabe qué paso la nombra; los días en borrador los calcula la página, no viajan")
-ok(pz.get("kit-cuentas.md", {}).get("decisiones_despues") == 4 and "ultima_decision_despues" not in pz["kit-cuentas.md"], "cuenta las decisiones posteriores a la última actualización de la pieza")
-ok(pz.get("boceto.xlsx", {}).get("formato") == "xlsx" and "afirma" not in pz["boceto.xlsx"], "lo que no es .md entra con su nombre y su fecha, sin cabecera")
-ok(pz.get("borradores/nota-sub.md", {}).get("estado") == "borrador" and qh["taller"]["borrador"] == 2, "una pieza en una subcarpeta del taller entra con su ruta «sub/nota.md»")
-ok(qh.get("entregables_en_subcarpetas") == 1, "los archivos en subcarpetas de entregables se cuentan aunque no se listen")
-tr = detq.get("trayectoria", [])
-ok([c["de"] for c in tr] == ["decisiones", "taller"] and [n["fecha"] for n in tr[0]["pasos"]] == ["2026-09-20", "2026-09-26"] and [n["titulo"] for n in tr[1]["pasos"]] == ["Primer cálculo del precio", "Precio de la fase 2"], "la trayectoria sale de «Reemplaza:» y de reemplazado_por, de vieja a nueva")
-# 1.22.3: quién cita a quién, las sesiones recientes y qué es la organización
+pieces = {x["archivo"]: x for x in detq.get("piezas", [])}
+ok(pieces.get("nota-precios.md", {}).get("tipo") == "taller" and pieces["nota-precios.md"].get("afirma", "").startswith("El precio de la fase 2") and "citada" not in pieces["nota-precios.md"], "from the workshop the header travels: estado and afirma")
+ok(pieces.get("nota-precios.md", {}).get("pasos") == ["Decidir el precio de la fase 2 de Cliente Uno."] and "dias" not in pieces["nota-precios.md"], "the piece knows which step names it; the days in draft are computed by the page, they do not travel")
+ok(pieces.get("kit-cuentas.md", {}).get("decisiones_despues") == 4 and "ultima_decision_despues" not in pieces["kit-cuentas.md"], "it counts the decisions after the piece's last update")
+ok(pieces.get("boceto.xlsx", {}).get("formato") == "xlsx" and "afirma" not in pieces["boceto.xlsx"], "what is not .md comes in with its name and its date, without a header")
+ok(pieces.get("borradores/nota-sub.md", {}).get("estado") == "borrador" and qh["taller"]["borrador"] == 2, "a piece in a subfolder of the workshop comes in with its path «sub/nota.md»")
+ok(qh.get("entregables_en_subcarpetas") == 1, "the files in subfolders of entregables are counted even if they are not listed")
+trajectory = detq.get("trayectoria", [])
+ok([c["de"] for c in trajectory] == ["decisiones", "taller"] and [n["fecha"] for n in trajectory[0]["pasos"]] == ["2026-09-20", "2026-09-26"] and [n["titulo"] for n in trajectory[1]["pasos"]] == ["Primer cálculo del precio", "Precio de la fase 2"], "the trajectory comes from «Reemplaza:» and from reemplazado_por, from old to new")
+# 1.22.3: who cites whom, the recent sessions and what the organization is
 cu = json.load(open(os.path.join(sys.argv[1], "proyectos", "ventas--cuentas.json"), encoding="utf-8"))
-ok(cu.get("citado_por") == 1 and {e["archivo"]: e.get("citado_por") for e in cu["entregables"]}.get("propuesta-base.md") == 1, "un entregable citado desde otro proyecto lo sabe, y su proyecto también")
+ok(cu.get("citado_por") == 1 and {e["archivo"]: e.get("citado_por") for e in cu["entregables"]}.get("propuesta-base.md") == 1, "a deliverable cited from another project knows it, and so does its project")
 so = json.load(open(os.path.join(sys.argv[1], "proyectos", "operacion--soporte.json"), encoding="utf-8"))
-ok("citado_por" not in so, "un proyecto que nadie cita no lleva la cuenta")
-ok(all(set(x) <= {"fecha", "titulo", "quien", "trabajamos"} and len(x.get("trabajamos", "")) <= 220 for x in cu.get("sesiones_recientes", [])), "las sesiones recientes viajan ligeras: fecha, título, quién y tema")
-ok(not ({(x.get("fecha"), x.get("titulo")) for x in cu.get("sesiones_recientes", [])} & {(x.get("fecha"), x.get("titulo")) for x in cu.get("sesiones", [])}), "las recientes no repiten la sesión que ya viaja en «sesiones» (1.22.4)")
+ok("citado_por" not in so, "a project nobody cites does not carry the count")
+ok(all(set(x) <= {"fecha", "titulo", "quien", "trabajamos"} and len(x.get("trabajamos", "")) <= 220 for x in cu.get("sesiones_recientes", [])), "the recent sessions travel light: date, title, who and topic")
+ok(not ({(x.get("fecha"), x.get("titulo")) for x in cu.get("sesiones_recientes", [])} & {(x.get("fecha"), x.get("titulo")) for x in cu.get("sesiones", [])}), "the recent ones do not repeat the session that already travels in «sesiones» (1.22.4)")
 me = json.load(open(os.path.join(sys.argv[1], "meta", "estado.json"), encoding="utf-8"))
-ok(me.get("que_es", "").startswith("Raíz inventada para probar el tablero"), "qué es la organización sale del primer párrafo de la guía")
-fuga = subprocess.run(["grep", "-rl", "TALLER-PRIVADO", sys.argv[1]], capture_output=True, text=True).stdout
-ok(not fuga, "el cuerpo del taller no sale en ningún documento")
+ok(me.get("que_es", "").startswith("Raíz inventada para probar el tablero"), "what the organization is comes from the guide's first paragraph")
+leak = subprocess.run(["grep", "-rl", "TALLER-PRIVADO", sys.argv[1]], capture_output=True, text=True).stdout
+ok(not leak, "the workshop's body comes out in no document")
 
-print("\n" + ("Todo bien." if not fallos else f"{len(fallos)} fallo(s)."))
-sys.exit(1 if fallos else 0)
+print("\n" + ("All good." if not failures else f"{len(failures)} failure(s)."))
+sys.exit(1 if failures else 0)
