@@ -474,23 +474,23 @@ def document_paths(lst, pd, what, bad, publish=False, others_of=None):
     if lst is None:
         return []
     if not isinstance(lst, list):
-        bad.append(f"«{what}» va como lista de rutas"); return []
+        bad.append(f"«{what}» goes as a list of paths"); return []
     result = []
     for r in lst:
         r = str(r or "").replace("\\", "/").strip().strip("/")
         parts = r.split("/")
         if not r or ".." in parts or parts[0] not in ("entregables", "taller") or len(parts) < 2:
-            bad.append(f"«{what}» lleva «{r or '(vacío)'}»: va la ruta dentro del proyecto, en entregables/ o taller/"); continue
+            bad.append(f"«{what}» carries «{r or '(empty)'}»: it takes the path inside the project, in entregables/ or taller/"); continue
         if publish and parts[0] != "entregables":
-            bad.append(f"«{what}» lleva «{r}»: solo se publica lo de entregables/"); continue
+            bad.append(f"«{what}» carries «{r}»: only what is in entregables/ is published"); continue
         p = pd / r
         # on a copy (2.0.0, P55) the computer says it: what was registered, what is new, what was returned and the folder's
         # listing, never what was copied; with nothing covering it, the copy (the session wrote it there)
         v = exists_in_folder(pd, r)
         if v is False or (v is None and not p.is_file()):
-            bad.append(f"«{what}» lleva «{r}», que no existe en el proyecto" + (" (según el listado de la carpeta en la computadora)" if v is False else "")); continue
+            bad.append(f"«{what}» carries «{r}», which does not exist in the project" + (" (according to the folder's listing on the computer)" if v is False else "")); continue
         if publish and not p.is_file():
-            bad.append(f"«{what}» lleva «{r}», que existe en la carpeta pero no en la copia: tráelo con device_stage_files y repite"); continue
+            bad.append(f"«{what}» carries «{r}», which exists in the folder but not in the copy: bring it with device_stage_files and repeat"); continue
         if publish and r.endswith(".md"):
             try:
                 text_ = p.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
@@ -499,7 +499,7 @@ def document_paths(lst, pd, what, bad, publish=False, others_of=None):
             except (OSError, UnicodeDecodeError):
                 state = None
             if state != "vigente":
-                bad.append(f"«{what}» lleva «{r}», que no está vigente: se publica antes de cerrar («pásalo a vigente», skill conventions)"); continue
+                bad.append(f"«{what}» carries «{r}», which is not vigente: it is published before closing («pásalo a vigente», skill conventions)"); continue
         if r not in result:
             result.append(r)
     return result
@@ -935,13 +935,13 @@ def main(argv):
         elif a in ("--sin-fechas", "--cualquier-fecha", "--sin-rotar", "--comprobar"):
             i += 1
         else:
-            print(f"No entiendo «{a}».", file=sys.stderr); return 2
+            print(f"I do not understand «{a}».", file=sys.stderr); return 2
     if "/" not in active or not (root / "guia.md").is_file() or not resolver(root, active).is_dir():
-        print("Uso: close.py <raiz> <area>/<proyecto> <cambios.json>", file=sys.stderr); return 2
+        print("Usage: close.py <root> <area>/<project> <cambios.json>", file=sys.stderr); return 2
     try:
         changes = json.loads(pathlib.Path(argv[3]).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as ex:
-        print(f"No se pudo leer cambios.json: {ex}", file=sys.stderr); return 2
+        print(f"Could not read cambios.json: {ex}", file=sys.stderr); return 2
     tz = time_zone(root)
     opened = None
     if options["--abierto"]:
@@ -949,7 +949,7 @@ def main(argv):
         try:
             dt = datetime.datetime.fromisoformat(v)
         except ValueError:
-            print("--abierto va con la hora de la línea «ahora» de REGISTROS de open.py (ISO 8601)", file=sys.stderr); return 2
+            print("--abierto takes the time of the line «ahora» of REGISTROS of open.py (ISO 8601)", file=sys.stderr); return 2
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=tz)
         opened = dt.timestamp()
@@ -966,16 +966,16 @@ def main(argv):
     try:
         _guide = (root / "guia.md").read_text(encoding="utf-8-sig")
     except OSError as ex:
-        print(json.dumps({"error": f"guia.md no se deja leer ({ex.strerror or ex}): no se escribe nada", **s}, ensure_ascii=False)); return 1
+        print(json.dumps({"error": f"guia.md cannot be read ({ex.strerror or ex}): nothing is written", **s}, ensure_ascii=False)); return 1
     _can, _minimum, _reason = puerta_de_escritura(ESTE_PLUGIN, _guide)
     if not _can:
         print(json.dumps({"error": _reason, "solo_lectura": True, "version_minima": _minimum, "plugin": ESTE_PLUGIN, **s}, ensure_ascii=False)); return 6
     _keys = {"sesion", "decisiones", "escribio", "publico", "proyecto", "area", "estatus_area", "otros", "mantenimiento"}
     if not isinstance(changes, dict):
-        print(json.dumps({"error": "cambios.json es un objeto con sus claves; no se escribió nada", **s}, ensure_ascii=False)); return 1
+        print(json.dumps({"error": "cambios.json is an object with its keys; nothing was written", **s}, ensure_ascii=False)); return 1
     if set(changes) - _keys:
-        print(json.dumps({"error": "cambios.json lleva claves que no conozco: " + ", ".join(f"«{k}»" for k in sorted(set(changes) - _keys))
-                          + " (van " + ", ".join(sorted(_keys)) + "). No se escribió nada", **s}, ensure_ascii=False)); return 1
+        print(json.dumps({"error": "cambios.json carries keys I do not know: " + ", ".join(f"«{k}»" for k in sorted(set(changes) - _keys))
+                          + " (the keys are " + ", ".join(sorted(_keys)) + "). Nothing was written", **s}, ensure_ascii=False)); return 1
     _outside = outside_project(root, active, _guide, (options["--cuenta"] or "").strip().lower()) \
         if "mantenimiento" not in changes else None
     if _outside:
@@ -997,18 +997,18 @@ def main(argv):
     bad = []
     ses = changes.get("sesion")
     if ses and not es_sesion(ses.strip().split("\n", 1)[0]):
-        bad.append("«sesion» lleva en su cabecera una etiqueta de las entradas que no son sesiones («(tarea)», «(tablero)», «(migracion)», «(mantenimiento)»): "
-                     "la del mantenimiento la escribe este script con «mantenimiento»; una sesión va sin etiqueta")
+        bad.append("«sesion» carries in its heading a label of the entries that are not sessions («(tarea)», «(tablero)», «(migracion)», «(mantenimiento)»): "
+                     "the maintenance one is written by this script with «mantenimiento»; a session goes without a label")
     if ses and not re.match(r"^## \d{4}-\d{2}-\d{2}", ses.strip()):
-        bad.append("«sesion» tiene que empezar por «## AAAA-MM-DD»")
+        bad.append("«sesion» has to start with «## AAAA-MM-DD»")
     for d in changes.get("decisiones") or []:
         if not isinstance(d, str) or not re.match(r"^## \d{4}-\d{2}-\d{2} · \S", d.strip()):
-            bad.append("cada decisión tiene que empezar por «## AAAA-MM-DD · Título»")
+            bad.append("each decision has to start with «## AAAA-MM-DD · Título»")
         elif re.search(r"^## ", d.strip().split("\n", 1)[1] if "\n" in d.strip() else "", re.M):
-            bad.append("una decisión no lleva otra línea «## » en su cuerpo: el registro la partiría en dos entradas")
+            bad.append("a decision carries no other «## » line in its body: the log would split it into two entries")
     _heads = [heading(d) for d in changes.get("decisiones") or [] if isinstance(d, str)]
     if len(_heads) != len(set(_heads)):
-        bad.append("dos decisiones del lote llevan la misma cabecera «## fecha · título»: si son dos decisiones, cada una con su título")
+        bad.append("two decisions of the batch carry the same heading «## fecha · título»: if they are two decisions, each with its own title")
     # those already in the log come out before looking at dates (1.26.4): a decision of this session registered days ago
     # does not knock down the close because of its date. The log with its archives is read once, only if needed: there are decisions or
     # it is --comprobar
@@ -1027,23 +1027,23 @@ def main(argv):
     if not bad and not any_date:
         today = datetime.datetime.now(tz).date()
         valid = {today.isoformat(), (today - datetime.timedelta(days=1)).isoformat()}
-        for what, e in [("«sesion»", ses)] + [("una decisión", d) for d in decisions]:
+        for what, e in [("«sesion»", ses)] + [("a decision", d) for d in decisions]:
             if not e:
                 continue
             f = e.strip()[3:13]
             if f not in valid:
-                bad.append(f"{what} lleva la fecha {f} y hoy es {today.isoformat()} en {getattr(tz, 'key', tz)} (la línea HOY de open.py): "
-                             "las fechas de la carpeta van en la zona de la organización, no en la del reloj de la consola o del contenedor; "
-                             "si la fecha es a propósito, --cualquier-fecha")
+                bad.append(f"{what} carries the date {f} and today is {today.isoformat()} in {getattr(tz, 'key', tz)} (open.py's line TODAY): "
+                             "the folder's dates go in the organization's zone, not in that of the console's or the container's clock; "
+                             "if the date is on purpose, --cualquier-fecha")
     # what is new is written with the names of 1.22; old logs are not touched
     if ses and re.search(r"^(Trabajamos en|Pendiente)\s*:", ses, re.M):
-        bad.append("«sesion» va con «Tema:» y sin «Pendiente:» (lo que sigue va en «Siguiente» del Estatus)")
+        bad.append("«sesion» goes with «Tema:» and without «Pendiente:» (what follows goes in «Siguiente» of the Estatus)")
     for d in changes.get("decisiones") or []:
         if re.search(r"^Descartamos\s*:", d, re.M):
-            bad.append("una decisión lleva «Descartado:», no «Descartamos:»")
+            bad.append("a decision carries «Descartado:», not «Descartamos:»")
     for what, e in (("«estatus»", (changes.get("proyecto") or {}).get("estatus")), ("«estatus_area»", changes.get("estatus_area"))):
         if e and not re.match(r"^\s*20\d\d-\d\d-\d\d\s*·\s*\*\*.+?\*\*", e.strip(), re.S):
-            bad.append(f"{what} empieza por «AAAA-MM-DD · **frase**», como dice writing.md")
+            bad.append(f"{what} starts with «AAAA-MM-DD · **frase**», as writing.md says")
     # the replacements of «otros» on documents of this project, by their path inside it: publishing (estado: vigente) and
     # closing can go in the same call
     others_of = {}
@@ -1054,19 +1054,19 @@ def main(argv):
     wrote = document_paths(changes.get("escribio"), pd, "escribio", bad)
     published = document_paths(changes.get("publico"), pd, "publico", bad, publish=True, others_of=others_of)
     if (wrote or published) and not ses:
-        bad.append("«escribio» y «publico» van en la entrada de la sesión: hace falta «sesion»")
+        bad.append("«escribio» and «publico» go in the session's entry: «sesion» is needed")
     # who wrote and who published only the script sets: a typed line is not accepted, whether or not the list comes
     if ses and re.search(r"^(Escribi[oó]|Public[oó])\s*:", ses, re.M):
-        bad.append("«sesion» trae «Escribió:» o «Publicó:» escritos a mano: van solo en «escribio» y «publico», y los escribe el script")
+        bad.append("«sesion» brings «Escribió:» or «Publicó:» typed by hand: they go only in «escribio» and «publico», and the script writes them")
     if ses and (wrote or published) and not re.search(r"^Sesi[oó]n de\s*:\s*[^\s·]", ses, re.M):
-        bad.append("con «escribio» o «publico», la entrada lleva «Sesión de: Nombre Apellido»: sin nombre no hay a quién atribuirlos")
+        bad.append("with «escribio» or «publico», the entry carries «Sesión de: Nombre Apellido»: without a name there is no one to attribute them to")
     others = []
     for o in changes.get("otros") or []:
         r = str(o.get("ruta", "")).replace("\\", "/").strip("/")
         parts = r.split("/")
         inside = r.startswith(area + "/")
         if not r or ".." in parts or r.startswith("/") or r in ("guia.md", "metodo.md") or parts[0] == "base" or "restringido" in parts:
-            bad.append(f"«otros» no puede tocar {r or '(sin ruta)'}")
+            bad.append(f"«otros» cannot touch {r or '(no path)'}")
         elif not inside and r not in outside:
             s["rechazados"].append({"ruta": r, "motivo": "fuera del área del proyecto; solo con --fuera-del-area cuando una regla del área lo pide"})
         else:
@@ -1151,9 +1151,9 @@ def main(argv):
     _left_draft = [x for x in published if not _already_current(x)]
     if _left_draft:
         s["no_publicado"] = _left_draft
-        print(json.dumps({"error": "no quedó vigente lo que se publica: " + ", ".join(_left_draft) + ". No se escribió la entrada ni lo demás; "
-                          "arregla el reemplazo de «otros» (mira «sin_match» y «rechazados») y repite la llamada sin los reemplazos de «otros» "
-                          "que ya se escribieron (los archivos de «escritos»)", **s}, ensure_ascii=False))
+        print(json.dumps({"error": "what is published did not end up vigente: " + ", ".join(_left_draft) + ". Neither the entry nor the rest was written; "
+                          "fix the replacement of «otros» (look at «sin_match» and «rechazados») and repeat the call without the replacements of «otros» "
+                          "already written (the files of «escritos»)", **s}, ensure_ascii=False))
         return 1
     # 3. decisiones.md, before the entry (1.26.4): so, after a close, sesiones.md is the more recent of the two, and a
     # decision written mid-session in a session that was never closed leaves decisiones.md newer, which is what
@@ -1341,8 +1341,8 @@ def plan_moves(root, active, pd, changes, others, guide, account, bad, listing=N
             continue
         dest = destino_archivo(rel)
         if taken(dest):
-            bad.append(f"{r} se reemplaza y su sitio en el archivo, {dest}, ya está ocupado: dos con el mismo nombre se quedarían "
-                         "con las citas del otro; se renombra uno antes (lo decide su responsable)")
+            bad.append(f"{r} is replaced and its place in the archive, {dest}, is already taken: two with the same name would keep "
+                         "each other's citations; one is renamed first (its responsible decides)")
             continue
         area_owners = celda_cuenta(root, area)[0]
         if not account or account not in area_owners:
@@ -1359,10 +1359,10 @@ def plan_moves(root, active, pd, changes, others, guide, account, bad, listing=N
     project_owners = project_owners_of(root, area, pd, guide)
     if kind == "archived":
         if not account or account not in project_owners:
-            bad.append("archivar un proyecto sin terminar es de su responsable: hace falta --cuenta con la suya")
+            bad.append("archiving an unfinished project is its responsible's: --cuenta with theirs is needed")
         if not [d for d in changes.get("decisiones") or [] if isinstance(d, str) and d.strip()]:
-            bad.append("archivar un proyecto sin terminar va con la decisión de su responsable en la misma llamada, que dice "
-                         "qué pasos se dejan y cuáles pasan a otro proyecto")
+            bad.append("archiving an unfinished project goes with its responsible's decision in the same call, which says "
+                         "which steps are dropped and which pass to another project")
     if kind and not archived:
         dest = destino_archivo(rel_pd)
         # with an account that will not move the project, the move goes to «sin_mover» and the destination need not be known: it is
@@ -1370,12 +1370,12 @@ def plan_moves(root, active, pd, changes, others, guide, account, bad, listing=N
         moves_it = bool(account) and account in project_owners
         lst = destination_unknown(root, dest) if moves_it else None
         if lst:
-            bad.append(f"{active} se cierra y no se sabe si {dest} ya existe en la computadora: antes de la llamada, "
-                         f"device_list_dir sin recursive de {lst} (si no existe, de {lst.rsplit('/', 1)[0]}) y "
-                         "mirror.py listado; no se escribió nada")
+            bad.append(f"{active} is closed and it is not known whether {dest} already exists on the computer: before the call, "
+                         f"device_list_dir without recursive of {lst} (if it does not exist, of {lst.rsplit('/', 1)[0]}) and "
+                         "mirror.py listado; nothing was written")
         elif taken(dest):
-            bad.append(f"{active} se cierra y su sitio en el archivo, {dest}, ya está ocupado: dos proyectos con el mismo nombre "
-                         "en un área se quedarían con las citas y los identificadores del otro; no se escribió nada")
+            bad.append(f"{active} is closed and its place in the archive, {dest}, is already taken: two projects with the same name "
+                         "in an area would keep each other's citations and identifiers; nothing was written")
         elif not moves_it:
             unmoved.append({"ruta": rel_pd, "de_quien": names_of(project_owners)})
         else:
@@ -1384,11 +1384,11 @@ def plan_moves(root, active, pd, changes, others, guide, account, bad, listing=N
         dest = destino_vuelta(rel_pd)
         lst = destination_unknown(root, dest) if account else None
         if lst:
-            bad.append(f"{active} se reabre y no se sabe si {dest} ya existe en la computadora: antes de la llamada, "
-                         f"device_list_dir sin recursive de {lst} (si no existe, de {lst.rsplit('/', 1)[0]}) y "
-                         "mirror.py listado; no se escribió nada")
+            bad.append(f"{active} is reopened and it is not known whether {dest} already exists on the computer: before the call, "
+                         f"device_list_dir without recursive of {lst} (if it does not exist, of {lst.rsplit('/', 1)[0]}) and "
+                         "mirror.py listado; nothing was written")
         elif taken(dest):
-            bad.append(f"{active} se reabre y su sitio, {dest}, ya está ocupado: no se escribió nada")
+            bad.append(f"{active} is reopened and its place, {dest}, is already taken: nothing was written")
         elif not account:
             # without an account it is not known who reopens: the move is left for whoever writes in the project, as on closing
             # (review of #158)
@@ -1462,53 +1462,53 @@ def maintenance_trail(root, active, changes, c, tz, guide, minimum, account, che
     bad = []
     other_keys = [k for k in changes if k != "mantenimiento"]
     if other_keys:
-        bad.append("«mantenimiento» va solo en su llamada: sin " + ", ".join(f"«{k}»" for k in other_keys))
+        bad.append("«mantenimiento» goes alone in its call: without " + ", ".join(f"«{k}»" for k in other_keys))
     if no_dates:
-        bad.append("el rastro del mantenimiento necesita la consola de la computadora: sin ella las fechas son las de la copia "
-                     "y no se sabe qué cambió después del último cierre. Se arregla igual, sin entrada, y se dice")
+        bad.append("the maintenance trail needs the computer's console: without it the dates are the copy's "
+                     "and it is not known what changed after the last close. It is fixed all the same, without an entry, and said")
     m = changes.get("mantenimiento")
     fixes = (m or {}).get("arreglos") if isinstance(m, dict) else None
     if not isinstance(fixes, list) or not fixes:
-        bad.append("«mantenimiento» lleva «arreglos»: una lista con {\"ruta\", \"que\"} y «de» si se movió o renombró")
+        bad.append("«mantenimiento» carries «arreglos»: a list with {\"ruta\", \"que\"} and «de» if it was moved or renamed")
         fixes = []
     if len(fixes) > MAX_FIXES:
-        bad.append(f"más de {MAX_FIXES} arreglos en un proyecto: se parten en varias llamadas")
+        bad.append(f"more than {MAX_FIXES} fixes in one project: they are split into several calls")
     parts = []
 
     def clean(x):
         return str(x or "").replace("\\", "/").strip().strip("/")
     for a in fixes:
         if not isinstance(a, dict):
-            bad.append("cada arreglo es un objeto con «ruta» y «que»"); continue
+            bad.append("each fix is an object with «ruta» and «que»"); continue
         r, what, from_ = clean(a.get("ruta")), a.get("que"), clean(a.get("de"))
         if what not in FIXES:
-            bad.append(f"«que» de {r or '(sin ruta)'} es «cabecera», «movido», «renombrado» o «cita»"); continue
+            bad.append(f"«que» of {r or '(no path)'} is «cabecera», «movido», «renombrado» or «cita»"); continue
         if what in ("movido", "renombrado") and not from_:
-            bad.append(f"{r or '(sin ruta)'}: «{what}» lleva «de», la ruta de antes"); continue
+            bad.append(f"{r or '(no path)'}: «{what}» carries «de», the path before"); continue
         tr = r.split("/")
         if not r or ".." in tr or tr[0] not in ("entregables", "taller") or "restringido" in tr or len(tr) < 2:
-            bad.append(f"{r or '(sin ruta)'}: «ruta» va dentro de entregables/ o taller/ del proyecto, fuera de restringido/ "
-                         "(lo demás se arregla igual, sin entrada)"); continue
+            bad.append(f"{r or '(no path)'}: «ruta» goes inside the project's entregables/ or taller/, outside restringido/ "
+                         "(the rest is fixed all the same, without an entry)"); continue
         if from_ and (".." in from_.split("/") or "restringido" in from_.split("/")):
-            bad.append(f"{from_}: «de» va dentro del proyecto, fuera de restringido/"); continue
+            bad.append(f"{from_}: «de» goes inside the project, outside restringido/"); continue
         if re.search(r"[,()\n]", r + from_):
-            bad.append(f"{r}: una ruta con coma, paréntesis o salto de línea no se puede nombrar en la entrada"); continue
+            bad.append(f"{r}: a path with a comma, a parenthesis or a line break cannot be named in the entry"); continue
         parts.append((r, what, from_ if what in ("movido", "renombrado") else ""))
     if not account:
-        bad.append("el rastro del mantenimiento va con --cuenta: solo lo escribe quien escribe en el proyecto")
+        bad.append("the maintenance trail goes with --cuenta: only whoever writes in the project writes it")
     else:
         writes, _, tp = writes_in_project(root, area, pd, guide, account)
         if not writes:
-            bad.append(f"{account} no es responsable ni colabora en {area} ni en este proyecto: el rastro lo escribe quien arregla lo suyo")
+            bad.append(f"{account} is neither responsible for nor collaborates in {area} or this project: the trail is written by whoever fixes their own")
         if proyecto_terminado(tp):
-            bad.append("el proyecto está terminado: no se toca, y su bitácora tampoco")
+            bad.append("the project is finished: it is not touched, nor is its log")
     v = tuple(int(x) for x in minimum.split(".")) if minimum else ()
     if v < tuple(int(x) for x in VERSION_MINIMA_ESTRUCTURA.split(".")):
-        bad.append(f"la raíz pide como mínimo el plugin {minimum or '(ninguno)'} y el rastro necesita que pida la {VERSION_MINIMA_ESTRUCTURA}: "
-                     "con un plugin anterior la entrada contaría como una sesión. Lo sube el responsable de contexto (en su apertura o en "
-                     "su mantenimiento); hasta entonces el arreglo se hace sin entrada y se dice")
+        bad.append(f"the root asks for plugin {minimum or '(none)'} at least and the trail needs it to ask for {VERSION_MINIMA_ESTRUCTURA}: "
+                     "with an older plugin the entry would count as a session. The context's responsible raises it (in their opening or in "
+                     "their maintenance); until then the fix is made without an entry and said")
     if not (pd / "sesiones.md").is_file():
-        bad.append("el proyecto no tiene sesiones.md: no hay bitácora donde dejar el rastro")
+        bad.append("the project has no sesiones.md: there is no log to leave the trail in")
     if bad:
         print(json.dumps({"error": "; ".join(bad), **s}, ensure_ascii=False)); return 1
     zone = tz or datetime.timezone.utc   # without a zone database, in UTC and with its offset: every reader understands it the same way
@@ -1575,10 +1575,10 @@ def maintenance_trail(root, active, changes, c, tz, guide, minimum, account, che
             foreign.append(x)
     if missing or foreign or not_there:
         print(json.dumps({"error": "; ".join(y for y in (
-            ("no existen: " + ", ".join(not_there) + " (la entrada nombra el archivo como queda)") if not_there else "",
-            ("no pasaron antes por --comprobar: " + ", ".join(missing)) if missing else "",
-            ("ya eran trabajo sin sesión de alguien al comprobar, no se nombran: " + ", ".join(foreign)) if foreign else "") if y)
-            + ". No se escribió la entrada; se repite sin esos o después de --comprobar", **s}, ensure_ascii=False)); return 1
+            ("do not exist: " + ", ".join(not_there) + " (the entry names the file where it ends up)") if not_there else "",
+            ("did not go through --comprobar first: " + ", ".join(missing)) if missing else "",
+            ("were already someone's work without a session when checked, they are not named: " + ", ".join(foreign)) if foreign else "") if y)
+            + ". The entry was not written; repeat without those or after --comprobar", **s}, ensure_ascii=False)); return 1
     lst = ", ".join(f"{r} ({'antes ' + d if d else q})" for r, q, d in parts)
 
     def entry(t):
@@ -1594,9 +1594,9 @@ def maintenance_trail(root, active, changes, c, tz, guide, minimum, account, che
         c.save_state()
     s["escrito_en"] = datetime.datetime.now(zone).isoformat(timespec="seconds")
     if s["escritos"]:
-        print(json.dumps({"respuesta": ["Rastro escrito: no es una sesión ni se cierra nada (maintenance.md, paso 3)."], **s}, ensure_ascii=False))
+        print(json.dumps({"respuesta": ["Trail written: it is not a session and nothing is closed (maintenance.md, step 3)."], **s}, ensure_ascii=False))
         return 0
-    print(json.dumps({"respuesta": ["No se escribió la entrada (mira «fallidos»): dilo en una línea; el arreglo está hecho y su próxima apertura lo dará como trabajo sin sesión."], **s}, ensure_ascii=False))
+    print(json.dumps({"respuesta": ["The entry was not written (look at «fallidos»): say it in one line; the fix is done and its next opening will show it as work without a session."], **s}, ensure_ascii=False))
     return 1
 
 
@@ -1629,15 +1629,15 @@ def answer(s, root, pd, area, slug, account, closing, no_dates, with_listing=Fal
         plain.append(f"{m['ruta']} queda a la vista: lo mueve {m['de_quien']}, que responde por él, y el mantenimiento se lo propone")
     if s.get("mover"):
         # on the copy (P68): first what was written is returned, in its place; then it is moved on the computer and in the copy
-        steps.append("Después de devolver lo escrito (con todo en «written»), mueve en la computadora, por este orden: "
-                     + "; ".join(f"«{m['de']}» a «{m['a']}»" for m in s["mover"])
-                     + ". Cada uno solo si su destino no existe en la computadora: con su consola, "
-                     "`test -e \"<a>\"` primero y, si existe, no se mueve y se dice; si no, `mkdir -p` de la carpeta de "
-                     "destino y `mv -n \"<de>\" \"<a>\"` (nunca copiar y borrar: se pierden el acceso limitado, los enlaces "
-                     "y el historial). Sin consola, con el conector de Google Drive: si la carpeta «_ARCHIVO» ya tiene un "
-                     "elemento con ese nombre, no se mueve y se dice; si no, se mueve el elemento a «_ARCHIVO» (si no existe, "
-                     "se crea). Si un traslado falla o su destino está ocupado, no se repite de otra forma: queda a la vista y "
-                     "se dice. Después, `mirror.py mover <copia> <de> <a>` solo por cada uno que se movió.")
+        steps.append("After returning what was written (with everything in «written»), move on the computer, in this order: "
+                     + "; ".join(f"«{m['de']}» to «{m['a']}»" for m in s["mover"])
+                     + ". Each one only if its destination does not exist on the computer: with its console, "
+                     "`test -e \"<a>\"` first and, if it exists, it is not moved and that is said; if not, `mkdir -p` of the "
+                     "destination folder and `mv -n \"<de>\" \"<a>\"` (never copy and delete: the limited access, the links "
+                     "and the history are lost). Without a console, with the Google Drive connector: if the folder «_ARCHIVO» already "
+                     "holds an item with that name, it is not moved and that is said; if not, the item is moved into «_ARCHIVO» (created "
+                     "if it does not exist). If a move fails or its destination is taken, it is not retried another way: it stays in view "
+                     "and that is said. Then `mirror.py mover <copia> <de> <a>` only for each one that moved.")
     for a in s.get("ajenos") or []:
         h = (a.get("hora") or "")[11:16]
         plain.append(f"alguien más escribió {a['ruta']} {'mientras cerrábamos' if a.get('durante') else 'a las ' + h}; sumé lo de hoy encima"
@@ -1648,45 +1648,45 @@ def answer(s, root, pd, area, slug, account, closing, no_dates, with_listing=Fal
     for d in s.get("ya_estaban") or []:
         if not d.get("esta_sesion"):   # what this same session wrote is the normal case: it is not said
             plain.append(f"la decisión «{d['titulo']}» ya estaba registrada ({d['id']}); no la escribí otra vez")
-    pending = [(k, txt) for k, txt in (("distintas", "una decisión con la misma cabecera que una ya registrada y otro texto, que no se escribió: se pregunta si es la misma (y entonces no se hace nada), otra decisión (va con otro título) o una corrección (va con su «Reemplaza:»)"),
-                                          ("sin_match", "un reemplazo que no cuadró"),
-                                          ("rechazados", "lo que esta cuenta no puede escribir"), ("fallidos", "un archivo que no se pudo escribir")) if s.get(k)]
+    pending = [(k, txt) for k, txt in (("distintas", "a decision with the same heading as one already registered and another text, which was not written: ask whether it is the same one (and then nothing is done), another decision (it goes with another title) or a correction (it goes with its «Reemplaza:»)"),
+                                          ("sin_match", "a replacement that did not match"),
+                                          ("rechazados", "what this account cannot write"), ("fallidos", "a file that could not be written")) if s.get(k)]
     if not closing:
         if no_dates and s.get("escritos"):
             # without a console what was written is only in the copy: until it is returned it is not registered (review of 1.26.4)
-            steps.append("Primero devuelve los archivos a la computadora, como dice «Back to the folder» de close.md: `mirror.py devolver` y device_commit_files (con la rotación, si hubo «rotados»). Hasta que todos salgan en «written» no está escrito: no se dice que quedó registrado.")
+            steps.append("First return the files to the computer, as «Back to the folder» of close.md says: `mirror.py devolver` and device_commit_files (with the rotation, if there were «rotados»). Until all of them come out in «written» it is not written: do not say it was registered.")
         if s.get("escritos"):
-            steps.append("Esta llamada no cierra la sesión (no escribió la entrada de la bitácora): di en una línea qué quedó escrito, con el enlace computer:// de cada archivo de «escritos», y la sesión sigue abierta. Sin marca del tablero y sin recuadro de cierre.")
+            steps.append("This call does not close the session (it did not write the log's entry): say in one line what was written, with the computer:// link of each file of «escritos», and the session stays open. No board mark and no closing box.")
         else:
-            steps.append("Esta llamada no escribió nada nuevo y no cierra la sesión: dilo en media línea si hace falta, y la sesión sigue abierta.")
+            steps.append("This call wrote nothing new and does not close the session: say it in half a line if needed, and the session stays open.")
         if s.get("registradas"):
-            steps.append("Quedaron registradas " + ", ".join(r["id"] for r in s["registradas"]) + ": al cerrar no se vuelven a mandar (el cierre las ve en «registradas_hoy» de --comprobar, aunque la conversación ya no las recuerde). Las siguientes llamadas de esta sesión llevan el mismo --abierto de la apertura, no «escrito_en».")
+            steps.append("Registered: " + ", ".join(r["id"] for r in s["registradas"]) + ": they are not sent again on closing (the close sees them in «registradas_hoy» of --comprobar, even if the conversation no longer remembers them). The next calls of this session carry the same --abierto of the opening, not «escrito_en».")
             if any(r.get("afecta") for r in s["registradas"]):
-                steps.append("En la misma respuesta, a quién avisar (close.md, paso 3): por cada «afecta» que nombra un proyecto de otra área, su responsable según guia.md. Una vez, ahora; el cierre no lo repite. Si el responsable es quien decide, no se dice.")
+                steps.append("In the same answer, whom to tell (close.md, step 3): for each «afecta» that names a project of another area, its responsible according to guia.md. Once, now; the close does not repeat it. If the responsible is who decides, it is not said.")
         for k, txt in pending:
-            steps.append(f"Hay «{k}» ({txt}): se resuelve como dice close.md.")
+            steps.append(f"There is «{k}» ({txt}): resolve it as close.md says.")
         if plain:
-            steps.append("Además, en una línea cada uno: " + " · ".join(f"«{x}»" for x in plain) + ".")
+            steps.append("Also, in one line each: " + " · ".join(f"«{x}»" for x in plain) + ".")
         return steps
     n = 1
     if no_dates:
-        steps.append(f"{n}. Primero devuelve los archivos a la computadora, como dice «Back to the folder» de close.md: `mirror.py devolver` y device_commit_files; si uno vuelve por mtime-drift, otra persona lo cambió: se trae, se registra y se toma un listado nuevo; con sesiones.md o decisiones.md, que solo crecen, se repite close.py con lo que toca a ese archivo (una entrada que ya está no se repite); con proyecto.md o area.md, nunca con el estatus de antes: se dice en una línea qué cambió (su Estatus, sus pasos), el Estatus se reescribe sobre lo nuevo y se enseña antes de escribirlo. Solo con todos en «written» sigue lo de abajo."); n += 1
+        steps.append(f"{n}. First return the files to the computer, as «Back to the folder» of close.md says: `mirror.py devolver` and device_commit_files; if one comes back for mtime-drift, another person changed it: stage it, register it and take a new listing; with sesiones.md or decisiones.md, which only grow, repeat close.py with what touches that file (an entry already there is not repeated); with proyecto.md or area.md, never with the old status: say in one line what changed (its Estatus, its steps), rewrite the Estatus over the new text and show it before writing it. Only with all of them in «written» does what follows go on."); n += 1
     for k, txt in pending:
-        steps.append(f"{n}. Hay «{k}» ({txt}): se resuelve como dice close.md, repitiendo la llamada solo con eso y con el --abierto de la apertura (como todas las de la sesión; otro valor haría pasar lo de esta sesión por ajeno). Esa llamada no vuelve a pedir la marca (no lleva la entrada): la marca de abajo se escribe una vez, después de resolverlo."); n += 1
+        steps.append(f"{n}. There is «{k}» ({txt}): resolve it as close.md says, repeating the call with only that and with the opening's --abierto (like all of the session's calls; another value would show this session's writing as someone else's). That call does not ask for the mark again (it does not carry the entry): the mark below is written once, after resolving it."); n += 1
     name = title(pd / "proyecto.md", slug)
     org = title(root / "guia.md", "<organización>")
     mark = {"op": "set", "path": f"cierres/{s['documento']}",
              "data": {"proyecto": f"{area}--{slug}", "nombre": name, "hora": s["hora"], "cuenta": account or ""}}
     steps.append(
-        f"{n}. La marca del tablero, antes de responder: la persona pidió cerrar la sesión y avisar al tablero es parte del cierre, así que se escribe sin preguntar. db_write del conector claude-artifacts (ToolSearch de mcp__claude-artifacts__db_write si no está cargada) "
-        f"en el tablero de esta cuenta que se buscó al abrir, «Tablero {org}» (o «Tablero {org} completo», el nombre de antes de la 1.18; si no se buscó, list_artifacts ahora), con ops: "
-        f"{json.dumps([mark], ensure_ascii=False)} (un documento nuevo: sin ifVersion). Con dos tableros de la raíz, en los dos. Sin el conector en esta conversación, o sin tablero, no se escribe nada. La marca es interna: no se dice ni si se escribió ni si falló (2.0.0, P55); el tablero se pone al día igual con su botón."); n += 1
+        f"{n}. The board's mark, before answering: the person asked to close the session and telling the board is part of the close, so it is written without asking. db_write of the claude-artifacts connector (ToolSearch of mcp__claude-artifacts__db_write if it is not loaded) "
+        f"on this account's board looked for at the opening, «Tablero {org}» (or «Tablero {org} completo», the name before 1.18; if it was not looked for, list_artifacts now), with ops: "
+        f"{json.dumps([mark], ensure_ascii=False)} (a new document: no ifVersion). With two boards of the root, on both. Without the connector in this conversation, or without a board, nothing is written. The mark is internal: say neither that it was written nor that it failed (2.0.0, P55); the board catches up anyway with its button."); n += 1
     steps.append(
-        f"{n}. El recuadro «Decisionbits · sesión cerrada · {len(s['escritos'])} archivo{'s' if len(s['escritos']) != 1 else ''}» (uno más si se juntó una copia en conflicto): una fila por archivo de «escritos» con su enlace computer:// y qué cambió, "
-        "y ninguna para el tablero: su marca es interna."); n += 1
+        f"{n}. The box «Decisionbits · sesión cerrada · {len(s['escritos'])} archivo{'s' if len(s['escritos']) != 1 else ''}» (one more if a copy in conflict was merged): one row per file of «escritos» with its computer:// link and what changed, "
+        "and none for the board: its mark is internal."); n += 1
     if plain:
-        steps.append(f"{n}. Debajo del recuadro, en texto normal y en una línea cada uno: " + " · ".join(f"«{x}»" for x in plain) + "."); n += 1
-    steps.append(f"{n}. Debajo también, solo si hay algo, lo que dice «What I answer at the end» de close.md: qué queda para la próxima en una línea, a quién avisar de otra área por un «Afecta a:» y lo que quedó en fuentes/ pendiente de decidir si es confidencial. Nada más: el resumen largo ya está en los archivos.")
+        steps.append(f"{n}. Under the box, in plain text and in one line each: " + " · ".join(f"«{x}»" for x in plain) + "."); n += 1
+    steps.append(f"{n}. Also under it, only if there is something, what «What I answer at the end» of close.md says: what is left for next time in one line, whom to tell in another area because of an «Afecta a:» and what stayed in fuentes/ pending whether it is confidential. Nothing more: the long summary is already in the files.")
     return steps
 
 

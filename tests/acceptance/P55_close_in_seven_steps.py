@@ -220,7 +220,7 @@ def devuelve(p):
     if "devolver" not in str(primero) or "device_commit_files" not in str(primero):
         p.append(f"la «respuesta» de close.py no pone primero la devolución con device_commit_files: «{str(primero)[:200]}»")
     # revisión de F12: un reintento por mtime-drift nunca repite el Estatus de antes sobre un archivo vivo
-    if "nunca con el estatus de antes" not in str(primero):
+    if "never with the old status" not in str(primero):
         p.append(f"la devolución no dice que un reintento por mtime-drift nunca repite el Estatus de antes: «{str(primero)[:300]}»")
     rc, out = corre(ESPEJO, "devolver", copia, DRIVE, "--salidas", salidas)
     try:

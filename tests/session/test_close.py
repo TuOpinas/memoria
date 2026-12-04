@@ -163,26 +163,26 @@ ok([a["ruta"] for a in s11["ajenos"]] == ["ventas/cuentas/proyecto.md"] and "-06
 ok("- Paso que puso otra persona." in p.read_text(encoding="utf-8") and "- Firmar con Cliente Uno." in p.read_text(encoding="utf-8"), "escribe encima de su versión, no de la de la apertura")
 # 1.25.1: la salida empieza por «respuesta», con la marca del tablero armada y los avisos en llano, para que el cierre no se los salte
 _r = s11.get("respuesta") or []
-ok(list(s11)[0] == "respuesta" and len(_r) >= 3 and _r[0].startswith("1. La marca del tablero") and "«Tablero Organización de prueba»" in _r[0] and "completo" in _r[0], "la respuesta va primero y empieza por la marca del tablero, con el nombre del tablero y el de antes de la 1.18")
-_op = json.loads(_r[0].split("con ops: ", 1)[1].split(" (un documento nuevo", 1)[0])
+ok(list(s11)[0] == "respuesta" and len(_r) >= 3 and _r[0].startswith("1. The board's mark") and "«Tablero Organización de prueba»" in _r[0] and "completo" in _r[0], "la respuesta va primero y empieza por la marca del tablero, con el nombre del tablero y el de antes de la 1.18")
+_op = json.loads(_r[0].split("with ops: ", 1)[1].split(" (a new document", 1)[0])
 ok(_op == [{"op": "set", "path": f"cierres/{s11['documento']}", "data": {"proyecto": "ventas--cuentas", "nombre": "Cuentas", "hora": s11["hora"], "cuenta": "ana@ejemplo.test"}}], f"la marca lleva el documento, el proyecto, su título, la hora y la cuenta ({_op})")
-ok("sesión cerrada · 4 archivos" in _r[1] and "Tablero:" not in _r[1] and "ninguna para el tablero" in _r[1], "el recuadro no lleva fila para el tablero: su marca es interna (2.0.0, P55)")
+ok("sesión cerrada · 4 archivos" in _r[1] and "Tablero:" not in _r[1] and "none for the board" in _r[1], "el recuadro no lleva fila para el tablero: su marca es interna (2.0.0, P55)")
 ok(any("alguien más escribió ventas/cuentas/proyecto.md a las " in x and "sumé lo de hoy encima" in x for x in _r), "el archivo ajeno sale en llano, con su hora")
-ok(s.get("respuesta") and not any("alguien más escribió" in x for x in s["respuesta"]) and s["respuesta"][-1].endswith("Nada más: el resumen largo ya está en los archivos."), "sin ajenos no hay línea de ajenos, y la respuesta termina con lo de close.md y «Nada más»")
+ok(s.get("respuesta") and not any("alguien más escribió" in x for x in s["respuesta"]) and s["respuesta"][-1].endswith("Nothing more: the long summary is already in the files."), "sin ajenos no hay línea de ajenos, y la respuesta termina con lo de close.md y «Nada más»")
 # con un sin_match, la marca se pide después de resolverlo, y la llamada que repite no la vuelve a pedir
 _c, _sm = corre(raiz_nueva(), {**CAMBIOS, "proyecto": {**CAMBIOS["proyecto"], "reemplazos": [{"de": "- esto no está", "a": "- x"}]}}, "--cuenta", "ana@ejemplo.test")
-ok(_sm["sin_match"] and _sm["respuesta"][0].startswith("1. Hay «sin_match»") and _sm["respuesta"][1].startswith("2. La marca del tablero"), "con sin_match, resolverlo va antes que la marca")
+ok(_sm["sin_match"] and _sm["respuesta"][0].startswith("1. There is «sin_match»") and _sm["respuesta"][1].startswith("2. The board's mark"), "con sin_match, resolverlo va antes que la marca")
 c, s12 = corre(R3, {"proyecto": {"reemplazos": [{"de": "- Paso que puso otra persona.", "a": "- Paso ajeno, visto."}]}}, "--abierto", abierto.isoformat())
 ok(s12["ajenos"] == [] and s12["escritos"] == ["ventas/cuentas/proyecto.md"], "la segunda llamada de la misma sesión no da por ajeno lo que ella misma escribió")
 # una llamada a mitad de sesión (solo reemplazos) no es un cierre: sin marca y sin «sesión cerrada»
-ok(s12["respuesta"][0].startswith("Esta llamada no cierra la sesión") and not any("cierres/" in x or "sesión cerrada" in x for x in s12["respuesta"]), "solo reemplazos: la respuesta dice que la sesión sigue abierta, sin marca ni recuadro de cierre")
+ok(s12["respuesta"][0].startswith("This call does not close the session") and not any("cierres/" in x or "sesión cerrada" in x for x in s12["respuesta"]), "solo reemplazos: la respuesta dice que la sesión sigue abierta, sin marca ni recuadro de cierre")
 R4 = raiz_nueva()
 for f_ in ("proyecto.md", "sesiones.md", "decisiones.md"):
     os.utime(R4 / "ventas/cuentas" / f_, None)   # como la copia sin consola: la fecha es la de la traída
 c, s13 = corre(R4, CAMBIOS, "--abierto", abierto.isoformat(), "--sin-fechas")
 ok(s13["ajenos"] == [] and len(s13["escritos"]) == 4, "con --sin-fechas (la copia) no se mira la fecha de nadie")
 # sin consola, la devolución va antes que la marca
-ok(s13["respuesta"][0].startswith("1. Primero devuelve los archivos") and s13["respuesta"][1].startswith("2. La marca del tablero"), "con --sin-fechas la devolución va primero y la marca después")
+ok(s13["respuesta"][0].startswith("1. First return the files") and s13["respuesta"][1].startswith("2. The board's mark"), "con --sin-fechas la devolución va primero y la marca después")
 c, s14 = corre(raiz_nueva(), {"sesion": SESION}, "--abierto", "ahora: 2026-10-22")
 ok(c == 2, "un --abierto que no es una hora ISO se rechaza con un mensaje")
 
@@ -230,17 +230,17 @@ c, sc_ = corre(RC, {"sesion": SESION, "escribio": ["entregables/kit-cuentas.md"]
 ok(c == 0 and sc_.get("comprobado") and "Escribió: entregables/kit-cuentas.md\nSesión de" in sc_.get("entrada", "") and sc_.get("sin_nombrar") == ["taller/otra-nueva.md"]
    and (RC / "ventas/cuentas/sesiones.md").read_text(encoding="utf-8") == antes_c, "con --comprobar devuelve la entrada y lo que falta nombrar, y no escribe nada")
 c, sb = corre(raiz_nueva(), {"sesion": SESION, "publico": ["entregables/borrador-viejo.md"]})
-ok(c == 1 and "no está vigente" in sb.get("error", ""), "publicar algo que no está vigente se rechaza antes de escribir")
+ok(c == 1 and "is not vigente" in sb.get("error", ""), "publicar algo que no está vigente se rechaza antes de escribir")
 c, sc = corre(raiz_nueva(), {"sesion": SESION, "escribio": ["proyecto.md"]})
-ok(c == 1 and "entregables/ o taller/" in sc.get("error", ""), "una ruta fuera de entregables/ y taller/ se rechaza")
+ok(c == 1 and "entregables/ or taller/" in sc.get("error", ""), "una ruta fuera de entregables/ y taller/ se rechaza")
 c, sd = corre(raiz_nueva(), {"sesion": SESION, "escribio": ["entregables/no-existe.md"]})
-ok(c == 1 and "no existe" in sd.get("error", ""), "un documento que no existe se rechaza")
+ok(c == 1 and "does not exist" in sd.get("error", ""), "un documento que no existe se rechaza")
 c, se = corre(raiz_nueva(), {"escribio": ["entregables/kit-cuentas.md"]})
-ok(c == 1 and "hace falta «sesion»" in se.get("error", ""), "sin entrada de sesión no hay dónde atribuir")
+ok(c == 1 and "«sesion» is needed" in se.get("error", ""), "sin entrada de sesión no hay dónde atribuir")
 c, sf = corre(raiz_nueva(), {"sesion": SESION.replace("Sesión de", "Escribió: x\nSesión de"), "escribio": ["entregables/kit-cuentas.md"]})
-ok(c == 1 and "a mano" in sf.get("error", ""), "una entrada que ya trae «Escribió:» y además la lista se rechaza")
+ok(c == 1 and "typed by hand" in sf.get("error", ""), "una entrada que ya trae «Escribió:» y además la lista se rechaza")
 c, sf2 = corre(raiz_nueva(), {"sesion": SESION.replace("Sesión de", "Escribio: entregables/kit-cuentas.md\nSesión de")})
-ok(c == 1 and "a mano" in sf2.get("error", ""), "una «Escribió:» tecleada se rechaza aunque no venga la lista, también sin acento")
+ok(c == 1 and "typed by hand" in sf2.get("error", ""), "una «Escribió:» tecleada se rechaza aunque no venga la lista, también sin acento")
 c, sf3 = corre(raiz_nueva(), {"sesion": SESION.replace("Sesión de: Ana Prueba · plugin 9.9.9", "Avances: más"), "escribio": ["entregables/kit-cuentas.md"]})
 ok(c == 1 and "Sesión de" in sf3.get("error", ""), "con «escribio», una entrada sin «Sesión de:» se rechaza: no habría a quién atribuirlo")
 RP = raiz_nueva()
@@ -398,7 +398,7 @@ DEC2 = f"## {HOY} · El piloto de Cliente Uno se factura cada mes\nDecidió: Ana
 c, s = corre(RD, {"decisiones": [DEC]}, "--cuenta", "ana@ejemplo.test", "--abierto", ABIERTO_)
 ok(c == 0 and s["escritos"] == ["ventas/cuentas/decisiones.md"] and s.get("registradas") == [{"id": f"ventas/cuentas#{HOY}", "titulo": "El soporte de Cliente Uno responde en menos de 24 horas"}],
    f"a mitad de sesión escribe solo decisiones.md y devuelve su identificador ({s if c else (s['escritos'], s.get('registradas'))})")
-ok(c == 0 and any("no cierra la sesión" in x for x in s["respuesta"]) and not any("db_write" in x for x in s["respuesta"]) and any("registradas_hoy" in x for x in s["respuesta"]),
+ok(c == 0 and any("does not close the session" in x for x in s["respuesta"]) and not any("db_write" in x for x in s["respuesta"]) and any("registradas_hoy" in x for x in s["respuesta"]),
    "no es un cierre: ni marca del tablero ni recuadro, y dice que el cierre no la vuelve a mandar")
 c, s = corre(RD, {"sesion": SESION, "decisiones": [DEC, DEC2]}, "--comprobar", "--abierto", ABIERTO_)
 hoy_ = {d["id"]: d for d in s.get("registradas_hoy", [])} if c == 0 else {}
@@ -486,9 +486,9 @@ c, s = corre(raiz_nueva(), {"decisiones": [DEC2]}, "--comprobar", "--abierto", A
 ok(c == 0 and "registradas_hoy" not in s and "sin_citar" not in s and "sin_nombrar" not in s, f"--comprobar sin «sesion» no trae lo del cierre ({sorted(s) if c == 0 else s})")
 # el lote: dos cabeceras iguales, o un «## » en el cuerpo, se rechazan
 c, s = corre(raiz_nueva(), {"decisiones": [DEC, DEC + "\nDescartado: otra cosa."]})
-ok(c == 1 and "misma cabecera" in s.get("error", ""), "dos decisiones del lote con la misma cabecera se rechazan")
+ok(c == 1 and "same heading" in s.get("error", ""), "dos decisiones del lote con la misma cabecera se rechazan")
 c, s = corre(raiz_nueva(), {"decisiones": [DEC + "\n## Otra cosa"]})
-ok(c == 1 and "en su cuerpo" in s.get("error", ""), "una decisión con otra línea «## » en el cuerpo se rechaza")
+ok(c == 1 and "in its body" in s.get("error", ""), "una decisión con otra línea «## » en el cuerpo se rechaza")
 # un cierre con una decisión en «distintas» la deja como pendiente, antes de la marca
 RQ = raiz_nueva()
 c, s = corre(RQ, {"decisiones": [DEC]}, "--abierto", ABIERTO_)
@@ -499,10 +499,10 @@ ok(c == 0 and i_d < i_m, f"en el cierre, «distintas» es un pendiente que va an
 print("close.py: a quién avisar a mitad de sesión (1.26.5)")
 RA = raiz_nueva()
 c, s = corre(RA, {"decisiones": [DEC + "\nAfecta a: operacion/soporte (abre las incidencias)"]}, "--abierto", ABIERTO_)
-ok(c == 0 and s.get("registradas") and s["registradas"][0].get("afecta", "").startswith("operacion/soporte") and any("a quién avisar" in x for x in s["respuesta"]),
+ok(c == 0 and s.get("registradas") and s["registradas"][0].get("afecta", "").startswith("operacion/soporte") and any("whom to tell" in x for x in s["respuesta"]),
    f"la decisión registrada lleva su «Afecta a» y la respuesta pide el aviso ({s.get('registradas') if c == 0 else s})")
 c, s = corre(raiz_nueva(), {"decisiones": [DEC2]}, "--abierto", ABIERTO_)
-ok(c == 0 and not any("a quién avisar" in x for x in s["respuesta"]), "sin «Afecta a», no pide aviso")
+ok(c == 0 and not any("whom to tell" in x for x in s["respuesta"]), "sin «Afecta a», no pide aviso")
 
 print("close.py: el rastro del mantenimiento (1.26.8)")
 # un close.py que se dice 9.9.9: la raíz de prueba pide la versión mínima de esta estructura
@@ -540,7 +540,7 @@ c, s = corre_n(RM, ARR, "--cuenta", "ana@ejemplo.test", "--comprobar")
 ok(c == 0 and s.get("con_trabajo_sin_sesion") == [] and "entrada" not in s and (RM / "ventas/cuentas/sesiones.md").read_text(encoding="utf-8") == ses0,
    f"--comprobar no escribe, no repite la entrada y no ve trabajo sin sesión en archivos viejos ({s})")
 c, s = corre_n(RM, ARR, "--cuenta", "ana@ejemplo.test")
-ok(c == 1 and "no existen: entregables/kit.md" in str(s.get("error")), f"sin el archivo donde queda, no escribe ({s.get('error')})")
+ok(c == 1 and "do not exist: entregables/kit.md" in str(s.get("error")), f"sin el archivo donde queda, no escribe ({s.get('error')})")
 (RM / "ventas/cuentas/entregables/kit-cuentas.md").rename(RM / "ventas/cuentas/entregables/kit.md")
 (RM / "ventas/cuentas/taller/nota-anterior.md").write_text("---\nestado: borrador\n---\n# x\n", encoding="utf-8")   # la cabecera: fecha de ahora
 c, s = corre_n(RM, ARR, "--cuenta", "ana@ejemplo.test")
@@ -555,7 +555,7 @@ ok(bool(w_) and abs(datetime.datetime.fromisoformat(w_.group(1)).timestamp() - t
 ok(ses.index(f"## {HOY} (mantenimiento)") < ses.index("## 2026-10-01"), "va arriba, como toda entrada")
 ok(not any("db_write" in x or "sesión cerrada" in x for x in s.get("respuesta") or []), "la respuesta no pide la marca del tablero ni el recuadro de cierre")
 c, s = corre_n(RM, ARR, "--cuenta", "ana@ejemplo.test")
-ok(c == 1 and "no pasaron antes por --comprobar" in str(s.get("error")), "repetir la escritura sin comprobar otra vez se rechaza")
+ok(c == 1 and "did not go through --comprobar first" in str(s.get("error")), "repetir la escritura sin comprobar otra vez se rechaza")
 time.sleep(1.1)
 A2 = {"mantenimiento": {"arreglos": [{"ruta": "taller/nota-precios.md", "que": "cabecera"}, {"ruta": "taller/nota-anterior.md", "que": "renombrado", "de": "taller/nota-anterior.md"}]}}
 c, s = corre_n(RM, A2, "--cuenta", "ana@ejemplo.test", "--comprobar")
@@ -592,12 +592,12 @@ ok(c == 0 and s.get("no_existen") == ["b.md"], f"«de» puede estar suelto en el
 
 for que, cambios, extra, rx in (
         ("sin --cuenta", ARR, (), "--cuenta"),
-        ("con una cuenta que no escribe en el proyecto", ARR, ("--cuenta", "beto@ejemplo.test"), "no es responsable"),
-        ("con una cuenta que no existe", ARR, ("--cuenta", "nadie@ejemplo.test"), "no es responsable"),
-        ("junto con la entrada de una sesión", dict(ARR, sesion=SESION), ("--cuenta", "ana@ejemplo.test"), "va solo"),
-        ("sin consola", ARR, ("--cuenta", "ana@ejemplo.test", "--sin-fechas"), "consola"),
-        ("con una clave mal escrita", {"mantenimento": ARR["mantenimiento"]}, ("--cuenta", "ana@ejemplo.test"), "no conozco"),
-        ("con un archivo de fuentes/", {"mantenimiento": {"arreglos": [{"ruta": "fuentes/x.md", "que": "cabecera"}]}}, ("--cuenta", "ana@ejemplo.test"), "entregables/ o taller/"),
+        ("con una cuenta que no escribe en el proyecto", ARR, ("--cuenta", "beto@ejemplo.test"), "is neither responsible"),
+        ("con una cuenta que no existe", ARR, ("--cuenta", "nadie@ejemplo.test"), "is neither responsible"),
+        ("junto con la entrada de una sesión", dict(ARR, sesion=SESION), ("--cuenta", "ana@ejemplo.test"), "goes alone"),
+        ("sin consola", ARR, ("--cuenta", "ana@ejemplo.test", "--sin-fechas"), "console"),
+        ("con una clave mal escrita", {"mantenimento": ARR["mantenimiento"]}, ("--cuenta", "ana@ejemplo.test"), "do not know"),
+        ("con un archivo de fuentes/", {"mantenimiento": {"arreglos": [{"ruta": "fuentes/x.md", "que": "cabecera"}]}}, ("--cuenta", "ana@ejemplo.test"), "entregables/ or taller/"),
         ("con un archivo de restringido/", {"mantenimiento": {"arreglos": [{"ruta": "entregables/restringido/x.md", "que": "cabecera"}]}}, ("--cuenta", "ana@ejemplo.test"), "restringido"),
         ("movido sin «de»", {"mantenimiento": {"arreglos": [{"ruta": "taller/x.md", "que": "movido"}]}}, ("--cuenta", "ana@ejemplo.test"), "«de»"),
         ("vacío", {"mantenimiento": {}}, ("--cuenta", "ana@ejemplo.test"), "arreglos")):
@@ -610,12 +610,12 @@ for sec in ("Estatus", "Estado actual"):
     _pt = Rt / "ventas/cuentas/proyecto.md"
     _pt.write_text(_pt.read_text(encoding="utf-8").replace("# Cuentas\n", f"# Cuentas\n\n## {sec}\nProyecto terminado el 2026-10-30. Firmado.\n", 1), encoding="utf-8")
     c, s = corre_n(Rt, ARR, "--cuenta", "ana@ejemplo.test", "--comprobar")
-    ok(c == 1 and "terminado" in str(s.get("error")), f"se rechaza en un proyecto terminado, también con «{sec}» ({s})")
+    ok(c == 1 and "finished" in str(s.get("error")), f"se rechaza en un proyecto terminado, también con «{sec}» ({s})")
 Rv = raiz_rastro("1.26.0")
 c, s = corre_n(Rv, ARR, "--cuenta", "ana@ejemplo.test", "--comprobar")
-ok(c == 1 and _vm in str(s.get("error")) and "sesión" in str(s.get("error")), f"se rechaza si la raíz pide una mínima anterior a la del rastro ({s})")
+ok(c == 1 and _vm in str(s.get("error")) and "session" in str(s.get("error")), f"se rechaza si la raíz pide una mínima anterior a la del rastro ({s})")
 c, s = corre_n(raiz_rastro(), {"sesion": SESION.replace(f"## {HOY}", f"## {HOY} (mantenimiento)")}, "--cuenta", "ana@ejemplo.test")
-ok(c == 1 and "etiqueta" in str(s.get("error")), "una «sesion» con la etiqueta del mantenimiento a mano se rechaza")
+ok(c == 1 and "label" in str(s.get("error")), "una «sesion» con la etiqueta del mantenimiento a mano se rechaza")
 
 print("\n" + ("Todo bien." if not fallos else f"{fallos} fallo(s)."))
 sys.exit(1 if fallos else 0)
