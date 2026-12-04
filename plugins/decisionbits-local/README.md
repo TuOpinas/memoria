@@ -25,7 +25,7 @@ Once per conversation, the opening of a session downloads two one-byte files fro
 
 ## Privacy and support
 
-Decisionbits Local sends nothing to Decisionbits beyond the usage counter above. Its privacy policy is at https://decisionbits.com/privacy/local. For help, write to support@decisionbits.com or open an issue in [decisionbits/plugins](https://github.com/decisionbits/plugins/issues); both reach the same inbox.
+Decisionbits Local sends nothing to Decisionbits; the only thing it sends is the usage counter above, to GitHub. Its privacy policy is at https://decisionbits.com/privacy/local. For help, write to support@decisionbits.com or open an issue in [decisionbits/plugins](https://github.com/decisionbits/plugins/issues).
 
 ## Source and license
 
