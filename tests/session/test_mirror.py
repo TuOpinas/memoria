@@ -277,15 +277,15 @@ sys.argv = _argv
 _c = pathlib.Path(tempfile.mkdtemp())
 for _z in ("Pacific/Kiritimati", "Pacific/Pago_Pago"):
     (_c / "guia.md").write_text(f"# X · esta carpeta\n\nZona horaria: {_z}\n", encoding="utf-8")
-    ok(_em.anio_de_la_organizacion(_c) == _dt2.datetime.now(_ZI(_z)).year, f"con «Zona horaria: {_z}» el año es el de esa zona")
+    ok(_em.organization_year(_c) == _dt2.datetime.now(_ZI(_z)).year, f"con «Zona horaria: {_z}» el año es el de esa zona")
 (_c / "guia.md").write_text("# X · esta carpeta\n", encoding="utf-8")
-ok(_em.anio_de_la_organizacion(_c) == _dt2.datetime.now(_ZI("America/Mexico_City")).year, "sin la línea, el de Ciudad de México")
+ok(_em.organization_year(_c) == _dt2.datetime.now(_ZI("America/Mexico_City")).year, "sin la línea, el de Ciudad de México")
 
 print("Los archivos del kit de desarrollo (1.27)")
 _pk = ("# P\n\n## Quién participa\nResponsable: Ana\n\n## Desarrollo\nRepositorios: acme/app\nDiseño: otra/area/entregables/diseno.md\n"
        "- **Plan:** `ventas/x/entregables/plan.md`\nConfiguración de plataforma: por crear\nDISENO: no/vale/dos.md\nSeguimiento: ../fuera.md\n"
        "Prototipos: ventas/x/proto.html · https://ejemplo.test/p\n\n## Otra\nPlan: no.md\n")
-ok(_em.rutas_del_kit(_pk) == ["otra/area/entregables/diseno.md", "ventas/x/entregables/plan.md", "ventas/x/proto.html"],
+ok(_em.kit_paths(_pk) == ["otra/area/entregables/diseno.md", "ventas/x/entregables/plan.md", "ventas/x/proto.html"],
    "trae las rutas de la sección, sin «por crear», sin salir de la raíz, sin la clave repetida y sin lo de otra sección")
 # la misma lectura que context_core/development.py, que usa open.py: lo que una ve y la otra no, sin consola, saldría
 # como un archivo que no existe
@@ -304,8 +304,8 @@ for _nom, _txt in (
     _s = _dev.development_section(_txt)
     _esperado = [v for k, v in _s.paths.items() if v != _dev.TO_BUILD and ".." not in v.split("/")] + \
         [v for v in _s.prototypes if "://" not in v and ".." not in v.split("/")]
-    ok(sorted(_em.rutas_del_kit(_txt)) == sorted(_esperado), f"la misma lectura que context_core: {_nom}")
-ok(_em.rutas_del_kit("# P\n\n## Quién participa\nResponsable: Ana\n") == [], "sin la sección, nada")
+    ok(sorted(_em.kit_paths(_txt)) == sorted(_esperado), f"la misma lectura que context_core: {_nom}")
+ok(_em.kit_paths("# P\n\n## Quién participa\nResponsable: Ana\n") == [], "sin la sección, nada")
 
 print()
 print("Todo bien." if not fallos else f"{fallos} fallos.")

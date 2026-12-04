@@ -83,10 +83,10 @@ def pages(root, project):
     d, common = view["diseno"], {"proyecto": project.replace("/", "--"), "proyecto_nombre": _name(text, project),
                                  "generado": view["actualizado"] or datetime.date.today().isoformat(), "fuentes": view["fuentes"]}
     out = {}
-    for (path, title), vista, parts in zip(drawing_pages(sec.paths.get(ARCHITECTURE, "")), ("datos", "arquitectura"),
+    for (path, title), view_kind, parts in zip(drawing_pages(sec.paths.get(ARCHITECTURE, "")), ("datos", "arquitectura"),
                                            (DATA_PARTS, SYSTEM_PARTS)):
-        warn = [a for a in view["avisos"] if (a.get("parte") in DATA_WARNINGS) == (vista == "datos")]
-        out[path] = dict(common, vista=vista, titulo=title, avisos=warn,
+        warn = [a for a in view["avisos"] if (a.get("parte") in DATA_WARNINGS) == (view_kind == "datos")]
+        out[path] = dict(common, vista=view_kind, titulo=title, avisos=warn,
                          diseno={k: d.get(k) for k in parts if k in d})
     return out, ""
 

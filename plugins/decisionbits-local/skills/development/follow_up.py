@@ -60,7 +60,7 @@ HEADER = ('---\nestado: vigente\nactualizado: {date}\naportacion: "El seguimient
           'desde GitHub, lo que publicó quien no acepta y lo unido fuera del plan."\n---\n\n# Seguimiento\n\n')
 
 
-class Fallo(Exception):
+class Failure(Exception):
     """The root, the project or the plan cannot be read: exit 2."""
 
 
@@ -69,29 +69,29 @@ def nfc(t):
     return unicodedata.normalize("NFC", t or "")
 
 
-def clave(t):
+def fold(t):
     t = unicodedata.normalize("NFKD", t or "")
     return re.sub(r"\s+", " ", "".join(c for c in t if not unicodedata.combining(c))).strip().lower()
 
 
-def leer(p):
+def read(p):
     try:
         return nfc(p.read_bytes().decode("utf-8-sig", errors="replace").replace("\r\n", "\n"))
     except OSError:
         return None
 
 
-def en_raiz(raiz, rel):
-    """A path the section names, without leaving the root: one with «..» that leaves it raises Fallo."""
-    base = raiz.resolve()
-    p = (raiz / rel).resolve()
+def in_root(root, rel):
+    """A path the section names, without leaving the root: one with «..» that leaves it raises Failure."""
+    base = root.resolve()
+    p = (root / rel).resolve()
     if p != base and base not in p.parents:
-        raise Fallo(f"«{rel}» sale de la raíz: no se lee ni se escribe fuera de ella")
-    return raiz / rel
+        raise Failure(f"«{rel}» sale de la raíz: no se lee ni se escribe fuera de ella")
+    return root / rel
 
 
-def _espejo():
-    """mirror.py del plugin (dos carpetas arriba de la de la skill); None si no está, como cuando el script se descargó suelto."""
+def _mirror():
+    """The plugin's mirror.py (two folders above the skill's); None if it is not there, as when the script was downloaded alone."""
     try:
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
         import mirror
@@ -102,20 +102,21 @@ def _espejo():
         sys.path.pop(0)
 
 
-def en_la_copia(raiz, rel):
-    """Sobre una copia de mirror.py (2.0.0, P55), que una ruta exista lo dice la computadora (lo registrado, lo nuevo, lo
-    devuelto y el listado de su carpeta), nunca lo que se copió. Lo que existe allí y no está en la copia para el
-    seguimiento: leerlo como ausente daría otro «desde» o escribiría encima de lo que hay. Fuera de una copia, nada."""
-    es = _espejo()
-    if es is None or not es.es_copia(raiz):
+def check_in_copy(root, rel):
+    """On a copy made by mirror.py (2.0.0, P55), whether a path exists is said by the computer (what was registered, what
+    is new, what was returned and the listing of its folder), never by what was copied. What exists there and is not in
+    the copy stops the follow-up: reading it as absent would give another «desde» or write over what is there. Outside a
+    copy, nothing."""
+    mir = _mirror()
+    if mir is None or not mir.es_copia(root):
         return
-    if es.existe(raiz, rel) and not (raiz / rel).is_file():
-        raise Fallo(f"«{rel}» existe en la carpeta pero no está en la copia: tráelo con device_stage_files y repite")
+    if mir.existe(root, rel) and not (root / rel).is_file():
+        raise Failure(f"«{rel}» existe en la carpeta pero no está en la copia: tráelo con device_stage_files y repite")
 
 
-def hoy(raiz):
+def today(root):
     """Today in the organisation's time zone («Zona horaria:» of guia.md; Mexico City if there is none)."""
-    g = leer(raiz / "guia.md") or ""
+    g = read(root / "guia.md") or ""
     m = re.search(r"^\s*[-*]?\s*\**\s*zona horaria\s*\**\s*:\s*\**\s*`?\s*([A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+){0,2})", g, re.M | re.I)
     tz = None
     try:
@@ -132,35 +133,35 @@ def hoy(raiz):
     return datetime.datetime.now(tz).date().isoformat()
 
 
-def seccion(raiz, proyecto):
+def section(root, project):
     """The project's «Desarrollo» section, with its fixed paths (context_core.development_section)."""
-    texto = leer(raiz / proyecto / "proyecto.md")
-    if texto is None:
-        raise Fallo(f"no se puede leer {proyecto}/proyecto.md en {raiz}")
-    sec = development_section(texto, proyecto)
+    source = read(root / project / "proyecto.md")
+    if source is None:
+        raise Failure(f"no se puede leer {project}/proyecto.md en {root}")
+    sec = development_section(source, project)
     if not sec.found:
-        raise Fallo(f"{proyecto}/proyecto.md no tiene la sección «## Desarrollo»: no es un proyecto de desarrollo")
+        raise Failure(f"{project}/proyecto.md no tiene la sección «## Desarrollo»: no es un proyecto de desarrollo")
     return sec
 
 
-def ruta(sec, k):
+def section_path(sec, k):
     """The path of a key of the section (PLAN, FOLLOW_UP…), or None."""
     v = (sec.paths.get(k) or "").strip()
     return None if not v or v == TO_BUILD else v
 
 
-def leer_plan(raiz, sec):
+def load_plan(root, sec):
     """The plan with context_core.read_plan, and each phase with its «Estado» (context_core.phase_notes)."""
-    rel = ruta(sec, PLAN)
+    rel = section_path(sec, PLAN)
     if rel:
-        en_la_copia(raiz, rel)
-    texto = leer(en_raiz(raiz, rel)) if rel else None
-    if texto is None:
-        raise Fallo(f"no se puede leer el plan ({rel or 'la sección no lo nombra'})")
-    plan, _ = read_plan(texto)
-    notas = phase_notes(texto)
-    fases = [dict(f, estado=clave((notas.get(f["id"]) or {}).get("estado", ""))) for f in plan["fases"]]
-    return plan, fases
+        check_in_copy(root, rel)
+    source = read(in_root(root, rel)) if rel else None
+    if source is None:
+        raise Failure(f"no se puede leer el plan ({rel or 'la sección no lo nombra'})")
+    plan, _ = read_plan(source)
+    notes = phase_notes(source)
+    phases = [dict(f, estado=fold((notes.get(f["id"]) or {}).get("estado", ""))) for f in plan["fases"]]
+    return plan, phases
 
 
 # ---------- GitHub, by REST ----------
@@ -170,12 +171,12 @@ class GitHub(Exception):
 
 # P69 (#2026-12-02-3): a cloud session reaches GitHub's API only with the repository attached with credentials; the read
 # connection gives anonymous git alone, and `gh api` answers with this refusal
-SIN_API = "not enabled for this session"
+NO_API = "not enabled for this session"
 
 
-def con_escritura(msg):
+def with_write_hint(msg):
     """The refusal of the read connection, with what to do about it."""
-    if SIN_API in (msg or "").lower():
+    if NO_API in (msg or "").lower():
         return (f"{msg} · el repositorio está conectado solo para leer, y la API de GitHub no responde así: "
                 "conéctalo con escritura (el seguimiento solo lee) y vuelve a pedirlo")
     return msg
@@ -193,7 +194,7 @@ def gh(path, **q):
         raise GitHub(f"`gh api {path}` no respondió en 60 segundos")
     if r.returncode != 0:
         msg = (r.stderr or r.stdout or "").strip().splitlines()
-        raise GitHub(con_escritura(msg[-1] if msg else f"`gh api {path}` falló"))
+        raise GitHub(with_write_hint(msg[-1] if msg else f"`gh api {path}` falló"))
     try:
         return json.loads(r.stdout or "null")
     except ValueError:
@@ -359,14 +360,14 @@ def entry(date, asked_by, since, plan, st, published, outside, unread, accepts_k
     return "\n".join(L) + "\n"
 
 
-def run(raiz, proyecto, asked_by="", limit=10):
-    sec = seccion(raiz, proyecto)
-    plan, _ = leer_plan(raiz, sec)
+def run(root, project, asked_by="", limit=10):
+    sec = section(root, project)
+    plan, _ = load_plan(root, sec)
     plan_ids = [p["id"] for p in plan["piezas"]]
-    path = ruta(sec, FOLLOW_UP)
+    path = section_path(sec, FOLLOW_UP)
     if path:
-        en_la_copia(raiz, path)
-    old = leer(en_raiz(raiz, path)) if path else None
+        check_in_copy(root, path)
+    old = read(in_root(root, path)) if path else None
     since = read_follow_up(old)[0] if old else ""
     accepts = {p.user.lower() for p in sec.roles.get("Acepta") or [] if p.user}
     repos, unread = [], []
@@ -384,35 +385,35 @@ def run(raiz, proyecto, asked_by="", limit=10):
     st = states(plan_ids, repos)
     published = published_by_others(repos, since, accepts) if accepts else []
     outside = outside_plan(repos, since, plan_ids)
-    date = hoy(raiz)
+    date = today(root)
     prs = pull_requests(plan_ids, repos)
     text = entry(date, asked_by, since, plan, st, published, outside, unread, bool(accepts), prs)
     return {"fecha": date, "desde": since, "piezas": st, "pull_requests": prs, "publicado": published, "fuera_del_plan": outside,
             "sin_leer": unread, "completa": not unread, "guardada": False, "ruta": path, "texto": text}
 
 
-def save(raiz, r, proyecto=""):
+def save(root, r, project=""):
     """Only the last entry is kept (tecnologia/metodologia-desarrollo#2026-12-01-2). A file written before 2.0.0 holds
     several entries, some with notes written by hand: the first time, it is moved whole to a workshop note of the
     project, never deleted (F11's review, 1 December 2026)."""
-    p = en_raiz(raiz, r["ruta"])
+    p = in_root(root, r["ruta"])
     p.parent.mkdir(parents=True, exist_ok=True)
-    old = leer(p)
-    if old and len(re.findall(r"^## ", old, re.M)) > 1 and proyecto:
-        en_la_copia(raiz, f"{proyecto}/taller/seguimiento-anterior.md")
-        nota = en_raiz(raiz, f"{proyecto}/taller/seguimiento-anterior.md")
+    old = read(p)
+    if old and len(re.findall(r"^## ", old, re.M)) > 1 and project:
+        check_in_copy(root, f"{project}/taller/seguimiento-anterior.md")
+        note = in_root(root, f"{project}/taller/seguimiento-anterior.md")
         body = re.sub(r"\A---\n.*?\n---\n", "", old, count=1, flags=re.S)
-        if nota.exists():   # never overwritten: what comes later goes on top of what was kept
-            prev = leer(nota) or ""
+        if note.exists():   # never overwritten: what comes later goes on top of what was kept
+            prev = read(note) or ""
             head, sep, rest = prev.partition("\n---\n\n")
-            nota.write_text(f"{head}{sep}{body.strip()}\n\n{rest}" if sep else body.strip() + "\n\n" + prev, encoding="utf-8")
-            r["archivado"] = f"{proyecto}/taller/seguimiento-anterior.md"
+            note.write_text(f"{head}{sep}{body.strip()}\n\n{rest}" if sep else body.strip() + "\n\n" + prev, encoding="utf-8")
+            r["archivado"] = f"{project}/taller/seguimiento-anterior.md"
         else:
-            nota.parent.mkdir(parents=True, exist_ok=True)
-            nota.write_text(f'---\nestado: borrador\nactualizado: {r["fecha"]}\naportacion: "The follow-up entries written '
+            note.parent.mkdir(parents=True, exist_ok=True)
+            note.write_text(f'---\nestado: borrador\nactualizado: {r["fecha"]}\naportacion: "The follow-up entries written '
                             f'before 2.0.0, kept whole when the follow-up started keeping only its last entry."\n'
                             f'basado_en:\n  - {r["ruta"]}\n---\n\n{body.lstrip()}', encoding="utf-8")
-            r["archivado"] = f"{proyecto}/taller/seguimiento-anterior.md"
+            r["archivado"] = f"{project}/taller/seguimiento-anterior.md"
     tmp = p.with_name(p.name + ".tmp")
     tmp.write_text(HEADER.format(date=r["fecha"]) + r["texto"], encoding="utf-8")
     tmp.replace(p)
@@ -429,16 +430,16 @@ def main(argv=None):
     ap.add_argument("--pages", type=int, default=10)
     ap.add_argument("--essentials", metavar="PHASE")
     a = ap.parse_args(argv)
-    raiz, proyecto = pathlib.Path(a.raiz), a.proyecto.strip("/")
+    root, project = pathlib.Path(a.raiz), a.proyecto.strip("/")
     try:
         if a.essentials:
-            plan, _ = leer_plan(raiz, seccion(raiz, proyecto))
+            plan, _ = load_plan(root, section(root, project))
             sys.stdout.write(json.dumps(scenarios_to_verify(plan, a.essentials), ensure_ascii=False) + "\n")
             return 0
-        r = run(raiz, proyecto, a.asked_by, max(1, a.pages))
+        r = run(root, project, a.asked_by, max(1, a.pages))
         if a.save and r["completa"]:
-            save(raiz, r, proyecto)
-    except Fallo as e:
+            save(root, r, project)
+    except Failure as e:
         sys.stderr.write(f"follow_up.py: {e}\n")
         return 2
     if a.json:

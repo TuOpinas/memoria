@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
-"""Prepara, en el contenedor, la llamada que trae scripts del plugin a la computadora.
+"""Prepares, in the container, the call that brings the plugin's scripts to the computer.
 
-La computadora no ve el plugin y su $HOME empieza vacío en cada sesión. Este script
-corre donde sí está el plugin y imprime cuatro líneas (desde la 1.25.1 lo corre la skill
-sesion al abrir un proyecto, no el aviso de arranque, que ya no las lleva):
+The computer does not see the plugin and its $HOME starts empty in each session. This script
+runs where the plugin is and prints four lines (since 1.25.1 the session skill runs it
+when opening a project, not the start notice, which no longer carries them):
 
-  VERSION <versión del plugin>
-  METODO <primera línea del metodo.md del plugin>
-  DESCARGA <comando para device_bash: trae cada archivo del repositorio en esa versión y lo comprueba>
-  REINTENTO <el mismo comando con main en lugar de v<versión>>
+  VERSION <the plugin's version>
+  METODO <first line of the plugin's metodo.md>
+  DESCARGA <command for device_bash: brings each file of the repository at that version and checks it>
+  REINTENTO <the same command with main instead of v<version>>
 
-De DESCARGA y REINTENTO se usa lo que va detrás de la etiqueta y su espacio.
+Of DESCARGA and REINTENTO, what goes after the label and its space is used.
 
-Un archivo que ya está en el destino con la huella del plugin no se vuelve a traer. Si un script importa context_core
-(desde P58 vive una sola vez en lib/context_core del plugin), la descarga trae también el paquete a context_core/ junto
-a él, cada archivo comprobado por su huella como el script. El comando
-termina en `sha256sum -c`, así que detrás se le añade ` && <lo que se corre>` y eso solo corre
-si todos los archivos cuadran.
+A file that is already at the destination with the plugin's hash is not brought again. If a script imports context_core
+(since P58 it lives only once, in the plugin's lib/context_core), the download also brings the package to context_core/
+beside it, each file checked by its hash like the script. The command
+ends in `sha256sum -c`, so ` && <what is run>` is appended after it and that only runs
+if all the files match.
 
-Uso: python3 prepare.py <destino en la computadora> <ruta dentro del plugin>... [--trabajo <carpeta de trabajo>]
+Use: python3 prepare.py <destination on the computer> <path inside the plugin>... [--trabajo <work folder>]
      python3 prepare.py '$HOME/tablero' skills/board/build_view.py skills/board/apply_changes.py --trabajo <trabajo>
 
-Con --trabajo deja la carpeta de trabajo lista para la puesta al día del tablero: la crea, vacía lo que haya de otra
-corrida o de otro tablero (`base`, `salida`, `cola`, `cierres`, `copia-tablero` y, con --copia, la copia de los archivos de
-la raíz), borra lo que la corrida anterior copió con Write (`retenidos.json`, `ajenos.json`, los .jsonl de la base, el inventario, el juicio, el enfoque y el prompt) y escribe `inicio.json` con el instante en que empieza, del que
-upload_plan.py saca la duración. Corre antes que nada, también sin consola.
+With --trabajo it leaves the work folder ready for the board's update: it creates it, empties what is left from another
+run or another board (`base`, `salida`, `cola`, `cierres`, `copia-tablero` and, with --copia, the copy of the root's
+files), deletes what the previous run copied with Write (`retenidos.json`, `ajenos.json`, the base's .jsonl files, the inventory, the judgment, the focus and the prompt) and writes `inicio.json` with the instant it starts, from which
+upload_plan.py takes the duration. It runs before anything else, also without a console.
 """
 import hashlib
 import json
@@ -34,90 +34,90 @@ import shlex
 import sys
 
 REPO = "https://raw.githubusercontent.com/decisionbits/plugins"
-USA_PAQUETE = re.compile(rb"^\s*(?:from|import)\s+context_core\b", re.M)
+USES_PACKAGE = re.compile(rb"^\s*(?:from|import)\s+context_core\b", re.M)
 
 
 def main(argv):
     if len(argv) < 3:
         print(__doc__.strip(), file=sys.stderr)
         return 2
-    trabajo = copia = None
-    for nombre in ("--trabajo", "--copia"):
-        if nombre in argv:
-            i = argv.index(nombre)
-            valor = argv[i + 1] if len(argv) > i + 1 else None
+    work = copy_dir = None
+    for name in ("--trabajo", "--copia"):
+        if name in argv:
+            i = argv.index(name)
+            value = argv[i + 1] if len(argv) > i + 1 else None
             argv = argv[:i] + argv[i + 2:]
-            if nombre == "--trabajo":
-                trabajo = valor
+            if name == "--trabajo":
+                work = value
             else:
-                copia = valor
-    destino, rutas = argv[1], argv[2:]
-    if trabajo:
+                copy_dir = value
+    dest, paths = argv[1], argv[2:]
+    if work:
         import shutil, datetime
-        os.makedirs(trabajo, exist_ok=True)
-        # lo de otra corrida o de otro tablero se va: la base entera (meta/estado se vuelve a bajar en 1a), la salida,
-        # la cola, los cierres y la copia de los archivos de la raíz (si se dio con --copia)
+        os.makedirs(work, exist_ok=True)
+        # what is left from another run or another board goes: the whole base (meta/estado is downloaded again in 1a), the
+        # output, the queue, the closes and the copy of the root's files (if given with --copia)
         for sub in ("base", "salida", "cola", "cierres", "copia-tablero"):
-            shutil.rmtree(os.path.join(trabajo, sub), ignore_errors=True)
-        if copia:
-            shutil.rmtree(copia, ignore_errors=True)
-        # lo que la corrida escribe con la herramienta Write (1.25.4) se borra, para que una copia que esta corrida no
-        # hizo no se lea como suya; Write solo crea archivos nuevos o reescribe los que esta misma sesión escribió.
-        # retenidos.json y ajenos.json que falten cuentan como listas vacías
-        for nombre in ("retenidos.json", "ajenos.json", "cola.jsonl", "cierres.jsonl", "publicado.jsonl", "inventario.json",
+            shutil.rmtree(os.path.join(work, sub), ignore_errors=True)
+        if copy_dir:
+            shutil.rmtree(copy_dir, ignore_errors=True)
+        # what the run writes with the Write tool (1.25.4) is deleted, so that a copy this run did not make is not read
+        # as its own; Write only creates new files or rewrites those this same session wrote.
+        # missing retenidos.json and ajenos.json count as empty lists
+        for name in ("retenidos.json", "ajenos.json", "cola.jsonl", "cierres.jsonl", "publicado.jsonl", "inventario.json",
                        "juicio.json", "enfoque.json", "prompt-tarea.txt", "huecos.json"):
             try:
-                os.remove(os.path.join(trabajo, nombre))
+                os.remove(os.path.join(work, name))
             except FileNotFoundError:
                 pass
-        with open(os.path.join(trabajo, "inicio.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(work, "inicio.json"), "w", encoding="utf-8") as f:
             json.dump({"inicio": datetime.datetime.now().astimezone().isoformat(timespec="seconds")}, f)
     plugin = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(plugin, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
         version = json.load(f)["version"]
     with open(os.path.join(plugin, "metodo.md"), encoding="utf-8") as f:
-        metodo = f.readline().rstrip("\n")
-    huellas = []
-    paquete = False
-    for r in rutas:
+        method_line = f.readline().rstrip("\n")
+    digests = []
+    package = False
+    for r in paths:
         p = os.path.join(plugin, r)
         if os.path.isabs(r) or ".." in r.split("/") or not os.path.isfile(p):
             print(f"No está en el plugin: {r}", file=sys.stderr)
             return 1
         with open(p, "rb") as f:
-            datos = f.read()
-        huellas.append((os.path.basename(r), r, hashlib.sha256(datos).hexdigest()))
-        paquete = paquete or USA_PAQUETE.search(datos) is not None
-    if paquete:
-        # P58: el script importa context_core, que vive una sola vez en lib/ del plugin; se trae entero a context_core/
-        # junto al script, cada archivo con su huella, y el script lo encuentra ahí (packages/context-core/inline.py)
+            data = f.read()
+        digests.append((os.path.basename(r), r, hashlib.sha256(data).hexdigest()))
+        package = package or USES_PACKAGE.search(data) is not None
+    if package:
+        # P58: the script imports context_core, which lives only once in the plugin's lib/; it is brought whole to
+        # context_core/ beside the script, each file with its hash, and the script finds it there (packages/context-core/inline.py)
         for n in sorted(os.listdir(os.path.join(plugin, "lib", "context_core"))):
             if n.endswith(".py"):
                 with open(os.path.join(plugin, "lib", "context_core", n), "rb") as f:
-                    huellas.append((f"context_core/{n}", f"lib/context_core/{n}", hashlib.sha256(f.read()).hexdigest()))
-    nombres = [n for n, _, _ in huellas]
-    if len(set(nombres)) != len(nombres):
+                    digests.append((f"context_core/{n}", f"lib/context_core/{n}", hashlib.sha256(f.read()).hexdigest()))
+    names = [n for n, _, _ in digests]
+    if len(set(names)) != len(names):
         print("Dos rutas con el mismo nombre de archivo se pisarían en el destino", file=sys.stderr)
         return 1
-    # el destino va entre comillas dobles para que $HOME se expanda en la computadora
-    if '"' in destino or "`" in destino:
+    # the destination goes in double quotes so that $HOME expands on the computer
+    if '"' in dest or "`" in dest:
         print("El destino no puede llevar comillas ni acentos graves", file=sys.stderr)
         return 1
 
-    def comando(ref):
-        partes = [f'mkdir -p "{destino}"', f'cd "{destino}"'] + (["mkdir -p context_core"] if paquete else [])
-        for nombre, ruta, h in huellas:
-            n = shlex.quote(nombre)
-            url = shlex.quote(f"{REPO}/{ref}/plugins/decisionbits-local/{ruta}")
-            partes.append(f"{{ echo '{h}  {nombre}' | sha256sum -c --status 2>/dev/null || curl -sfL --compressed -o {n} {url}; }}")
-        lista = " ".join(f"{h} {shlex.quote(n)}" for n, _, h in huellas)
-        partes.append(f"printf '%s  %s\\n' {lista} | sha256sum -c --quiet")
-        return " && ".join(partes)
+    def command(ref):
+        parts = [f'mkdir -p "{dest}"', f'cd "{dest}"'] + (["mkdir -p context_core"] if package else [])
+        for name, path, h in digests:
+            n = shlex.quote(name)
+            url = shlex.quote(f"{REPO}/{ref}/plugins/decisionbits-local/{path}")
+            parts.append(f"{{ echo '{h}  {name}' | sha256sum -c --status 2>/dev/null || curl -sfL --compressed -o {n} {url}; }}")
+        listing = " ".join(f"{h} {shlex.quote(n)}" for n, _, h in digests)
+        parts.append(f"printf '%s  %s\\n' {listing} | sha256sum -c --quiet")
+        return " && ".join(parts)
 
     print(f"VERSION {version}")
-    print(f"METODO {metodo}")
-    print(f"DESCARGA {comando('v' + version)}")
-    print(f"REINTENTO {comando('main')}")
+    print(f"METODO {method_line}")
+    print(f"DESCARGA {command('v' + version)}")
+    print(f"REINTENTO {command('main')}")
     return 0
 
 
