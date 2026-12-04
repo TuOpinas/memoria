@@ -8,7 +8,7 @@
 # Exits with 1 if there are findings, 0 if the root is clean, and 2 if the path is not a root (neither guia.md
 # nor metodo.md at its first level). A root with metodo.md and without guia.md is a finding, not a 2.
 set -euo pipefail
-ROOT="${1:?Falta la ruta de la raíz}"
+ROOT="${1:?Missing the path of the root: verify.sh <path-to-the-root>}"
 CONTEXT_CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" python3 - "$ROOT" <<'PY'
 import os, re, sys, unicodedata
 # --- quién escribe: «Quién es quién» y la tabla de áreas de guia.md, y la línea «Colabora:» de un proyecto ---
@@ -42,7 +42,7 @@ if not os.path.isfile(os.path.join(root, "guia.md")):
     if os.path.isfile(os.path.join(root, "metodo.md")):
         print("- falta guia.md: %s tiene metodo.md y no guia.md en su primer nivel; sin ella nadie sabe dónde está cada cosa ni quién escribe dónde (¿se renombró o hay una copia en conflicto?)" % root)
         sys.exit(1)
-    print("No es una raíz: %s no tiene guia.md ni metodo.md en su primer nivel (¿la ruta es la de la carpeta en esta consola?)." % root)
+    print("Not a root: %s has neither guia.md nor metodo.md at its first level (is the path the folder's in this console?)." % root)
     sys.exit(2)
 STATES = {"borrador", "vigente", "reemplazado"}
 FORBIDDEN = {"varios", "otros", "temp", "borrador", "metodo", "plantillas"}
@@ -506,10 +506,10 @@ def print_notes():
         print("\nNota: %d archivo%s con la estructura de la 1.21 (En corto, Panorama, Dueño, afirma, enlaces.md…). No bloquea, pero desde la 2.0.0 el plugin ya no lo migra: se pasa a mano a la forma de hoy: %s" % (len(older), "" if len(older) == 1 else "s", ", ".join(older[:5]) + (" …" if len(older) > 5 else "")))
 
 if not findings:
-    print("La raíz cumple el contrato.")
+    print("The root meets the contract.")
     print_notes()
     sys.exit(0)
-print("%d hallazgos:\n" % len(findings))
+print("%d findings:\n" % len(findings))
 width = max(len(c) for c, _, _ in findings)
 for kind, entry_path, detail in sorted(findings):
     print("  %-*s  %s%s" % (width, kind, entry_path, ("  (" + detail + ")") if detail else ""))

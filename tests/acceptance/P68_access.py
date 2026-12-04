@@ -193,8 +193,8 @@ def plan_restringido(p, raiz, que):
     rc, out = corre(PERMISOS, raiz, "--plan")
     if rc != 0:
         p.append(f"{que}: permissions.py --plan salió con {rc}: {corto(out)}")
-    if not any(l.strip().startswith("- restringido ventas/feria/restringido/") for l in (out or "").splitlines()):
-        p.append(f"{que}: permissions.py --plan ya no lista «restringido ventas/feria/restringido/»")
+    if not any(l.strip().startswith("- restricted folder ventas/feria/restringido/") for l in (out or "").splitlines()):
+        p.append(f"{que}: permissions.py --plan ya no lista «restricted folder ventas/feria/restringido/»")
 
 
 def con_el_mantenimiento(p):

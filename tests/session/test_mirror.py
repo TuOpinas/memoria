@@ -85,8 +85,8 @@ while rp < 4:
             corre(ESPEJO, "falta", C, r)
 ok(outp.strip() == "COMPLETE" and rp == 1 and "operacion/soporte/proyecto.md" in pedidas_p and "personas/bonos/proyecto.md" in pedidas_p, f"«permisos» pide el proyecto.md de cada proyecto del índice en una ronda ({rp})")
 _, plan_r, _ = corre(PERM, R, "--plan"); _, plan_c, _ = corre(PERM, C, "--plan")
-norm = lambda o: sorted(l for l in o.split("\n") if l.startswith("- ") and not l.startswith("- restringido "))   # las restringido/ se buscan en Drive
-ok(norm(plan_r) == norm(plan_c) and "proyecto operacion/soporte/ (con «Colabora:»)" in plan_c, "permissions.py --plan sobre la copia ve los mismos proyectos que sobre la raíz")
+norm = lambda o: sorted(l for l in o.split("\n") if l.startswith("- ") and not l.startswith("- restricted folder "))   # las restringido/ se buscan en Drive
+ok(norm(plan_r) == norm(plan_c) and "project operacion/soporte/ (with «Colabora:»)" in plan_c, "permissions.py --plan sobre la copia ve los mismos proyectos que sobre la raíz")
 
 print("Sin consola: open.py sobre la copia")
 _, a_raiz, _ = corre(ABRIR, R, ACTIVO, "--cuenta", "ana@ejemplo.com")

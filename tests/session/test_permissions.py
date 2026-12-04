@@ -31,7 +31,7 @@ def bien():
 print("Permisos de Drive contra lo declarado")
 c, o = subprocess.run([sys.executable, str(P), str(R), "--plan"], capture_output=True, text=True).returncode, ""
 r = subprocess.run([sys.executable, str(P), str(R), "--plan"], capture_output=True, text=True).stdout
-ok("área personas/ (declarada restringida)" in r and "restringido ventas/cuentas/restringido/" in r and "proyecto operacion/soporte/ (con «Colabora:»)" in r, "el plan nombra áreas, proyectos con colaboradores o restringidos y carpetas restringido/")
+ok("area personas/ (declared restricted)" in r and "restricted folder ventas/cuentas/restringido/" in r and "project operacion/soporte/ (with «Colabora:»)" in r, "el plan nombra áreas, proyectos con colaboradores o restringidos y carpetas restringido/")
 c, o = corre(bien())
 ok(c == 0 and "Todo cuadra" in o and "Para cambiar" not in o and "No se pudo mirar personas/bonos/" in o, "con los permisos que declara la carpeta, todo cuadra, y dice qué no pudo mirar")
 d = bien(); d["raiz"]["permisos"] = [u("ana@ejemplo.test", "organizer"), u("beto@ejemplo.test", "fileOrganizer"), u("carla@ejemplo.test", "reader"), u("eva@ejemplo.test", "reader"), u("dani@ejemplo.test", "reader")]

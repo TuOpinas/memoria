@@ -276,10 +276,10 @@ def los_permisos(raiz, p):
     if rc != 0:
         p.append(f"los permisos: permissions.py --plan salió con {rc}: {corto(out)}")
     lineas = [l.strip() for l in (out or "").splitlines()]
-    if not any(l.startswith("- proyecto ventas/feria/") for l in lineas):
-        p.append("los permisos: --plan no lista el proyecto archivado como «proyecto ventas/feria/»")
-    if not any(l.startswith("- restringido ventas/feria/restringido/") for l in lineas):
-        p.append("los permisos: --plan no lista «restringido ventas/feria/restringido/»")
+    if not any(l.startswith("- project ventas/feria/") for l in lineas):
+        p.append("los permisos: --plan no lista el proyecto archivado como «project ventas/feria/»")
+    if not any(l.startswith("- restricted folder ventas/feria/restringido/") for l in lineas):
+        p.append("los permisos: --plan no lista «restricted folder ventas/feria/restringido/»")
     con = [l for l in lineas if "_ARCHIVO" in l]
     if con:
         p.append(f"los permisos: una línea de --plan nombra _ARCHIVO (como proyecto o carpeta sin declarar): «{con[0][:200]}»")

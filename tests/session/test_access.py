@@ -44,7 +44,7 @@ for forma, (raiz, _) in (("1.22", raiz_migrada()), ("1.25", raiz_125())):
     a = areas_del_tablero(s)
     ok(a.get("personas") is True and a.get("operacion") is False, f"{forma}: el tablero también (hasta la 1.25.2 daba «Restringidas» abierta)")
     o = correr(PL / "skills/session/permissions.py", raiz, "--plan")
-    ok("área personas/ (declarada restringida)" in o and "área operacion/ (declarada" not in o, f"{forma}: permissions.py también")
+    ok("area personas/ (declared restricted)" in o and "area operacion/ (declared" not in o, f"{forma}: permissions.py también")
 # 1.25, «Acceso» que no dice ni Abierta ni Restringida: falla cerrado en la apertura y el tablero; verify.sh pide arreglar
 # la celda y no toma «Todo el equipo» por un nombre
 raiz, _ = raiz_125()

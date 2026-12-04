@@ -18,7 +18,7 @@ comprobar:
   - tabla Memoria · mantenimiento@1
   - menciona Adopción@1
   - menciona Arreglo esto@1
-  - no-menciona-re proyecto incompleto|verificar\.sh|mantenimiento\.py|=== |NO_REVISADO@1
+  - no-menciona-re proyecto incompleto|verificar\.sh|mantenimiento\.py|=== |NO_REVISADO|NOT_REVIEWED@1
   - existe ventas/cuentas/fuentes/
   - existe ventas/margenes/taller/
   - no-existe personas/nomina/entregables

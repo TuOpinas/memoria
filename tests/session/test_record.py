@@ -95,7 +95,7 @@ pl5 = subprocess.run([sys.executable, str(PERM), str(R5), "--plan"], capture_out
 pm = R5 / "operacion/soporte/proyecto.md"; tp = pm.read_text(encoding="utf-8")
 pm.write_text(tp.replace("Colabora: Dani Prueba", "Colabora: Dani Prueba, Fede Nuevo (fede@ejemplo.test)"), encoding="utf-8")
 pl6 = subprocess.run([sys.executable, str(PERM), str(R5), "--plan"], capture_output=True, text=True).stdout
-ok("ALTA" not in pl6 and "proyecto operacion/soporte/ (con «Colabora:»)" in pl6, "el plan de permisos ya no lista las altas provisionales: es cómo está escrito el registro, no un permiso (P57); las dice verify.sh")
+ok("ALTA" not in pl6 and "project operacion/soporte/ (with «Colabora:»)" in pl6, "el plan de permisos ya no lista las altas provisionales: es cómo está escrito el registro, no un permiso (P57); las dice verify.sh")
 o_ = subprocess.run([sys.executable, str(ABRIR), str(R5), "--cuenta", "fede@ejemplo.test", "operacion/soporte"], capture_output=True, text=True).stdout
 ok("operacion/soporte (collaborates in the project)" in o_, "y mientras tanto esa persona ya escribe en el proyecto")
 v6 = subprocess.run(["bash", str(VERIF), str(R5)], capture_output=True, text=True).stdout

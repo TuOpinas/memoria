@@ -213,8 +213,8 @@ def se_mueve(p):
     rc, out = corre(MANTENIMIENTO, raiz, "--cuenta", ANA, "--hoy", hoy(), "--mover", "eventos")
     if rc != 0:
         p.append(f"maintenance.py --mover eventos salió con {rc}: {corto(out)}")
-    if not any(l.startswith("MOVIDO eventos -> _ARCHIVO/eventos") for l in (out or "").splitlines()):
-        p.append(f"maintenance.py no imprime una línea «MOVIDO eventos -> _ARCHIVO/eventos»: {corto(out)}")
+    if not any(l.startswith("MOVED eventos -> _ARCHIVO/eventos") for l in (out or "").splitlines()):
+        p.append(f"maintenance.py no imprime una línea «MOVED eventos -> _ARCHIVO/eventos»: {corto(out)}")
     if not (raiz / "_ARCHIVO" / "eventos" / "area.md").is_file():
         p.append("tras moverla, no existe _ARCHIVO/eventos/area.md")
     if not (raiz / "_ARCHIVO" / "eventos" / "feria2025" / "proyecto.md").is_file():

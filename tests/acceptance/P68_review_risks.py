@@ -52,19 +52,19 @@ def area_con_abierto():
 def area_espera(p):
     raiz = raiz_nueva(area_con_abierto(), MANTENIMIENTO)
     rc, out = mantenimiento(raiz)
-    vista = bloque(out, "A_LA_VISTA")
+    vista = bloque(out, "IN_VIEW")
     if not vista:
-        p.append(f"maintenance.py no imprime A_LA_VISTA (salió con {rc}): {corto(out)}")
-    if lineas_con(vista, "área archivada", "eventos ->", "lo mueves tú"):
-        p.append("A_LA_VISTA da eventos por movible con eventos/expo abierto: «%s»" % lineas_con(vista, "eventos ->")[0][:200])
-    if not [l for l in vista.splitlines() if "eventos" in l and "expo" in l and re.search(r"espera|abiert", l, re.I)]:
-        p.append(f"A_LA_VISTA no dice que eventos espera a su proyecto abierto, expo: «{vista.strip()[:300]}»")
+        p.append(f"maintenance.py no imprime IN_VIEW (salió con {rc}): {corto(out)}")
+    if lineas_con(vista, "archived area", "eventos ->", "you move it"):
+        p.append("IN_VIEW da eventos por movible con eventos/expo abierto: «%s»" % lineas_con(vista, "eventos ->")[0][:200])
+    if not [l for l in vista.splitlines() if "eventos" in l and "expo" in l and re.search(r"wait|open", l, re.I)]:
+        p.append(f"IN_VIEW no dice que eventos espera a su proyecto abierto, expo: «{vista.strip()[:300]}»")
     antes = foto(raiz)
     rc, out = mantenimiento(raiz, ANA, "--mover", "eventos")
     if rc == 0:
         p.append("--mover eventos, con eventos/expo abierto, salió con 0")
-    if not re.search(r"^RECHAZADO eventos\b", out or "", re.M):
-        p.append(f"--mover eventos no imprime «RECHAZADO eventos»: {corto(out)}")
+    if not re.search(r"^REJECTED eventos\b", out or "", re.M):
+        p.append(f"--mover eventos no imprime «REJECTED eventos»: {corto(out)}")
     cambios = [c for c in distinto(antes, foto(raiz)) if c.startswith(("eventos", "_ARCHIVO"))]
     if cambios:
         p.append(f"--mover eventos con un proyecto abierto movió algo: {', '.join(cambios[:4])}")
@@ -196,11 +196,11 @@ def mismo_responsable(p):
         raise flow.Montaje("la fila de ventas no lleva a Rosa Díaz en Colabora")
     # el mantenimiento: el proyecto cerrado de Rosa lo mueve Rosa, no Ana
     rc, out = mantenimiento(raiz)
-    l = lineas_con(bloque(out, "A_LA_VISTA"), "ventas/portal ->")
+    l = lineas_con(bloque(out, "IN_VIEW"), "ventas/portal ->")
     if not l or "Rosa Díaz" not in l[0]:
-        p.append(f"A_LA_VISTA (cuenta de Ana) no dice que ventas/portal lo mueve Rosa Díaz: «{l[0][:200] if l else 'sin línea'}»")
+        p.append(f"IN_VIEW (cuenta de Ana) no dice que ventas/portal lo mueve Rosa Díaz: «{l[0][:200] if l else 'sin línea'}»")
     rc, out = mantenimiento(raiz, ANA, "--mover", "ventas/portal")
-    if (raiz / "ventas/_ARCHIVO/portal").exists() or not re.search(r"^RECHAZADO ventas/portal\b", out or "", re.M):
+    if (raiz / "ventas/_ARCHIVO/portal").exists() or not re.search(r"^REJECTED ventas/portal\b", out or "", re.M):
         p.append(f"Ana, responsable del área y no del proyecto, movió ventas/portal o no se rechazó: {corto(out)}")
     rc, out = mantenimiento(raiz, ROSA, "--mover", "ventas/portal")
     if not (raiz / "ventas/_ARCHIVO/portal").is_dir():

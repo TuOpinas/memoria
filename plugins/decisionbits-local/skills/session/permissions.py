@@ -12,9 +12,9 @@ from the web or with Claude and the connector, as the annex says (#2026-12-01-10
 here.
 
 Usage:
-  permissions.py <raiz> --plan              which folders to look at in Drive (areas, projects, restringido/)
-  permissions.py <raiz> --drive drive.json  what does not match, in plain words, grouped by whose it is
-  permissions.py <raiz> --drive drive.json --tablero   the same in JSON («cambios», «de_quien», «comprobar»), for the board
+  permissions.py <root> --plan              which folders to look at in Drive (areas, projects, restringido/)
+  permissions.py <root> --drive drive.json  what does not match, in plain words, grouped by whose it is
+  permissions.py <root> --drive drive.json --tablero   the same in JSON («cambios», «de_quien», «comprobar»), for the board
 
 drive.json:
   {"raiz": {"permisos": [{"email": "...", "role": "organizer", "type": "user"}, ...]},
@@ -247,20 +247,20 @@ def declared_root(root):
 
 def plan(root):
     areas, projects, admins, ctx_accounts, adm, ctx, not_looked_at, _ = declared_root(root)
-    print("Carpetas que hay que mirar en Drive (permisos y si tienen acceso limitado):")
-    print("- la raíz (la unidad compartida, o la carpeta raíz en «Mi unidad»)")
+    print("Folders to look at in Drive (their permissions, and whether they have limited access):")
+    print("- the root (the shared drive, or the root folder in «Mi unidad»)")
     for a in areas:
         _fa = resolver(root, a["slug"]).relative_to(root).as_posix()
-        print(f"- área {a['slug']}/" + (" (declarada restringida)" if a["restringida"] else "") + (" (archivada: su carpeta está en el archivo de la raíz)" if _fa != a["slug"] else ""))
+        print(f"- area {a['slug']}/" + (" (declared restricted)" if a["restringida"] else "") + (" (archived: its folder is in the root's archive)" if _fa != a["slug"] else ""))
     for p in projects:
         # a project in _ARCHIVO is named by its usual id and where it is is said, to find it in Drive (P68)
-        where = " (cerrado: su carpeta está en el archivo de su área)" if p.get("carpeta") and p["carpeta"] != p["id"] else ""
+        where = " (closed: its folder is in its area's archive)" if p.get("carpeta") and p["carpeta"] != p["id"] else ""
         if p["colaboran"] or p["restringido"]:
-            print(f"- proyecto {p['id']}/" + (" (con «Colabora:»)" if p["colaboran"] else "") + (" (declarado restringido)" if p["restringido"] else "") + where)
+            print(f"- project {p['id']}/" + (" (with «Colabora:»)" if p["colaboran"] else "") + (" (declared restricted)" if p["restringido"] else "") + where)
         if p["tiene_restringido"]:
-            print(f"- restringido {p['id']}/restringido/" + where)
+            print(f"- restricted folder {p['id']}/restringido/" + where)
     if not admins:
-        print(f"(aviso: no se sabe la cuenta de quien administra la carpeta: «{adm or 'no consta'}» en guia.md)")
+        print(f"(warning: the account of whoever administers the folder is not known: «{adm or 'no consta'}» in guia.md)")
     for n, _ in not_looked_at:
         print(f"(no se pudo mirar: {n}; sin consola, tráelo con mirror.py permisos)")
 
@@ -509,8 +509,8 @@ def compare(root, drive):
         print(json.dumps({"tipo_unidad": "mi-unidad" if my_drive else "unidad", "cambios": list(found),
                           "de_quien": [to_whom(k) for k in found.owner], "comprobar": notes}, ensure_ascii=False))
         return
-    print("=== PERMISOS")
-    print(f"Tipo: {'«Mi unidad» (roles Lector y Editor)' if my_drive else 'unidad compartida'}")
+    print("=== PERMISSIONS")
+    print(f"Type: {'«Mi unidad» (roles «Lector» and «Editor»)' if my_drive else 'shared drive'}")
     if not found:
         print("Todo cuadra: los permisos de Drive son los que declara la carpeta." + (" Queda algo por comprobar:" if notes else ""))
     if found:
@@ -545,11 +545,11 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         sys.argv[1] = str(root_in_console(sys.argv[1]))
     if len(sys.argv) < 3 or not (pathlib.Path(sys.argv[1]) / "guia.md").is_file():
-        sys.exit("Uso: permissions.py <raiz> --plan | --drive drive.json  (la raíz es la carpeta con guia.md y metodo.md)")
+        sys.exit("Usage: permissions.py <root> --plan | --drive drive.json  (the root is the folder with guia.md and metodo.md)")
     R = pathlib.Path(sys.argv[1])
     if sys.argv[2] == "--plan":
         plan(R)
     elif sys.argv[2] == "--drive" and len(sys.argv) > 3:
         compare(R, json.loads(pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")))
     else:
-        sys.exit("Uso: permissions.py <raiz> --plan | --drive drive.json")
+        sys.exit("Usage: permissions.py <root> --plan | --drive drive.json")

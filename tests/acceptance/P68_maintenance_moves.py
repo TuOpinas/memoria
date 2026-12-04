@@ -5,7 +5,7 @@
   view, and moves each one only with its responsible's yes. It moves nothing of an area whose responsible is another
   account.
 
-Por maintenance.py (el bloque `=== A_LA_VISTA` y `--mover`, que es el sí), como subproceso, sobre una raíz pequeña escrita
+Por maintenance.py (el bloque `=== IN_VIEW` y `--mover`, que es el sí), como subproceso, sobre una raíz pequeña escrita
 aquí en una carpeta temporal con cuatro cosas aún a la vista: el proyecto cerrado `ventas/feria`, el entregable
 reemplazado `ventas/campana/entregables/viejo.md`, el área archivada `eventos/` (de Ana Pérez) y el proyecto cerrado
 `compras/licitacion` (del área de Pedro Gil). Corre con la cuenta de Ana Pérez. Cómo se lee está en RESUMEN.md, sección P68.
@@ -201,17 +201,17 @@ def lista(p):
     rc, out = mant(raiz)
     if rc != 0:
         p.append(f"maintenance.py salió con {rc}: {corto(out)}")
-    b = bloque(out, "A_LA_VISTA")
+    b = bloque(out, "IN_VIEW")
     if not b:
-        p.append("maintenance.py no imprime el bloque «=== A_LA_VISTA»")
+        p.append("maintenance.py no imprime el bloque «=== IN_VIEW»")
     else:
         lineas = b.splitlines()[1:]
         for de, a in A_LA_VISTA:
             suyas = [l for l in lineas if re.search(r"(^|[\s`(])" + re.escape(de) + r"(?![\w.-])", l) and a in l]
             if not suyas:
-                p.append(f"A_LA_VISTA no lista {de} con su destino {a}")
+                p.append(f"IN_VIEW no lista {de} con su destino {a}")
             elif de == "compras/licitacion" and "Pedro Gil" not in suyas[0]:
-                p.append(f"A_LA_VISTA no dice que compras/licitacion es de Pedro Gil (no se mueve desde esta cuenta): "
+                p.append(f"IN_VIEW no dice que compras/licitacion es de Pedro Gil (no se mueve desde esta cuenta): "
                          f"«{suyas[0].strip()[:200]}»")
     cambios = distinto(antes, foto(raiz))
     if cambios:
@@ -225,8 +225,8 @@ def mueve_con_el_si(p):
         p.append(f"--mover ventas/feria --mover …/viejo.md salió con {rc}: {corto(out)}")
     lineas = (out or "").splitlines()
     for de, a in A_LA_VISTA[:2]:
-        if f"MOVIDO {de} -> {a}" not in lineas and not any(l.startswith(f"MOVIDO {de} -> {a}") for l in lineas):
-            p.append(f"no imprime «MOVIDO {de} -> {a}»")
+        if f"MOVED {de} -> {a}" not in lineas and not any(l.startswith(f"MOVED {de} -> {a}") for l in lineas):
+            p.append(f"no imprime «MOVED {de} -> {a}»")
         if (raiz / de).exists() or not (raiz / a).exists():
             p.append(f"{de} no quedó en {a}")
     for de, a in A_LA_VISTA[2:]:
@@ -238,8 +238,8 @@ def rechaza(p):
     raiz = raiz_nueva(muestra(), MANTENIMIENTO)
     antes = foto(raiz)
     rc, out = mant(raiz, "compras/licitacion")
-    if not any(l.startswith("RECHAZADO compras/licitacion") for l in (out or "").splitlines()):
-        p.append(f"--mover compras/licitacion desde la cuenta de Ana no imprime «RECHAZADO compras/licitacion»: {corto(out)}")
+    if not any(l.startswith("REJECTED compras/licitacion") for l in (out or "").splitlines()):
+        p.append(f"--mover compras/licitacion desde la cuenta de Ana no imprime «REJECTED compras/licitacion»: {corto(out)}")
     if rc == 0:
         p.append("--mover compras/licitacion desde la cuenta de Ana salió con 0")
     if not (raiz / "compras" / "licitacion" / "proyecto.md").is_file():
@@ -250,8 +250,8 @@ def rechaza(p):
     raiz = raiz_nueva(muestra(), MANTENIMIENTO)
     antes = foto(raiz)
     rc, out = mant(raiz, "ventas/campana")
-    if not any(l.startswith("RECHAZADO ventas/campana") for l in (out or "").splitlines()):
-        p.append(f"--mover ventas/campana (abierto) no imprime «RECHAZADO ventas/campana»: {corto(out)}")
+    if not any(l.startswith("REJECTED ventas/campana") for l in (out or "").splitlines()):
+        p.append(f"--mover ventas/campana (abierto) no imprime «REJECTED ventas/campana»: {corto(out)}")
     cambios = distinto(antes, foto(raiz))
     if cambios:
         p.append(f"--mover ventas/campana (abierto) movió o escribió algo: {', '.join(cambios[:6])}")

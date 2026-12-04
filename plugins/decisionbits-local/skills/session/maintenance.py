@@ -1,43 +1,45 @@
 #!/usr/bin/env python3
-"""Lo que mira el mantenimiento de la carpeta (skill session, anexo maintenance.md, 1.26.6): los seis temas de uso de
-la raíz, sin escribir nada. El séptimo, la estructura, lo mira verify.sh. La conversación los explica en llano.
+"""What the folder's maintenance looks at (skill session, annex maintenance.md, 1.26.6): the root's six usage topics,
+without writing anything. The seventh, the structure, is verify.sh's. The conversation explains them in plain words.
 
-Uso: maintenance.py <raiz> --cuenta CORREO [--dias N] [--plugin X.Y.Z] [--tope N] [--tema NOMBRE] [--hoy AAAA-MM-DD]
-                         [--mover RUTA]...
+Usage: maintenance.py <root> --cuenta EMAIL [--dias N] [--plugin X.Y.Z] [--tope N] [--tema NAME] [--hoy YYYY-MM-DD]
+                         [--mover PATH]...
 
-  --cuenta   la cuenta de quien lo pide. Si es la del responsable de contexto, que administra la carpeta y lo lee todo, se
-             mira la raíz entera, también lo restringido. Con cualquier otra, solo sus áreas (responsable o colabora), y
-             de ellas nada restringido que la cuenta no lleve: es «el mantenimiento de lo mío»
-  --dias     la ventana de «esta semana» o «este mes» (7 por defecto)
-  --plugin   la versión del plugin de quien lo corre: dice quién trabaja con uno anterior y si la raíz está en solo lectura
-  --tope     cuántas líneas por tema (10 por defecto); lo demás sale como «… y N más»
-  --tema     un tema entero, sin tope: ADOPCION, ESTATUS, ESPERA, CONFLICTOS o SIN_SESION
-  --hoy      solo para las pruebas; por defecto, el día en la zona horaria de guia.md
-  --mover    (2.0.0, P68) una ruta de A_LA_VISTA, por su nombre de siempre («ventas/feria», «eventos»,
-             «ventas/campana/entregables/x.md»), que se mueve a su _ARCHIVO con el sí de su responsable; se repite por cada
-             una. Solo se mueve lo de un área cuya responsable es esta cuenta: lo demás sale como RECHAZADO, con el motivo.
-             Es lo único que este script escribe, y lo escribe en la raíz que se le da: en la computadora, el mismo traslado;
-             sobre la copia del contenedor, la sesión lo repite en la computadora (close.md). Sale con 1 si rechazó alguna.
+  --cuenta   the account of whoever asks. If it is the context owner's, who administers the folder and reads everything,
+             the whole root is looked at, restricted included. With any other, only its areas (owner or collaborates),
+             and of them nothing restricted the account does not lead: it is «el mantenimiento de lo mío»
+  --dias     the window of «this week» or «this month» (7 by default)
+  --plugin   the plugin version of whoever runs it: says who works with an older one and whether the root is read-only
+  --tope     how many lines per topic (10 by default); the rest comes out as «… and N more»
+  --tema     one whole topic, with no cap: ADOPCION (block ADOPTION), ESTATUS (STATUS), ESPERA (WAITING),
+             CONFLICTOS (CONFLICTS) or SIN_SESION (NO_SESSION)
+  --hoy      only for the tests; by default, the day in guia.md's time zone
+  --mover    (2.0.0, P68) a path of IN_VIEW, by its usual name («ventas/feria», «eventos»,
+             «ventas/campana/entregables/x.md»), moved to its _ARCHIVO with its owner's yes; repeated for each
+             one. Only what belongs to an area whose owner is this account is moved: the rest comes out as REJECTED, with
+             the reason. It is the only thing this script writes, and it writes it in the root it is given: on the
+             computer, the move itself; on the container's copy, the session repeats it on the computer (close.md). Exits
+             with 1 if it rejected any.
 
-Imprime CUENTA, ESCRITURA y VENTANA, y después un bloque por tema:
-  ADOPCION          cada persona de «Quién es quién» con cuenta y sin baja: su última sesión cerrada, dónde y con qué
-                    plugin (tema 1, y la mitad «versión» del tema 6)
-  ESTATUS           proyectos y áreas cuyo Estatus es más viejo que su última sesión; el de un área, contra las de su
-                    responsable, que es quien lo escribe (tema 2)
-  ESPERA            los siguientes pasos que nombran a alguien que no lleva el proyecto: primero los que esperan a la
-                    cuenta, después los que esperan a otros (tema 3)
-  CONFLICTOS        copias en conflicto de Drive con su original al lado (tema 4)
-  SIN_SESION        decisiones.md y archivos de entregables/, taller/ y fuentes/ cambiados después del último cierre del
-                    proyecto, y proyectos con archivos y ninguna sesión (tema 5). Lo que arregló el mantenimiento y dejó
-                    en su entrada «(mantenimiento)» no cuenta, mientras nadie lo cambie después (1.26.8)
-  A_LA_VISTA        (2.0.0, P68) lo que ya no está en vigor y sigue a la vista: proyectos cerrados en su área, áreas
-                    archivadas en la raíz y entregables reemplazados en entregables/, cada uno con adónde va y si esta cuenta
-                    lo puede mover (es de un área de la que es responsable) o de quién es. Mira todas las áreas que la cuenta
-                    lee, porque solo lee cabeceras, el Estatus y la tabla de guia.md; no mueve nada sin --mover
-  NO_REVISADO       lo que este script no mira: áreas sin carpeta o que no se leen, lo restringido fuera del alcance de
-                    la cuenta y los permisos de Drive (la comprobación de permissions.md, P57)
-Nunca abre fuentes/, restringido/ ni el cuerpo de taller/: de ellos solo mira nombres y fechas.
-Sale con 2 si la ruta no es una raíz o los argumentos no se entienden.
+Prints ACCOUNT, WRITING and WINDOW, and then one block per topic:
+  ADOPTION          each person of «Quién es quién» with an account and not «baja»: their last closed session, where and
+                    with which plugin (topic 1, and the «version» half of topic 6)
+  STATUS            projects and areas whose Estatus is older than their last session; an area's, against its owner's
+                    sessions, since the owner writes it (topic 2)
+  WAITING           the next steps that name someone who does not lead the project: first those waiting for the
+                    account, then those waiting for others (topic 3)
+  CONFLICTS         Drive conflicted copies with their original beside them (topic 4)
+  NO_SESSION        decisiones.md and files of entregables/, taller/ and fuentes/ changed after the project's last
+                    close, and projects with files and no session (topic 5). What the maintenance fixed and left in its
+                    «(mantenimiento)» entry does not count, as long as nobody changes it afterwards (1.26.8)
+  IN_VIEW           (2.0.0, P68) what is no longer in force and is still in view: closed projects in their area, archived
+                    areas in the root and replaced deliverables in entregables/, each with where it goes and whether this
+                    account can move it (it belongs to an area it owns) or whose it is. It looks at every area the account
+                    reads, because it only reads headers, the Estatus and guia.md's table; it moves nothing without --mover
+  NOT_REVIEWED      what this script does not look at: areas with no folder or that cannot be read, what is restricted
+                    outside the account's reach and Drive's permissions (the check of permissions.md, P57)
+It never opens fuentes/, restringido/ or the body of taller/: of them it only looks at names and dates.
+Exits with 2 if the path is not a root or the arguments are not understood.
 """
 import datetime
 import os
@@ -157,7 +159,7 @@ def with_ids(es):
 def capped(lines, topic, cap, only):
     if only == topic or len(lines) <= cap:
         return lines
-    return lines[:cap] + ["… y %d más (el tema entero: --tema %s)" % (len(lines) - cap, topic)]
+    return lines[:cap] + ["… and %d more (the whole topic: --tema %s)" % (len(lines) - cap, topic)]
 
 
 def main(argv):
@@ -169,7 +171,7 @@ def main(argv):
     i = 0
     while i < len(args):
         if args[i] not in known or i + 1 >= len(args) or args[i + 1].startswith("--"):
-            leave("No entiendo «%s»: cada opción lleva su valor (maintenance.py <raiz> --cuenta correo --dias 7)." % args[i])
+            leave("Not understood: «%s»: each option takes its value (maintenance.py <root> --cuenta email --dias 7)." % args[i])
         if args[i] == "--mover":
             to_move.append(args[i + 1].replace("\\", "/").strip("/"))
         else:
@@ -179,26 +181,26 @@ def main(argv):
         days = int(op.get("--dias", "7"))
         cap = int(op.get("--tope", "10"))
     except ValueError:
-        leave("--dias y --tope llevan un número (--dias 7, --dias 31).")
+        leave("--dias and --tope take a number (--dias 7, --dias 31).")
     only = op.get("--tema", "").upper()
     if only and only not in TOPICS:
-        leave("--tema es uno de " + ", ".join(TOPICS) + ".")
+        leave("--tema is one of " + ", ".join(TOPICS) + ".")
     account = op.get("--cuenta", "").strip().lower()
     if not CORREO.fullmatch(account):
-        leave("Falta --cuenta con el correo de la cuenta de quien lo pide: sin ella no se sabe qué puede mirar.")
+        leave("--cuenta is missing, with the e-mail of the account of whoever asks: without it, what it may look at is not known.")
     plugin = op.get("--plugin", "")
     guide = read(root / "guia.md")
     if guide is None:
         if (root / "metodo.md").is_file():
-            print("=== NO_REVISADO\nfalta guia.md: la raíz tiene metodo.md y no guia.md (¿se renombró o es una copia en conflicto?). Sin ella no se revisa nada; es lo primero que se arregla (tema 7).")
+            print("=== NOT_REVIEWED\nguia.md is missing: the root has metodo.md and not guia.md (was it renamed, or is it a conflicted copy?). Without it nothing is reviewed; it is the first thing to fix (topic 7).")
             return 1
-        leave("No es una raíz: %s no tiene guia.md ni metodo.md en su primer nivel." % root)
+        leave("Not a root: %s has neither guia.md nor metodo.md at its first level." % root)
     TZ = time_zone(guide)
     if op.get("--hoy"):
         try:
             today = datetime.date.fromisoformat(op["--hoy"])
         except ValueError:
-            leave("--hoy va como AAAA-MM-DD.")
+            leave("--hoy goes as YYYY-MM-DD.")
     else:
         today = datetime.datetime.now(TZ).date()
     since = today - datetime.timedelta(days=days)
@@ -239,13 +241,13 @@ def main(argv):
             continue
         slug = re.sub(r"[*_`]", "", c[0]).strip().rstrip("/")
         if len(c) <= col_owner or not slug:
-            not_reviewed.append("la fila «%s» de la tabla de áreas no se deja leer: esa área no se revisa" % c[0])
+            not_reviewed.append("the row «%s» of the areas table cannot be read: that area is not reviewed" % c[0])
             continue
         owners, collab, _ = fila_cuentas(header, c, REG)
         areas.append({"slug": slug, "resp": c[col_owner], "de": owners, "co": collab, "restringida": area_restringida(c, header),
                       "que": c[col_what] if len(c) > col_what else ""})
     if not areas:
-        not_reviewed.append("no se encontró ninguna área en «## Áreas» de guia.md: no se revisa ninguna")
+        not_reviewed.append("no area was found in «## Áreas» of guia.md: none is reviewed")
 
     ctx_line = ""
     for l in (section(guide, "Quién responde por qué") or "").split("\n"):
@@ -259,35 +261,35 @@ def main(argv):
     my_name = me["nombre"] if me and me.get("nombre") not in (None, "", "?") else ""
     mine = [a for a in areas if account in a["de"] | a["co"]]
 
-    print("=== CUENTA")
+    print("=== ACCOUNT")
     if is_ctx_owner:
-        print("%s · %s · responde por el contexto y administra la carpeta: se mira la raíz entera, también lo restringido" % (account, my_name or "sin nombre en «Quién es quién»"))
+        print("%s · %s · answers for the context and administers the folder: the whole root is looked at, restricted included" % (account, my_name or "no name in «Quién es quién»"))
     else:
-        print("%s · %s · no administra la carpeta: se mira solo lo suyo (%s)" % (
-            account, my_name or "no está en «Quién es quién»",
-            ", ".join("%s (%s)" % (a["slug"], "responsable" if account in a["de"] else "colabora") for a in mine) or "ninguna área"))
-    print("\n=== ESCRITURA")
+        print("%s · %s · does not administer the folder: only what is theirs is looked at (%s)" % (
+            account, my_name or "not in «Quién es quién»",
+            ", ".join("%s (%s)" % (a["slug"], "owner" if account in a["de"] else "collaborates") for a in mine) or "no area"))
+    print("\n=== WRITING")
     try:
         from context_core.minimum import puerta_de_escritura
         can, minimum, reason = puerta_de_escritura(plugin or "0.0.0", guide) if plugin else (None, None, "")
     except Exception:
         can, minimum, reason = None, None, ""
     if not me or me.get("baja"):
-        print("no se arregla nada: la cuenta no está en «Quién es quién»" + (" (está de baja)" if me and me.get("baja") else ""))
+        print("nothing is fixed: the account is not in «Quién es quién»" + (" (it is «baja»)" if me and me.get("baja") else ""))
     elif can is False:
-        print("SOLO LECTURA: " + reason)
+        print("READ ONLY: " + reason)
     elif can is None:
-        print("sin --plugin no se sabe si la raíz deja escribir: no se arregla nada")
+        print("without --plugin it is not known whether the root allows writing: nothing is fixed")
     else:
-        print("abierta (plugin %s%s)" % (plugin, ", mínima de la raíz " + minimum if minimum else ""))
+        print("open (plugin %s%s)" % (plugin, ", root's minimum " + minimum if minimum else ""))
         try:
             from context_core.minimum import VERSION_MINIMA_ESTRUCTURA as _vme
             if tuple(int(x) for x in (minimum or "0.0.0").split(".")) < tuple(int(x) for x in _vme.split(".")):
-                print("los arreglos dentro de un proyecto no dejan rastro en su bitácora hasta que la raíz pida la %s%s" % (
-                    _vme, ": la sube el responsable de contexto, que eres tú" if is_ctx_owner else ": la sube el responsable de contexto"))
+                print("fixes inside a project leave no trace in its log until the root asks for %s%s" % (
+                    _vme, ": the context owner raises it, and that is you" if is_ctx_owner else ": the context owner raises it"))
         except Exception:
             pass
-    print("\n=== VENTANA\n%s a %s (%d días, en la zona de guia.md)" % (since, today, days))
+    print("\n=== WINDOW\n%s to %s (%d days, in guia.md's time zone)" % (since, today, days))
 
     scope = areas if is_ctx_owner else mine
     active = [p for p in REG.get("personas", []) if p.get("nombre") not in (None, "", "?") and not p.get("baja") and not p.get("sin_cuenta")]
@@ -317,7 +319,7 @@ def main(argv):
     for a in scope:
         area_dir = resolver(root, a["slug"])   # in its place or, archived, in _ARCHIVO/ (P68)
         if not area_dir.is_dir():
-            not_reviewed.append("%s está en la tabla de áreas y no tiene carpeta en esta computadora: no se revisa" % a["slug"])
+            not_reviewed.append("%s is in the areas table and has no folder on this computer: not reviewed" % a["slug"])
             continue
         if a["restringida"] and not is_ctx_owner and account not in a["de"] | a["co"]:
             continue
@@ -331,7 +333,7 @@ def main(argv):
         try:
             children = sorted(n for n in os.listdir(area_dir) if (area_dir / n / "proyecto.md").is_file())
         except OSError:
-            not_reviewed.append("la carpeta de %s no se deja leer: no se revisa" % a["slug"])
+            not_reviewed.append("the folder of %s cannot be read: not reviewed" % a["slug"])
             continue
         for slug in children:
             pc = area_dir / slug
@@ -348,8 +350,8 @@ def main(argv):
                     participants.add(p_["nombre"])
             restricted = slug not in idx or bool(re.match(r"^- `[^`]+`\s*[—–:-]?\s*[\W_]*restringid[oa]\b", idx[slug], re.I))
             if restricted and not is_ctx_owner and not (my_name and my_name in participants):
-                not_reviewed.append("un proyecto de %s %s: lo revisa quien lo lleva" % (
-                    a["slug"], "restringido" if slug in idx else "sin línea en el bloque Proyectos de area.md (no se sabe si es restringido)"))
+                not_reviewed.append("a %s project of %s: whoever leads it reviews it" % (
+                    "restricted" if slug in idx else "(with no line in the Proyectos block of area.md, so it is not known whether it is restricted)", a["slug"]))
                 continue
             finished = proyecto_terminado(tp or "")   # Estatus, or Estado actual and En corto in a root not migrated
             owner_of[path] = rp["nombre"] if rp else ""
@@ -378,14 +380,14 @@ def main(argv):
                 continue
             fe = date_of((section(tp, "Estatus") or "").split("\n", 1)[0])
             if last and (fe is None or fe < last):
-                status.append("%s · Estatus del %s, última sesión del %s · lo pone al día %s" % (path, fe or "(sin fecha)", last, owner_of[path] or "su responsable"))
+                status.append("%s · Estatus of %s, last session on %s · brought up to date by %s" % (path, fe or "(no date)", last, owner_of[path] or "its owner"))
             for l in (section(tp, "Siguientes pasos") or "").split("\n"):
                 if not re.match(r"^\s*(?:[-*]|\d+[.)])\s", l):
                     continue
                 for name, rx in patterns.items():
                     if name in participants or not rx.search(l):
                         continue
-                    line = "%s · espera a %s · %s" % (path, name, re.sub(r"^\s*(?:[-*]|\d+[.)])\s*", "", l)[:160])
+                    line = "%s · waits for %s · %s" % (path, name, re.sub(r"^\s*(?:[-*]|\d+[.)])\s*", "", l)[:160])
                     (waiting_you if name == my_name else waiting_others).append(line)
             # work outside the memory: what changed after the last close, with the time in the organization's zone.
             # If what is on top of the log are the maintenance's fixes (1.26.8), the last close is their «Desde», and what
@@ -406,20 +408,20 @@ def main(argv):
                 new = [x for x in changes if ("taller" in x.parts or "entregables" in x.parts)
                        and (s_ses is None or (when(x)[1] or 0) > s_ses + 60) and not fixed(x, when(x)[1])]
                 if new:
-                    no_session.append("%s · tiene %d archivo%s en entregables/ y taller/ y ninguna sesión cerrada" % (path, len(new), "" if len(new) == 1 else "s"))
+                    no_session.append("%s · has %d file%s in entregables/ and taller/ and no closed session" % (path, len(new), "" if len(new) == 1 else "s"))
                 continue
             for x in changes + [pc / "decisiones.md"]:
                 dt, s = when(x)
                 # without a reference («Último cierre: ninguno») everything counts, as in close.py --comprobar
                 if s is not None and (s_ses is None or s > s_ses + 60) and not fixed(x, s):
-                    no_session.append("%s · cambió el %s a las %s, después del último cierre (%s)" % (
+                    no_session.append("%s · changed on %s at %s, after the last close (%s)" % (
                         x.relative_to(root).as_posix(), dt.date(), dt.strftime("%H:%M"), last))
         fa_sec = section(body(ta), "Estatus")
         if fa_sec is not None and area_owner:
             fa = date_of(fa_sec.split("\n", 1)[0])
             u_owner = max((f for f, n in area_sessions.get(a["slug"], []) if n == area_owner["nombre"]), default=None)
             if u_owner and (fa is None or fa < u_owner):
-                status.append("%s (área) · Estatus del %s, última sesión de %s en el área del %s" % (a["slug"], fa or "(sin fecha)", area_owner["nombre"], u_owner))
+                status.append("%s (area) · Estatus of %s, last session of %s in the area on %s" % (a["slug"], fa or "(no date)", area_owner["nombre"], u_owner))
         # conflicted copies, in the area and its readable projects, outside fuentes/ and restringido/
         seen = [area_dir] + [pc for a_, s_, pc, _, _ in projects if a_ == a["slug"]]
         for base in seen:
@@ -430,97 +432,96 @@ def main(argv):
                 for f in fs:
                     m = CONFLICT.match(f)
                     if m and (pathlib.Path(r_) / (m.group("base") + ".md")).is_file():
-                        conflicts.append("%s · junto a %s.md" % ((pathlib.Path(r_) / f).relative_to(root).as_posix(), m.group("base")))
+                        conflicts.append("%s · beside %s.md" % ((pathlib.Path(r_) / f).relative_to(root).as_posix(), m.group("base")))
     if is_ctx_owner:
         for base in (root, root / "base"):
             try:
                 for f in sorted(os.listdir(base)):
                     m = CONFLICT.match(f)
                     if m and (base / (m.group("base") + ".md")).is_file():
-                        conflicts.append("%s · junto a %s.md" % ((base / f).relative_to(root).as_posix(), m.group("base")))
+                        conflicts.append("%s · beside %s.md" % ((base / f).relative_to(root).as_posix(), m.group("base")))
             except OSError:
                 pass
 
-    print("\n=== ADOPCION")
+    print("\n=== ADOPTION")
     rows = []
     for p in active:
         u = last_by.get(p["nombre"])
         if not u:
-            rows.append("%s · ninguna sesión cerrada en lo que se mira" % p["nombre"])
+            rows.append("%s · no closed session in what is looked at" % p["nombre"])
             continue
-        v = (" · plugin %s" % u[2]) if u[2] else " · plugin no consta"
+        v = (" · plugin %s" % u[2]) if u[2] else " · plugin not recorded"
         if u[2] and plugin and version(u[2]) and version(u[2]) < version(plugin):
-            v += " (anterior al tuyo, %s)" % plugin
-        rows.append("%s · última sesión el %s en %s%s%s" % (p["nombre"], u[0], u[1], v, "" if u[0] >= since else " · fuera de la ventana"))
-    print("\n".join(capped(rows, "ADOPCION", max(cap, 30), only)) or "(nadie en «Quién es quién» con cuenta)")
+            v += " (older than yours, %s)" % plugin
+        rows.append("%s · last session on %s in %s%s%s" % (p["nombre"], u[0], u[1], v, "" if u[0] >= since else " · outside the window"))
+    print("\n".join(capped(rows, "ADOPCION", max(cap, 30), only)) or "(nobody in «Quién es quién» with an account)")
     if unknown:
-        print("firmas que no son de nadie de «Quién es quién» (un nombre de antes, un alias que falta): " + "; ".join(
+        print("signatures that are nobody's in «Quién es quién» (an old name, a missing alias): " + "; ".join(
             "«%s» (%s, %s)" % (n, r, f) for n, (f, r) in sorted(unknown.items(), key=lambda x: x[1][0], reverse=True)[:cap]))
     gone = [p["nombre"] for p in REG.get("personas", []) if p.get("baja")]
     no_acc = [p["nombre"] for p in REG.get("personas", []) if p.get("sin_cuenta") and not p.get("baja")]
     if gone or no_acc:
-        print("no cuentan: " + "; ".join(x for x in ["de baja: " + ", ".join(gone) if gone else "", "sin cuenta de Claude: " + ", ".join(no_acc) if no_acc else ""] if x))
-    print("\n=== ESTATUS")
-    print("\n".join(capped(status, "ESTATUS", cap, only)) or "(todos al día)")
-    print("\n=== ESPERA")
-    print("\n".join(["te esperan a ti:"] + capped(waiting_you, "ESPERA", cap, only) if waiting_you else ["(nada te espera a ti)"]))
-    print("\n".join(["esperan a otros:"] + capped(waiting_others, "ESPERA", cap, only) if waiting_others else ["(nada espera a otros)"]))
-    print("\n=== CONFLICTOS")
-    print("\n".join(capped(sorted(set(conflicts)), "CONFLICTOS", cap, only)) or "(ninguna)")
-    print("\n=== SIN_SESION")
-    print("\n".join(capped(no_session, "SIN_SESION", cap, only)) or "(nada)")
+        print("not counted: " + "; ".join(x for x in ["«baja»: " + ", ".join(gone) if gone else "", "no Claude account: " + ", ".join(no_acc) if no_acc else ""] if x))
+    print("\n=== STATUS")
+    print("\n".join(capped(status, "ESTATUS", cap, only)) or "(all up to date)")
+    print("\n=== WAITING")
+    print("\n".join(["waiting for you:"] + capped(waiting_you, "ESPERA", cap, only) if waiting_you else ["(nothing waits for you)"]))
+    print("\n".join(["waiting for others:"] + capped(waiting_others, "ESPERA", cap, only) if waiting_others else ["(nothing waits for others)"]))
+    print("\n=== CONFLICTS")
+    print("\n".join(capped(sorted(set(conflicts)), "CONFLICTOS", cap, only)) or "(none)")
+    print("\n=== NO_SESSION")
+    print("\n".join(capped(no_session, "SIN_SESION", cap, only)) or "(nothing)")
     # ── what is no longer in force and is still in view (P68) ──
     in_view = still_in_view(root, areas, account, is_ctx_owner, REG, who_is)
-    print("\n=== A_LA_VISTA")
+    print("\n=== IN_VIEW")
     if in_view:
         for x in in_view:
             if x.get("espera"):
-                print("%s · %s · espera: %s sigue%s abierto%s, y un área se archiva con todos sus proyectos cerrados o "
-                      "movidos; no se mueve" % (x["que"], x["ruta"], ", ".join("%s/%s" % (x["ruta"], s) for s in x["espera"]),
-                                                "n" if len(x["espera"]) > 1 else "", "s" if len(x["espera"]) > 1 else ""))
+                print("%s · %s · waits: %s still open, and an area is archived with all its projects closed or "
+                      "moved; it is not moved" % (x["que"], x["ruta"], ", ".join("%s/%s" % (x["ruta"], s) for s in x["espera"])))
                 continue
-            print("%s · %s -> %s · %s" % (x["que"], x["ruta"], x["destino"], "lo mueves tú, con tu sí" if x["movible"] else
-                                           "no se mueve desde esta cuenta: es de %s" % (x["de_quien"] or "su responsable")))
+            print("%s · %s -> %s · %s" % (x["que"], x["ruta"], x["destino"], "you move it, with your yes" if x["movible"] else
+                                           "not moved from this account: it belongs to %s" % (x["de_quien"] or "its owner")))
     else:
-        print("(nada: lo cerrado, lo archivado y lo reemplazado ya está fuera de la vista)")
+        print("(nothing: what is closed, archived or replaced is already out of view)")
     for slug_v, today_v, new_v in rows_in_old_form(root, areas, account, is_ctx_owner):
-        print("fila de guia.md · %s · dice «%s» y el tablero solo lee «Archivada el AAAA-MM-DD.»: se propone «%s», con el sí "
-              "de %s, que responde por el contexto común" % (slug_v, today_v, new_v, ctx_name or "quien responde por el contexto común"))
+        print("guia.md row · %s · says «%s» and the board only reads «Archivada el AAAA-MM-DD.»: «%s» is proposed, with the yes "
+              "of %s, who answers for the common context" % (slug_v, today_v, new_v, ctx_name or "whoever answers for the common context"))
     for two in in_two_places_list(root, areas, account, is_ctx_owner):
-        print("en dos sitios · %s · se lee de uno y se escribe en otro: decide su responsable cuál se queda y el otro se "
-              "junta o se renombra; no se mueve nada" % " y ".join(two))
+        print("in two places · %s · read from one and written in the other: its owner decides which stays, and the other is "
+              "merged or renamed; nothing is moved" % " and ".join(two))
     rejected = 0
     if to_move:
-        print("\n=== MOVER")
+        print("\n=== MOVE")
         if not me or me.get("baja"):
-            print("RECHAZADO todo: la cuenta no está en «Quién es quién»" + (" (está de baja)" if me and me.get("baja") else "")); return 1
+            print("REJECTED all: the account is not in «Quién es quién»" + (" (it is «baja»)" if me and me.get("baja") else "")); return 1
         if can is False:
-            print("RECHAZADO todo: " + reason); return 1
+            print("REJECTED all: " + reason); return 1
         if not plugin:
             from context_core.minimum import puerta_de_escritura as _pe
             _ok, _, _reason = _pe(ESTE_PLUGIN, guide)
             if not _ok:
-                print("RECHAZADO todo: " + _reason); return 1
+                print("REJECTED all: " + _reason); return 1
         by_path = {x["ruta"]: x for x in in_view}
         done = 0
         for r in to_move:
             x = by_path.get(ruta_logica(r))
             if x is None:
-                print("RECHAZADO %s · no está cerrado, archivado ni reemplazado a la vista (o no existe): no se mueve" % r); rejected += 1
+                print("REJECTED %s · it is not closed, archived or replaced and in view (or it does not exist): not moved" % r); rejected += 1
                 continue
             if x.get("espera"):
-                print("RECHAZADO %s · tiene proyectos abiertos (%s): un área se archiva con todos cerrados o movidos" % (
+                print("REJECTED %s · it has open projects (%s): an area is archived with all of them closed or moved" % (
                     r, ", ".join(x["espera"]))); rejected += 1
                 continue
             if not x["movible"]:
-                print("RECHAZADO %s · es de %s: lo mueve su responsable" % (r, x["de_quien"] or "otra cuenta")); rejected += 1
+                print("REJECTED %s · it belongs to %s: its owner moves it" % (r, x["de_quien"] or "another account")); rejected += 1
                 continue
             try:
                 mover(root, x["fisica"], x["destino"])
             except (MovimientoRechazado, OSError) as ex:
-                print("RECHAZADO %s · %s; queda a la vista" % (r, ex)); rejected += 1
+                print("REJECTED %s · %s; it stays in view" % (r, ex)); rejected += 1
                 continue
-            print("MOVIDO %s -> %s" % (x["fisica"], x["destino"]))
+            print("MOVED %s -> %s" % (x["fisica"], x["destino"]))
             done += 1
         if done:
             try:
@@ -528,17 +529,17 @@ def main(argv):
                 n = con_minima(g, minima_para_archivo(plugin or ESTE_PLUGIN))
                 if n != g:
                     (root / "guia.md").write_text(n, encoding="utf-8")
-                    print("guia.md: «Versión mínima del plugin» %s (lo movido a _ARCHIVO no lo encuentra un plugin anterior)" % minima_para_archivo(plugin or ESTE_PLUGIN))
+                    print("guia.md: «Versión mínima del plugin» %s (an older plugin does not find what was moved to _ARCHIVO)" % minima_para_archivo(plugin or ESTE_PLUGIN))
             except OSError as ex:
-                print("guia.md no se pudo poner al día (%s): súbele a mano «Versión mínima del plugin»" % ex)
-    print("\n=== NO_REVISADO")
+                print("guia.md could not be brought up to date (%s): raise its «Versión mínima del plugin» by hand" % ex)
+    print("\n=== NOT_REVIEWED")
     if not is_ctx_owner:
         others = [a for a in areas if a not in mine]
         if others:
-            print("las áreas que no son de esta cuenta (%d): las revisa quien administra la carpeta" % len(others))
+            print("the areas that are not this account's (%d): whoever administers the folder reviews them" % len(others))
     for x in dict.fromkeys(not_reviewed):
         print(x)
-    print("los permisos de Drive: no se miran aquí; los mira la comprobación de permisos («revisa los permisos», permissions.md)")
+    print("Drive's permissions: not looked at here; the permissions check looks at them («revisa los permisos», permissions.md)")
     return 1 if rejected else 0
 
 
@@ -587,16 +588,16 @@ def still_in_view(root, areas, account, is_ctx_owner, REG, who_is):
                 open_.append(slug)
         if not en_archivo(rel_a) and (fila_archivada(a.get("que", "")) or estatus_archivada(ta)):
             if open_:
-                out.append({"que": "área archivada", "ruta": a["slug"], "fisica": rel_a, "destino": destino_archivo(rel_a),
+                out.append({"que": "archived area", "ruta": a["slug"], "fisica": rel_a, "destino": destino_archivo(rel_a),
                             "movible": False, "de_quien": whose, "espera": sorted(open_)})
             else:
-                out.append({"que": "área archivada", "ruta": a["slug"], "fisica": rel_a, "destino": destino_archivo(rel_a),
+                out.append({"que": "archived area", "ruta": a["slug"], "fisica": rel_a, "destino": destino_archivo(rel_a),
                             "movible": movable, "de_quien": whose})
         for slug, pc, archived, tp in area_projects:
             rel_p = pc.relative_to(root).as_posix()
             if not archived and proyecto_terminado(body(tp)):
                 owners_p, name_p = project_owners(tp, REG, a["de"])
-                out.append({"que": "proyecto cerrado", "ruta": "%s/%s" % (a["slug"], slug), "fisica": rel_p,
+                out.append({"que": "closed project", "ruta": "%s/%s" % (a["slug"], slug), "fisica": rel_p,
                             "destino": destino_archivo(rel_p), "movible": account in owners_p,
                             "de_quien": name_p or whose})
             ent = pc / "entregables"
@@ -615,7 +616,7 @@ def still_in_view(root, areas, account, is_ctx_owner, REG, who_is):
                     head = re.match(r"^---\n(.*?)\n---", (read(d) or "").replace("\r\n", "\n"), re.S)
                     if head and re.search(r"^estado:\s*reemplazado\s*$", head.group(1), re.M):
                         rel_d = d.relative_to(root).as_posix()
-                        out.append({"que": "entregable reemplazado", "ruta": ruta_logica(rel_d), "fisica": rel_d,
+                        out.append({"que": "replaced deliverable", "ruta": ruta_logica(rel_d), "fisica": rel_d,
                                     "destino": destino_archivo(rel_d), "movible": movable, "de_quien": whose})
     return out
 

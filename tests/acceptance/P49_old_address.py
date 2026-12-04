@@ -99,7 +99,7 @@ def sale_bien(problemas, que, rc, salida):
         ultimas = " | ".join(l.strip() for l in salida.splitlines() if l.strip())[-300:]
         problemas.append(f"{que}: verify.sh salió con {rc}, no con 0 o 1 ({ultimas})")
         return False
-    if "Traceback" in salida or not ("hallazgos:" in salida or "cumple el contrato" in salida):
+    if "Traceback" in salida or not ("findings:" in salida or "meets the contract" in salida):
         ultimas = " | ".join(l.strip() for l in salida.splitlines() if l.strip())[-300:]
         problemas.append(f"{que}: verify.sh no terminó su revisión ({ultimas})")
         return False
