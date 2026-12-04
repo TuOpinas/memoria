@@ -126,6 +126,10 @@ python3 "$HERE/../tools/migrate_structure.py" "$OUT/raiz-122" --cuenta ana@ejemp
 python3 "$BOARD/build_view.py" "$OUT/raiz-122" "$OUT/estructura" --version "${VERSION:-prueba}" >/dev/null
 python3 "$HERE/check_122.py" "$OUT/completo" "$OUT/estructura"
 python3 "$HERE/build.py" "$BOARD/view.html" "$OUT/estructura" "$OUT/estructura.html"
+# F14B: a root with a development project (that of the acceptance tests of P61), its drawings and its page, for the walk
+# of the development section: the design and the drawings open in the modal, and the plan's cards
+python3 "$HERE/dev_root.py" "$OUT"
+python3 "$HERE/build.py" "$BOARD/view.html" "$OUT/desarrollo" "$OUT/desarrollo.html"
 if command -v node >/dev/null && node -e "require('playwright')" 2>/dev/null; then
   node "$HERE/walk.js" "$OUT" "$OUT/capturas"
   echo "Screenshots in $OUT/capturas"

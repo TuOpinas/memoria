@@ -3,7 +3,7 @@
 
 - (esencial) Data model and architecture as pages. When the `development` skill generates the architecture, it writes
   the data model and the architecture as one HTML page each, beside `arquitectura.md`, and the board links them like a
-  prototype. A sync that does not regenerate the architecture does not touch them.
+  prototype (since F14B: shows them apart, in «Dibujos del diseño técnico»). A sync that does not regenerate the architecture does not touch them.
 
 Through drawings.py of the skill development (python3 -I plugins/decisionbits-local/skills/development/drawings.py
 <root> <area/project>, and with --datos) over the sample root of P05_readers.py in a folder, and through the board's
@@ -83,14 +83,15 @@ def scenarios(inf):
                 if name not in out:
                     problems.append(f"drawings.py does not say the path of {name}: «{last_lines(out)}»")
             check_pages(r, problems, "with the tables in the design")
-            # the board links them like a prototype, and the sync does not touch them
+            # the board shows them (since F14B, in «dibujos» and no longer as prototypes: point 5a of Juanjo's comments,
+            # 2026-12-04, F14B_drawings_in_place.py), and the sync does not touch them
             before = {k: v for k, v in snapshot(r).items() if k in (DATA_PAGE, ARCH_PAGE)}
             d = development_data(*generate_in(r), problems)
             if d is not None:
-                protos = P05.saca(d, "prototipos")
+                drawn = [{"nombre": x.get("nombre"), "ruta": x.get("ruta")} for x in (P05.saca(d, "dibujos") or []) if isinstance(x, dict)]
                 for expected in DRAWING_PROTOS:
-                    if not isinstance(protos, list) or expected not in protos:
-                        problems.append(f"after drawings.py, prototipos is {json.dumps(protos, ensure_ascii=False)[:200]}, "
+                    if expected not in drawn:
+                        problems.append(f"after drawings.py, dibujos is {json.dumps(drawn, ensure_ascii=False)[:200]}, "
                                         f"without {json.dumps(expected, ensure_ascii=False)}")
             after = {k: v for k, v in snapshot(r).items() if k in (DATA_PAGE, ARCH_PAGE)}
             for path in before:

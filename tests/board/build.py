@@ -50,7 +50,7 @@ if "--cierres" in sys.argv:
         # one already picked up by an earlier sync: it does not count
         "ventas--cuentas--200001010900": {"proyecto": "ventas--cuentas", "nombre": "Cuentas", "hora": "2000-01-01T09:00-06:00", "cuenta": "ana@ejemplo.test"},
     }
-pre = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake-base.js"), encoding="utf-8").read().replace("__DATA__", json.dumps(D, ensure_ascii=False))
+pre = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake-base.js"), encoding="utf-8").read().replace("__DATA__", json.dumps(D, ensure_ascii=False).replace("</", "<\\/"))   # F14B: the drawings carry </script>
 pre = pre.replace("__USER__", "isOwner:false, canEdit:false" if "--lector" in sys.argv else "isOwner:true, canEdit:true")
 # the page as it is published since 1.24.5: the cover, with the fake base in front, and its code in vista-<version>.css and .js
 sys.path.insert(0, os.path.dirname(os.path.abspath(view)))

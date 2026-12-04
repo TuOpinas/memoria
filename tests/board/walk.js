@@ -29,14 +29,14 @@ const path = require('path');
     // the home: the three questions, in their order, and no help inside
     await openAt(p, url, '');
     const ini = await p.evaluate(() => ({ h: [...document.querySelectorAll('#main h3')].map(x => x.textContent), areas: document.querySelectorAll('#main [data-area]').length,
-      toca: document.querySelectorAll('#main [data-toca]').length, ayuda: [...document.querySelectorAll('#idx a')].map(a => a.href), hq: document.querySelectorAll('.hq,[data-help]').length }));
+      toca: document.querySelectorAll('#main [data-toca]').length, ayuda: [...document.querySelectorAll('#idx a:not([data-logo])')].map(a => a.href), hq: document.querySelectorAll('.hq,[data-help]').length }));
     if(JSON.stringify(ini.h) !== JSON.stringify(['Cómo va cada área', 'Te toca', 'Por dónde empezar'])) errors.push(`${label}: the home does not answer the three questions in order (${ini.h})`);
     if(ini.areas < 2 || ini.toca > 7) errors.push(`${label}: the home brings ${ini.areas} areas and ${ini.toca} rows of «Te toca» (seven at most)`);
     if(!(ini.ayuda.length === 1 && ini.ayuda[0] === 'https://decisionbits.com/docs/method') || ini.hq) errors.push(`${label}: the help is not a single link to decisionbits.com (${ini.ayuda}, ${ini.hq} «?»)`);
     // the area, from top to bottom
     await openAt(p, url, '#a-ventas');
     const ar = await p.evaluate(() => [...document.querySelectorAll('#main h3')].map(x => x.textContent));
-    if(JSON.stringify(ar) !== JSON.stringify(['Resumen', 'Proyectos', 'Lo decidido hace poco', 'Documentos'])) errors.push(`${label}: the area does not read in its order (${ar})`);
+    if(JSON.stringify(ar) !== JSON.stringify(['Estatus', 'Proyectos', 'Lo decidido hace poco', 'Documentos'])) errors.push(`${label}: the area does not read in its order (${ar})`);
     // the project: its order, the documents with the selector and the marks
     await openAt(p, url, '#p-ventas--cuentas');
     const pr = await p.evaluate(() => ({ h: [...document.querySelectorAll('#main h3')].map(x => x.textContent), marcas: [...new Set([...document.querySelectorAll('#main [data-marca]')].map(x => x.dataset.marca))].sort(),
@@ -65,7 +65,7 @@ const path = require('path');
       for(const [h, level] of [['#pendientes', 'inicio'], ['#decisiones', 'inicio'], ['#entregables', 'inicio'], ['#ayuda-cuestionar', 'inicio'], ['#p-ventas--cuentas-t-pasos', 'proyecto'], ['#a-ventas-t-acciones', 'area']]){
         await openAt(p, url, h);
         const h3 = await p.evaluate(() => (document.querySelector('#main h3') || {}).textContent);
-        const expected = {inicio: 'Cómo va cada área', proyecto: 'Estatus', area: 'Resumen'}[level];
+        const expected = {inicio: 'Cómo va cada área', proyecto: 'Estatus', area: 'Estatus'}[level];
         if(h3 !== expected) errors.push(`${label}: ${h} does not land on its level (${h3})`); }
       // syncing launches the button's task
       await openAt(p, url, '');
@@ -86,6 +86,39 @@ const path = require('path');
     const et = pg.replace('.html', '');
     await pass(pg, pg === 'completo.html' ? 'claro' : `claro-${et}`, { viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
   }
+  // F14B: the development section of a project, from top to bottom, and what opens in its window (the design, a drawing,
+  // a phase and a piece), closed with Esc, with ×, and with a click outside; the sidebar's mark and legend
+  async function dev(label, options){
+    const ctx = await b.newContext(options);
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errors.push(`${label}: ${e.message}`));
+    p.on('request', r => { const u = r.url(); if(/^https?:/.test(u)) errors.push(`${label}: the page asked for ${u}`); });
+    const url = 'file://' + path.resolve(dir, 'desarrollo.html');
+    await openAt(p, url, '#p-ventas--portal'); await p.waitForTimeout(600);
+    const h = await p.evaluate(() => [...document.querySelectorAll('#main h3')].map(x => x.textContent));
+    const want = ['Qué es', 'Alcance', 'Cómo funciona', 'Reglas', 'Prototipos', 'Dibujos del diseño técnico', 'Plan'];
+    if(JSON.stringify(h.slice(-want.length)) !== JSON.stringify(want)) errors.push(`${label}: the development section does not read in its order (${h})`);
+    await p.screenshot({ path: path.join(out, `${label}-desarrollo.png`), fullPage: true });
+    const opens = [['[data-abrir="diseno"]', 'diseno', '.md h3,.md h4'], ['[data-dibujo]', 'dibujo', 'iframe[srcdoc]'], ['[data-fase]', 'fase', 'dl.est'], ['[data-pieza]', 'pieza', 'dl.est']];
+    for(const [sel, name, inside] of opens){
+      const btn = await p.$('#main ' + sel);
+      if(!btn){ errors.push(`${label}: no ${sel} to open`); continue; }
+      await btn.click(); await p.waitForTimeout(400);
+      const ok = await p.evaluate(s => { const m = document.querySelector('#modal'); return !m.hidden && !!m.querySelector(s); }, inside);
+      if(!ok) errors.push(`${label}: ${name} does not open in the window`);
+      await p.screenshot({ path: path.join(out, `${label}-ventana-${name}.png`) });
+      if(name === 'dibujo') await p.keyboard.press('Escape');
+      else if(name === 'fase') await p.mouse.click(5, 5);
+      else await p.click('#modal [data-cerrar]');
+      await p.waitForTimeout(200);
+      if(!(await p.evaluate(() => document.querySelector('#modal').hidden))) { errors.push(`${label}: the window of ${name} does not close`); await p.keyboard.press('Escape'); }
+    }
+    const idx = await p.evaluate(() => { const li = [...document.querySelectorAll('#idx > ul > li')]; const last = li[li.length - 1]; return {logo: !!(last && last.querySelector('a[data-logo]')), ley: !!document.querySelector('#idx [data-leyenda]')}; });
+    if(!idx.logo || !idx.ley) errors.push(`${label}: the sidebar does not close with the mark (${idx.logo}) or lacks the legend (${idx.ley})`);
+    await ctx.close();
+  }
+  await dev('claro', { viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
+  await dev('movil', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await pass('completo.html', 'oscuro', { viewport: { width: 1280, height: 900 }, colorScheme: 'dark' });
   await pass('completo.html', 'movil', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await b.close();

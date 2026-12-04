@@ -172,7 +172,7 @@ PLUGIN_VERSION = _arg("--version")
 # The format of what the generator writes per project. The project and workshop fingerprints saved by an update
 # can be used to reuse their documents while this number does not change, even if the plugin version changes (1.24.3: before,
 # every version forced rereading the whole folder). Raise it as soon as what comes out for a project or an area changes.
-FORMATO_DATOS = "13"   # 2.0.0 (reading of F13): each piece's pull request and the design with sections in English; 2.0.0 (P61): a development project brings «Qué es», its prototypes and its phases, without drawings; 2.0.0 (P59): no premises or challenges; 1.32.3: «base» delivered in the drawings; 1.32.0: the state of each box, «Recurso» in the infrastructure and point 4 unreviewed; 1.31.2: the drawing's warnings say «Arquitectura técnica»; 1.30.0: the plan by state, the data by groups and the system of the Desarrollo tab; 1.29.1: «En corto», the role of each box, the base and the hours of the Desarrollo tab; 1.29.0: the walkthrough, the verbs and the counts of the Desarrollo tab; 1.28.0: the mark and the Desarrollo tab of a development project; 1.26.8: the maintenance fixes go apart from the sessions; 1.25.3: «Acceso: Restringidas» is read as restricted
+FORMATO_DATOS = "14"   # 2.0.0 (F14B): the drawings embedded in the detail and the design's text for its modal; 2.0.0 (reading of F13): each piece's pull request and the design with sections in English; 2.0.0 (P61): a development project brings «Qué es», its prototypes and its phases, without drawings; 2.0.0 (P59): no premises or challenges; 1.32.3: «base» delivered in the drawings; 1.32.0: the state of each box, «Recurso» in the infrastructure and point 4 unreviewed; 1.31.2: the drawing's warnings say «Arquitectura técnica»; 1.30.0: the plan by state, the data by groups and the system of the Desarrollo tab; 1.29.1: «En corto», the role of each box, the base and the hours of the Desarrollo tab; 1.29.0: the walkthrough, the verbs and the counts of the Desarrollo tab; 1.28.0: the mark and the Desarrollo tab of a development project; 1.26.8: the maintenance fixes go apart from the sessions; 1.25.3: «Acceso: Restringidas» is read as restricted
 # --lineas: the inventory comes out in lines (inventory, how many files, their paths) to read it without another call.
 # --si-cambia <fingerprint>: if the root's fingerprint matches, it only prints «UP TO DATE» and nothing needs to be brought.
 # --sin-cambios <h1,h2,…>: the project fingerprints saved by the last update (meta/estado «huellas»). A project
@@ -1090,9 +1090,11 @@ def development_paths(project_text, project=""):
     return sec, paths
 
 
-def drawing_pages_of(sec):
+def drawing_pages_of(sec, embed=False):
     """2.0.0 (P61): the data model and the architecture, pages that drawings.py writes beside the architecture; the board
-    links them as a prototype only if they exist, and never writes them."""
+    shows them only if they exist, and never writes them. 2.0.0 (F14B): with embed, each carries its page («html»), read
+    as it is, so the board opens it in place; a page that came empty (a marker of a copy without a console) goes without it,
+    and the board names it by its path."""
     out = []
     for r, name in drawing_pages(sec.paths.get(ARCHITECTURE, "")):
         p = ROOT / r
@@ -1102,7 +1104,12 @@ def drawing_pages_of(sec):
         else:
             present = p.is_file()
         if present:
-            out.append({"nombre": name, "ruta": r})
+            d = {"nombre": name, "ruta": r}
+            if embed:
+                html_ = read(p)
+                if html_ and html_.strip():
+                    d["html"] = html_
+            out.append(d)
     return out
 
 
@@ -1315,9 +1322,15 @@ if INVENTORY:
                             _if_readable(d_ / n, its_files)
                 except OSError:
                     pass
-            for r_ in development_paths(tp, rel(pc))[1]:
+            _dsec, _dpaths = development_paths(tp, rel(pc))
+            for r_ in _dpaths:
                 if rel(ROOT / r_) not in its_files:
                     _if_readable(ROOT / r_, its_files)
+            # 2.0.0 (F14B): the two drawing pages travel with the project, so the board embeds them
+            if _dsec is not None:
+                for r_, _n in drawing_pages(_dsec.paths.get(ARCHITECTURE, "")):
+                    if (ROOT / r_).is_file() and rel(ROOT / r_) not in its_files:
+                        _if_readable(ROOT / r_, its_files)
             fe = deliverable_dates(pc)
             tal = workshop_of(pc)
             sub_ = deliverables_in_subfolders(pc)
@@ -1585,7 +1598,12 @@ for a in guide_areas:
             pdoc["desarrollo"] = True
             # 2.0.0 (P61): «Qué es», the prototypes and the phases with their pieces; the drawings are separate pages
             pdoc["_desarrollo"] = vista_desarrollo(sec_, read_development, drawings=False)
-            pdoc["_desarrollo"]["prototipos"] += drawing_pages_of(sec_)
+            # 2.0.0 (F14B): the drawings are not prototypes: they go apart, with their page, and the design's text goes
+            # whole, so the board opens both in place
+            pdoc["_desarrollo"]["dibujos"] = drawing_pages_of(sec_, embed=True)
+            _design_txt = read_development(sec_.paths.get(DESIGN, ""))
+            if _design_txt:
+                pdoc["_desarrollo"]["diseno_texto"] = _design_txt
             plan_by_state(pdoc["_desarrollo"], read_development(sec_.paths.get(PLAN, "")))
         mq = re.search(r"(?:Responsable|Dueñ[oa]):\s*(.+)", pdoc["quien"])
         pdoc["dueno"] = mq.group(1).strip() if mq else a["dueno"]
