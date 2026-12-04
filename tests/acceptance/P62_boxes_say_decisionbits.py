@@ -72,7 +72,7 @@ def run(args, env):
 
 
 def response(out):
-    m = re.search(r"^=== RESPUESTA.*?(?=^=== |\Z)", out, re.M | re.S)
+    m = re.search(r"^=== (?:RESPUESTA|RESPONSE).*?(?=^=== |\Z)", out, re.M | re.S)
     return m.group(0) if m else ""
 
 
@@ -82,7 +82,7 @@ def check_opening(problems, what, rc, out):
     lines = response(out).splitlines()
     boxes = [l for l in lines if l.startswith("|") and not re.match(r"^\|[-\s|]+\|?$", l)]
     if not boxes:
-        problems.append(f"{what}: its RESPUESTA gives no box line")
+        problems.append(f"{what}: its RESPONSE (RESPUESTA before P62) gives no box line")
     elif not OPEN_BOX.match(boxes[0]):
         problems.append(f"{what}: the box is «{boxes[0]}», not «| Decisionbits · {ORG} · v… |»")
     old = [l for l in out.splitlines() if l.lstrip().startswith("| Memoria de trabajo")]

@@ -89,9 +89,9 @@ ok(c == 0 and "| **Solo lectura:**" in o, "la apertura mínima también lleva la
 c, o = cerrar(R)
 ok(c == 6 and json.loads(o.strip().splitlines()[-1]).get("solo_lectura") is True, "close.py se niega con 6 y «solo_lectura»")
 c, o = aplicar(R)
-ok(c == 6 and "SOLO LECTURA:" in o, "apply_changes.py se niega con 6")
+ok(c == 6 and "READ ONLY:" in o, "apply_changes.py se niega con 6")
 c, o = corre(GENERAR, R, "--veredicto-metodo", (PL / "metodo.md").read_text(encoding="utf-8").splitlines()[0])
-ok(c == 6 and o.startswith("SOLO LECTURA:"), "el veredicto del tablero para con 6: la puesta al día no sigue")
+ok(c == 6 and o.startswith("READ ONLY:"), "el veredicto del tablero para con 6: la puesta al día no sigue")
 ok(foto(R) == antes, "nada de la raíz cambió")
 
 print("Una raíz cuya versión mínima es la del plugin")
@@ -104,7 +104,7 @@ ok(c == 0 and "Sesión de: Ana Prueba" in (R / "ventas/cuentas/sesiones.md").rea
 c, o = aplicar(R)
 ok(c == 0 and json.loads(o)["aplicados"], "apply_changes.py aplica")
 c, o = corre(GENERAR, R, "--veredicto-metodo", (PL / "metodo.md").read_text(encoding="utf-8").splitlines()[0])
-ok(c == 0 and not o.startswith("SOLO LECTURA"), "el veredicto del tablero sale como siempre")
+ok(c == 0 and not o.startswith("READ ONLY"), "el veredicto del tablero sale como siempre")
 
 print("Una sección que no dice qué versión")
 R = raiz("La que diga el administrador.")

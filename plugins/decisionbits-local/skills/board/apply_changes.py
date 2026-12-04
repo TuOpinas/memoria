@@ -18,7 +18,7 @@ It only touches the areas whose «Cuenta» column in guia.md's areas table carri
 «colabora:», and the projects whose «Colabora:» line of «Quién participa» carries it: the update runs with the
 account of whoever launches it and nobody writes in someone else's area (contract, prohibition 4).
 Without --cuenta nothing is applied. If guia.md declares a «Versión mínima del plugin» newer than this script's (or does not say
-which), nothing is applied: it prints «SOLO LECTURA: <motivo>» and exits with 6 (1.26).
+which), nothing is applied: it prints «READ ONLY: <motivo>» and exits with 6 (1.26).
 Output: JSON on stdout with "aplicados" (ids already in the folder, which can be deleted from the queue), "sin_match"
 (dates whose step no longer exists as it was: they stay), "rechazados" (what does not have the right shape: deleted from the queue and
 reported in the summary), "errores" (could not be written: they stay and are retried), "hechos" (the «hecho»s the
@@ -93,7 +93,7 @@ except OSError as _e:
     print(f"ERROR: guia.md of {ROOT} cannot be read ({_e.strerror or _e}). Not going on.", file=sys.stderr)
     sys.exit(2)
 if not _CAN:
-    print(f"SOLO LECTURA: {_REASON}", file=sys.stderr)
+    print(f"READ ONLY: {_REASON}", file=sys.stderr)
     sys.exit(6)
 
 def my_areas():

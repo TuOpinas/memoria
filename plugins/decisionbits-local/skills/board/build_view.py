@@ -129,7 +129,7 @@ def without_restricted_word(line):
 # --veredicto-metodo "<first line of the plugin's metodo.md>": compares version and fingerprint with the root's metodo.md,
 # in numeric order («1.14.10» is greater than «1.14.9»), prints the verdict and ends. Used by step 1b of the board-task skill: the
 # comparison is made by the script, not by whoever reads it. Same criterion as open.py of the session skill. First, the plugin's
-# minimum version in guia.md (1.26): if this plugin is older, it prints «SOLO LECTURA: <reason>» and exits with 6, and the update stops there
+# minimum version in guia.md (1.26): if this plugin is older, it prints «READ ONLY: <reason>» and exits with 6, and the update stops there
 _plugin_line = _arg("--veredicto-metodo")
 if _plugin_line is not None:
     try:
@@ -137,7 +137,7 @@ if _plugin_line is not None:
     except OSError:
         _can, _reason = True, ""   # without guia.md the inventory already stops with its ERROR
     if not _can:
-        print(f"SOLO LECTURA: {_reason}")
+        print(f"READ ONLY: {_reason}")
         sys.exit(6)
     def _vh(line):
         m = re.search(r"versi[oó]n\s+(\d+(?:\.\d+)*)", line or "", re.I)
