@@ -18,9 +18,9 @@
 
 Superseded by F14B (Juanjo's board comments, 2026-12-04): the sidebar's states are now en curso, en riesgo, en pausa,
 parado and terminado («cerrado» reads «terminado»; cuentas goes without its overdue steps
-here, which would make it «en riesgo»), and the layout's measure is one cap of about 75 characters on the whole content
-area (`main` with a max-width in ch, 70ch to 80ch plus its padding), not one on each block: `.lead`, `.pq` and
-`dl.est dd` carry no max-width. The 20px under the breadcrumb stays.
+here, which would make it «en riesgo»). The layout's measure, after Juanjo's third round (2026-12-04): `main` up to about 1300px,
+and the paragraphs of a section cut at about 90 characters; `.lead`, `.pq` and `dl.est dd` carry no max-width of their own.
+The 20px under the breadcrumb stays.
 
 Through the pure functions of the «paginas» block of view.html, run with node over the «D» of P59_home_without_tabs.py
 changed here, through view.html as text and by running data.py pagina in a temporary folder.
@@ -261,10 +261,14 @@ def layout(problems):
     m = re.search(r"\.crumb\{[^}]*margin-bottom:\s*(\d+)px", t)
     if not m or int(m.group(1)) < 20:
         problems.append(f"under the breadcrumb there are {m.group(1) if m else '?'}px: the 1.32.5 space is 20px or more")
-    # F14B: one cap of about 75 characters on the whole content area, not on each block
-    m = re.search(r"(?m)^main\{[^}]*max-width:\s*(?:calc\(\s*)?(\d+(?:\.\d+)?)ch\b", t)
-    if not m or not 70 <= float(m.group(1)) <= 80:
-        problems.append(f"main is not capped in ch, between 70ch and 80ch (plus its padding): {m.group(0)[-40:] if m else 'no max-width in ch'}")
+    # Juanjo's third round (2026-12-04), superseding F14B's 75ch: the content uses the available width, up to about 1300px, and
+    # long paragraphs inside a section are cut at about 90 characters a line
+    m = re.search(r"(?m)^main\{[^}]*max-width:\s*(\d+)px", t)
+    if not m or not 1200 <= int(m.group(1)) <= 1400:
+        problems.append(f"main is not capped between 1200px and 1400px: {m.group(0)[-40:] if m else 'no max-width in px'}")
+    m = re.search(r"(?m)^section p,section dd[^{]*\{max-width:\s*(\d+)ch", t)
+    if not m or not 85 <= int(m.group(1)) <= 95:
+        problems.append("the paragraphs of a section are not cut at about 90 characters (section p, section dd {max-width: 85–95ch})")
     for sel in (".lead", ".pq", "dl.est dd"):
         for rule in re.finditer(r"(?m)(?:^|\}|\s)([^{}]*?)\{([^}]*)\}", t):
             sels = [s.strip() for s in rule.group(1).split(",")]

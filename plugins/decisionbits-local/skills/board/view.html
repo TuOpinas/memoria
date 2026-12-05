@@ -38,7 +38,8 @@ code{font:13px var(--mono);background:var(--code);padding:1px 4px;border-radius:
 .idx{border-right:1px solid var(--line);background:var(--card);padding:18px 14px;position:sticky;top:0;align-self:start;height:100vh;overflow:auto}
 .idx h1{font:700 21px var(--display);margin:0 0 4px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 .idx .sync{font:12px var(--body);color:var(--soft);margin-bottom:12px}
-.idx input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit}
+.idx input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:400 13px var(--body)}
+.idx input::placeholder{color:var(--soft);opacity:.75;font-weight:400}
 .idx ul{list-style:none;margin:10px 0 0;padding:0}
 /* F14B (punto 3): el lateral, más compacto; los títulos de área, más pequeños y con aire encima */
 .idx .nv{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink-soft);font-size:13.5px;line-height:1.25}
@@ -80,14 +81,26 @@ code{font:13px var(--mono);background:var(--code);padding:1px 4px;border-radius:
 .logo-db{display:block;padding:10px 8px 4px;color:var(--soft);opacity:.7} .logo-db:hover,.logo-db:focus-visible{opacity:1}
 .logo-m{--logo:url("data:image/svg+xml,%3Csvg viewBox=%220 -117 901 121%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M43 2Q34 2 26-2Q17-7 12-16Q7-25 7-38L7-41Q7-54 12-63Q17-72 25-77Q34-82 43-82Q50-82 55-80Q60-78 63-76Q66-73 68-70L71-70L71-112L91-112L91 0L71 0L71-10L68-10Q65-5 60-1Q54 2 43 2ZM49-15Q59-15 65-21Q71-27 71-39L71-40Q71-52 65-58Q59-64 49-64Q40-64 34-58Q28-52 28-40L28-39Q28-27 34-21Q40-15 49-15ZM145 2Q133 2 124-3Q115-8 110-17Q105-26 105-39L105-41Q105-53 110-62Q115-72 124-77Q132-82 144-82Q156-82 165-76Q173-71 178-62Q183-53 183-41L183-34L125-34Q125-26 131-20Q137-15 145-15Q154-15 158-19Q162-23 164-27L180-19Q178-14 174-10Q170-5 163-1Q156 2 145 2ZM125-49L162-49Q162-56 157-60Q152-64 144-64Q136-64 131-60Q126-56 125-49ZM233 2Q222 2 212-3Q203-7 198-16Q192-26 192-39L192-41Q192-54 198-63Q203-72 212-77Q222-82 233-82Q245-82 253-78Q261-74 266-67Q271-60 273-51L253-47Q252-52 250-55Q248-59 244-61Q240-64 234-64Q228-64 223-61Q218-58 215-53Q212-48 212-40L212-39Q212-31 215-26Q218-21 223-18Q228-16 234-16Q243-16 248-20Q252-25 254-33L273-28Q271-20 266-13Q261-6 253-2Q245 2 233 2ZM285 0L285-79L305-79L305 0ZM295-89Q290-89 286-92Q282-96 282-101Q282-107 286-111Q290-114 295-114Q301-114 304-111Q308-107 308-101Q308-96 304-92Q301-89 295-89ZM356 2Q340 2 330-4Q320-11 318-24L337-28Q338-23 341-20Q343-16 347-15Q351-14 356-14Q363-14 366-16Q369-19 369-22Q369-26 366-28Q363-30 356-31L352-32Q343-34 336-37Q329-39 325-44Q321-49 321-57Q321-69 330-75Q338-82 352-82Q366-82 375-76Q383-70 386-60L367-54Q366-60 362-63Q358-66 352-66Q347-66 344-64Q341-62 341-58Q341-54 344-52Q347-51 352-50L357-49Q366-47 373-45Q380-42 385-37Q389-32 389-24Q389-11 380-5Q371 2 356 2ZM402 0L402-79L422-79L422 0ZM412-89Q406-89 403-92Q399-96 399-101Q399-107 403-111Q406-114 412-114Q417-114 421-111Q425-107 425-101Q425-96 421-92Q417-89 412-89ZM477 2Q465 2 456-3Q447-7 441-16Q436-26 436-38L436-41Q436-54 441-63Q447-72 456-77Q465-82 477-82Q489-82 499-77Q508-72 513-63Q519-54 519-41L519-38Q519-26 513-16Q508-7 499-3Q489 2 477 2ZM477-16Q487-16 493-22Q499-28 499-39L499-40Q499-52 493-58Q487-64 477-64Q468-64 462-58Q456-52 456-40L456-39Q456-28 462-22Q468-16 477-16ZM533 0L533-79L552-79L552-69L555-69Q557-73 563-77Q568-81 579-81Q588-81 595-76Q602-72 606-65Q609-57 609-47L609 0L589 0L589-46Q589-55 585-59Q580-64 572-64Q563-64 558-58Q553-51 553-40L553 0ZM672 2Q660 2 653-2Q646-7 643-13L641-13L641 0L628 0L628-112L641-112L641-66L643-66Q645-70 649-73Q652-76 658-78Q664-80 672-80Q682-80 690-76Q699-71 704-62Q709-53 709-40L709-38Q709-26 704-16Q699-7 690-3Q682 2 672 2ZM668-9Q681-9 688-17Q696-24 696-38L696-40Q696-54 688-62Q681-69 668-69Q656-69 649-62Q641-54 641-40L641-38Q641-24 649-17Q656-9 668-9ZM733-90Q729-90 726-93Q723-96 723-100Q723-104 726-107Q729-110 733-110Q737-110 740-107Q743-104 743-100Q743-96 740-93Q737-90 733-90ZM727 0L727-78L739-78L739 0ZM790 0Q783 0 780-4Q776-7 776-14L776-67L752-67L752-78L776-78L776-106L789-106L789-78L814-78L814-67L789-67L789-16Q789-11 793-11L811-11L811 0ZM861 2Q847 2 837-4Q827-11 825-26L837-28Q838-21 842-16Q845-12 850-10Q856-8 861-8Q870-8 875-12Q880-15 880-21Q880-27 876-30Q871-32 862-34L856-35Q848-36 842-39Q836-42 832-46Q828-51 828-58Q828-69 836-75Q845-80 858-80Q871-80 880-74Q888-68 890-58L878-55Q877-63 872-66Q866-70 858-70Q850-70 845-67Q841-64 841-58Q841-53 845-50Q850-47 857-46L864-45Q872-44 878-41Q885-39 889-34Q893-29 893-22Q893-10 884-4Q876 2 861 2Z%22/%3E%3C/svg%3E");display:block;width:96px;height:13px;background:currentColor;-webkit-mask:var(--logo) left center/contain no-repeat;mask:var(--logo) left center/contain no-repeat}
 /* F14B (punto 3): unos 75 caracteres para todo el contenido, no para cada bloque: el texto llena su tarjeta */
-main{padding:28px 32px 24px;max-width:calc(75ch + 104px);min-width:0}
-footer{padding:0 32px 48px;max-width:calc(75ch + 104px);font-size:12px;color:var(--soft)}
+/* 2026-12-04 (comentarios de Juanjo): el contenido usa el ancho disponible, hasta 1300px; los párrafos largos se cortan en
+   unas 90 letras por línea para que se sigan leyendo bien; listas, tablas y el plan usan todo el ancho */
+main{padding:28px 32px 24px;max-width:1300px;min-width:0}
+footer{padding:0 32px 48px;max-width:1300px;font-size:12px;color:var(--soft)}
+section p,section dd,.meta.obj{max-width:90ch}
 .crumb{font-size:13px;color:var(--soft);margin-bottom:24px}
 .crumb button{border:0;background:none;padding:0;color:var(--accent)}
 h2{font:700 34px/1.1 var(--display);margin:0 0 6px;text-wrap:balance}
 /* la letra de títulos, solo para el nombre del tablero y el de la página; lo demás, la sans; la mono, solo para código e identificadores */
 h3{font:700 20px/1.25 var(--display);margin:0;color:var(--ink)}
 .meta{color:var(--soft);font-size:13px;margin-bottom:18px}
+.meta.obj{color:var(--ink-soft);font-size:14.5px;line-height:1.5;margin-bottom:10px}
+.meta2{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--soft);font-size:12.5px;margin-bottom:20px}
+.meta2 b{color:var(--ink);font-weight:600}
+.pill.est-p{display:inline-flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink-soft);border:1px solid var(--line)}
+.pill.est-p.curso{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.pill.est-p.riesgo{background:var(--late-soft);color:var(--late);border-color:transparent}
+.pill.est-p.pausa{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.pill.est-p .dot:not(.terminado){width:7px;height:7px} .pill.est-p .dot.riesgo{outline-width:1.5px;outline-offset:1px;width:6px;height:6px}
+.ver.vieja{color:var(--warn);font-weight:600}
 .meta b{color:var(--ink);font-weight:600}
 section{color:var(--ink-soft);font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:16px}
 .sh{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
@@ -182,7 +195,11 @@ section.alcance{border-left:3px solid var(--accent)}
 .pz button{font:500 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:var(--card);color:var(--ink);position:relative}
 .pz button:hover{border-color:var(--accent)!important}
 .pz-dec{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin-left:4px;vertical-align:middle}
-details.pz-hechas{margin-top:6px;font-size:13px;color:var(--soft)} details.pz-hechas>summary{cursor:pointer}
+/* una fase completa (2026-12-04): una ✓ verde delante y su título más quieto; sus piezas, en verde, a la vista */
+.fase.completa .fase-b b{color:var(--soft);font-weight:600} .fase.completa .fase-b:hover b{color:var(--accent)} .fase.completa .ok-f{color:var(--accent);font-style:normal;font-weight:700}
+.doc-abre{all:unset;cursor:pointer;border-radius:4px} .doc-abre:hover b{color:var(--accent)} .doc-abre:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.doc-m .lead-s{margin:0 0 12px;color:var(--ink-soft)}
+.doc-m .doc-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--soft);margin-bottom:6px}
 .cierre{margin:6px 0 0;font-size:13px}
 .aviso-pl{margin:0 0 8px;font-size:14px;color:var(--warn)}
 /* la ventana */
@@ -221,9 +238,14 @@ const TX = {
   cerrar: "Cerrar", sinDibujo: "No se pudo traer este dibujo: sincroniza el tablero.", suelta: z => `${z} no tiene fase en el plan: no sale en ninguna`,
   pulsa: "pulsa una fase o una pieza para ver su tarjeta", decisionPendiente: "decisión pendiente",
   decisionesPendientes: "Decisiones pendientes", ninguna: "ninguna", piezasHechas: (h, t) => `${h} de ${t} piezas hechas`,
-  haceFalta: "Hace falta sincronizar", carpeta: "Mantenimiento y uso", tabProyecto: "Proyecto", tabDesarrollo: "Desarrollo", alDia: "Al día", sinNada: "nada"
+  haceFalta: "Hace falta sincronizar", carpeta: "Mantenimiento y actividad", tabProyecto: "Proyecto", tabDesarrollo: "Desarrollo", alDia: "Al día", sinNada: "nada"
 };
 const plural = (n, uno, varios) => n === 1 ? uno : varios;
+// la versión de la raíz bajo el título (2026-12-04, comentarios de Juanjo): «a» es menor que «b» comparando número a número
+// la última pestaña elegida en un proyecto de desarrollo: el índice lleva a esa misma en el siguiente (2026-12-04, comentarios de Juanjo)
+let PESTANA = "proyecto";
+const verPlugin = () => typeof VERSION_TABLERO !== "undefined" ? VERSION_TABLERO : "";
+const verMenor = (a, b) => { const x = String(a || "").split(".").map(Number), y = String(b || "").split(".").map(Number); for(let i = 0; i < 3; i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 // 2.0.0 (P59, decisionbits-product/plugin#2026-12-01-6): inicio, área y proyecto, una página cada uno, sin pestañas; desde
 // el tablero solo se marca «hecho» o una fecha nueva. Corre solo, sin DOM ni nada de fuera de este bloque: recibe
 // D = {meta, areas, proyectos, enfoque, cambios, hoy, owner, permisos} (los objetos que deja build_view.py, la cola de la base,
@@ -410,7 +432,7 @@ function paginaInicio(D, ver){
   ver = ver || {};
   const m = D.meta || {}, areas = (D.areas || []).filter(a => legible(a) && !a.archivada);   // las archivadas (su fila de guia.md), no
   const nProy = (D.proyectos || []).filter(activo).length;
-  let h = `<h2>${esc(m.organizacion || "Tablero")}</h2><div class="meta">${m.administra ? `Administra <b>${esc(m.administra)}</b> · ` : ""}${areas.length} áreas · ${nProy} proyectos activos${m.snapshot ? ` · al día del ${fmtD(m.snapshot)}` : ""}</div>`;
+  let h = `<h2>${esc(m.organizacion || "Tablero")}</h2><div class="meta">${m.administra ? `Administra <b>${esc(m.administra)}</b> · ` : ""}${areas.length} áreas · ${nProy} proyectos activos${m.version_metodo ? ` · <span class="ver${verMenor(m.version_metodo, verPlugin()) ? " vieja" : ""}" data-version-raiz="${esc(m.version_metodo)}"${verMenor(m.version_metodo, verPlugin()) ? ` data-tip="La carpeta usa el método ${esc(m.version_metodo)} y el plugin es ${verPlugin()}: se pone al día en la siguiente apertura de sesión."` : ""}>versión ${esc(m.version_metodo)}</span>` : ""}${m.snapshot ? ` · al día del ${fmtD(m.snapshot)}` : ""}</div>`;
   h += `<section><div class="sh"><h3>Cómo va cada área</h3><small>el estatus de cada una</small></div><div class="cards">`;
   for(const a of areas){ const e = estatusArea(a);
     h += `<button type="button" class="card-a" data-area="${esc(a.slug)}" data-go="a-${esc(a.slug)}"><b>${esc(a.nombre)}</b><span>${e.tit ? inline(e.tit) : "Sin estatus todavía."}</span><em>${(n => n + (n === 1 ? " proyecto" : " proyectos"))(proysDeArea(D, a).filter(p => !p.cerrado).length)}${e.fecha ? " · " + fmtD(e.fecha) : ""}</em></button>`; }
@@ -431,7 +453,7 @@ function paginaInicio(D, ver){
 function docsLista(ds, conProy){
   return ds.map(({d, p}) => {
     const deDev = p.desarrollo && (p.docs_desarrollo || {})[d.archivo];
-    const tit = deDev ? `<button type="button" class="more doc-ir" data-go="p-${esc(p.id)}-t-desarrollo">${esc(d.titulo || d.nombre || d.archivo)} → ${TX.tabDesarrollo}</button>` : `<b>${esc(d.titulo || d.nombre || d.archivo)}</b>`;
+    const tit = deDev ? `<button type="button" class="more doc-ir" data-go="p-${esc(p.id)}-t-desarrollo">${esc(d.titulo || d.nombre || d.archivo)} → ${TX.tabDesarrollo}</button>` : `<button type="button" class="doc-abre" data-doc-modal="${esc(p.id)}|${esc(d.archivo || "")}" aria-haspopup="dialog"><b>${esc(d.titulo || d.nombre || d.archivo)}</b></button>`;
     return `<div class="doc" data-doc="${esc(d.archivo || d.titulo || "")}">${tit}<span>${d.afirma || d.descripcion ? inline(d.afirma || d.descripcion) + " · " : ""}${conProy ? esc(p.nombre) + " · " : ""}${d.actualizado ? fmtD(d.actualizado) : "sin fecha"}</span></div>`;
   }).join("");
 }
@@ -501,7 +523,10 @@ function paginaProyecto(D, id, ver){
   const a = areaDe(D, p.area) || {slug: p.area, nombre: p.area};
   let h = `<div class="crumb"><button type="button" data-go="">${esc((D.meta || {}).organizacion || "Inicio")}</button> / <button type="button" data-go="a-${esc(a.slug)}">${esc(a.nombre)}</button> / ${esc(p.nombre)}</div><h2>${esc(p.nombre)}</h2>`;
   if(!legible(p)) return h + `<section>${restringida(p, false)}</section>`;
-  h += `<div class="meta">${inline(p.objetivo || "")}${p.dueno ? `<br>Responsable <b>${esc(p.dueno)}</b>` : ""}${p.ultima_sesion ? ` · última sesión <b>${fmtD(p.ultima_sesion)}</b>` : ""}${p.cerrado ? ` · <b>cerrado</b>` : ""}</div>`;
+  // el objetivo, y debajo, más pequeña y separada, la línea del estado (la etiqueta, con la forma de su punto del lateral), quién
+  // responde y la última sesión (2026-12-04, comentarios de Juanjo)
+  const est = estadoProyecto(p, D.hoy, D);
+  h += `<div class="meta obj">${inline(p.objetivo || "")}</div><div class="meta2"><span class="pill est-p ${est.cls}" data-estado-cabecera="${esc(est.k)}" data-tip="${esc(est.tip)}"><i class="dot ${est.cls}" aria-hidden="true"></i>${esc(est.k.charAt(0).toUpperCase() + est.k.slice(1))}</span>${p.dueno ? `<span>Responsable <b>${esc(p.dueno)}</b></span>` : ""}${p.ultima_sesion ? `<span>Última sesión <b>${fmtD(p.ultima_sesion)}</b></span>` : ""}</div>`;
   // un proyecto de desarrollo, en dos pestañas: «Proyecto» (su seguimiento) y «Desarrollo» (lo que es, su alcance y su plan)
   if(p.desarrollo){
     const dev = ver.tab === "desarrollo", pid = esc(p.id);
@@ -610,9 +635,9 @@ function seccionDesarrollo(p, dv){
   h += sueltas.map(z => `<p class="aviso-pl" data-suelta="${esc(z)}">${esc(TX.suelta(z))}</p>`).join("");
   h += vivas.map(x => { const zs = (x.piezas || []).map(i => porId[i]).filter(Boolean), hechas = zs.filter(z => EST_PIEZA(z.estado) === "hecha"), resto = zs.filter(z => EST_PIEZA(z.estado) !== "hecha");
     const hs = x.horas_total !== null && x.horas_total !== undefined ? (x.horas_faltan !== null && x.horas_faltan !== undefined ? `faltan ${horasTxt(x.horas_faltan)} de ${horasTxt(x.horas_total)}` : horasTxt(x.horas_total)) : "";
-    return `<div class="fase"><button type="button" class="fase-b" data-fase="${esc(x.id)}" aria-haspopup="dialog"><b>${esc(x.id)}${x.nombre ? " · " + esc(x.nombre) : ""}</b> <span class="w">${hechas.length} de ${zs.length} entregadas${hs ? " · " + hs : ""}</span></button>`
-      + `<div class="pz">${resto.map(chipPieza).join("")}</div>`
-      + (hechas.length ? `<details class="pz-hechas"><summary>✓ ${hechas.length} ${plural(hechas.length, "hecha", "hechas")}</summary><div class="pz">${hechas.map(chipPieza).join("")}</div></details>` : "")
+    const completa = zs.length > 0 && !resto.length;
+    return `<div class="fase${completa ? " completa" : ""}"${completa ? ` data-fase-completa="${esc(x.id)}"` : ""}><button type="button" class="fase-b" data-fase="${esc(x.id)}" aria-haspopup="dialog">${completa ? `<i class="ok-f" role="img" aria-label="completa">✓</i> ` : ""}<b>${esc(x.id)}${x.nombre ? " · " + esc(x.nombre) : ""}</b> <span class="w">${hechas.length} de ${zs.length} entregadas${hs ? " · " + hs : ""}</span></button>`
+      + `<div class="pz">${zs.map(chipPieza).join("")}</div>`
       + (x.horas_cierre ? `<p class="w cierre">Cierre de fase · ${horasTxt(x.horas_cierre)}</p>` : "") + `</div>`; }).join("");
   if(cerradas.length) h += `<div class="fase" data-fases-cerradas="${cerradas.length}"><b>${cerradas.length} fase${cerradas.length === 1 ? " cerrada" : "s cerradas"}</b> <span class="w">${cerradas.reduce((n, x) => n + (x.piezas || []).length, 0)} piezas</span></div>`;
   if(!fases.length) h += `<p class="vacio">${dv.plan ? "El plan no tiene fases." : "Sin plan todavía."}</p>`;
@@ -648,6 +673,24 @@ function mdHtml(txt){
     h += `<p>${inline(par.join(" "))}</p>`;
   }
   return h;
+}
+// la tarjeta de un documento (2026-12-04, comentarios de Juanjo): más limpia que la de la 1.32.5. Arriba, su título y lo que aporta;
+// una fila con su estado, su fecha y su archivo; «Construido sobre» y «Lo usan» solo si tienen algo
+// los documentos se casan por su ruta desde la raíz (<área>/<proyecto>/entregables/<archivo>), la misma clave que «citado_por»
+const rutaDoc = (q, x) => `${q.area}/${q.slug}/entregables/${x.archivo}`;
+const mismoArchivo = (ruta, cita) => { cita = String(cita || "").replace(/^\.\//, ""); return !!ruta && ruta === cita; };
+function tarjetaDocumento(D, pid, archivo){
+  const p = proyDe(D, pid); if(!p) return "";
+  const d = (p.entregables || []).find(x => x.archivo === archivo); if(!d) return "";
+  const todos = []; for(const q of (D.proyectos || [])) if(legible(q)) for(const x of (q.entregables || [])) todos.push({d: x, p: q});
+  const nombreDe = ruta => { const t = todos.find(y => mismoArchivo(rutaDoc(y.p, y.d), ruta)); return t ? `<b>${esc(t.d.titulo || t.d.archivo)}</b>${t.p.id !== p.id ? ` <span class="w">· ${esc(t.p.nombre)}</span>` : ""}` : `<code>${esc(ruta)}</code>`; };
+  const sobre = (d.basado_en || []).filter(Boolean), usan = todos.filter(y => y.d !== d && (y.d.basado_en || []).some(b => mismoArchivo(rutaDoc(p, d), b)));
+  const est = d.estado === "vigente" ? "ok" : d.estado === "borrador" ? "soon" : "esp";
+  let c = d.afirma || d.descripcion ? `<p class="lead-s">${inline(d.afirma || d.descripcion)}</p>` : "";
+  c += `<div class="doc-fila"><span class="pill ${est}">${esc(d.estado || "sin estado")}</span>${d.actualizado ? `<span>${fmtD(d.actualizado)}</span>` : ""}${d.archivo ? `<code>${esc(d.archivo)}</code>` : ""}</div>`;
+  if(sobre.length) c += `<p class="sub-h">Construido sobre</p><ul class="plain">${sobre.map(r => `<li>${nombreDe(r)}</li>`).join("")}</ul>`;
+  if(usan.length) c += `<p class="sub-h">Lo usan</p><ul class="plain">${usan.map(y => `<li><b>${esc(y.d.titulo || y.d.archivo)}</b> <span class="w">· ${esc(y.d.estado || "")}${y.p.id !== p.id ? " · " + esc(y.p.nombre) : ""}</span></li>`).join("")}</ul>`;
+  return marcoModal(esc(d.titulo || d.nombre || d.archivo), c, "", "doc-m");
 }
 function modalDiseno(dv){
   const fd = (dv && dv.fuentes && dv.fuentes.diseno) || {};
@@ -715,7 +758,7 @@ function menuArchivado(areas, proyectos, ver){
   return {boton: n ? (ver ? "Ocultar lo archivado" : `Mostrar lo archivado (${n})`) : null, grupos: ver ? vigentes.concat(archivadas) : vigentes};
 }
 // <<< archivado
-// el índice: inicio, «Mantenimiento y uso» (la página «Carpeta» de P60, solo para quien administra) y la ayuda en
+// el índice: inicio, «Mantenimiento y actividad» (la página «Carpeta» de P60, solo para quien administra) y la ayuda en
 // decisionbits.com arriba; cada área con sus proyectos, con una línea fina encima; lo archivado tras su botón, y al pie la
 // marca (F14B, segunda vuelta de Juanjo, 2026-12-04).
 function indice(D, filtro){
@@ -731,7 +774,7 @@ function indice(D, filtro){
     const lista = g.proyectos.map(x => proyDe(D, x.id)).filter(p => p && (!q || String(p.nombre).toLowerCase().includes(q) || String(a.nombre).toLowerCase().includes(q)));
     if(q && !lista.length) continue;
     h += `<li><button type="button" class="nv ar${g.archivada ? " cerr" : ""}" data-go="a-${esc(a.slug)}"${g.archivada ? " data-archivado" : ""}><span class="side-nombre">${esc(a.nombre)}</span>${g.archivada ? ` <span class="pill esp">archivada</span>` : ""}</button></li>`;
-    for(const p of lista) h += `<li><button type="button" class="nv pr${p.cerrado ? " cerr" : ""}" data-go="p-${esc(p.id)}"${p.cerrado ? " data-archivado" : ""}>${legible(p) ? puntoEstado(p, D.hoy, D) : ""}<span class="side-nombre">${esc(p.nombre)}</span>${p.desarrollo ? ICONO_CODIGO : ""}</button></li>`;
+    for(const p of lista) h += `<li><button type="button" class="nv pr${p.cerrado ? " cerr" : ""}" data-go="p-${esc(p.id)}${p.desarrollo && PESTANA === "desarrollo" ? "-t-desarrollo" : ""}"${p.cerrado ? " data-archivado" : ""}>${legible(p) ? puntoEstado(p, D.hoy, D) : ""}<span class="side-nombre">${esc(p.nombre)}</span>${p.desarrollo ? ICONO_CODIGO : ""}</button></li>`;
   }
   if(boton && !q) h += `<li><button type="button" class="lnk" data-arch>${esc(boton)}</button></li>`;
     h += `<li class="sep"></li><li class="logo-li"><a class="logo-db" data-logo href="https://decisionbits.com" target="_blank" rel="noopener" aria-label="Decisionbits, en decisionbits.com" data-tip="Abre decisionbits.com en otra pestaña">${MARCA_DB}</a></li>`;
@@ -824,13 +867,13 @@ function paginaCarpeta(D){
   h += `</section>`;
   // 4 y 5. la actividad, siempre los últimos 28 días
   const A = actividad(D);
-  h += `<section><div class="sh"><h3>Por persona</h3><small>últimos 28 días · del ${fmtD(A.desde)} al ${fmtD(A.hasta)}</small></div>`;
+  h += `<section><div class="sh"><h3>Actividad por persona</h3><small>últimos 28 días · del ${fmtD(A.desde)} al ${fmtD(A.hasta)}</small></div>`;
   for(const q of A.personas){
     const tira = Array.from({length: DIAS_ACT}, (_, i) => `<i data-dia="${masDias(A.desde, i)}" class="${q.dias.has(masDias(A.desde, i)) ? "on" : ""}"></i>`).join("");
     h += `<div class="act" data-persona="${esc(q.nombre)}" data-ses="${q.ses}" data-dec="${q.dec}" data-esc="${q.esc}" data-pub="${q.pub}" data-dias="${q.dias.size}" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(q.nombre)}</b><div class="num"><span><b>${q.ses}</b> ${plural(q.ses, "sesión", "sesiones")}</span><span><b>${q.dec}</b> ${plural(q.dec, "decisión", "decisiones")}</span><span><b>${q.esc}</b> ${plural(q.esc, "escrito", "escritos")} · <b>${q.pub}</b> ${plural(q.pub, "publicado", "publicados")}</span></div></div><div class="tira" aria-label="Días con sesión en los últimos 28">${tira}</div></div>`;
   }
   if(!A.personas.length) h += `<p class="vacio">Nadie trabajó en estos 28 días.</p>`;
-  h += `</section><section><div class="sh"><h3>Por área</h3><small>en los mismos 28 días</small></div>`;
+  h += `</section><section><div class="sh"><h3>Actividad por área</h3><small>en los mismos 28 días</small></div>`;
   const mx = Math.max(1, ...A.areas.map(a => a.ses + a.dec + a.pub)), pc = n => (100 * n / mx).toFixed(1) + "%";
   for(const a of A.areas){ const t = a.ses + a.dec + a.pub, n = a.mov.size;
     h += `<div class="act" data-act-area="${esc(a.slug)}" data-ses="${a.ses}" data-dec="${a.dec}" data-pub="${a.pub}" data-mov="${n}"><div><b>${esc(a.nombre)}</b><div class="w">${n} ${n === 1 ? "proyecto" : "proyectos"} con movimiento</div></div><div><div class="barra"><i class="s" style="width:${pc(a.ses)}"></i><i class="d" style="width:${pc(a.dec)}"></i><i class="p" style="width:${pc(a.pub)}"></i></div><div class="w">${t ? `${a.ses} ${plural(a.ses, "sesión", "sesiones")} · ${a.dec} ${plural(a.dec, "decisión", "decisiones")}${a.pub ? " · " + a.pub + " " + plural(a.pub, "publicado", "publicados") : ""}` : "sin movimiento"}</div></div></div>`; }
@@ -953,7 +996,7 @@ function _render(){
   const sb = syncBtn();
   $("#idx").innerHTML = `<h1><span>${esc(org)}</span>${sb}</h1>${sb ? "" : `<div class="sync">${META && META.snapshot ? "al día del " + fmtD(META.snapshot) : ""}</div>`}<label for="q" style="position:absolute;left:-9999px">Buscar</label><input id="q" type="search" placeholder="Buscar área o proyecto" value="${esc(FILTRO)}">${META ? indice(d, FILTRO) : ""}`;
   const cur = v.nivel === "area" ? "a-" + v.id : v.nivel === "proyecto" ? "p-" + v.id : v.nivel === "carpeta" ? "carpeta" : "";
-  document.querySelectorAll("#idx [data-go]").forEach(b => b.setAttribute("aria-current", b.dataset.go === cur ? "page" : "false"));
+  document.querySelectorAll("#idx [data-go]").forEach(b => b.setAttribute("aria-current", b.dataset.go.replace(/-t-desarrollo$/, "") === cur ? "page" : "false"));
   const q = $("#q"); if(q && document.activeElement !== q && FILTRO){ /* conserva lo escrito */ }
   if(!META){ $("#main").innerHTML = SIN_DATOS ? sinDatosTxt() : `<p class="vacio">Cargando…</p>`; $("#foot").innerHTML = ""; return; }
   $("#main").innerHTML = v.nivel === "carpeta" ? paginaCarpeta(d) : v.nivel === "proyecto" ? paginaProyecto(d, v.id, {...VER, tab: v.tab}) : v.nivel === "area" ? paginaArea(d, v.id, VER) : paginaInicio(d, VER);
@@ -1001,6 +1044,8 @@ document.addEventListener("click", e => {
     if(c && c.dataset.abrirPagina){ abrirEnPagina(c.dataset.abrirPagina); return; }
     if(m.contains(e.target)) return;
   }
+  const dm = e.target.closest && e.target.closest("[data-doc-modal]");
+  if(dm){ const [pid, ...r] = dm.dataset.docModal.split("|"); const html = tarjetaDocumento(D(), pid, r.join("|")); if(html) abrirModal(html); return; }
   const o = e.target.closest && e.target.closest("[data-abrir],[data-dibujo],[data-fase],[data-pieza]");
   if(o && o.tagName === "BUTTON"){ const dv = dvActual(); if(!dv) return;
     if(o.dataset.dibujo){ verPagina(o.dataset.dibujo); return; }
@@ -1009,6 +1054,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#modal").hidden){ e.stopImmediatePropagation(); cerrarModal(); } }, true);
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("button,[data-go]"); if(!b) return;
+  if(b.getAttribute("role") === "tab" && b.dataset.go !== undefined) PESTANA = /-t-desarrollo$/.test(b.dataset.go) ? "desarrollo" : "proyecto";
   if(b.dataset.go !== undefined){ VER = {todo: false, docs: "vigentes"}; FECHA_ABIERTA = ""; if(location.hash.slice(1) === b.dataset.go) render(); else location.hash = b.dataset.go; if(b.closest("#idx") || b.closest(".crumb") || b.classList.contains("card-a")) window.scrollTo(0, 0); return; }
   if(b.dataset.todo){ VER = {...VER, todo: true}; render(); return; }
   if(b.dataset.ver){ VER = {...VER, [b.dataset.ver === "docs-lista" ? "docs_todos" : b.dataset.ver]: true}; render(); return; }

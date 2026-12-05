@@ -25,7 +25,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from P59_home_without_tabs import *  # noqa: E402,F401,F403  (P59's «D», how the block is run and how the HTML is read)
 import P59_home_without_tabs as p59  # noqa: E402
 
-H_FOLDER = ["Personas y acceso", "Permisos en Drive", "Por poner al día", "Por persona", "Por área"]
+H_FOLDER = ["Personas y acceso", "Permisos en Drive", "Por poner al día", "Actividad por persona", "Actividad por área"]
 ADMIN, OTHER = "ana@ejemplo.test", "beto@ejemplo.test"
 GUIDE_AREAS = ["ventas", "personas", "operacion", "futura", "legal", "archivo"]   # the table of tests/board/root/guia.md
 GUIDE_RESTRICTED = {"personas", "legal"}
@@ -278,9 +278,9 @@ def folder_data(o, path=""):
 
 
 def is_folder_entry(at, t):
-    # its name in the index is «Mantenimiento y uso» since the second round of Juanjo's comments on the board (F14B,
-    # 2026-12-04); the page and its address stay those of «Carpeta»
-    return at.get("data-go") == "carpeta" and "Mantenimiento y uso" in t
+    # its name in the index is «Mantenimiento y actividad» since Juanjo's third round of comments on the board (2026-12-04;
+    # «Mantenimiento y uso» in the second); the page and its address stay those of «Carpeta»
+    return at.get("data-go") == "carpeta" and "Mantenimiento y actividad" in t
 
 
 def scenarios(inf):
