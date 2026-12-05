@@ -13,13 +13,13 @@
 @font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/inter-latin-600-normal.woff2") format("woff2")}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2")}
+/* 2.0.1: the neutrals, light and dark, are 1.32.5's, without the green tint; the accent and the warnings stay the design system's */
 :root{
-  --paper:#F4F5F3; --card:#FFFFFF; --ink:#17201C; --ink-soft:#3D4743; --soft:#5D6964; --line:#DFE3DF;
+  --paper:#F4F5F5; --card:#FFFFFF; --ink:#17191A; --ink-soft:#40474A; --soft:#666D70; --line:#DCDFE0;
   --accent:#0F6B4F; --accent-soft:#E3F1EA; --amber:#D29922; --warn:#8A5A00; --warn-soft:#FBF0D6; --late:#B3261E; --late-soft:#FBE6E3;
   --display:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --code:#EEF0F1;
 }
-/* 2.0.1: the dark neutrals are 1.32.5's, without the green tint; the accent stays the design system's */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
   --paper:#0E1112; --card:#171A1B; --ink:#E8EAEB; --ink-soft:#B0B6B8; --soft:#868D90; --line:#272C2E;
   --accent:#5FC49F; --accent-soft:#1D3A2F; --amber:#D29922; --warn:#E3B65A; --warn-soft:#3A2F14; --late:#F08A80; --late-soft:#3D1E1B;
@@ -220,7 +220,7 @@ body.con-modal{overflow:hidden}
 .mob-bar,.idx-veil{display:none}
 @media (max-width:760px){
   .mob-bar{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;z-index:30;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0;background:var(--card);border-bottom:1px solid var(--line);transition:transform .2s ease}
-  .mob-tog{all:unset;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--ink);cursor:pointer;flex:none}
+  .mob-tog{all:unset;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--ink);cursor:pointer;flex:none;font:400 22px/1 var(--body)}
   .mob-tog:hover{background:var(--accent-soft)}
   .mob-tog:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .mob-org{font:700 17px/1.1 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
@@ -238,7 +238,7 @@ body.con-modal{overflow:hidden}
 @media (max-width:760px) and (prefers-reduced-motion:reduce){.mob-bar,.idx,body.idx-open .idx{transition:none}}
 </style>
 
-<div class="mob-bar"><button type="button" id="mob-tog" class="mob-tog" aria-expanded="false" aria-controls="idx" aria-label="Abrir menú"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="mob-org" class="mob-org"></span><span id="mob-sync" class="mob-sync"></span></div>
+<div class="mob-bar"><button type="button" id="mob-tog" class="mob-tog" aria-expanded="false" aria-controls="idx" aria-label="Abrir menú"><span aria-hidden="true">☰</span></button><span id="mob-org" class="mob-org"></span><span id="mob-sync" class="mob-sync"></span></div>
 <div class="idx-veil" data-idx-close></div>
 <div class="app">
   <nav id="idx" class="idx" aria-label="Índice de áreas y proyectos"></nav>
@@ -1095,8 +1095,8 @@ document.addEventListener("input", e => { if(e.target.id !== "q") return; FILTRO
 document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "fecha-in"){ const b = document.querySelector("[data-fecha-ok]"); if(b) b.click(); } if(e.key === "Escape" && FECHA_ABIERTA){ FECHA_ABIERTA = ""; render(); } });
 window.addEventListener("hashchange", () => { VER = {todo: false, docs: "vigentes"}; FECHA_ABIERTA = ""; cerrarModal(); render(); });
 
-// ---- teléfono: el índice como menú plegado (2.0.1, el mecanismo de la 1.32.5) ----
-const MENU_ICO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>', CERRAR_ICO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+// ---- teléfono: el índice como menú plegado (2.0.1, el mecanismo de la 1.32.5); sus iconos son caracteres, no SVG, que P61 deja solo para los iconos del tipo de proyecto ----
+const MENU_ICO = '<span aria-hidden="true">☰</span>', CERRAR_ICO = '<span aria-hidden="true">✕</span>';
 function menuIdx(abrir){
   document.body.classList.toggle("idx-open", !!abrir);
   const t = $("#mob-tog"); if(!t) return;
