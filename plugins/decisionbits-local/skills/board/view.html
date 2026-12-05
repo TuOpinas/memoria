@@ -99,7 +99,7 @@ h3{font:700 20px/1.25 var(--display);margin:0;color:var(--ink)}
 .pill.est-p.curso{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .pill.est-p.riesgo{background:var(--late-soft);color:var(--late);border-color:transparent}
 .pill.est-p.pausa{background:var(--warn-soft);color:var(--warn);border-color:transparent}
-.pill.est-p .dot{width:7px;height:7px} .pill.est-p .dot.riesgo{outline-width:1.5px;outline-offset:1px;width:6px;height:6px}
+.pill.est-p .dot:not(.terminado){width:7px;height:7px} .pill.est-p .dot.riesgo{outline-width:1.5px;outline-offset:1px;width:6px;height:6px}
 .ver.vieja{color:var(--warn);font-weight:600}
 .meta b{color:var(--ink);font-weight:600}
 section{color:var(--ink-soft);font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:16px}
@@ -196,7 +196,7 @@ section.alcance{border-left:3px solid var(--accent)}
 .pz button:hover{border-color:var(--accent)!important}
 .pz-dec{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin-left:4px;vertical-align:middle}
 /* una fase completa (2026-12-04): una ✓ verde delante y su título más quieto; sus piezas, en verde, a la vista */
-.fase.completa .fase-b b{color:var(--soft);font-weight:600} .fase.completa .ok-f{color:var(--accent);font-style:normal;font-weight:700}
+.fase.completa .fase-b b{color:var(--soft);font-weight:600} .fase.completa .fase-b:hover b{color:var(--accent)} .fase.completa .ok-f{color:var(--accent);font-style:normal;font-weight:700}
 .doc-abre{all:unset;cursor:pointer;border-radius:4px} .doc-abre:hover b{color:var(--accent)} .doc-abre:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .doc-m .lead-s{margin:0 0 12px;color:var(--ink-soft)}
 .doc-m .doc-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--soft);margin-bottom:6px}
@@ -636,7 +636,7 @@ function seccionDesarrollo(p, dv){
   h += vivas.map(x => { const zs = (x.piezas || []).map(i => porId[i]).filter(Boolean), hechas = zs.filter(z => EST_PIEZA(z.estado) === "hecha"), resto = zs.filter(z => EST_PIEZA(z.estado) !== "hecha");
     const hs = x.horas_total !== null && x.horas_total !== undefined ? (x.horas_faltan !== null && x.horas_faltan !== undefined ? `faltan ${horasTxt(x.horas_faltan)} de ${horasTxt(x.horas_total)}` : horasTxt(x.horas_total)) : "";
     const completa = zs.length > 0 && !resto.length;
-    return `<div class="fase${completa ? " completa" : ""}"${completa ? ` data-fase-completa="${esc(x.id)}"` : ""}><button type="button" class="fase-b" data-fase="${esc(x.id)}" aria-haspopup="dialog">${completa ? `<i class="ok-f" aria-label="completa">✓</i> ` : ""}<b>${esc(x.id)}${x.nombre ? " · " + esc(x.nombre) : ""}</b> <span class="w">${hechas.length} de ${zs.length} entregadas${hs ? " · " + hs : ""}</span></button>`
+    return `<div class="fase${completa ? " completa" : ""}"${completa ? ` data-fase-completa="${esc(x.id)}"` : ""}><button type="button" class="fase-b" data-fase="${esc(x.id)}" aria-haspopup="dialog">${completa ? `<i class="ok-f" role="img" aria-label="completa">✓</i> ` : ""}<b>${esc(x.id)}${x.nombre ? " · " + esc(x.nombre) : ""}</b> <span class="w">${hechas.length} de ${zs.length} entregadas${hs ? " · " + hs : ""}</span></button>`
       + `<div class="pz">${zs.map(chipPieza).join("")}</div>`
       + (x.horas_cierre ? `<p class="w cierre">Cierre de fase · ${horasTxt(x.horas_cierre)}</p>` : "") + `</div>`; }).join("");
   if(cerradas.length) h += `<div class="fase" data-fases-cerradas="${cerradas.length}"><b>${cerradas.length} fase${cerradas.length === 1 ? " cerrada" : "s cerradas"}</b> <span class="w">${cerradas.reduce((n, x) => n + (x.piezas || []).length, 0)} piezas</span></div>`;
@@ -676,13 +676,15 @@ function mdHtml(txt){
 }
 // la tarjeta de un documento (2026-12-04, comentarios de Juanjo): más limpia que la de la 1.32.5. Arriba, su título y lo que aporta;
 // una fila con su estado, su fecha y su archivo; «Construido sobre» y «Lo usan» solo si tienen algo
-const mismoArchivo = (a, b) => { a = String(a || "").replace(/^\.\//, ""); b = String(b || "").replace(/^\.\//, ""); return !!a && !!b && (a === b || a.endsWith("/" + b) || b.endsWith("/" + a)); };
+// los documentos se casan por su ruta desde la raíz (<área>/<proyecto>/entregables/<archivo>), la misma clave que «citado_por»
+const rutaDoc = (q, x) => `${q.area}/${q.slug}/entregables/${x.archivo}`;
+const mismoArchivo = (ruta, cita) => { cita = String(cita || "").replace(/^\.\//, ""); return !!ruta && ruta === cita; };
 function tarjetaDocumento(D, pid, archivo){
   const p = proyDe(D, pid); if(!p) return "";
   const d = (p.entregables || []).find(x => x.archivo === archivo); if(!d) return "";
   const todos = []; for(const q of (D.proyectos || [])) if(legible(q)) for(const x of (q.entregables || [])) todos.push({d: x, p: q});
-  const nombreDe = ruta => { const t = todos.find(y => mismoArchivo(y.d.archivo, ruta)); return t ? `<b>${esc(t.d.titulo || t.d.archivo)}</b>${t.p.id !== p.id ? ` <span class="w">· ${esc(t.p.nombre)}</span>` : ""}` : `<code>${esc(ruta)}</code>`; };
-  const sobre = (d.basado_en || []).filter(Boolean), usan = todos.filter(y => y.d !== d && (y.d.basado_en || []).some(b => mismoArchivo(b, d.archivo)));
+  const nombreDe = ruta => { const t = todos.find(y => mismoArchivo(rutaDoc(y.p, y.d), ruta)); return t ? `<b>${esc(t.d.titulo || t.d.archivo)}</b>${t.p.id !== p.id ? ` <span class="w">· ${esc(t.p.nombre)}</span>` : ""}` : `<code>${esc(ruta)}</code>`; };
+  const sobre = (d.basado_en || []).filter(Boolean), usan = todos.filter(y => y.d !== d && (y.d.basado_en || []).some(b => mismoArchivo(rutaDoc(p, d), b)));
   const est = d.estado === "vigente" ? "ok" : d.estado === "borrador" ? "soon" : "esp";
   let c = d.afirma || d.descripcion ? `<p class="lead-s">${inline(d.afirma || d.descripcion)}</p>` : "";
   c += `<div class="doc-fila"><span class="pill ${est}">${esc(d.estado || "sin estado")}</span>${d.actualizado ? `<span>${fmtD(d.actualizado)}</span>` : ""}${d.archivo ? `<code>${esc(d.archivo)}</code>` : ""}</div>`;
@@ -756,7 +758,7 @@ function menuArchivado(areas, proyectos, ver){
   return {boton: n ? (ver ? "Ocultar lo archivado" : `Mostrar lo archivado (${n})`) : null, grupos: ver ? vigentes.concat(archivadas) : vigentes};
 }
 // <<< archivado
-// el índice: inicio, «Mantenimiento y uso» (la página «Carpeta» de P60, solo para quien administra) y la ayuda en
+// el índice: inicio, «Mantenimiento y actividad» (la página «Carpeta» de P60, solo para quien administra) y la ayuda en
 // decisionbits.com arriba; cada área con sus proyectos, con una línea fina encima; lo archivado tras su botón, y al pie la
 // marca (F14B, segunda vuelta de Juanjo, 2026-12-04).
 function indice(D, filtro){
@@ -994,7 +996,7 @@ function _render(){
   const sb = syncBtn();
   $("#idx").innerHTML = `<h1><span>${esc(org)}</span>${sb}</h1>${sb ? "" : `<div class="sync">${META && META.snapshot ? "al día del " + fmtD(META.snapshot) : ""}</div>`}<label for="q" style="position:absolute;left:-9999px">Buscar</label><input id="q" type="search" placeholder="Buscar área o proyecto" value="${esc(FILTRO)}">${META ? indice(d, FILTRO) : ""}`;
   const cur = v.nivel === "area" ? "a-" + v.id : v.nivel === "proyecto" ? "p-" + v.id : v.nivel === "carpeta" ? "carpeta" : "";
-  document.querySelectorAll("#idx [data-go]").forEach(b => b.setAttribute("aria-current", b.dataset.go === cur ? "page" : "false"));
+  document.querySelectorAll("#idx [data-go]").forEach(b => b.setAttribute("aria-current", b.dataset.go.replace(/-t-desarrollo$/, "") === cur ? "page" : "false"));
   const q = $("#q"); if(q && document.activeElement !== q && FILTRO){ /* conserva lo escrito */ }
   if(!META){ $("#main").innerHTML = SIN_DATOS ? sinDatosTxt() : `<p class="vacio">Cargando…</p>`; $("#foot").innerHTML = ""; return; }
   $("#main").innerHTML = v.nivel === "carpeta" ? paginaCarpeta(d) : v.nivel === "proyecto" ? paginaProyecto(d, v.id, {...VER, tab: v.tab}) : v.nivel === "area" ? paginaArea(d, v.id, VER) : paginaInicio(d, VER);
