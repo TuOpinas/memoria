@@ -1,6 +1,6 @@
 ---
 name: session
-description: Opens and closes work sessions on a project. Use it when they say 'abre sesion', 'retomamos X', 'en que quedamos con...', 'cierra la sesion', 'guarda lo de hoy', 'terminamos' or 'cierra el proyecto', and when a project's responsible asks about theirs: '¿como va X?', '¿en que estatus esta X?', '¿que falta en X?', and for an area: '¿como va el area X?', 'actualiza el estatus del area'. Also the shared folder's permissions: 'revisa los permisos', 'aplica los permisos', '¿quien puede escribir donde?'; and the folder's maintenance: 'haz el mantenimiento de la carpeta', 'programa el mantenimiento'.
+description: "Opens and closes work sessions on a project. Use it when they say 'abre sesion', 'retomamos X', 'en que quedamos con...', 'cierra la sesion', 'guarda lo de hoy', 'terminamos' or 'cierra el proyecto', and when a project's responsible asks about theirs: '¿como va X?', '¿en que estatus esta X?', '¿que falta en X?', and for an area: '¿como va el area X?', 'actualiza el estatus del area'. Also the shared folder's permissions: 'revisa los permisos', 'aplica los permisos', '¿quien puede escribir donde?'; and the folder's maintenance: 'haz el mantenimiento de la carpeta', 'programa el mantenimiento'."
 ---
 
 # Session
