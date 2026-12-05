@@ -168,7 +168,7 @@ Nothing more. No templates folder is created, nor a house-rules file in `base/`:
 
 Three or four lines: what was created, who answers for what, and the next steps. Permissions in Drive (read on the root for the whole team, write on `guia.md` and `base/` for the context responsible, write on each area for its responsible, and administering the folder only for whoever was named), and filling `contexto.md` in a first session with the responsible. If there were documents of another structure, remind that the next step is adopting them (annex `adopt.md`).
 
-Then, in a paragraph of its own and only once, the invitation to register, for whoever answers for the context (if it is not whoever mounts, with their name in front), as it is: «Para enterarte de los arreglos de seguridad, las versiones nuevas y la versión alojada de Decisionbits, registra a [Organización] en https://decisionbits.com/register. Es voluntario y el plugin no envía nada.» Nothing is asked and it is not mentioned again: the «Invitación a registrarse:» line the mounting writes in `guia.md` keeps the opening from repeating it (2.0.0, P77, decisionbits-product/plugin#2026-12-03-3).
+Then, only once, the invitation to register, for whoever answers for the context (if it is not whoever mounts, with their name in front), as a box of its own like the opening's: a one-column Markdown table headed «Decisionbits · regístrate» whose only row is, as it is: «Para enterarte de los arreglos de seguridad, las versiones nuevas y la versión alojada de Decisionbits, registra a [Organización] en https://decisionbits.com/register. Es voluntario y el plugin no envía nada.» Nothing is asked and it is not mentioned again: the «Invitación a registrarse:» line the mounting writes in `guia.md` keeps the opening from repeating it (2.0.0, P77, decisionbits-product/plugin#2026-12-03-3).
 
 The board is suggested for the second session, not this one: on a freshly mounted folder it says little. Once there is an area with a project and a closed session, «monta el tablero» shows something.
 
@@ -373,4 +373,6 @@ Besides the prohibitions of `conventions` (annex `writing.md`):
 >
 > Dos siguientes pasos. Permisos en Drive: lectura de la raíz para todo el equipo, escritura en `base/` para Jorge y en `compras/` para Ana. Y una sesión con Jorge para rellenar `contexto.md`, que ahora mismo son cuatro huecos.
 >
-> Para Jorge Salas: para enterarte de los arreglos de seguridad, las versiones nuevas y la versión alojada de Decisionbits, registra a Acme Distribución en https://decisionbits.com/register. Es voluntario y el plugin no envía nada.
+> | Decisionbits · regístrate |
+> |---|
+> | Para Jorge Salas: para enterarte de los arreglos de seguridad, las versiones nuevas y la versión alojada de Decisionbits, registra a Acme Distribución en https://decisionbits.com/register. Es voluntario y el plugin no envía nada. |

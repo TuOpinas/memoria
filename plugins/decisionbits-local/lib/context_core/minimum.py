@@ -21,7 +21,7 @@ __all__ = ["version_tuple", "minimum_plugin_version", "plugin_may_write", "STRUC
            "VERSION_MINIMA_ESTRUCTURA", "RECETA_ACTUALIZAR", "puerta_de_escritura", "seccion_minima",
            "REGISTER_URL", "INVITATION_LABEL", "invitation", "invited", "with_invitation_line", "mark_invitation_shown",
            "invitation_shown_to", "URL_REGISTRO", "ETIQUETA_INVITACION", "invitacion", "invitada", "con_invitacion",
-           "marcar_invitacion", "invitacion_mostrada_a"]
+           "marcar_invitacion", "invitacion_mostrada_a", "invitation_title", "invitacion_titulo"]
 
 # the minimum the current structure needs: what the migration writes, and what an opening calls «behind» (1.26: «Quién es
 # quién»; 1.26.8: the maintenance entries of sesiones.md, which an older plugin would count as sessions). Every structure
@@ -138,12 +138,20 @@ _INVITATION = {
     "en": ("To hear about security fixes, new versions and the hosted version of Decisionbits, register {org} at "
            + REGISTER_URL + ". It is optional, and the plugin sends nothing."),
 }
+# Shown as a box like the opening's and the close's (Juanjo, 2026-12-04: as a plain paragraph it got lost): a one-column
+# Markdown table with this header and the invitation as its only row.
+_INVITATION_TITLE = {"es": "Decisionbits · regístrate", "en": "Decisionbits · register"}
 _INVITED = re.compile(r"^[ \t]*[-*]?[ \t]*\**[ \t]*invitaci[oó]n a registrarse[ \t]*\**[ \t]*:", re.M | re.I)
 
 
 def invitation(org: str, lang: Pack = ES) -> str:
     """The invitation, in the root's language, with the organization's name: one sentence and a link, under two lines."""
     return _INVITATION.get(lang.code, _INVITATION["es"]).format(org=(org or "").strip() or "tu organización")
+
+
+def invitation_title(lang: Pack = ES) -> str:
+    """The header of the invitation's box, in the root's language."""
+    return _INVITATION_TITLE.get(lang.code, _INVITATION_TITLE["es"])
 
 
 def invited(guia: str) -> bool:
@@ -210,6 +218,7 @@ def invitation_shown_to(root, max_age=None) -> str:
 URL_REGISTRO = REGISTER_URL
 ETIQUETA_INVITACION = INVITATION_LABEL
 invitacion = invitation
+invitacion_titulo = invitation_title
 invitada = invited
 con_invitacion = with_invitation_line
 marcar_invitacion = mark_invitation_shown
