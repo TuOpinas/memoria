@@ -42,7 +42,7 @@ def scenarios(inf):
         if re.search(r"<select\b", h, re.I) or elements(h, "data-periodo"):
             problems.append("the Carpeta page has a period selector (<select> or data-periodo)")
         # Por persona
-        sec = section(h, "Por persona")
+        sec = section(h, "Actividad por persona")
         if not sec:
             problems.append("the Carpeta page does not bring the section «Por persona»")
         people = inside(sec, "data-persona")
@@ -64,7 +64,7 @@ def scenarios(inf):
             elif cells != days:
                 problems.append(f"the strip of «{n}» does not go from {days[0]} to {days[-1]}: {cells[0]} … {cells[-1]}")
         # Por área
-        sec = section(h, "Por área")
+        sec = section(h, "Actividad por área")
         if not sec:
             problems.append("the Carpeta page does not bring the section «Por área»")
         areas = elements(sec, "data-act-area")
