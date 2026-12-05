@@ -1,11 +1,11 @@
-# Corre los evals (pruebas/evals/) en GitHub, para que no dependan de una sesión concreta ni de una computadora.
-# Cuestan tokens del plan de quien es dueño del token, así que no corren solos: corren cuando un pull request recibe la
-# etiqueta «evals» (los escenarios salen de la línea «Evals:» de su descripción; sin ella, 01, 02 y 03) o a mano desde
-# Actions. Al terminar dejan el resumen como comentario del pull request y los resultados como artefacto.
+# Runs the evals (tests/evals/) on GitHub, so that they depend on no particular session or computer.
+# They cost tokens of the plan of whoever owns the token, so they do not run on their own: they run when a pull request
+# gets the label «evals» (the scenarios come from the «Evals:» line of its description; without it, 01, 02 and 03) or
+# by hand from Actions. When done they leave the summary as a comment on the pull request and the results as an artifact.
 #
-# Hace falta, una sola vez, en Settings → Secrets and variables → Actions del repositorio:
-#   CLAUDE_CODE_OAUTH_TOKEN  el token de `claude setup-token` (usa el plan de esa cuenta, no la API)
-#   EVALS_CORREO             el correo de esa misma cuenta (la raíz de prueba declara esa cuenta)
+# Needed, once, in the repository's Settings → Secrets and variables → Actions:
+#   CLAUDE_CODE_OAUTH_TOKEN  the token of `claude setup-token` (it uses that account's plan, not the API)
+#   EVALS_CORREO             the e-mail of that same account (the test root declares that account)
 name: Evals
 on:
   pull_request:
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       escenarios:
-        description: 'Escenarios separados por espacios (vacío: 01, 02 y 03)'
+        description: 'Scenarios separated by spaces (empty: 01, 02 and 03)'
         required: false
       modelo:
         description: 'Modelo (opus, sonnet…)'
@@ -38,41 +38,41 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          persist-credentials: false   # ningún paso empuja: lo que se instala no ve el token de GitHub
+          persist-credentials: false   # no step pushes: what is installed does not see GitHub's token
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.x'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version: '22'
-      # los dos secretos van solo al paso que corre los evals: lo que se instala aquí (sin versión fija) no los ve
-      - name: Claude Code y su SDK
+      # the two secrets go only to the step that runs the evals: what is installed here (without a pinned version) does not see them
+      - name: Claude Code and its SDK
         run: |
           npm install -g @anthropic-ai/claude-code
           pip install claude-agent-sdk
           mkdir -p "$MEMORIA_EVALS_PLUGINS"
-          # la copia sin consola y las salidas viven donde en la app: /mnt/user-data
+          # the copy without a console and the outputs live where they do in the app: /mnt/user-data
           sudo mkdir -p /mnt/user-data/uploads /mnt/user-data/outputs && sudo chown -R "$(id -u):$(id -g)" /mnt/user-data
-      - name: Escenarios
+      - name: Scenarios
         id: cuales
         run: |
           e="$ENTRADA"
           [ -z "$e" ] && e="$(printf '%s\n' "$CUERPO" | sed 's/<!--.*-->//g' | sed -n 's/^\**Evals:\**[[:space:]]*//p' | head -n 1)"
-          # «ninguno (…)» o «none (…)»: el cambio no toca ningún escenario
+          # «ninguno (…)» or «none (…)»: the change touches no scenario
           case "$e" in [Nn]inguno*|[Nn]one*) e="ninguno" ;; esac
           e="$(printf '%s' "$e" | tr -cd 'A-Za-z0-9 _-')"
-          [ -z "$e" ] && e="01-pregunta-ajena 02-abre-sin-nombrar 03-cierre-con-decision"
+          [ -z "$e" ] && e="01-someone-elses-question 02-opens-without-naming 03-close-with-decision"
           echo "lista=$e" >> "$GITHUB_OUTPUT"
-      - name: Correr
+      - name: Run
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CLAUDE_CODE_USER_EMAIL: ${{ secrets.EVALS_CORREO }}
         run: |
-          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -n "$CLAUDE_CODE_USER_EMAIL" ] || { echo "Faltan los secretos CLAUDE_CODE_OAUTH_TOKEN y EVALS_CORREO (ver la cabecera de este archivo)"; exit 1; }
-          if [ "${{ steps.cuales.outputs.lista }}" = "ninguno" ]; then echo "La descripción dice «Evals: ninguno»: no corre ningún escenario."; exit 0; fi
-          python3 pruebas/evals/correr.py ${{ steps.cuales.outputs.lista }} --modelo "$MODELO" --salida "$RUNNER_TEMP/evals" 2>&1 | tee "$RUNNER_TEMP/evals.log"
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -n "$CLAUDE_CODE_USER_EMAIL" ] || { echo "The secrets CLAUDE_CODE_OAUTH_TOKEN and EVALS_CORREO are missing (see this file's header)"; exit 1; }
+          if [ "${{ steps.cuales.outputs.lista }}" = "ninguno" ]; then echo "The description says «Evals: ninguno» (none): no scenario runs."; exit 0; fi
+          python3 tests/evals/run.py ${{ steps.cuales.outputs.lista }} --modelo "$MODELO" --salida "$RUNNER_TEMP/evals" 2>&1 | tee "$RUNNER_TEMP/evals.log"
           exit "${PIPESTATUS[0]}"
-      - name: Resultados
+      - name: Results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
@@ -81,11 +81,11 @@ jobs:
             ${{ runner.temp }}/evals
             ${{ runner.temp }}/evals.log
           if-no-files-found: ignore
-      - name: Comentario en el pull request
+      - name: Comment on the pull request
         if: always() && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -s "$RUNNER_TEMP/evals.log" ] || exit 0
-          { echo "**Evals** (${{ steps.cuales.outputs.lista }}, $MODELO)"; echo; echo '```'; tail -c 20000 "$RUNNER_TEMP/evals.log"; echo '```'; echo; python3 pruebas/evals/resumen_fallos.py "$RUNNER_TEMP/evals"; } > "$RUNNER_TEMP/comentario.md"
+          { echo "**Evals** (${{ steps.cuales.outputs.lista }}, $MODELO)"; echo; echo '```'; tail -c 20000 "$RUNNER_TEMP/evals.log"; echo '```'; echo; python3 tests/evals/failure_summary.py "$RUNNER_TEMP/evals"; } > "$RUNNER_TEMP/comentario.md"
           gh pr comment ${{ github.event.pull_request.number }} --body-file "$RUNNER_TEMP/comentario.md"

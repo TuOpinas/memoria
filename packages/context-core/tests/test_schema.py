@@ -3,7 +3,8 @@ carries org_id, and every table, organization included, has row-level security. 
 import dataclasses, pathlib, re, sys, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(CORE))
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
+sys.path.insert(0, str(LIB))
 
 from context_core import records  # noqa: E402
 

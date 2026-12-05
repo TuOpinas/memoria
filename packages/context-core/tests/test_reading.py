@@ -4,7 +4,8 @@ without bodies, an area declared twice read closed, no symbolic links, the chall
 import os, pathlib, sys, tempfile, textwrap, unicodedata, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(CORE))
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
+sys.path.insert(0, str(LIB))
 
 from context_core import parse, views  # noqa: E402
 from context_core.load import PUBLIC, REGISTERS, load_public, load_root  # noqa: E402
@@ -43,7 +44,7 @@ actualizado: 2026-11-01
 Vender.
 """
 
-SESIONES = """# Sesiones
+SESSIONS = """# Sesiones
 
 ## 2026-11-02
 Tema: seguimiento
@@ -71,7 +72,7 @@ Cuestiona a: ventas/cuentas#2026-01-02
 Afecta a: ventas/secreto/plan.md · ventas/cuentas/restringido/sueldos.md · personas/nomina · ventas/cuentas/entregables/a.md
 """
 
-ARCHIVO = """# Decisiones de 2026
+ARCHIVE = """# Decisiones de 2026
 
 ## 2026-01-02 · Cuestionamiento: segundo del día
 Planteó: Ana
@@ -83,7 +84,7 @@ Decidió: Ana
 Por qué: así.
 """
 
-VIEJO = """# Decisiones de 2024
+OLD_ARCHIVE = """# Decisiones de 2024
 
 ## 2024-03-01 · Responde a algo de 2026 por error
 Decidió: Ana
@@ -98,10 +99,10 @@ def make(root: pathlib.Path, extra: str = "") -> None:
     w("metodo.md", "# Método de trabajo · versión 1.25.6 · huella x\n")
     w("ventas/area.md", AREA)
     w("ventas/cuentas/proyecto.md", PROYECTO)
-    w("ventas/cuentas/sesiones.md", SESIONES)
+    w("ventas/cuentas/sesiones.md", SESSIONS)
     w("ventas/cuentas/decisiones.md", DECISIONES)
-    w("ventas/cuentas/decisiones-2026.md", ARCHIVO)
-    w("ventas/cuentas/decisiones-2024.md", VIEJO)
+    w("ventas/cuentas/decisiones-2026.md", ARCHIVE)
+    w("ventas/cuentas/decisiones-2024.md", OLD_ARCHIVE)
     w("ventas/cuentas/entregables/a.md", "---\nestado: vigente\n---\n# A\n")
     w("ventas/cuentas/taller/notas.md", "# Notas\n")
     w("ventas/cuentas/restringido/sueldos.md", "---\nestado: vigente\n---\n# SECRET-BODY\n")
@@ -303,7 +304,7 @@ class Reading(unittest.TestCase):
 
 
 class GuideLines(unittest.TestCase):
-    """«Quién responde por qué» as `nuevo`'s template writes it: a parenthesis before the colon (1.26.1)."""
+    """«Quién responde por qué» as `new`'s template writes it: a parenthesis before the colon (1.26.1)."""
 
     def test_label_with_a_parenthesis(self):
         guia = ("## Quién responde por qué\n\nContexto común (`guia.md` y `base/`): Ana Prueba.\n"

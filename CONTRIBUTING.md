@@ -1,22 +1,22 @@
-# Contribuir
+# Contributing
 
-*Summary: issues are welcome. Pull requests are accepted for review only: the maintainer may reject them without explanation, and nobody else can write to `main`. Contributions are licensed under MIT. The TuOpinas name and logo are not licensed. No support, and no commitment to answer or to a timeline.*
+*Summary: issues are welcome. Pull requests are accepted for review only: the maintainer may reject them without explanation, and nobody else can write to `main`. Contributions are licensed under MIT. The TuOpinas name and logo are not licensed. Support: support@decisionbits.com and this repository's issues; we usually answer within one working day.*
 
 ## Issues
 
-Son bienvenidos. Di la versión del plugin (`plugins/memoria/.claude-plugin/plugin.json`), qué hiciste, qué esperabas y qué pasó. No pegues contenido de la carpeta de tu organización, ni correos, ni nombres de clientes: si hace falta un ejemplo, usa uno inventado. No hay compromiso de respuesta ni de plazo.
+They are welcome. Give the plugin's version (`plugins/decisionbits-local/.claude-plugin/plugin.json`), what you did, what you expected and what happened. Do not paste content of your organization's folder, nor e-mails, nor names of clients: if an example is needed, use an invented one. We usually answer within one working day; for help, support@decisionbits.com works too.
 
 ## Pull requests
 
-Se aceptan para revisión, no para fusión automática.
+They are accepted for review, not for automatic merging.
 
-- Juanjo Jiménez-Alfaro los revisa y puede rechazarlos sin explicar el motivo. Que alguien revise un pull request no obliga a fusionarlo.
-- `main` está protegida y nadie más tiene permiso de escritura: todo entra por pull request, desde una rama `version-X-Y-Z` o una de tu fork. Los escenarios de una pieza van aparte, desde una rama `escenarios-<piezas>` y con el título «Escenarios · P01», y un cambio del kit (lo que lista la regla 1 del `CLAUDE.md`) desde una rama `kit-<tema>` y con el título «Kit · …»; los dos los une quien acepta (`CLAUDE.md`, regla 1).
-- Antes de abrirlo, corre lo de `pruebas/` que toque lo que cambias (con un Python 3.9 a mano, que `pruebas/probar_compila.py` usa para comprobar que los scripts corren en la computadora de cada persona: `uv python install 3.9`) (`pruebas/sesion/`, `pruebas/tablero/`, `pruebas/hook/`, `pruebas/verificar/`, y `pruebas/evals/probar_comprobaciones.py` si cambias una comprobación de los evals, que no cuesta tokens), y `plugins/memoria/verificar.sh` sobre una raíz de prueba si cambias el contrato. Los evals (`pruebas/evals/`) cuestan tokens y los corre quien publica.
-- Antes del pull request de una versión, su revisión de calidad con la skill `calidad`, con el informe en `taller/revisiones-de-calidad/` del proyecto que mantiene el plugin: con las lentes y los revisores que pide su tamaño (paso 1 de la skill). El informe termina con su medición (paso 7 de la skill), con los arreglados al día antes de publicar. Lo que impide o pone en riesgo el objetivo se arregla en la misma rama; lo demás va a la versión siguiente. Si se arregla algo que impide el objetivo, sus arreglos llevan su propia revisión («revisa los arreglos de <informe>») antes de publicar. `release.sh` no publica sin `--revisada <informe>`.
-- No toques `metodo.md` a mano: se genera desde el plugin con `build-metodo.sh`.
-- Un cambio por pull request, con el porqué en la descripción.
+- Juanjo Jiménez-Alfaro reviews them and may reject them without explaining why. That someone reviews a pull request does not oblige anyone to merge it.
+- `main` is protected and nobody else has write permission: everything goes in by pull request, from a `version-X-Y-Z` branch or one of your fork. The pull request is opened as a draft from the first commit: a piece's tests go first and its code after them, and the kit's changes go with the code (`CLAUDE.md`, rule 1).
+- Before opening it, run what in `tests/` touches what you change (with a Python 3.9 at hand, which `tests/test_compile.py` uses to check that the scripts run on each person's computer: `uv python install 3.9`) (`tests/session/`, `tests/board/`, `tests/hook/`, `tests/verify/`, and `tests/evals/test_checks.py` if you change one of the evals' checks, which costs no tokens), and `plugins/decisionbits-local/verify.sh` on a test root if you change the contract. The evals (`tests/evals/`) cost tokens and whoever publishes runs them.
+- Before marking it ready for review, its review with the `review` skill: one reviewer looking for errors, or three if it touches something delicate or hard to reverse. The result goes on the «Review:» line of the description, with no report file. What blocks the objective is fixed on the same branch; the fixes are not reviewed again unless they change the mechanism.
+- Do not touch `metodo.md` by hand: it is generated from the plugin with `build-method.sh`.
+- One change per pull request, with the why in the description.
 
-## Licencia de lo que aportas
+## License of what you contribute
 
-Al enviar un pull request aceptas que tu aportación entra bajo la licencia MIT de este repositorio (`LICENSE`). El nombre TuOpinas y su logotipo no forman parte de esa licencia y no se pueden usar para presentar una adaptación como si fuera nuestra.
+By sending a pull request you accept that your contribution comes in under this repository's MIT license (`LICENSE`). The TuOpinas name and its logo are not part of that license and cannot be used to present an adaptation as if it were ours.

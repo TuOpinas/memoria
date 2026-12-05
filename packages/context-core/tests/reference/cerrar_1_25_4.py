@@ -1,5 +1,5 @@
 """cerrar.py 1.25.4's text changes, frozen: context_core.write must return exactly what these did
-(tests/test_write.py). Copied verbatim from plugins/memoria/skills/sesion/cerrar.py at v1.25.4; never edited."""
+(tests/test_write.py). Copied verbatim from plugins/memoria/skills/session/cerrar.py at v1.25.4; never edited."""
 import re
 
 

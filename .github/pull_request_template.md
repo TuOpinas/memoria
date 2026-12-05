@@ -1,13 +1,10 @@
-<!-- Qué cambia y por qué, en pocas líneas. -->
+<!-- What changes and why, in a few lines. -->
 
-<!-- Evals: los escenarios que corren con la etiqueta «evals», separados por espacios, o «ninguno (por qué)». -->
+<!-- Evals: the scenarios that run with the «evals» label, separated by spaces, or «none (why)». -->
 Evals:
 
-<!-- Construyó: el modelo con el que se construyó, p. ej. «Opus 5.5». -->
-Construyó: 
+<!-- Built with: the model it was built with, e.g. «Opus 5.5». -->
+Built with: 
 
-<!-- Aprobó: en el pull request de versión, el sí, que escribe quien lo da antes de unir: «Nombre Apellido, AAAA-MM-DD». En uno de escenarios, la aprobación del plan que se cita: «Nombre Apellido, AAAA-MM-DD, en el plan». En los demás, vacío. -->
-Aprobó: 
-
-<!-- Revisión de calidad: la ruta del informe en la memoria, con su resultado. -->
-Revisión de calidad:
+<!-- Review: the review's result, filled in before marking the pull request ready: who reviewed, with which model, and what blocked or «nothing blocks». Merging is the yes: there is no approval line. -->
+Review: 

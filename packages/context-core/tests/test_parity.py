@@ -1,4 +1,4 @@
-"""The package parses like the scripts. Takes the functions out of generar_vista.py (the board's generator, the widest
+"""The package parses like the scripts. Takes the functions out of build_view.py (the board's generator, the widest
 reader of the method), runs them and the package on every file of the test root in its three forms, and compares.
 When a script moves onto the package (step 0, task 3) its copy goes away and this test keeps the other copies honest
 until they go too. What the scripts already take from the package (who writes, the restricted cell and row, the first
@@ -6,16 +6,17 @@ paragraph, the archives) is compared with its 1.25.1 copy in test_compat.py and 
 import pathlib, re, sys, unittest, unicodedata, datetime, os
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
-sys.path[:0] = [str(CORE), str(REPO / "pruebas")]
+sys.path[:0] = [str(LIB), str(REPO / "tests")]
 
 from context_core import parse  # noqa: E402
-import comun  # noqa: E402
+import common  # noqa: E402
 
-GEN = REPO / "plugins" / "memoria" / "skills" / "tablero" / "generar_vista.py"
-NAMES = ["fecha_valida", "fechas_en", "frontmatter", "seccion", "bullets", "clave_nombre", "_titulo", "cuentas",
-         "registro_personas", "persona", "nombres_de", "restringida_celda", "prioridades_area", "parse_decisiones",
-         "ref_decision", "parse_sesiones", "parse_indice_proyectos", "colaboran_en", "cuentas_de_nombres",
+GEN = REPO / "plugins" / "decisionbits-local" / "skills" / "board" / "build_view.py"
+NAMES = ["is_valid_date", "dates_in", "frontmatter", "section", "bullets", "clave_nombre", "_titulo", "cuentas",
+         "registro_personas", "persona", "nombres_de", "restringida_celda", "area_priorities", "parse_decisions",
+         "decision_ref", "parse_sessions", "parse_project_index", "colaboran_en", "cuentas_de_nombres",
          "altas_provisionales"]
 
 
@@ -26,7 +27,7 @@ RULES = pathlib.Path(__file__).resolve().parent / "reference" / "reglas_1_25_1.p
 
 
 def script_functions():
-    """The parsing functions of generar_vista.py, and «quién escribe» from its 1.25.1 copy (the scripts now take it from
+    """The parsing functions of build_view.py, and «quién escribe» from its 1.25.1 copy (the scripts now take it from
     the package, so comparing against them would compare the package with itself)."""
     src = GEN.read_text(encoding="utf-8")
     from context_core import rules
@@ -46,9 +47,9 @@ ROOTS = {}
 
 
 def setUpModule():
-    ROOTS["1.21"] = comun.RAIZ
-    ROOTS["1.22"] = comun.raiz_migrada()[0]
-    ROOTS["1.25"] = comun.raiz_125()[0]
+    ROOTS["1.21"] = common.RAIZ
+    ROOTS["1.22"] = common.raiz_migrada()[0]
+    ROOTS["1.25"] = common.raiz_125()[0]
 
 
 def files(root, name):
@@ -64,21 +65,21 @@ class Parity(unittest.TestCase):
         for v, root in ROOTS.items():
             for f in files(root, "decisiones*.md"):
                 t = f.read_text(encoding="utf-8")
-                old, new = S["parse_decisiones"](t), parse.decisions(t)
+                old, new = S["parse_decisions"](t), parse.decisions(t)
                 with self.subTest(form=v, file=str(f.relative_to(root))):
                     self.assertEqual([(d["id"], d["fecha"], d["titulo"], d["decidio"], d["porque"], d["descartamos"],
                                        d["afecta"], d.get("tipo", "decision").replace("cuestionamiento", "challenge"),
                                        bool(d.get("por_confirmar"))) for d in old],
                                      [(d.id, d.date, d.title, d.decided_by, d.why, d.discarded, d.affects, d.kind,
                                        d.pending_confirmation) for d in new])
-                    self.assertEqual([S["ref_decision"](d.get("responde", ""))[0] and S["ref_decision"](d["responde"]) for d in old],
+                    self.assertEqual([S["decision_ref"](d.get("responde", ""))[0] and S["decision_ref"](d["responde"]) for d in old],
                                      [ref_tuple(d.responds_to) for d in new])
 
     def test_sessions(self):
         for v, root in ROOTS.items():
             for f in files(root, "sesiones*.md"):
                 t = f.read_text(encoding="utf-8")
-                old, new = S["parse_sesiones"](t), parse.sessions(t)
+                old, new = S["parse_sessions"](t), parse.sessions(t)
                 with self.subTest(form=v, file=str(f.relative_to(root))):
                     self.assertEqual([(e["n"], e["fecha"], e["titulo"], e["trabajamos"], e["avances"], e["pendiente"],
                                        e.get("quien", ""), e.get("escribio", []), e.get("publico", [])) for e in old],
@@ -89,11 +90,11 @@ class Parity(unittest.TestCase):
         for v, root in ROOTS.items():
             for f in files(root, "area.md"):
                 t = f.read_text(encoding="utf-8")
-                old, new = S["parse_indice_proyectos"](t), parse.project_index(t)
+                old, new = S["parse_project_index"](t), parse.project_index(t)
                 with self.subTest(form=v, file=str(f.relative_to(root))):
                     self.assertEqual({k: (x["descripcion"], {s: (e["descripcion"], e["actualizado"]) for s, e in x["entregables"].items()}, x["notas"]) for k, x in old.items()},
                                      {k: (x.description, {s: (e["description"], e["updated"]) for s, e in x.deliverables.items()}, x.notes) for k, x in new.items()})
-                    self.assertEqual(S["prioridades_area"](parse.frontmatter(t)[1]), parse.area_priorities(parse.frontmatter(t)[1]))
+                    self.assertEqual(S["area_priorities"](parse.frontmatter(t)[1]), parse.area_priorities(parse.frontmatter(t)[1]))
 
     def test_frontmatter(self):
         for v, root in ROOTS.items():

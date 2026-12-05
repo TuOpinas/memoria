@@ -1,16 +1,17 @@
-"""context_core.write's rotation does what cerrar.py 1.25.8's did (frozen in tests/reference/cerrar_1_25_8_rotacion.py):
+"""context_core.write's rotation does what close.py 1.25.8's did (frozen in tests/reference/cerrar_1_25_8_rotacion.py):
 the same reason and archive name, the same archive text and the same live register, on the registers of the test root
 and on the cases the plugin's tests cover (by size, by year, a second archive of the same year, an archive already there,
 one given back halfway, a register without a header, an «Archivado:» line naming archives the copy does not have)."""
 import os, pathlib, re, shutil, sys, tempfile, unittest
 
 CORE = pathlib.Path(__file__).resolve().parents[1]
+LIB = CORE.parent.parent / "plugins" / "decisionbits-local" / "lib"   # the package lives inside the plugin since P58
 REPO = CORE.parent.parent
-sys.path.insert(0, str(CORE))
+sys.path.insert(0, str(LIB))
 
 from context_core import write  # noqa: E402
 
-ROOT = REPO / "pruebas" / "tablero" / "raiz"
+ROOT = REPO / "tests" / "board" / "root"
 REF = pathlib.Path(__file__).resolve().parent / "reference" / "cerrar_1_25_8_rotacion.py"
 
 
@@ -25,19 +26,19 @@ class _Lock:
         return False
 
 
-def _leer(p):
+def _read(p):
     b = p.read_bytes()
     t = b.decode("utf-8-sig")
     return t.replace("\r\n", "\n"), (os.stat(p).st_mtime_ns, len(b)), b"\r\n" in b
 
 
-def _escribir(p, texto, crlf):
+def _write(p, text, crlf):
     with open(p, "w", encoding="utf-8", newline="") as f:   # Path.write_text(newline=) is 3.10+
-        f.write(texto.replace("\n", "\r\n") if crlf else texto)
+        f.write(text.replace("\n", "\r\n") if crlf else text)
     return os.stat(p).st_mtime_ns
 
 
-OLD = {"leer": _leer, "escribir": _escribir, "igual": lambda p, firma: True, "Cerrojo": _Lock}
+OLD = {"leer": _read, "escribir": _write, "igual": lambda p, firma: True, "Cerrojo": _Lock}
 exec(REF.read_text(encoding="utf-8"), OLD)
 REASONS = {"lines": f"pasa de {write.ROTATE_LINES} líneas", "bytes": f"pasa de {write.ROTATE_BYTES // 1000} KB",
            "year": "cambió el año"}
