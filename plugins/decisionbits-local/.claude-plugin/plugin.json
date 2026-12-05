@@ -11,9 +11,9 @@
   "homepage": "https://decisionbits.com",
   "repository": "https://github.com/decisionbits/plugins",
   "icon": "./icon.png",
-  "documentationUrl": "https://decisionbits.com/docs/method/",
-  "supportUrl": "https://decisionbits.com/contact/",
-  "privacyPolicyUrl": "https://decisionbits.com/privacy/local/",
+  "documentationUrl": "https://decisionbits.com/en/docs/method/",
+  "supportUrl": "https://decisionbits.com/en/contact/",
+  "privacyPolicyUrl": "https://decisionbits.com/en/privacy/local/",
   "network": {
     "hosts": [
       "github.com",
