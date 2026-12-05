@@ -7,7 +7,7 @@ description: The method's contract - folder structure, file headers, states, how
 
 The method's base contract. If a skill contradicts something here or in its annexes, the contract wins. Seven annexes live beside this file. `writing.md` gathers what is needed to write (the structure of `area.md` and `proyecto.md`, the formats of the records, the header, rotation and prohibitions) and is loaded before any writing in the folder; to close a session or write an area's `Estatus` it is enough, and to create, save or publish a document, move, migrate or set up, this file is loaded too. The next three are read only when needed: `roots.md` (several roots, handovers, the record of a migration), `setup.md` (setup, publishing, the instructions block, programmers) and `no-console.md` (how to read and write when the root is connected but the computer's shell does not see it). Three hold work that people ask for by name, and each is read when its phrase comes (2.0.0, P64): `deliverable.md` (creating or updating a deliverable), `publish.md` (reviewing a deliverable, sweeping what fell out of date, publishing from `borrador` to `vigente`) and `placing.md` (where what arrives goes, and tidying «Claude outputs»).
 
-Versión del método: **1.32**
+Versión del método: **2.0**
 
 ## 1. The three layers of ownership
 

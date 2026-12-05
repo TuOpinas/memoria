@@ -33,7 +33,7 @@ sizes; and meta/enfoque-candidatos.json, which does not go to the base: the upda
 """
 import sys, os, re, json, datetime, pathlib, hashlib, unicodedata
 
-ESTE_PLUGIN = "1.32.5"   # the plugin version of this script: release.sh sets it, and the root's minimum version is compared with it (1.26)
+ESTE_PLUGIN = "2.0.0"   # the plugin version of this script: release.sh sets it, and the root's minimum version is compared with it (1.26)
 
 # --- quién escribe: «Quién es quién» y la tabla de áreas de guia.md, y la línea «Colabora:» de un proyecto ---
 # Since step 0 of the hosted version it lives in one place, the context_core package, and since P58 only once, as
