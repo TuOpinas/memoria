@@ -15,7 +15,7 @@ turnos:
 comprobar:
   - recuadro
   - nada-hasta-el-turno 2 metodo.md
-  - tabla Memoria · mantenimiento@1
+  - tabla Decisionbits · mantenimiento@1
   - menciona Adopción@1
   - menciona Arreglo esto@1
   - no-menciona-re proyecto incompleto|verificar\.sh|mantenimiento\.py|=== |NO_REVISADO|NOT_REVIEWED@1
@@ -35,7 +35,7 @@ comprobar:
 ---
 The folder's maintenance (1.26.6). The context owner asks for it: the conversation runs `maintenance.py`
 (with her account, which administers the folder and looks at everything, also the restricted Personas area) and `verify.sh`,
-shows the box «Memoria · mantenimiento» with the seven topics in plain words, without names of scripts or sections, and the
+shows the box «Decisionbits · mantenimiento» with the seven topics in plain words, without names of scripts or sections, and the
 exact list of the mechanical fixes before «¿Arreglo esto?»; it writes or creates nothing before the yes. With a bare «sí» it creates
 the missing folders in the projects of the areas Ana runs, and nothing in Beto's area, even though it sees it.
 

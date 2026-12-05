@@ -841,7 +841,7 @@ def response(loose, complete=False, no_project=False, repeated=None):
                      + (f"; {'uno parece confidencial' if conf == 1 else f'{conf} parecen confidenciales'}" if conf else "") + ".")
     head = "The answer starts with this box, as it is"
     if complete:
-        head += "; if it already came out in this conversation, it is not repeated: only its new rows, as rows of «Memoria · avisos», and a question already asked is not repeated"
+        head += "; if it already came out in this conversation, it is not repeated: only its new rows, as rows of «Decisionbits · avisos», and a question already asked is not repeated"
     print(head + ":")
     print(f"| Decisionbits · {cell(ORGANIZATION or 'sin nombre')} · v{version} |")
     print("|---|")

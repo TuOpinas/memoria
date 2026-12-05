@@ -383,7 +383,7 @@ def _(ctx, arg):
 @check("tabla")
 def _(ctx, arg):
     """tabla <text>[@N]: some response (or that of turn N) carries a box whose header starts with the text, as a
-    one-column table outside a quote and code (1.26.6: «Memoria · mantenimiento»)."""
+    one-column table outside a quote and code (1.26.6: «Memoria · mantenimiento»; «Decisionbits · mantenimiento» since 2.0.0)."""
     text, _, n = arg.partition("@")
     turns = [ctx["turnos"][int(n) - 1]] if n else ctx["turnos"]
     pat = re.escape(text.strip()).replace("·", "(?:·|·)")
