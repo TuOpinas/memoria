@@ -283,8 +283,16 @@ def compare(problems):
     if sha != ref["root_sha256"]:
         problems.append(f"{LAYOUTS['new']['root']} is not the root the reference was made on (its bytes changed): a "
                         "difference below may come from the sample and not from the scripts")
+    # The plugin's own version is normalized on both sides. The reference was made at 1.32.5, whose number it already
+    # carries as «<plugin-version>», but it keeps literal «2.0.0» where the sample or a text names that version (the fixture's
+    # «Sesión de: … 2.0.0», the close's «(2.0.0, P55)»): once the plugin is numbered 2.0.0, the «after» side turns those
+    # into «<plugin-version>» and the reference must too (verification of F14's candidate, 2026-12-04).
+    version = plugin_version(p["plugin"])
     for name, old_lines in ref["lines"].items():
-        want = without_data_format(without_boxes([table.get(l, l) for l in old_lines]))
+        want = [table.get(l, l) for l in old_lines]
+        if version:
+            want = [l.replace(version, "<plugin-version>") for l in want]
+        want = without_data_format(without_boxes(want))
         got = without_data_format(without_boxes(result["outputs"].get(name, [])))
         if result["codes"].get(name) != ref["codes"].get(name):
             problems.append(f"{name}: exits with {result['codes'].get(name)}, and before P62 with {ref['codes'].get(name)}")
