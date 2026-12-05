@@ -69,13 +69,37 @@ const path = require('path');
         if(h3 !== expected) errors.push(`${label}: ${h} does not land on its level (${h3})`); }
       // syncing launches the button's task
       await openAt(p, url, '');
-      const s = await p.$('[data-sync]:not([disabled])');
+      // the visible one: on a phone it is in the top bar, on a wide screen in the index (2.0.1)
+      const s = await p.$('[data-sync]:not([disabled]):visible');
       if(!s) errors.push(`${label}: the sync button is missing or disabled`);
       else { await s.click(); await p.waitForTimeout(300);
         if(!(await p.evaluate(() => (window.__calls || []).some(a => a[1] === 'fire_trigger')))) errors.push(`${label}: syncing did not launch the task`); }
     }
     // the index searches and takes to each project
     await openAt(p, url, '');
+    // 2.0.1: on a phone the index is a folded menu: closed at first, opened with ☰, closed by choosing a project, by the veil and by Esc
+    const narrow = (options.viewport || {}).width <= 760;
+    if(narrow){
+      if(await p.isVisible('#idx')) errors.push(`${label}: the index is not folded on a phone`);
+      if(!(await p.isVisible('#mob-tog'))) errors.push(`${label}: no menu button on a phone`);
+      else {
+        await p.click('#mob-tog'); await p.waitForTimeout(300);
+        if(!(await p.isVisible('#idx')) || await p.getAttribute('#mob-tog', 'aria-expanded') !== 'true') errors.push(`${label}: ☰ does not open the index`);
+        await p.screenshot({ path: path.join(out, `${label}-menu.png`) });
+        await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+        if(await p.isVisible('#idx')) errors.push(`${label}: Esc does not close the index`);
+        await p.click('#mob-tog'); await p.waitForTimeout(300);
+        await p.click('.idx-veil', { position: { x: 370, y: 400 } }); await p.waitForTimeout(300);
+        if(await p.isVisible('#idx')) errors.push(`${label}: the veil does not close the index`);
+        await p.click('#mob-tog'); await p.waitForTimeout(300);
+        const pr = await p.$('#idx .pr[data-go]');
+        if(pr){ await pr.click(); await p.waitForTimeout(400);
+          if(await p.isVisible('#idx')) errors.push(`${label}: choosing a project does not close the index`);
+          if(!/^#p-/.test(await p.evaluate(() => location.hash))) errors.push(`${label}: choosing a project in the menu does not open it`); }
+        await openAt(p, url, '');
+        await p.click('#mob-tog'); await p.waitForTimeout(300);
+      }
+    }
     await p.fill('#q', 'cuent'); await p.waitForTimeout(400);
     const idx = await p.evaluate(() => [...document.querySelectorAll('#idx .pr')].map(x => x.textContent.trim()));
     if(!idx.length || idx.some(t => !/cuent/i.test(t))) errors.push(`${label}: the index search does not filter (${idx})`);
