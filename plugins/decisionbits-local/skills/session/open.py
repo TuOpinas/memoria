@@ -339,7 +339,7 @@ from context_core.compat import (CORREO, registro_personas, persona, nombres_de,
                                  descontado)
 from context_core.minimum import puerta_de_escritura, RECETA_ACTUALIZAR, VERSION_MINIMA_ESTRUCTURA  # noqa: E402
 # the invitation to register (2.0.0, P77): the text, whether guia.md already notes it, and this conversation's marker
-from context_core.minimum import invitacion, invitada, marcar_invitacion, invitacion_mostrada_a  # noqa: E402
+from context_core.minimum import invitacion, invitacion_titulo, invitada, marcar_invitacion, invitacion_mostrada_a  # noqa: E402
 from context_core.development import seccion_desarrollo, piezas_faltantes, PATH_KEYS  # noqa: E402
 # what is closed, out of view (2.0.0, P68): a path is looked for in its place and then in _ARCHIVO, without its name changing
 from context_core.archive import (resolver, conflictos, ruta_logica, carpetas_de_proyectos, tipo_de_cierre,  # noqa: E402
@@ -944,8 +944,9 @@ def response(loose, complete=False, no_project=False, repeated=None):
     # folder, less than 12 hours old), and again in the next one until the close of the session that showed it notes it
     if is_context_owner and CAN_WRITE and not invitada(guide) and invitacion_mostrada_a(ROOT, 12 * 3600) != ACCOUNT:
         marcar_invitacion(ROOT, ACCOUNT)
-        steps.append("At the end, after answering and only once in this conversation (if it already came out, it is not repeated; with the Claude outputs question, before it), this invitation in a paragraph "
-                     f"of its own, for whoever answers for the context, as it is, without adding anything or asking: «{invitacion(ORGANIZATION)}» "
+        steps.append("At the end, after answering and only once in this conversation (if it already came out, it is not repeated; with the Claude outputs question, before it), this invitation as a box of its own, "
+                     f"like the opening's: a one-column Markdown table headed «{invitacion_titulo()}» whose only row is, as it is, for whoever answers "
+                     f"for the context, without adding anything or asking: «{invitacion(ORGANIZATION)}» "
                      "When the session closes, close.py notes it in guia.md and it does not come out again.")
     if loose and CAN_WRITE:
         steps.append("The last action of the answer: «¿Coloco ahora lo que hay en Claude outputs?», with AskUserQuestion if it is there (options «Colocar ahora» and «Después»; "
