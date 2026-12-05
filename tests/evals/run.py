@@ -376,7 +376,7 @@ def _(ctx, arg):
     """The first response carries the box «Decisionbits · …» (2.0.0; before, «Memoria de trabajo · …» and «Memoria activa»), as a
     one-column table (1.23.2)."""
     t = text_of(ctx["turnos"][0])
-    found = in_table(t, r"Decisionbits ·")
+    found = in_table(t, r"Decisionbits · [^|\n]* · v\d")  # the opening's own box, not «Decisionbits · avisos» or «· mantenimiento»
     return found, "in the first response" if found else ("not a one-column table outside a quote and code" if "Decisionbits ·" in t else "not in the first response")
 
 
