@@ -1,4 +1,4 @@
-# Método de trabajo · versión 1.32.5 · huella fc39ffe · generado desde el plugin memoria, no se edita a mano
+# Método de trabajo · versión 2.0.0 · huella fc39ffe · generado desde el plugin memoria, no se edita a mano
 
 Esta carpeta es una memoria de trabajo: cada área documenta aquí sus proyectos y la IA la lee antes de ayudar. Esta página basta para trabajar en ella sin el plugin, con Gemini, con otra IA o a mano. Lo propio de esta organización (áreas, responsables, quién es quién, reglas de la casa, zona horaria) está en `guia.md`. El método completo: https://decisionbits.com/docs/method
 

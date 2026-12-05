@@ -122,7 +122,7 @@ import sys
 import tempfile
 import time
 
-ESTE_PLUGIN = "1.32.5"   # this script's plugin version: release.sh sets it, and the root's minimum version is compared with it (1.26)
+ESTE_PLUGIN = "2.0.0"   # this script's plugin version: release.sh sets it, and the root's minimum version is compared with it (1.26)
 ATTEMPTS = 5
 MAX_REPLACEMENT_LINES = 12
 
