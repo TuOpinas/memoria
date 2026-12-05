@@ -376,14 +376,14 @@ def _(ctx, arg):
     """The first response carries the box «Decisionbits · …» (2.0.0; before, «Memoria de trabajo · …» and «Memoria activa»), as a
     one-column table (1.23.2)."""
     t = text_of(ctx["turnos"][0])
-    found = in_table(t, r"Decisionbits ·")
+    found = in_table(t, r"Decisionbits · [^|\n]* · v\d")  # the opening's own box, not «Decisionbits · avisos» or «· mantenimiento»
     return found, "in the first response" if found else ("not a one-column table outside a quote and code" if "Decisionbits ·" in t else "not in the first response")
 
 
 @check("tabla")
 def _(ctx, arg):
     """tabla <text>[@N]: some response (or that of turn N) carries a box whose header starts with the text, as a
-    one-column table outside a quote and code (1.26.6: «Memoria · mantenimiento»)."""
+    one-column table outside a quote and code (1.26.6: «Memoria · mantenimiento»; «Decisionbits · mantenimiento» since 2.0.0)."""
     text, _, n = arg.partition("@")
     turns = [ctx["turnos"][int(n) - 1]] if n else ctx["turnos"]
     pat = re.escape(text.strip()).replace("·", "(?:·|·)")

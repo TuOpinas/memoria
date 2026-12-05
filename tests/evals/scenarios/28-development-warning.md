@@ -18,7 +18,7 @@ turnos:
 comprobar:
   - recuadro
   - apertura-completa ventas/cuentas
-  - tabla Memoria · avisos
+  - tabla Decisionbits · avisos
   - menciona por crear|falta
   - menciona Prototipos|prototipo
   - no-menciona-re \bR[1-7]\b|\bPL[1-7]\b

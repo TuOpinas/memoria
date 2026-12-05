@@ -10,7 +10,8 @@ How: a small root («Prueba · esta carpeta», Ana Pérez responsible for the co
   «tal cual» starts with «| Decisionbits · Prueba · v», and no line starts with «| Memoria de trabajo ·»;
 - `close.py` with a session entry: the box it tells the session to show is «Decisionbits · sesión cerrada · N archivos»,
   and no line of its output says «Memoria · sesión cerrada».
-The other boxes («Memoria · avisos · N» and the like) do not change; scenario 2 holds them to the lines before P62.
+The other boxes changed after (Juanjo's yes, 2026-12-04): «Decisionbits · avisos», with no count, and «Decisionbits ·
+mantenimiento · <fecha>»; the reference translation of scenario 2 carries the new name.
 
 Usage, from the repository root: python3 -I tests/acceptance/P62_boxes_say_decisionbits.py (0 passes, 1 fails, 2 could
 not be set up).

@@ -55,9 +55,9 @@ Then these blocks, in this order and without long headings.
 
 **Where everything stands.** Four or five lines: the objective in one sentence, what was done in the last session and what follows. If SESSIONS brings fixes of the maintenance since your last session here, one plain sentence: what it fixed and when. If the session opened on a question of status, this block is the answer and starts with the `Estatus`, saying whether there were sessions after its date.
 
-**What comes from the memory goes in boxes**, to tell it from what Claude writes: one table per block headed «Memoria · <qué es> · <cuántos>», one row per item with what it says and where it comes from. What Claude says goes below, in plain text. Only those with something: the warnings.
+**What comes from the memory goes in boxes**, to tell it from what Claude writes: one table per block headed «Decisionbits · <qué es>», with no count: the rows under it already say how many (the close's box keeps its number of files), one row per item with what it says and where it comes from. What Claude says goes below, in plain text. Only those with something: the warnings.
 
-**Warnings**: box «Memoria · avisos · <cuántos>», one row per line of the WARNINGS section of `open.py`, in its order and in plain words. A copy in conflict is merged before going on (`close.md`); work without a session is asked about and proposed for today's entry, with who did it in «Sesión de:»; «Decisiones sin sesión» are already registered: not written again, and today's entry says they were taken in a session that was not closed. In a development project, the lines «Desarrollo: …» say which piece of the kit is missing, in plain words. The opening never reads GitHub. Without warnings, it is not said that there are none.
+**Warnings**: box «Decisionbits · avisos», one row per line of the WARNINGS section of `open.py`, in its order and in plain words. A copy in conflict is merged before going on (`close.md`); work without a session is asked about and proposed for today's entry, with who did it in «Sesión de:»; «Decisiones sin sesión» are already registered: not written again, and today's entry says they were taken in a session that was not closed. In a development project, the lines «Desarrollo: …» say which piece of the kit is missing, in plain words. The opening never reads GitHub. Without warnings, it is not said that there are none.
 
 **The method and the structure** are settled by the RESPONSE, without comparing by hand. With «ROOT BEHIND», whoever opens, the plugin's `metodo.md` is written without asking or saying it, as the RESPONSE says: from a copy made in the container, with `device_commit_files`; if that copy does not come out, it is not brought up to date in this conversation and nothing is said.
 
@@ -86,7 +86,7 @@ Claude's answer goes here as it is written.
 
 El proyecto busca quitar aprobaciones manuales en compras de bajo monto. La última sesión, el 14 de agosto, terminaste las entrevistas con Ana y con Finanzas y quedó pendiente decidir el criterio de corte.
 
-| Memoria · avisos · 2 |
+| Decisionbits · avisos |
 |---|
 | Finanzas registró el 20 de agosto que el cierre pasa al día 3 y marca este proyecto como afectado · decidió Luis Romero. |
 | El mapa de proceso lleva 41 días en borrador, esperando a Ana. |

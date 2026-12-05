@@ -9,7 +9,7 @@
 #      cloud session linked to the computer, the system notice that lists the folders the person picked
 #      and Claude has not looked at them yet (get_device_info, device_list_dir): if it looked and did not open, there is no memory.
 #   2. There was no opening: no tool result starting with what open.py prints, nor the line
-#      «Decisionbits ·» (2.0.0; «Memoria de trabajo ·» until 1.32, «Memoria activa» until 1.22.0) in the response that just ended.
+#      «Decisionbits · <org> · v<version>» (2.0.0: only the opening's box, not «Decisionbits · avisos» or «· mantenimiento»; «Memoria de trabajo ·» until 1.32, «Memoria activa» until 1.22.0) in the response that just ended.
 #   3. It is not the board's update (a scheduled task that is not a work session).
 #   4. This control did not step in before in this conversation: it notes it in a stamp per conversation (session_id),
 #      outside the folder; if it cannot note it, it does not step in, so as not to repeat itself.
@@ -20,7 +20,7 @@ INPUT="$(cat 2>/dev/null)" || exit 0
 # what follows a reminder from this same control is not looked at again
 printf '%s' "$INPUT" | grep -Eq '"stop_hook_active"[[:space:]]*:[[:space:]]*true' && exit 0
 # the response that just ended already opened (the transcript may lag behind)
-printf '%s' "$INPUT" | grep -Eq 'Decisionbits (·|\\u00b7)|Memoria de trabajo (·|\\u00b7)|Memoria activa' && exit 0
+printf '%s' "$INPUT" | grep -Eq 'Decisionbits (·|\\u00b7)[^|"]*(·|\\u00b7) v[0-9]|Memoria de trabajo (·|\\u00b7)|Memoria activa' && exit 0
 T="$(printf '%s' "$INPUT" | sed -n 's/.*"transcript_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
 T="${T/#\~/$HOME}"
 [ -n "$T" ] && [ -r "$T" ] || exit 0

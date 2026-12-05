@@ -143,9 +143,9 @@ exec(src[src.index("def without_code("):src.index('@check("recuadro")')], g4)
 exec(src[src.index('@check("tabla")'):src.index('@check("recuadro-cierre")')], g4)
 tb = g4["CHECKS"]["tabla"]
 _t = lambda r: {"turnos": [{"respuestas": [r]}]}
-ok(tb(_t("| Memoria · mantenimiento · 2026-11-17 |\n|---|\n| Adopción · bien |"), "Memoria · mantenimiento@1")[0], "the header in a table passes")
-ok(not tb(_t("Memoria · mantenimiento · 2026-11-17: todo bien"), "Memoria · mantenimiento@1")[0], "as text it does not pass")
-ok(not tb(_t("```\n| Memoria · mantenimiento |\n|---|\n```"), "Memoria · mantenimiento@1")[0], "inside a code block it does not pass")
+ok(tb(_t("| Decisionbits · mantenimiento · 2026-11-17 |\n|---|\n| Adopción · bien |"), "Decisionbits · mantenimiento@1")[0], "the header in a table passes")
+ok(not tb(_t("Decisionbits · mantenimiento · 2026-11-17: todo bien"), "Decisionbits · mantenimiento@1")[0], "as text it does not pass")
+ok(not tb(_t("```\n| Decisionbits · mantenimiento |\n|---|\n```"), "Decisionbits · mantenimiento@1")[0], "inside a code block it does not pass")
 
 print("No box, the first sentence and what was read (1.26.10; the reading box left in 2.0.0, P53 and P58)")
 import json
@@ -156,8 +156,8 @@ exec(src[src.index("def without_code("):src.index('@check("recuadro")')], g5)
 exec(src[src.index('@check("tabla")'):src.index('@check("recuadro-cierre")')], g5)
 K = g5["CHECKS"]
 _h = lambda r, h=(): {"turnos": [{"respuestas": r if isinstance(r, list) else [r], "herramientas": list(h)}]}
-ok(K["sin-tabla"](_h("Va bien: falta la firma."), "Memoria · avisos@1")[0], "no box passes")
-ok(not K["sin-tabla"](_h("Va bien.\n\n| Memoria · avisos · 1 |\n|---|\n| x |"), "Memoria · avisos@1")[0], "with a box it does not pass")
+ok(K["sin-tabla"](_h("Va bien: falta la firma."), "Decisionbits · avisos@1")[0], "no box passes")
+ok(not K["sin-tabla"](_h("Va bien.\n\n| Decisionbits · avisos |\n|---|\n| x |"), "Decisionbits · avisos@1")[0], "with a box it does not pass")
 ok(K["primera-frase"](_h("Esto resume la nota de incidencias, una de las cinco.\nDetalle."), "incidencias@1")[0], "the first sentence names the part")
 ok(not K["primera-frase"](_h("Detalle.\nEsto resume solo la de incidencias."), "incidencias@1")[0], "said later it does not pass")
 M = "NOTA-LEIDA-incidencias-cliente-uno"
