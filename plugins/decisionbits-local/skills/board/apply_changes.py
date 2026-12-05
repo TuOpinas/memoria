@@ -34,7 +34,7 @@ with line breaks is not applied. What does not comply goes to "rechazados" and i
 """
 import sys, os, re, json, pathlib, datetime
 
-ESTE_PLUGIN = "1.32.5"   # this script's plugin version: release.sh sets it, and the root's minimum version is compared with it (1.26)
+ESTE_PLUGIN = "2.0.0"   # this script's plugin version: release.sh sets it, and the root's minimum version is compared with it (1.26)
 
 ROOT = pathlib.Path(sys.argv[1])
 # 1.25.3: the folder hangs from $HOME/mnt with the last segment of its path as its name, or with «<parent>--<segment>» if another
