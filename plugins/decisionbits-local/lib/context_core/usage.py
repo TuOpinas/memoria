@@ -57,8 +57,11 @@ def bucket(root_title):
 
 
 def turned_off(guide_text):
-    """«Contador de uso: no» in guia.md (with a bullet, bold or backticks, any case)."""
-    return bool(re.search(r"^\s*[-*]?\s*\**\s*contador de uso\s*\**\s*:\s*\**\s*`?\s*no\b", guide_text or "", re.M | re.I))
+    """«Contador de uso: no» in guia.md, any case, also as people copy it: in a quote (>), a bullet or a numbered item,
+    bold, in backticks, or inside «», "" or “”."""
+    q = r"[\s*`«»\"“”']*"
+    return bool(re.search(r"^\s*(?:>\s*)?(?:[-*+]|\d+[.)])?" + q + r"contador de uso" + q + r":" + q + r"no\b",
+                          guide_text or "", re.M | re.I))
 
 
 def base_url(env=None):

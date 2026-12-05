@@ -1,6 +1,6 @@
 ---
 name: review
-description: Quality review of something being built - a project's content, a deliverable, a development or the plugin, or the whole folder (audit) - measured against its objective, to find what is wrong, what is left over and what puts it at risk. Use it when they say 'revisión de calidad', 'revisa a fondo...', 'audita la carpeta', 'qué no cuadra en...', 'revísalo todo contra el objetivo', when a project's periodic review is due, and always before marking a development's pull request ready for review: independent reviewers are never set up by hand.
+description: "Quality review of something being built - a project's content, a deliverable, a development or the plugin, or the whole folder (audit) - measured against its objective, to find what is wrong, what is left over and what puts it at risk. Use it when they say 'revisión de calidad', 'revisa a fondo...', 'audita la carpeta', 'qué no cuadra en...', 'revísalo todo contra el objetivo', when a project's periodic review is due, and always before marking a development's pull request ready for review: independent reviewers are never set up by hand."
 ---
 
 # Quality review
